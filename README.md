@@ -5,9 +5,11 @@ num unico nucleo Next.js + TypeScript + Supabase.
 
 ## Status
 
-**Fase 2 — Banco de dados e autenticacao (scaffold local + SQL).**
-Nenhum projeto Supabase existe ainda, nenhum deploy foi feito, nenhuma
-integracao (Asaas/Make) esta ligada. Ver `docs/fase-2-relatorio-abertura.md`.
+**Fase 3 — DAYVI MASTER (operador da plataforma).** Banco ao vivo
+katagrowth-food com 28 tabelas + 3 visoes e RLS aplicado; login Master
+(platform_admin) e telas de dashboard, leads, clientes, assinaturas,
+templates e dominios. Nenhum deploy foi feito, nenhuma integracao
+(Asaas/Make) esta ligada. Ver `docs/fase-3-relatorio-abertura.md`.
 
 ## Decisoes (D1-D4)
 

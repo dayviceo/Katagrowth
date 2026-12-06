@@ -8,6 +8,18 @@
 | D4 | Dominio oficial | katagrowth.com.br - subdominios `restaurante.katagrowth.com.br`. |
 | D5 | Asaas | Pendente (Fase 8, sandbox primeiro). |
 
+## Fase 3 — DAYVI MASTER (2026-12-05)
+
+- Portao `platform_admin` em todas as rotas `/master` (perfil lido do
+  banco a cada requisicao; login em `/master/login`).
+- Migration 0012: politica `leads_service_role` (a 0008 nao permitia
+  escrita em `leads` nem para service_role com FORCE RLS) — a aplicar no
+  banco ao vivo antes de usar o CRM.
+- Status inicial de tenant continua `'trial'` (default de 0002) apesar de
+  D3 (sem trial): reconciliar na Fase 8 — criar tenant nao cria assinatura
+  nem cobra nada.
+- MRR do dashboard = receita contratada (planos ativos), nunca caixa recebido.
+
 ## Modelo comercial (decidido pelo usuario, 2026-12-05)
 
 Previa demonstrativa antes do pagamento; construcao personalizada completa

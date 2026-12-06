@@ -5,6 +5,11 @@ export const createTenantSchema = z.object({
   name: z.string().min(2).max(120),
   slug: slugSchema,
 });
+export const tenantStatusSchema = z.enum(["trial", "active", "suspended", "cancelled"]);
+export const updateTenantStatusSchema = z.object({
+  id: z.string().uuid("tenant invalido"),
+  status: tenantStatusSchema,
+});
 export const tenantDomainSchema = z.object({
   tenant_id: tenantIdSchema,
   domain: z.string().min(3).max(253),

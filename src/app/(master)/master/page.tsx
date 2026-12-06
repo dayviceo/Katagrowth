@@ -1,19 +1,104 @@
+import { createSessionClient } from "@/lib/supabase/server";
+import { listTenants } from "@/modules/tenancy/service";
+import { listPlans, listSubscriptions, computeContractedMrr } from "@/modules/billing/service";
+import { listRecentDomainEvents, countBy } from "@/modules/analytics/service";
+import { Card } from "@/components/ui/card";
+import { formatBRL, formatDateTime } from "@/lib/format";
+
 /**
- * DAYVI MASTER - placeholder da Fase 2.
- * Conteudo real (dashboard, CRM, clientes) chega na Fase 3.
- * Nao ha botoes sem funcao nem dados ficticios aqui.
+ * DAYVI MASTER - dashboard geral (Fase 3).
+ * Tudo vem do banco ao vivo; sem registros, mostra estado vazio.
+ * "MRR contratado" = soma dos planos das assinaturas ATIVAS. E receita
+ * contratada, NAO caixa recebido: nao ha cobranca registrada aqui.
  */
-export default function MasterPage() {
+export default async function MasterPage() {
+  const supabase = createSessionClient();
+  const [tenants, subscriptions, plans, events] = await Promise.all([
+    listTenants(supabase),
+    listSubscriptions(supabase),
+    listPlans(supabase),
+    listRecentDomainEvents(supabase, 10),
+  ]);
+  const tenantsByStatus = countBy(tenants, "status");
+  const subsByStatus = countBy(subscriptions, "status");
+  const mrrCents = computeContractedMrr(subscriptions, plans);
+
   return (
-    <main className="mx-auto max-w-2xl px-6 py-16">
-      <h1 className="text-2xl font-bold">DAYVI MASTER</h1>
-      <p className="mt-4 text-neutral-600">
-        Painel do operador da plataforma. Fase 3.
-      </p>
-      <p className="mt-2 text-sm text-neutral-500">
-        Autenticacao e autorizacao (perfil platform_admin) serao ligadas com o
-        projeto Supabase. Sem login ativo nesta fase.
-      </p>
-    </main>
+    <div className="flex flex-col gap-6">
+      <div>
+        <h1 className="text-2xl font-bold">Dashboard</h1>
+        <p className="mt-1 text-sm text-neutral-600">Visao consolidada da plataforma.</p>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Card>
+          <p className="text-xs text-neutral-500">Restaurantes</p>
+          <p className="mt-1 text-2xl font-bold">{tenants.length}</p>
+        </Card>
+        <Card>
+          <p className="text-xs text-neutral-500">Assinaturas</p>
+          <p className="mt-1 text-2xl font-bold">{subscriptions.length}</p>
+        </Card>
+        <Card>
+          <p className="text-xs text-neutral-500">MRR contratado</p>
+          <p className="mt-1 text-2xl font-bold">{formatBRL(mrrCents)}</p>
+          <p className="mt-1 text-xs text-neutral-500">Soma dos planos ativos. Nao e caixa recebido.</p>
+        </Card>
+        <Card>
+          <p className="text-xs text-neutral-500">Assinaturas ativas</p>
+          <p className="mt-1 text-2xl font-bold">{subsByStatus.ACTIVE ?? 0}</p>
+        </Card>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card>
+          <h2 className="font-semibold">Restaurantes por status</h2>
+          {tenants.length === 0 ? (
+            <p className="mt-2 text-sm text-neutral-500">Nenhum restaurante cadastrado ainda.</p>
+          ) : (
+            <ul className="mt-2 space-y-1 text-sm">
+              {Object.entries(tenantsByStatus).map(([status, count]) => (
+                <li key={status} className="flex justify-between">
+                  <span>{status}</span>
+                  <span className="font-medium">{count}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+        <Card>
+          <h2 className="font-semibold">Assinaturas por status</h2>
+          {subscriptions.length === 0 ? (
+            <p className="mt-2 text-sm text-neutral-500">Nenhuma assinatura registrada ainda.</p>
+          ) : (
+            <ul className="mt-2 space-y-1 text-sm">
+              {Object.entries(subsByStatus).map(([status, count]) => (
+                <li key={status} className="flex justify-between">
+                  <span>{status}</span>
+                  <span className="font-medium">{count}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
+
+      <Card>
+        <h2 className="font-semibold">Eventos recentes</h2>
+        {events.length === 0 ? (
+          <p className="mt-2 text-sm text-neutral-500">Nenhum evento interno registrado ainda.</p>
+        ) : (
+          <ul className="mt-2 divide-y divide-neutral-100 text-sm">
+            {events.map((event) => (
+              <li key={event.id} className="flex flex-wrap gap-x-3 py-2">
+                <span className="font-medium">{event.type}</span>
+                <span className="text-neutral-500">{formatDateTime(event.created_at)}</span>
+                <span className="text-neutral-500">entrega: {event.delivery_status}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+    </div>
   );
 }
