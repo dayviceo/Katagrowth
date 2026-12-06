@@ -12,6 +12,7 @@ import {
   updateCategorySchema,
   updateProductSchema,
 } from "@/modules/catalog/schemas";
+import { BLOCKED_TENANT_STATUSES, isTenantBlocked } from "@/lib/auth/manager";
 import { createTicketSchema } from "@/modules/support/schemas";
 import { openingHoursSchema, tenantSettingsSchema } from "@/modules/branding/schemas";
 
@@ -122,6 +123,40 @@ describe("FOOD MANAGER - configuracoes e suporte", () => {
     expect(() =>
       createTicketSchema.parse({ tenant_id: "00000000-0000-0000-0000-000000000000", subject: "Oi", message: "x" }),
     ).toThrow();
+  });
+});
+
+describe("FOOD MANAGER - tenant suspenso/cancelado bloqueado (auditoria gap 2)", () => {
+  it("suspended e cancelled bloqueiam; active e trial entram", () => {
+    expect(isTenantBlocked("suspended")).toBe(true);
+    expect(isTenantBlocked("cancelled")).toBe(true);
+    expect(isTenantBlocked("active")).toBe(false);
+    // trial e o padrao de criacao (0002): bloquear trancaria o primeiro uso.
+    expect(isTenantBlocked("trial")).toBe(false);
+    expect(BLOCKED_TENANT_STATUSES).toEqual(["suspended", "cancelled"]);
+  });
+  it("requireManager redireciona tenant bloqueado para /manager/suspended", () => {
+    const guard = read("src/lib/auth/manager.ts");
+    expect(guard).toContain("isTenantBlocked(manager.tenant.status)");
+    expect(guard).toContain('redirect("/manager/suspended")');
+    // o status vem da leitura do tenant no banco, nunca do cliente
+    expect(guard).toContain('.from("tenants")');
+  });
+  it("pagina de suspensao existe fora do grupo com layout (sem loop) e explica o bloqueio", () => {
+    const page = read("src/app/manager/suspended/page.tsx");
+    expect(page).toContain("suspenso");
+    expect(page).toContain("getCurrentManager");
+    expect(page).not.toContain("requireManager");
+    expect(existsSync(path.join(root, "src/app/(manager)/manager/suspended/page.tsx"))).toBe(false);
+    // login com sessao valida de tenant bloqueado cai na pagina, nao no painel
+    expect(read("src/app/manager/login/page.tsx")).toContain('redirect("/manager/suspended")');
+  });
+  it("Master nao e afetado: o portao de admin nao le status de tenant", () => {
+    const master = read("src/lib/auth/master.ts");
+    expect(master).toContain("platform_admin");
+    expect(master).not.toContain("isTenantBlocked");
+    expect(master).not.toContain("suspended");
+    expect(master).not.toContain("cancelled");
   });
 });
 

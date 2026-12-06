@@ -3,7 +3,27 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import type { User } from "@supabase/supabase-js";
 import type { MemberRole } from "@/lib/auth/roles";
-import type { Tenant, TenantMember } from "@/modules/tenancy/types";
+import type { Tenant, TenantMember, TenantStatus } from "@/modules/tenancy/types";
+
+/**
+ * Status do tenant que BLOQUEIAM o acesso ao Manager (auditoria gap 2):
+ * 'suspended' e 'cancelled' (enum tenant_status da 0001). Quem esta
+ * nessas situacoes ve apenas a pagina /manager/suspended — nao edita
+ * catalogo nem configuracoes, mesmo com o vinculo ativo em
+ * tenant_members.
+ *
+ * 'trial' e 'active' entram normalmente. Decisao: 'trial' e o padrao
+ * atual de criacao de tenant (0002) e bloquear esse estado trancaria
+ * o primeiro uso legitimo de um restaurante recem-criado. Inadimplencia
+ * e periodo de graca sao da assinatura (Fase 8), nao do tenant — nada
+ * de logica de cobranca aqui.
+ */
+export const BLOCKED_TENANT_STATUSES: TenantStatus[] = ["suspended", "cancelled"];
+
+/** O tenant esta impedido de usar o Manager neste momento? (puro, testavel) */
+export function isTenantBlocked(status: TenantStatus): boolean {
+  return BLOCKED_TENANT_STATUSES.includes(status);
+}
 
 export interface ManagerSession {
   user: User;
@@ -73,6 +93,11 @@ export async function requireManager(): Promise<ManagerSession> {
   const manager = await getCurrentManager();
   if (!manager) {
     redirect("/manager/login?error=notenant");
+  }
+  // Tenant suspenso/cancelado: o vinculo existe, mas o acesso ao painel
+  // fica bloqueado ate o operador reativar (ver BLOCKED_TENANT_STATUSES).
+  if (isTenantBlocked(manager.tenant.status)) {
+    redirect("/manager/suspended");
   }
   return manager;
 }

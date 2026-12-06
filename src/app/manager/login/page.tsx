@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getCurrentManager } from "@/lib/auth/manager";
+import { getCurrentManager, isTenantBlocked } from "@/lib/auth/manager";
 import { isSupabaseConfigured } from "@/lib/env";
 import { signInManager } from "@/app/manager/login/actions";
 import { Card } from "@/components/ui/card";
@@ -28,6 +28,12 @@ export default async function ManagerLoginPage({
   searchParams: { error?: string };
 }) {
   const manager = await getCurrentManager();
+  if (manager && isTenantBlocked(manager.tenant.status)) {
+    // Sessao valida, mas o restaurante esta suspenso/cancelado:
+    // pagina propria explica o bloqueio (fora do grupo com layout,
+    // para nao entrar em loop com o portao do Manager).
+    redirect("/manager/suspended");
+  }
   if (manager) {
     redirect("/manager");
   }
