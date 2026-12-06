@@ -152,3 +152,49 @@ cruzado e vazamento da visao publica. So rodam com `SUPABASE_URL`,
 5. **Validar D1**: testar o adaptador Cloudflare (`@cloudflare/next-on-pages`)
    com este scaffold; fallback Vercel Pro somente se houver limitacao real.
 6. So entao, com o aceite desta Fase 2, comecar a **Fase 3 (DAYVI MASTER)**.
+
+## 9. Reparo 0009 — tabelas ausentes no Supabase (2026-12-05)
+
+**O que falhou:** o projeto Supabase `katagrowth-food` (ref
+`qktujtlbbrzovkqmoytv`, regiao sa-east-1) foi criado e as migracoes 0001-0005
+foram rodadas via SQL Editor, reportando sucesso. A 0006 falhou com
+`ERROR 42P01 relation "public.tables" does not exist`, entao 0006/0007/0008
+e o seed nao foram rodados. O diagnostico
+(`information_schema.tables`, schema `public`) mostrou apenas **17 tabelas**
+e `plans` com 0 linhas.
+
+**Tabelas ausentes:** 6 de 0005 (`product_images`, `addon_groups`,
+`addon_options`, `product_addon_groups`, `"tables"`, `qr_codes`) e todas as
+5 de 0006 (`orders`, `order_items`, `order_item_addons`,
+`order_status_history`, `studio_assets`). Ou seja, 0005 tambem nao foi
+aplicada por completo apesar do "sucesso" reportado — o SQL Editor nao
+garante atomicidade por ficheiro; cada statement roda e falha
+independentemente.
+
+**O que a 0009 faz:** `supabase/migrations/0009_repair_missing_tables.sql`
+recria exatamente as 11 tabelas ausentes, com as mesmas definicoes de
+0005/0006 (colunas, tipos, defaults, checks, FKs, uniques), de forma
+idempotente (`CREATE TABLE IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`,
+`DROP TRIGGER IF EXISTS` + `CREATE TRIGGER` com `public.set_updated_at()`).
+Nao recria, altera ou remove nenhuma tabela existente. Validacao estatica:
+as 11 definicoes sao byte-identicas as originais (normalizado), todos os
+indices e triggers conferem (excecao intencional: `order_status_history`
+nao tem trigger `updated_at` no original, e a 0009 replica isso), todas as
+FKs apontam para tabelas existentes em 0001-0005 ou na propria 0009,
+parenteses balanceados. **Nao foi rodada contra o banco ao vivo** (sem
+credenciais aqui).
+
+**Dependencias de 0007/0008 verificadas:** 0007 so usa `tenants`,
+`tenant_domains`, `categories` e `products` (ja existem) e cria as proprias
+3 visoes; 0008 usa apenas tabelas que existem apos a 0009. Nenhum problema
+de dependencia — nenhuma alteracao em 0007/0008 foi necessaria.
+
+**Orfa:** `product_options` existe no banco mas nao aparece em nenhuma
+migracao nem no codigo. A 0009 nao a toca (nem usa, nem remove). Investigar
+depois, antes de qualquer uso.
+
+**Proximo passo (navegador, nesta ordem):** rodar **0009** no SQL Editor do
+projeto `katagrowth-food`; depois **0007**, **0008** e o seed
+`001_plans_templates.sql`. **Nao rodar 0006 novamente** — a 0009 ja cria
+as tabelas dele. Depois, re-rodar o diagnostico e confirmar 28 tabelas
+(17 + 11) e `plans` com 3 linhas.
