@@ -19,11 +19,12 @@ D2 (Start R$49 / Grow R$99 / Pro R$199), D3 (sem trial; 5 dias tolerancia +
 - **Middleware de tenant**: parsing do Host (`restaurante.katagrowth.com.br`
   -> slug) com headers `x-tenant-slug` / `x-tenant-domain`. **Limitacao:**
   sem projeto Supabase, ele nao consulta `tenant_domains` ainda (ver secao 3).
-- **SQL versionado — 8 migracoes, 759 linhas, 27 tabelas** (Fase 1, secao 3):
+- **SQL versionado — 11 migracoes, 27 tabelas** (Fase 1, secao 3):
   0001 enums/triggers, 0002 plataforma e tenants, 0003 assinaturas/billing/CRM/
   auditoria, 0004 personalizacao, 0005 catalogo/mesas/QR, 0006 pedidos/studio,
-  0007 visoes publicas do Menu, 0008 RLS. Toda tabela privada tem `tenant_id
-  uuid NOT NULL` (exceto `tenants`, a entidade-raiz), `id uuid`,
+  0007 visoes publicas do Menu, 0008 RLS, 0009 reparo de tabelas em falta,
+  0010 alinhamento de colunas do menu, 0011 `tenant_id` em `billing_events`.
+  Toda tabela privada tem `tenant_id uuid NOT NULL` (exceto `tenants`, a entidade-raiz), `id uuid`,
   `created_at/updated_at`, FKs com indices e `deleted_at` nas tabelas de
   negocio. Preco congelado em `order_items.unit_price_cents` e
   `order_item_addons.price_cents`.
@@ -250,8 +251,48 @@ aqui).
    `start/grow/pro` batem com o enum `plan_slug` de 0001; nenhuma outra
    coluna de 0007/0008 diverge do diagnostico.
 
-**Proximo passo (navegador, nesta ordem):** rodar **0010**, depois **0007**,
-**0008** (sabendo do item 1 acima — a policy de `billing_events` falhara e
-precisara da correcao) e o seed `001_plans_templates.sql`. **Nao rodar
-0006 novamente.** Depois, re-rodar o diagnostico e confirmar as 3 colunas
-novas e as 3 visoes `public_menu_*`.
+**Proximo passo (navegador, nesta ordem — atualizado pela 0011):** rodar
+**0010**, depois **0011**, **0007**, **0008** e o seed
+`001_plans_templates.sql`. **Nao rodar 0006 novamente.** Depois, re-rodar o
+diagnostico e confirmar as 3 colunas novas, `billing_events.tenant_id` e
+as 3 visoes `public_menu_*`.
+
+## 11. Reparo 0011 — `tenant_id` em falta em `billing_events` (bloqueador da 0008) (2026-12-05)
+
+**O que aconteceu:** na verificacao sistematica de todas as policies da
+0008 contra as suas tabelas antes de rodar a 0008, encontrou-se **um unico
+desajuste bloqueador**: a policy `billing_events_tenant_access` usa
+`tenant_id`, mas a tabela `billing_events` (criada pela 0003) **nao tem
+coluna `tenant_id`** — so `subscription_id`. Criar essa policy daria
+`ERROR 42703`. Todas as outras policies da 0008 conferem com as suas
+tabelas. A causa e a 0003 ter sido escrita sem `tenant_id` em
+`billing_events`, contra a regra de design da Fase 1 (toda tabela privada
+tem `tenant_id`).
+
+**O que a 0011 faz:** `supabase/migrations/0011_billing_events_tenant_id.sql`
+adiciona `tenant_id uuid REFERENCES public.tenants(id) ON DELETE CASCADE`
+com `ADD COLUMN IF NOT EXISTS`; faz backfill de `tenant_id` a partir de
+`subscriptions` (onde `tenant_id` ja e NOT NULL) so nas linhas com
+`tenant_id IS NULL`; torna a coluna `NOT NULL` apenas quando nenhum NULL
+resta (bloco DO com contagem — se algum NULL restasse, a coluna ficaria
+nullable e o problema apareceria no diagnostico em vez de a migracao
+falhar a meio); e cria o indice `billing_events_tenant_idx` com
+`CREATE INDEX IF NOT EXISTS`. **Nao remove nem renomeia nada**; nao toca
+em `product_options` (orfa, ausente do repo — nao usar, nao remover).
+`billing_events` tem 0 linhas no banco ao vivo, por isso o backfill e
+trivial, mas o ficheiro funciona tambem com linhas existentes e num banco
+novo construido a partir do repo (0003 e depois 0011); rodar duas vezes e
+no-op. Validacao estatica: 7 checagens passaram (sem DELETE/DROP/RENAME,
+so `billing_events` alterada, backfill via `subscriptions`, marcadores de
+idempotencia) e `vitest run tests/isolation/sql-static.test.ts` 7/7
+passaram. **Nao foi rodada contra o banco ao vivo** (sem credenciais
+aqui).
+
+**Nota de design para a Fase 5 (nao corrigir agora — nao mexer em
+0007/0008 por isto):** as visoes `public_menu_*` sao
+`security_invoker = true` e a 0008 nao cria nenhuma policy de leitura
+anonima em `categories`/`products` — com RLS forcado, um consumidor
+anonimo do Menu veria **0 linhas**. Antes de a Fase 5 depender do Menu,
+decidir: policy anonima restrita (so tenant ativo + categoria ativa) ou
+visao `security_definer`. E uma decisao de seguranca da Fase 5, nao um
+bloqueador da Fase 2.
