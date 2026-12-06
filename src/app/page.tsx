@@ -12,8 +12,7 @@ export default function HomePage() {
         Plataforma de cardapio digital e gestao para restaurantes.
       </p>
       <p className="mt-2 text-sm text-neutral-500">
-        Fase 3 em andamento: DAYVI MASTER (dashboard, leads, clientes,
-        assinaturas). Nenhum restaurante esta publicado ainda. Acesse o
+        Fase 5 concluida: FOOD MENU (cardapio publico, sem login). Nenhum restaurante esta publicado ainda. Acesse o
         cardapio pelo subdominio do restaurante em katagrowth.com.br.
       </p>
     </main>

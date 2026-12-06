@@ -20,6 +20,19 @@
   nem cobra nada.
 - MRR do dashboard = receita contratada (planos ativos), nunca caixa recebido.
 
+## Fase 5 — FOOD MENU (2026-12-05)
+
+- Menu publico sem login: le somente as visoes `public_menu_*` com a anon
+  key. Migration 0013: politicas SELECT restritas para `anon` (opcao (a);
+  visoes `security_definer` rejeitadas para manter o isolamento no RLS)
+  + 3 visoes novas (`public_menu_branding`, `public_menu_settings`,
+  `public_menu_product_images`). A 0013 NAO foi aplicada no banco ao vivo.
+- Revalidate do Menu: 300 s por tenant; sem revalidacao sob demanda na
+  mudanca de catalogo (fase posterior).
+- Templates: as 4 variantes compartilham o mesmo layout na Fase 5 e
+  diferem em estilo (tipografia, espacamento, cantos); a personalizacao
+  completa de template e a Fase 6.
+
 ## Modelo comercial (decidido pelo usuario, 2026-12-05)
 
 Previa demonstrativa antes do pagamento; construcao personalizada completa

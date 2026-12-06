@@ -1,0 +1,80 @@
+/** menu - tipos publicos do FOOD MENU (Fase 5).
+ * Somente campos expostos pelas visoes public_menu_* (0007 e 0013).
+ * Nenhum campo interno (custo, dados de membro, assinatura) existe aqui.
+ */
+
+/** Restaurante, como exposto por public_menu_tenants. */
+export interface MenuTenant {
+  tenant_id: string;
+  name: string;
+  slug: string;
+  domain: string;
+}
+
+/** Categoria ativa, como exposta por public_menu_categories. */
+export interface MenuCategory {
+  id: string;
+  tenant_id: string;
+  name: string;
+  sort_order: number;
+}
+
+/** Produto, como exposto por public_menu_products + foto aprovada. */
+export interface MenuProduct {
+  id: string;
+  tenant_id: string;
+  category_id: string;
+  name: string;
+  description: string | null;
+  price_cents: number;
+  is_available: boolean;
+  is_featured: boolean;
+  sort_order: number;
+  /** URL publica da primeira imagem aprovada, ou null sem foto. */
+  image_url: string | null;
+}
+
+export interface MenuCategoryWithProducts extends MenuCategory {
+  products: MenuProduct[];
+}
+
+/** Identidade, como exposta por public_menu_branding (0013). */
+export interface MenuBranding {
+  tenant_id: string;
+  logo_path: string | null;
+  banner_path: string | null;
+  /** URLs publicas resolvidas no servidor (null sem logo/banner). */
+  logo_url: string | null;
+  banner_url: string | null;
+  primary_color: string | null;
+  secondary_color: string | null;
+  typography: string | null;
+  template_slug: string | null;
+  template_name: string | null;
+  template_base_config: Record<string, unknown>;
+}
+
+/** Configuracoes, como expostas por public_menu_settings (0013).
+ * Mesmas chaves que o Manager salva (Fase 4): contacts.whatsapp /
+ * contacts.instagram / contacts.address e external_links.delivery_url.
+ */
+export interface MenuSettings {
+  tenant_id: string;
+  opening_hours: Record<string, { open: string; close: string }>;
+  external_links: Record<string, unknown>;
+  contacts: Record<string, unknown>;
+  menu_options: Record<string, unknown>;
+}
+
+/** Cardapio completo carregado para renderizar o Menu. */
+export interface MenuData {
+  tenant: MenuTenant;
+  branding: MenuBranding | null;
+  settings: MenuSettings | null;
+  categories: MenuCategoryWithProducts[];
+}
+
+/** Variantes de template (slugs de templates, 0004). Fase 5 aplica a
+ * variante como estilo sobre o MESMO layout - nao sao 4 designs
+ * distintos (a personalizacao completa de template e a Fase 6). */
+export type TemplateVariant = "minimal" | "premium" | "fast_food" | "natural";
