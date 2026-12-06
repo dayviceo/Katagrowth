@@ -198,3 +198,60 @@ projeto `katagrowth-food`; depois **0007**, **0008** e o seed
 `001_plans_templates.sql`. **Nao rodar 0006 novamente** — a 0009 ja cria
 as tabelas dele. Depois, re-rodar o diagnostico e confirmar 28 tabelas
 (17 + 11) e `plans` com 3 linhas.
+
+## 10. Reparo 0010 — colunas do menu ausentes no Supabase (2026-12-05)
+
+**O que aconteceu:** a 0009 rodou com sucesso no projeto `katagrowth-food`,
+mas a **0007 falhou** com `ERROR 42703 column c.sort_order does not exist`.
+Diagnostico (`information_schema.columns`, somente leitura): `categories`
+tem `position` (sem `sort_order`) e `products` tem `image_path` /
+`is_active` (sem `sort_order` e sem `is_featured`); `tenants` e
+`tenant_domains` conferem com o repo; 0 visoes existem no schema public.
+
+**Causa:** o banco ao vivo diverge do repo 0005 nas colunas de ordenacao /
+destaque do menu — as tabelas foram criadas com outros nomes de coluna
+(`position` em vez de `sort_order`, `is_active` em vez de `is_available`
+como flag extra em produtos). A 0007 usa `categories.sort_order`,
+`products.sort_order` e `products.is_featured`, por isso falhou.
+
+**O que a 0010 faz:** `supabase/migrations/0010_align_menu_columns.sql`
+adiciona `categories.sort_order`, `products.sort_order` e
+`products.is_featured` com `ADD COLUMN IF NOT EXISTS`, e copia
+`position -> sort_order` (so onde `sort_order` ainda e 0) dentro de um
+bloco DO guardado por `information_schema` + SQL dinamico — por isso o
+ficheiro tambem funciona num banco novo construido a partir do repo, onde
+`position` nao existe. **Nao remove nem renomeia nada** (`position`,
+`image_path` e `is_active` ficam como estao); nao toca em
+`product_options` (orfa, ausente do repo — nao usar, nao remover).
+Validacao estatica: 13 checagens passaram (parenteses, sem DROP/RENAME/
+DELETE, so `categories`/`products` alteradas, todas as colunas de 0007
+cobertas apos a 0010); `vitest run tests/isolation/sql-static.test.ts`
+7/7 passaram. **Nao foi rodada contra o banco ao vivo** (sem credenciais
+aqui).
+
+**Outros desajustes encontrados (nao corrigidos na 0010 — ver abaixo):**
+1. **0008 vai falhar em `billing_events`:** a politica
+   `billing_events_tenant_access` usa `tenant_id`, mas a tabela
+   `billing_events` (0003) **nao tem coluna `tenant_id`** (so
+   `subscription_id`). Ao rodar 0008, essa policy dara ERROR 42703. A
+   suite estatica nao detecta isso (o regex de `tenant_id` atravessa
+   tabelas). Correcao necessaria antes de rodar 0008: ou adicionar
+   `tenant_id` a `billing_events`, ou reescrever a policy derivando o
+   tenant via `subscriptions` — a decidir numa 0011 / ajuste de 0008.
+2. **Visoes publicas e RLS anonimo:** as visoes `public_menu_*` sao
+   `security_invoker = true` e a 0008 nao cria nenhuma policy de leitura
+   anonima em `categories`/`products` — com RLS forcado, um consumidor
+   anonimo vera **0 linhas** no Menu. Antes de a Fase 5 depender do Menu,
+   e preciso uma policy anonima restrita (so tenant ativo + categoria
+   ativa) ou uma visao `security_definer` — decisao de seguranca pendente,
+   fora do escopo da 0010.
+3. **Seed confere:** `plans(slug, name, price_cents, limits)` e
+   `templates(slug, name, base_config)` batem com 0002/0004; slugs
+   `start/grow/pro` batem com o enum `plan_slug` de 0001; nenhuma outra
+   coluna de 0007/0008 diverge do diagnostico.
+
+**Proximo passo (navegador, nesta ordem):** rodar **0010**, depois **0007**,
+**0008** (sabendo do item 1 acima — a policy de `billing_events` falhara e
+precisara da correcao) e o seed `001_plans_templates.sql`. **Nao rodar
+0006 novamente.** Depois, re-rodar o diagnostico e confirmar as 3 colunas
+novas e as 3 visoes `public_menu_*`.
