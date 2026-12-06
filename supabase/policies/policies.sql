@@ -1,0 +1,4 @@
+-- Copia de referencia das politicas. A fonte da verdade e
+-- supabase/migrations/0008_rls.sql. Nao aplique este ficheiro separadamente;
+-- ele existe para revisao/consulta por tabela.
+-- Ver supabase/policies/README.md para a regra padrao e as excecoes.
