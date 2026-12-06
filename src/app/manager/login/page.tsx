@@ -1,0 +1,81 @@
+import { redirect } from "next/navigation";
+import { getCurrentManager } from "@/lib/auth/manager";
+import { isSupabaseConfigured } from "@/lib/env";
+import { signInManager } from "@/app/manager/login/actions";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
+const ERROR_MESSAGES: Record<string, string> = {
+  config: "Supabase nao configurado: defina NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_ANON_KEY no ambiente.",
+  notenant: "Este usuario nao esta vinculado a nenhum restaurante (tenant_members). Pecao ao operador da plataforma para vincular sua conta ao restaurante.",
+  auth: "E-mail ou senha invalidos.",
+  invalid: "Preencha um e-mail valido e a senha.",
+};
+
+/**
+ * FOOD MANAGER - login do restaurante (Fase 4).
+ * Supabase Auth (e-mail/senha). O acesso ao painel exige vinculo em
+ * tenant_members (ver src/lib/auth/manager.ts): sem vinculo, o login
+ * ate autentica, mas o portao devolve para ca com erro=notenant.
+ * O usuario precisa existir em Authentication e ter uma linha em
+ * tenant_members criada pelo operador (o convite de membro chega com
+ * o fluxo de onboarding; nao ha auto-cadastro aqui).
+ */
+export default async function ManagerLoginPage({
+  searchParams,
+}: {
+  searchParams: { error?: string };
+}) {
+  const manager = await getCurrentManager();
+  if (manager) {
+    redirect("/manager");
+  }
+  const errorMessage = searchParams.error ? ERROR_MESSAGES[searchParams.error] : null;
+  const configured = isSupabaseConfigured();
+
+  return (
+    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-16">
+      <h1 className="text-2xl font-bold">FOOD MANAGER</h1>
+      <p className="mt-2 text-sm text-neutral-600">Login do restaurante.</p>
+
+      {!configured && (
+        <Card className="mt-6 border-amber-300 bg-amber-50">
+          <p className="text-sm text-amber-900">
+            Supabase nao configurado neste ambiente. O login so funciona com
+            as variaveis do projeto katagrowth-food definidas.
+          </p>
+        </Card>
+      )}
+
+      {errorMessage && (
+        <Card className="mt-6 border-red-300 bg-red-50">
+          <p className="text-sm text-red-900">{errorMessage}</p>
+        </Card>
+      )}
+
+      <Card className="mt-6">
+        <form action={signInManager} className="flex flex-col gap-4">
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            E-mail
+            <Input name="email" type="email" required autoComplete="email" placeholder="voce@restaurante.com.br" />
+          </label>
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            Senha
+            <Input name="password" type="password" required autoComplete="current-password" placeholder="Sua senha" />
+          </label>
+          <Button type="submit" disabled={!configured}>
+            Entrar
+          </Button>
+        </form>
+      </Card>
+
+      <p className="mt-6 text-xs leading-relaxed text-neutral-500">
+        Primeiro acesso: o operador da plataforma cria sua conta em
+        Authentication e vincula seu usuario ao restaurante em
+        tenant_members (cargo owner, manager ou staff). Sem esse vinculo,
+        o login nao entra no Manager.
+      </p>
+    </main>
+  );
+}

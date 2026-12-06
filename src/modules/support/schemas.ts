@@ -29,3 +29,11 @@ export const updateLeadSchema = z.object({
   stage: leadStageSchema,
   next_action: z.string().max(200).optional().nullable(),
 });
+
+/** Chamado de suporte do restaurante (support_tickets, 0003). */
+export const createTicketSchema = z.object({
+  tenant_id: tenantIdSchema,
+  subject: z.string().min(3).max(160),
+  message: z.string().min(3).max(2000),
+});
+export type CreateTicketInput = z.infer<typeof createTicketSchema>;

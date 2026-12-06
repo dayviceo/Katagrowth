@@ -1,6 +1,338 @@
 /**
- * catalog - servico de dominio.
- * Fase 2: apenas tipos/validacao. Regras de negocio e acesso ao banco
- * chegam com as fases 3-9. Nenhuma funcao aqui finge acessar o Supabase.
+ * catalog - servico de dominio (Fase 4: FOOD MANAGER).
+ * Todas as funcoes recebem o cliente de SESSAO do membro e o tenant_id
+ * resolvido do vinculo em tenant_members (nunca do cliente). O RLS
+ * (0008, policies *_tenant_access) reforca o isolamento no banco: mesmo
+ * que o frontend envie outro tenant_id, o banco so devolve/grava linhas
+ * do tenant do usuario. Soft-delete via deleted_at; nada e apagado de
+ * verdade. Limites de plano sao checados nas server actions (ver
+ * src/lib/manager/limits.ts), nao aqui.
  */
-export const MODULE_NOT_IMPLEMENTED = "Fase 2: servico ainda sem acesso ao banco (sem projeto Supabase ao vivo).";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import {
+  addonGroupSchema,
+  addonOptionSchema,
+  categorySchema,
+  linkAddonGroupSchema,
+  productImageSchema,
+  productSchema,
+  updateCategorySchema,
+  updateProductSchema,
+} from "@/modules/catalog/schemas";
+import type {
+  AddonGroup,
+  AddonOption,
+  Category,
+  Product,
+  ProductAddonGroup,
+  ProductImage,
+} from "@/modules/catalog/types";
+
+const CATEGORY_COLS = "id, tenant_id, name, sort_order, is_active, deleted_at, created_at, updated_at";
+const PRODUCT_COLS =
+  "id, tenant_id, category_id, name, description, price_cents, is_available, is_featured, sort_order, deleted_at, created_at, updated_at";
+const IMAGE_COLS = "id, tenant_id, product_id, storage_path, sort_order, approved, deleted_at, created_at";
+const GROUP_COLS = "id, tenant_id, name, is_required, min_choices, max_choices, deleted_at, created_at";
+const OPTION_COLS = "id, tenant_id, group_id, name, extra_price_cents, is_available, deleted_at, created_at";
+
+/* ---------------- categorias ---------------- */
+
+export async function listCategories(client: SupabaseClient, tenantId: string): Promise<Category[]> {
+  const { data, error } = await client
+    .from("categories")
+    .select(CATEGORY_COLS)
+    .eq("tenant_id", tenantId)
+    .is("deleted_at", null)
+    .order("sort_order", { ascending: true })
+    .order("name", { ascending: true });
+  if (error) throw new Error(`Falha ao listar categorias: ${error.message}`);
+  return (data ?? []) as Category[];
+}
+
+export async function listDeletedCategories(client: SupabaseClient, tenantId: string): Promise<Category[]> {
+  const { data, error } = await client
+    .from("categories")
+    .select(CATEGORY_COLS)
+    .eq("tenant_id", tenantId)
+    .not("deleted_at", "is", null)
+    .order("updated_at", { ascending: false });
+  if (error) throw new Error(`Falha ao listar categorias removidas: ${error.message}`);
+  return (data ?? []) as Category[];
+}
+
+export async function createCategory(client: SupabaseClient, input: unknown): Promise<Category> {
+  const parsed = categorySchema.parse(input);
+  const { data, error } = await client
+    .from("categories")
+    .insert({ tenant_id: parsed.tenant_id, name: parsed.name, sort_order: parsed.sort_order, is_active: parsed.is_active })
+    .select(CATEGORY_COLS)
+    .single();
+  if (error) throw new Error(`Falha ao criar categoria: ${error.message}`);
+  return data as Category;
+}
+
+export async function updateCategory(client: SupabaseClient, input: unknown): Promise<Category> {
+  const parsed = updateCategorySchema.parse(input);
+  const { data, error } = await client
+    .from("categories")
+    .update({ name: parsed.name, sort_order: parsed.sort_order, is_active: parsed.is_active })
+    .eq("id", parsed.id)
+    .eq("tenant_id", parsed.tenant_id)
+    .is("deleted_at", null)
+    .select(CATEGORY_COLS)
+    .single();
+  if (error) throw new Error(`Falha ao atualizar categoria: ${error.message}`);
+  return data as Category;
+}
+
+/** Soft-delete: marca deleted_at. Falha se a categoria ainda tem produtos (FK restrict). */
+export async function deleteCategory(client: SupabaseClient, tenantId: string, id: string): Promise<void> {
+  const { error } = await client
+    .from("categories")
+    .update({ deleted_at: new Date().toISOString() })
+    .eq("id", id)
+    .eq("tenant_id", tenantId)
+    .is("deleted_at", null);
+  if (error) throw new Error(`Falha ao remover categoria: ${error.message}`);
+}
+
+export async function restoreCategory(client: SupabaseClient, tenantId: string, id: string): Promise<void> {
+  const { error } = await client
+    .from("categories")
+    .update({ deleted_at: null })
+    .eq("id", id)
+    .eq("tenant_id", tenantId);
+  if (error) throw new Error(`Falha ao restaurar categoria: ${error.message}`);
+}
+
+/* ---------------- produtos ---------------- */
+
+export async function listProducts(client: SupabaseClient, tenantId: string): Promise<Product[]> {
+  const { data, error } = await client
+    .from("products")
+    .select(PRODUCT_COLS)
+    .eq("tenant_id", tenantId)
+    .is("deleted_at", null)
+    .order("sort_order", { ascending: true })
+    .order("name", { ascending: true });
+  if (error) throw new Error(`Falha ao listar produtos: ${error.message}`);
+  return (data ?? []) as Product[];
+}
+
+export async function getProduct(client: SupabaseClient, tenantId: string, id: string): Promise<Product | null> {
+  const { data, error } = await client
+    .from("products")
+    .select(PRODUCT_COLS)
+    .eq("id", id)
+    .eq("tenant_id", tenantId)
+    .is("deleted_at", null)
+    .single();
+  if (error) {
+    if (error.code === "PGRST116") return null;
+    throw new Error(`Falha ao buscar produto: ${error.message}`);
+  }
+  return data as Product;
+}
+
+export async function createProduct(client: SupabaseClient, input: unknown): Promise<Product> {
+  const parsed = productSchema.parse(input);
+  const { data, error } = await client
+    .from("products")
+    .insert({
+      tenant_id: parsed.tenant_id,
+      category_id: parsed.category_id,
+      name: parsed.name,
+      description: parsed.description ?? null,
+      price_cents: parsed.price_cents,
+      is_available: parsed.is_available,
+      is_featured: parsed.is_featured,
+      sort_order: parsed.sort_order,
+    })
+    .select(PRODUCT_COLS)
+    .single();
+  if (error) throw new Error(`Falha ao criar produto: ${error.message}`);
+  return data as Product;
+}
+
+export async function updateProduct(client: SupabaseClient, input: unknown): Promise<Product> {
+  const parsed = updateProductSchema.parse(input);
+  const { data, error } = await client
+    .from("products")
+    .update({
+      category_id: parsed.category_id,
+      name: parsed.name,
+      description: parsed.description ?? null,
+      price_cents: parsed.price_cents,
+      is_available: parsed.is_available,
+      is_featured: parsed.is_featured,
+      sort_order: parsed.sort_order,
+    })
+    .eq("id", parsed.id)
+    .eq("tenant_id", parsed.tenant_id)
+    .is("deleted_at", null)
+    .select(PRODUCT_COLS)
+    .single();
+  if (error) throw new Error(`Falha ao atualizar produto: ${error.message}`);
+  return data as Product;
+}
+
+export async function deleteProduct(client: SupabaseClient, tenantId: string, id: string): Promise<void> {
+  const { error } = await client
+    .from("products")
+    .update({ deleted_at: new Date().toISOString() })
+    .eq("id", id)
+    .eq("tenant_id", tenantId)
+    .is("deleted_at", null);
+  if (error) throw new Error(`Falha ao remover produto: ${error.message}`);
+}
+
+/* ---------------- imagens do produto ---------------- */
+
+export async function listProductImages(client: SupabaseClient, tenantId: string, productId: string): Promise<ProductImage[]> {
+  const { data, error } = await client
+    .from("product_images")
+    .select(IMAGE_COLS)
+    .eq("tenant_id", tenantId)
+    .eq("product_id", productId)
+    .is("deleted_at", null)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(`Falha ao listar imagens: ${error.message}`);
+  return (data ?? []) as ProductImage[];
+}
+
+export async function createProductImage(client: SupabaseClient, input: unknown): Promise<ProductImage> {
+  const parsed = productImageSchema.parse(input);
+  const { data, error } = await client
+    .from("product_images")
+    .insert({
+      tenant_id: parsed.tenant_id,
+      product_id: parsed.product_id,
+      storage_path: parsed.storage_path,
+      sort_order: parsed.sort_order,
+    })
+    .select(IMAGE_COLS)
+    .single();
+  if (error) throw new Error(`Falha ao vincular imagem: ${error.message}`);
+  return data as ProductImage;
+}
+
+export async function deleteProductImage(client: SupabaseClient, tenantId: string, id: string): Promise<void> {
+  const { error } = await client
+    .from("product_images")
+    .update({ deleted_at: new Date().toISOString() })
+    .eq("id", id)
+    .eq("tenant_id", tenantId)
+    .is("deleted_at", null);
+  if (error) throw new Error(`Falha ao remover imagem: ${error.message}`);
+}
+
+/* ---------------- adicionais ---------------- */
+
+export async function listAddonGroups(client: SupabaseClient, tenantId: string): Promise<AddonGroup[]> {
+  const { data, error } = await client
+    .from("addon_groups")
+    .select(GROUP_COLS)
+    .eq("tenant_id", tenantId)
+    .is("deleted_at", null)
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(`Falha ao listar grupos de adicionais: ${error.message}`);
+  return (data ?? []) as AddonGroup[];
+}
+
+export async function listAddonOptions(client: SupabaseClient, tenantId: string, groupId: string): Promise<AddonOption[]> {
+  const { data, error } = await client
+    .from("addon_options")
+    .select(OPTION_COLS)
+    .eq("tenant_id", tenantId)
+    .eq("group_id", groupId)
+    .is("deleted_at", null)
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(`Falha ao listar opcoes: ${error.message}`);
+  return (data ?? []) as AddonOption[];
+}
+
+export async function createAddonGroup(client: SupabaseClient, input: unknown): Promise<AddonGroup> {
+  const parsed = addonGroupSchema.parse(input);
+  const { data, error } = await client
+    .from("addon_groups")
+    .insert({
+      tenant_id: parsed.tenant_id,
+      name: parsed.name,
+      is_required: parsed.is_required,
+      min_choices: parsed.min_choices,
+      max_choices: parsed.max_choices,
+    })
+    .select(GROUP_COLS)
+    .single();
+  if (error) throw new Error(`Falha ao criar grupo de adicionais: ${error.message}`);
+  return data as AddonGroup;
+}
+
+export async function deleteAddonGroup(client: SupabaseClient, tenantId: string, id: string): Promise<void> {
+  const { error } = await client
+    .from("addon_groups")
+    .update({ deleted_at: new Date().toISOString() })
+    .eq("id", id)
+    .eq("tenant_id", tenantId)
+    .is("deleted_at", null);
+  if (error) throw new Error(`Falha ao remover grupo: ${error.message}`);
+}
+
+export async function createAddonOption(client: SupabaseClient, input: unknown): Promise<AddonOption> {
+  const parsed = addonOptionSchema.parse(input);
+  const { data, error } = await client
+    .from("addon_options")
+    .insert({
+      tenant_id: parsed.tenant_id,
+      group_id: parsed.group_id,
+      name: parsed.name,
+      extra_price_cents: parsed.extra_price_cents,
+      is_available: parsed.is_available,
+    })
+    .select(OPTION_COLS)
+    .single();
+  if (error) throw new Error(`Falha ao criar opcao: ${error.message}`);
+  return data as AddonOption;
+}
+
+export async function deleteAddonOption(client: SupabaseClient, tenantId: string, id: string): Promise<void> {
+  const { error } = await client
+    .from("addon_options")
+    .update({ deleted_at: new Date().toISOString() })
+    .eq("id", id)
+    .eq("tenant_id", tenantId)
+    .is("deleted_at", null);
+  if (error) throw new Error(`Falha ao remover opcao: ${error.message}`);
+}
+
+export async function listProductAddonGroups(client: SupabaseClient, tenantId: string, productId: string): Promise<ProductAddonGroup[]> {
+  const { data, error } = await client
+    .from("product_addon_groups")
+    .select("id, tenant_id, product_id, group_id, created_at")
+    .eq("tenant_id", tenantId)
+    .eq("product_id", productId);
+  if (error) throw new Error(`Falha ao listar adicionais do produto: ${error.message}`);
+  return (data ?? []) as ProductAddonGroup[];
+}
+
+export async function linkAddonGroupToProduct(client: SupabaseClient, input: unknown): Promise<ProductAddonGroup> {
+  const parsed = linkAddonGroupSchema.parse(input);
+  const { data, error } = await client
+    .from("product_addon_groups")
+    .insert({ tenant_id: parsed.tenant_id, product_id: parsed.product_id, group_id: parsed.group_id })
+    .select("id, tenant_id, product_id, group_id, created_at")
+    .single();
+  if (error) throw new Error(`Falha ao vincular grupo ao produto: ${error.message}`);
+  return data as ProductAddonGroup;
+}
+
+export async function unlinkAddonGroupFromProduct(client: SupabaseClient, tenantId: string, productId: string, groupId: string): Promise<void> {
+  const { error } = await client
+    .from("product_addon_groups")
+    .delete()
+    .eq("tenant_id", tenantId)
+    .eq("product_id", productId)
+    .eq("group_id", groupId);
+  if (error) throw new Error(`Falha ao desvincular grupo: ${error.message}`);
+}

@@ -14,3 +14,13 @@ export interface Lead {
   created_at: string;
   updated_at: string;
 }
+
+export interface SupportTicket {
+  id: string;
+  tenant_id: string;
+  created_by: string | null;
+  subject: string;
+  message: string;
+  status: string;
+  created_at: string;
+}

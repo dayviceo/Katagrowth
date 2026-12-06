@@ -5,8 +5,8 @@
  * (politica leads_service_role, migration 0012).
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { createLeadSchema, updateLeadSchema } from "@/modules/support/schemas";
-import type { Lead } from "@/modules/support/types";
+import { createLeadSchema, createTicketSchema, updateLeadSchema } from "@/modules/support/schemas";
+import type { Lead, SupportTicket } from "@/modules/support/types";
 
 export async function listLeads(client: SupabaseClient): Promise<Lead[]> {
   const { data, error } = await client
@@ -44,4 +44,33 @@ export async function updateLead(client: SupabaseClient, input: unknown): Promis
     .single();
   if (error) throw new Error(`Falha ao atualizar lead: ${error.message}`);
   return data as Lead;
+}
+
+/* ---------------- chamados de suporte do restaurante (Fase 4) ---------------- */
+
+export async function listOwnTickets(client: SupabaseClient, tenantId: string): Promise<SupportTicket[]> {
+  const { data, error } = await client
+    .from("support_tickets")
+    .select("id, tenant_id, created_by, subject, message, status, created_at")
+    .eq("tenant_id", tenantId)
+    .is("deleted_at", null)
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(`Falha ao listar chamados: ${error.message}`);
+  return (data ?? []) as SupportTicket[];
+}
+
+export async function createTicket(client: SupabaseClient, input: unknown, createdBy: string | null): Promise<SupportTicket> {
+  const parsed = createTicketSchema.parse(input);
+  const { data, error } = await client
+    .from("support_tickets")
+    .insert({
+      tenant_id: parsed.tenant_id,
+      created_by: createdBy,
+      subject: parsed.subject,
+      message: parsed.message,
+    })
+    .select("id, tenant_id, created_by, subject, message, status, created_at")
+    .single();
+  if (error) throw new Error(`Falha ao criar chamado: ${error.message}`);
+  return data as SupportTicket;
 }

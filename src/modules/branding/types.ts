@@ -19,3 +19,14 @@ export interface TenantBranding {
   secondary_color: string | null;
   typography: string | null;
 }
+
+export interface TenantSettings {
+  id: string;
+  tenant_id: string;
+  opening_hours: Record<string, { open: string; close: string }>;
+  external_links: Record<string, unknown>;
+  contacts: Record<string, unknown>;
+  menu_options: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+}

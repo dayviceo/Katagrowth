@@ -4,7 +4,7 @@ import { parsePlatformHost } from "@/lib/tenancy/resolve-tenant";
 
 /**
  * Middleware de tenant (Fase 2 - local) + refresh de sessao Supabase
- * nas rotas /master (Fase 3).
+ * nas rotas /master (Fase 3) e /manager (Fase 4).
  * Fase 1, secao 1.1 / secao 4: o tenant_id valido vem da sessao e do dominio
  * resolvido, nunca de campo enviado pelo cliente.
  *
@@ -24,7 +24,7 @@ export async function middleware(request: NextRequest) {
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (url && anonKey && request.nextUrl.pathname.startsWith("/master")) {
+  if (url && anonKey && (request.nextUrl.pathname.startsWith("/master") || request.nextUrl.pathname.startsWith("/manager"))) {
     const supabase = createServerClient(url, anonKey, {
       cookies: {
         getAll: () => request.cookies.getAll(),

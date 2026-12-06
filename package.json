@@ -1,8 +1,8 @@
 {
   "name": "dayvi-food",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
-  "description": "DAYVI FOOD - SaaS multi-tenant para restaurantes. Fase 3: DAYVI MASTER (operador da plataforma).",
+  "description": "DAYVI FOOD - SaaS multi-tenant para restaurantes. Fase 4: FOOD MANAGER (painel do restaurante).",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

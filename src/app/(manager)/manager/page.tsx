@@ -1,18 +1,168 @@
+import Link from "next/link";
+import { requireManager } from "@/lib/auth/manager";
+import { createSessionClient } from "@/lib/supabase/server";
+import { countTenantRows, getTenantPlanLimits } from "@/lib/manager/limits";
+import { getTenantBranding } from "@/modules/branding/service";
+import { formatBRL, formatDate } from "@/lib/format";
+import { TENANT_STATUS_LABELS } from "@/modules/tenancy/types";
+import { Card } from "@/components/ui/card";
+
+const COMING_SOON = [
+  { title: "Pedidos", phase: "Fase 9", text: "Carrinho, adicionais, mesa e estados do pedido. Ainda nao disponivel." },
+  { title: "QR Codes e mesas", phase: "Fase 7", text: "Mesas do salao e QR Codes por mesa. Ainda nao disponivel." },
+  { title: "Identidade visual", phase: "Fase 6", text: "Aplicacao do template, logo e cores no Menu. Ainda nao disponivel." },
+  { title: "Faturas e pagamentos", phase: "Fase 8", text: "Cobranca via Asaas com webhook validado. Ainda nao disponivel." },
+];
+
 /**
- * FOOD MANAGER - placeholder da Fase 2.
- * Conteudo real (cardapio, produtos, identidade) chega na Fase 4.
+ * FOOD MANAGER - dashboard do restaurante (Fase 4).
+ * Resumo real do tenant: contagens do catalogo, assinatura atual e
+ * template de identidade (somente leitura). Sem numeros inventados:
+ * com 0 registros, mostra zero e estado vazio.
  */
-export default function ManagerPage() {
+export default async function ManagerDashboardPage({
+  searchParams,
+}: {
+  searchParams: { error?: string };
+}) {
+  const manager = await requireManager();
+  const client = createSessionClient();
+  const tenant = manager.tenant;
+
+  const [planInfo, categoryCount, productCount, imageCount, addonGroupCount, branding, subscription] = await Promise.all([
+    getTenantPlanLimits(client, tenant),
+    countTenantRows(client, "categories", tenant.id),
+    countTenantRows(client, "products", tenant.id),
+    countTenantRows(client, "product_images", tenant.id),
+    countTenantRows(client, "addon_groups", tenant.id),
+    getTenantBranding(client, tenant.id),
+    client
+      .from("subscriptions")
+      .select("id, plan_id, status, next_billing_at, created_at, plans(name, price_cents)")
+      .eq("tenant_id", tenant.id)
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .single()
+      .then((r) => (r.error ? null : (r.data as Record<string, unknown> | null))),
+  ]);
+
+  const plan = subscription?.plans as { name?: string; price_cents?: number } | null;
+
   return (
-    <main className="mx-auto max-w-2xl px-6 py-16">
-      <h1 className="text-2xl font-bold">FOOD MANAGER</h1>
-      <p className="mt-4 text-neutral-600">
-        Painel do restaurante. Fase 4.
-      </p>
-      <p className="mt-2 text-sm text-neutral-500">
-        Autenticacao e vinculo a um unico tenant (tenant_members) serao ligados
-        com o projeto Supabase. Sem login ativo nesta fase.
-      </p>
-    </main>
+    <div className="flex flex-col gap-6">
+      <div>
+        <h1 className="text-2xl font-bold">Dashboard</h1>
+        <p className="mt-1 text-sm text-neutral-600">
+          {tenant.name} · {tenant.slug} · {TENANT_STATUS_LABELS[tenant.status]}
+        </p>
+      </div>
+
+      {searchParams.error === "role" && (
+        <Card className="border-red-300 bg-red-50">
+          <p className="text-sm text-red-900">
+            Seu cargo ({manager.role}) e somente leitura no catalogo e nas configuracoes. Pecao ao dono do restaurante
+            para subir seu cargo para gerente.
+          </p>
+        </Card>
+      )}
+
+      {planInfo.source === "fallback-start" && (
+        <Card className="border-amber-300 bg-amber-50">
+          <p className="text-sm text-amber-900">
+            Este restaurante ainda nao tem plano associado no Master. Os limites exibidos sao os <strong>propostos do
+            Food Start</strong> (max. {planInfo.limits.max_products} produtos, {planInfo.limits.max_categories} categorias,{" "}
+            {planInfo.limits.max_addon_groups} grupos de adicionais) ate o operador confirmar o plano.
+          </p>
+        </Card>
+      )}
+
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <Card>
+          <p className="text-xs text-neutral-500">Categorias ativas</p>
+          <p className="mt-1 text-2xl font-bold">
+            {categoryCount} <span className="text-sm font-normal text-neutral-500">/ {planInfo.limits.max_categories}</span>
+          </p>
+        </Card>
+        <Card>
+          <p className="text-xs text-neutral-500">Produtos ativos</p>
+          <p className="mt-1 text-2xl font-bold">
+            {productCount} <span className="text-sm font-normal text-neutral-500">/ {planInfo.limits.max_products}</span>
+          </p>
+        </Card>
+        <Card>
+          <p className="text-xs text-neutral-500">Imagens de produtos</p>
+          <p className="mt-1 text-2xl font-bold">
+            {imageCount} <span className="text-sm font-normal text-neutral-500">/ {planInfo.limits.max_images}</span>
+          </p>
+        </Card>
+        <Card>
+          <p className="text-xs text-neutral-500">Grupos de adicionais</p>
+          <p className="mt-1 text-2xl font-bold">
+            {addonGroupCount} <span className="text-sm font-normal text-neutral-500">/ {planInfo.limits.max_addon_groups}</span>
+          </p>
+        </Card>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Card>
+          <h2 className="font-semibold">Assinatura</h2>
+          {subscription ? (
+            <div className="mt-2 text-sm leading-relaxed">
+              <p>
+                Plano: <strong>{plan?.name ?? "—"}</strong>
+                {typeof plan?.price_cents === "number" ? ` · ${formatBRL(plan.price_cents)}/mes` : ""}
+              </p>
+              <p>Status: <strong>{String(subscription.status)}</strong></p>
+              <p>Proximo vencimento: {formatDate(subscription.next_billing_at as string | null)}</p>
+              <p className="mt-2">
+                <Link href="/manager/subscription" className="text-sm underline underline-offset-4">
+                  Ver assinatura e historico
+                </Link>
+              </p>
+            </div>
+          ) : (
+            <p className="mt-2 text-sm text-neutral-600">
+              Nenhuma assinatura registrada para este restaurante. O operador da plataforma cria a assinatura no Master
+              (Fase 8: pagamento via Asaas).
+            </p>
+          )}
+        </Card>
+        <Card>
+          <h2 className="font-semibold">Identidade visual</h2>
+          <p className="mt-2 text-sm text-neutral-600">
+            {branding?.template_id
+              ? "Template aplicado (edicao chega na Fase 6)."
+              : "Nenhum template aplicado ainda. A personalizacao visual chega na Fase 6."}
+          </p>
+          <p className="mt-2 text-sm">
+            <Link href="/manager/settings" className="underline underline-offset-4">
+              Horarios e links externos
+            </Link>
+            {" · "}
+            <Link href="/manager/catalog" className="underline underline-offset-4">
+              Editar cardapio
+            </Link>
+          </p>
+        </Card>
+      </div>
+
+      <div>
+        <h2 className="font-semibold">Em breve (fases seguintes)</h2>
+        <div className="mt-3 grid gap-4 sm:grid-cols-2">
+          {COMING_SOON.map((item) => (
+            <Card key={item.title}>
+              <p className="text-sm font-semibold">
+                {item.title} <span className="ml-1 rounded bg-neutral-100 px-2 py-0.5 text-xs font-normal text-neutral-600">{item.phase}</span>
+              </p>
+              <p className="mt-1 text-sm text-neutral-600">{item.text}</p>
+            </Card>
+          ))}
+        </div>
+        <p className="mt-3 text-xs text-neutral-500">
+          Esses modulos aparecem aqui como informacao, nao como botoes: nao ha pagina quebrada por tras deles.
+        </p>
+      </div>
+    </div>
   );
 }
