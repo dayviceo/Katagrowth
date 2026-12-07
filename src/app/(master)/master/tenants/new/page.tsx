@@ -1,3 +1,6 @@
+// Edge Runtime (Cloudflare Pages / next-on-pages).
+export const runtime = "edge";
+
 import { createTenantAction } from "@/app/(master)/master/tenants/actions";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";

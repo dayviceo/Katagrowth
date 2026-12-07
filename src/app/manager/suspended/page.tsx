@@ -1,3 +1,6 @@
+// Edge Runtime (Cloudflare Pages / next-on-pages).
+export const runtime = "edge";
+
 import Link from "next/link";
 import { getCurrentManager } from "@/lib/auth/manager";
 import { signOutManager } from "@/app/manager/login/actions";

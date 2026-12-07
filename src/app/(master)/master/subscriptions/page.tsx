@@ -1,3 +1,6 @@
+// Edge Runtime (Cloudflare Pages / next-on-pages).
+export const runtime = "edge";
+
 import Link from "next/link";
 import { createSessionClient } from "@/lib/supabase/server";
 import { listSubscriptions } from "@/modules/billing/service";

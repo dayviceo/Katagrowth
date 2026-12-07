@@ -1,3 +1,6 @@
+// Edge Runtime (Cloudflare Pages / next-on-pages).
+export const runtime = "edge";
+
 import { requireManager } from "@/lib/auth/manager";
 import { createSessionClient } from "@/lib/supabase/server";
 import { countBy, listRecentDomainEvents } from "@/modules/analytics/service";

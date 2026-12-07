@@ -1,3 +1,6 @@
+// Edge Runtime (Cloudflare Pages / next-on-pages).
+export const runtime = "edge";
+
 import { redirect } from "next/navigation";
 import { getCurrentManager, isTenantBlocked } from "@/lib/auth/manager";
 import { isSupabaseConfigured } from "@/lib/env";

@@ -1,3 +1,6 @@
+// Edge Runtime (Cloudflare Pages / next-on-pages).
+export const runtime = "edge";
+
 import { createSessionClient } from "@/lib/supabase/server";
 import { listLeads } from "@/modules/support/service";
 import { LEAD_STAGE_LABELS, leadStageSchema } from "@/modules/support/schemas";

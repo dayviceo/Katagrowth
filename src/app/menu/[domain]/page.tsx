@@ -1,3 +1,6 @@
+// Edge Runtime (Cloudflare Pages / next-on-pages).
+export const runtime = "edge";
+
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { MenuBrowser } from "@/modules/menu/components/MenuBrowser";
