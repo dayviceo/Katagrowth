@@ -39,6 +39,47 @@ export async function getTenantBranding(client: SupabaseClient, tenantId: string
   return data as TenantBranding;
 }
 
+/**
+ * Salva a identidade visual (upsert por tenant_id, coluna unique em
+ * 0004, Fase 6). Escrita com o cliente de sessao do manager: a policy
+ * tenant_branding_tenant_access (0008) permite INSERT/UPDATE quando o
+ * tenant_id esta em user_tenant_ids() — o tenant_id vem do vinculo do
+ * membro, nunca do formulario. A validacao (template existente/ativo,
+ * cores #rrggbb, tipografia fechada, portao de plano) acontece na
+ * server action antes de chegar aqui.
+ */
+export async function upsertTenantBranding(
+  client: SupabaseClient,
+  input: {
+    tenant_id: string;
+    template_id: string | null;
+    logo_path: string | null;
+    banner_path: string | null;
+    primary_color: string | null;
+    secondary_color: string | null;
+    typography: string;
+  },
+): Promise<TenantBranding> {
+  const { data, error } = await client
+    .from("tenant_branding")
+    .upsert(
+      {
+        tenant_id: input.tenant_id,
+        template_id: input.template_id,
+        logo_path: input.logo_path,
+        banner_path: input.banner_path,
+        primary_color: input.primary_color,
+        secondary_color: input.secondary_color,
+        typography: input.typography,
+      },
+      { onConflict: "tenant_id" },
+    )
+    .select("id, tenant_id, template_id, logo_path, banner_path, primary_color, secondary_color, typography")
+    .single();
+  if (error) throw new Error(`Falha ao salvar identidade: ${error.message}`);
+  return data as TenantBranding;
+}
+
 /* ---------------- configuracoes do restaurante (Fase 4) ---------------- */
 
 export async function getTenantSettings(client: SupabaseClient, tenantId: string): Promise<TenantSettings | null> {

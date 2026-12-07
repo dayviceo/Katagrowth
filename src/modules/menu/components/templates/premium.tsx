@@ -1,0 +1,112 @@
+"use client";
+
+/**
+ * FOOD MENU - template Premium (Fase 6).
+ * Editorial: banner em destaque com o nome sobre a foto, logo
+ * centralizada sobrepondo o banner, titulos de categoria centralizados
+ * com divisores, foto grande no topo do cartao e espacamento generoso.
+ * O produto em destaque ganha contorno na cor da marca.
+ */
+import { formatBRL } from "@/lib/format";
+import { getContactAddress, todayHours } from "@/modules/menu/helpers";
+import {
+  ContactBar,
+  EmptyMenuNotice,
+  MenuFooterNote,
+  MenuSearchInput,
+  NoResultsNotice,
+  ProductBadges,
+  ProductPhoto,
+  type TemplateProps,
+} from "@/modules/menu/components/templates/shared";
+
+export function PremiumMenu({ data, categories, query, onQueryChange }: TemplateProps) {
+  const branding = data.branding;
+  const settings = data.settings;
+  const totalProducts = data.categories.reduce((n, c) => n + c.products.length, 0);
+  const address = getContactAddress(settings?.contacts);
+  const hours = todayHours(settings?.opening_hours);
+  return (
+    <div className="min-h-screen bg-white pb-28 text-neutral-900">
+      <div className="relative">
+        {branding?.banner_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={branding.banner_url} alt="" aria-hidden="true" className="h-64 w-full object-cover" />
+        ) : (
+          <div className="h-64 w-full bg-[var(--menu-primary)]" aria-hidden="true" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" aria-hidden="true" />
+        <div className="absolute inset-x-0 bottom-0 px-4 pb-5 text-center">
+          <h1 className="text-3xl font-bold leading-tight text-white drop-shadow sm:text-4xl">{data.tenant.name}</h1>
+          <p className="mt-1 text-sm text-white/85">Cardapio digital</p>
+        </div>
+      </div>
+
+      <header className="mx-auto max-w-2xl px-4">
+        {branding?.logo_url && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={branding.logo_url}
+            alt={`Logo de ${data.tenant.name}`}
+            className="-mt-10 relative mx-auto h-20 w-20 rounded-full object-cover ring-4 ring-white"
+          />
+        )}
+        <div className="mt-3 text-center">
+          {address && <p className="text-sm text-neutral-600">{address}</p>}
+          {hours && (
+            <p className="mt-1 text-sm text-neutral-600">
+              Hoje: {hours.open} - {hours.close}
+            </p>
+          )}
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-2xl px-4 pt-6">
+        {totalProducts === 0 ? (
+          <EmptyMenuNotice />
+        ) : (
+          <>
+            <MenuSearchInput query={query} onQueryChange={onQueryChange} />
+            {categories.length === 0 ? (
+              <NoResultsNotice query={query} />
+            ) : (
+              categories.map((category) => (
+                <section key={category.id} className="mt-10" aria-label={category.name}>
+                  <div className="flex items-center gap-3">
+                    <span className="h-px flex-1 bg-neutral-200" aria-hidden="true" />
+                    <h2 className="text-center text-2xl font-bold tracking-tight text-[var(--menu-primary)]">{category.name}</h2>
+                    <span className="h-px flex-1 bg-neutral-200" aria-hidden="true" />
+                  </div>
+                  <div className="mt-5 flex flex-col gap-5">
+                    {category.products.map((product) => (
+                      <article
+                        key={product.id}
+                        className={`overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm ${
+                          product.is_featured ? "ring-2 ring-[var(--menu-primary)]" : ""
+                        } ${product.is_available ? "" : "opacity-60"}`}
+                        aria-label={product.is_available ? product.name : `${product.name} (indisponivel)`}
+                      >
+                        <ProductPhoto product={product} className="h-44 w-full" />
+                        <div className="flex flex-col gap-1 p-4">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="text-lg font-semibold leading-snug">{product.name}</h3>
+                            <ProductBadges product={product} />
+                          </div>
+                          {product.description && <p className="text-sm leading-snug text-neutral-600">{product.description}</p>}
+                          <p className="mt-2 text-lg font-bold text-[var(--menu-primary)]">{formatBRL(product.price_cents)}</p>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              ))
+            )}
+          </>
+        )}
+      </main>
+
+      <MenuFooterNote templateName={branding?.template_name ?? null} />
+      <ContactBar settings={settings} />
+    </div>
+  );
+}

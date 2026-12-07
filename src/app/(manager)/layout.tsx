@@ -10,6 +10,7 @@ const NAV = [
   { href: "/manager", label: "Dashboard" },
   { href: "/manager/catalog", label: "Cardapio" },
   { href: "/manager/addons", label: "Adicionais" },
+  { href: "/manager/identity", label: "Identidade" },
   { href: "/manager/settings", label: "Configuracoes" },
   { href: "/manager/subscription", label: "Assinatura" },
   { href: "/manager/support", label: "Suporte" },

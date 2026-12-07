@@ -1,8 +1,8 @@
 {
   "name": "dayvi-food",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
-  "description": "DAYVI FOOD - SaaS multi-tenant para restaurantes. Fase 5: FOOD MENU (menu publico, sem login).",
+  "description": "DAYVI FOOD - SaaS multi-tenant para restaurantes. Fase 6: Templates e personalizacao.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

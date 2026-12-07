@@ -23,6 +23,38 @@ const dayHoursSchema = z.object({
 
 export const openingHoursSchema = z.record(z.enum(WEEKDAYS), dayHoursSchema).default({});
 
+/** Tipografia da identidade (tenant_branding.typography, Fase 6).
+ * Valores fechados: qualquer outro valor e rejeitado no backend e
+ * cai na pilha do sistema no Menu (nunca vira CSS arbitrario). */
+export const TYPOGRAPHY_OPTIONS = ["system", "serif", "rounded"] as const;
+export type TypographyOption = (typeof TYPOGRAPHY_OPTIONS)[number];
+export const TYPOGRAPHY_LABELS: Record<TypographyOption, string> = {
+  system: "Padrao do sistema",
+  serif: "Serifada (elegante)",
+  rounded: "Arredondada (amigavel)",
+};
+export const typographySchema = z.enum(TYPOGRAPHY_OPTIONS);
+
+/** Cor hexadecimal #rrggbb (ou null = sem cor definida). */
+export const hexColorSchema = z
+  .string()
+  .regex(/^#[0-9a-fA-F]{6}$/, "cor invalida (use #rrggbb, ex.: #C2410C)")
+  .nullable();
+
+/** Identidade visual do restaurante (tenant_branding, 0004, Fase 6).
+ * template_id precisa existir e estar ativo (a acao confere no banco);
+ * cores sao #rrggbb ou null; tipografia e um dos 3 valores fechados.
+ * logo_path/banner_path sao definidos pelo upload (server action), nao
+ * pelo formulario de identidade — por isso nao entram neste schema. */
+export const tenantBrandingSchema = z.object({
+  tenant_id: tenantIdSchema,
+  template_id: z.string().uuid("template invalido").nullable(),
+  primary_color: hexColorSchema,
+  secondary_color: hexColorSchema,
+  typography: typographySchema,
+});
+export type TenantBrandingInput = z.infer<typeof tenantBrandingSchema>;
+
 /** Configuracoes do restaurante (tenant_settings, 0004). Colunas reais:
  * opening_hours, external_links, contacts, menu_options (todos jsonb). */
 export const tenantSettingsSchema = z.object({

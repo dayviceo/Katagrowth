@@ -45,3 +45,26 @@ export function publicImageUrl(storagePath: string): string {
   if (!url) return "";
   return `${url}/storage/v1/object/public/${PRODUCT_IMAGES_BUCKET}/${storagePath}`;
 }
+
+/**
+ * Upload de logo/banner da identidade (Fase 6). Mesmo bucket publico
+ * `product-images`, pasta propria por tenant: `{tenant_id}/branding/`.
+ * Upload com service_role (server-only) APOS a server action revalidar
+ * o manager. Logo/banner sao 2 arquivos fixos por tenant e NAO contam
+ * no limite max_images do plano (que conta linhas de product_images).
+ */
+export async function uploadBrandingImageFile(
+  tenantId: string,
+  kind: "logo" | "banner",
+  file: File,
+): Promise<string> {
+  const client = createServiceRoleClient();
+  const path = `${tenantId}/branding/${kind}-${crypto.randomUUID()}-${sanitizeFileName(file.name)}`;
+  const { error } = await client.storage
+    .from(PRODUCT_IMAGES_BUCKET)
+    .upload(path, file, { contentType: file.type || "image/jpeg", upsert: false });
+  if (error) {
+    throw new Error(`Falha no upload da imagem: ${error.message}`);
+  }
+  return path;
+}

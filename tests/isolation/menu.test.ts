@@ -193,19 +193,31 @@ describe("FOOD MENU - fotos, cores e templates", () => {
 });
 
 describe("FOOD MENU - indisponivel esmaecido, sem botao de pedido", () => {
-  it("componente marca indisponivel e nao tem acao de pedido/carrinho", () => {
-    const browser = stripComments(read("src/modules/menu/components/MenuBrowser.tsx"));
-    expect(browser).toContain("Indisponivel");
-    expect(browser).toContain("opacity-60");
-    expect(browser).toContain("Destaque");
-    expect(browser).toContain("Sem foto");
-    expect(browser).toContain("Este restaurante ainda nao publicou itens no cardapio");
-    expect(browser).toContain("Nenhum item encontrado para");
-    expect(browser).not.toMatch(/Adicionar ao pedido|carrinho|Pedir agora/i);
-    expect(browser).not.toContain("login");
-    expect(browser).toContain("WhatsApp");
-    expect(browser).toContain("Instagram");
-    expect(browser).toContain("Delivery");
+  it("cada template marca indisponivel e nao tem acao de pedido/carrinho (Fase 6)", () => {
+    const shared = stripComments(read("src/modules/menu/components/templates/shared.tsx"));
+    expect(shared).toContain("Indisponivel");
+    expect(shared).toContain("Destaque");
+    expect(shared).toContain("Sem foto");
+    expect(shared).toContain("Este restaurante ainda nao publicou itens no cardapio");
+    expect(shared).toContain("Nenhum item encontrado para");
+    expect(shared).not.toMatch(/Adicionar ao pedido|carrinho|Pedir agora/i);
+    expect(shared).not.toContain("login");
+    expect(shared).toContain("WhatsApp");
+    expect(shared).toContain("Instagram");
+    expect(shared).toContain("Delivery");
+    for (const file of [
+      "src/modules/menu/components/templates/minimal.tsx",
+      "src/modules/menu/components/templates/premium.tsx",
+      "src/modules/menu/components/templates/fastFood.tsx",
+      "src/modules/menu/components/templates/natural.tsx",
+    ]) {
+      const template = stripComments(read(file));
+      expect(template).toContain("opacity-60");
+      expect(template).toContain("ProductBadges");
+      expect(template).toContain("ProductPhoto");
+      expect(template).not.toMatch(/Adicionar ao pedido|carrinho|Pedir agora/i);
+      expect(template).not.toContain("login");
+    }
   });
   it("servico le SOMENTE visoes public_menu_* com anon key, sem service_role", () => {
     const service = read("src/modules/menu/service.ts");

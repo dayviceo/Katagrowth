@@ -105,3 +105,15 @@ export function templateVariant(slug: string | null | undefined): TemplateVarian
   if (slug === "premium" || slug === "fast_food" || slug === "natural") return slug;
   return "minimal";
 }
+
+/**
+ * Tipografia escolhida pelo restaurante (tenant_branding.typography,
+ * Fase 6) -> pilha de fontes CSS. Somente os 3 valores validos do
+ * backend chegam aqui; qualquer outro valor cai na pilha do sistema
+ * (nunca vira CSS arbitrario).
+ */
+export function typographyFontStack(value: string | null | undefined): string {
+  if (value === "serif") return "Georgia, 'Times New Roman', serif";
+  if (value === "rounded") return "ui-rounded, 'SF Pro Rounded', 'Segoe UI', system-ui, sans-serif";
+  return "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+}
