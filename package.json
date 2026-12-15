@@ -1,8 +1,8 @@
 {
   "name": "dayvi-food",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
-  "description": "DAYVI FOOD - SaaS multi-tenant para restaurantes. Fase 6: Templates e personalizacao.",
+  "description": "DAYVI FOOD - SaaS multi-tenant para restaurantes. Fase 7: QR Codes e dominios.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -17,6 +17,7 @@
     "@supabase/ssr": "^0.5.2",
     "@supabase/supabase-js": "^2.45.4",
     "next": "^14.2.25",
+    "qrcode-generator": "^1.4.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "zod": "^3.23.8"

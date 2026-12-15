@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "DAYVI FOOD",
+  title: "KataGrowth",
   description: "Plataforma SaaS multi-tenant para restaurantes - cardapio digital, gestao e pedidos.",
 };
 

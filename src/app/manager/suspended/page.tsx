@@ -41,7 +41,7 @@ export default async function ManagerSuspendedPage() {
           )}
         </p>
         <p className="mt-3 text-sm text-red-900">
-          Se voce acredita que isso e um engano, fale com o suporte da plataforma (DAYVI FOOD)
+          Se voce acredita que isso e um engano, fale com o suporte da plataforma (KataGrowth)
           informando o nome do restaurante. Assim que a situacao for regularizada, o acesso volta
           automaticamente — nenhum dado e apagado.
         </p>

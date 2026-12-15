@@ -23,7 +23,7 @@ import { loadMenu, resolveTenantIdentifier } from "@/modules/menu/service";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Cardapio | DAYVI FOOD",
+  title: "Cardapio | KataGrowth",
   description: "Cardapio digital do restaurante - veja categorias, produtos e precos.",
 };
 
@@ -39,7 +39,7 @@ function MenuNotFound({ identifier }: { identifier: string }) {
       </p>
       <p className="mt-6">
         <a href="/" className="font-semibold text-neutral-900 underline">
-          Voltar para DAYVI FOOD
+          Voltar para KataGrowth
         </a>
       </p>
     </main>
@@ -55,16 +55,27 @@ function MenuUnavailable() {
       </p>
       <p className="mt-6">
         <a href="/" className="font-semibold text-neutral-900 underline">
-          Voltar para DAYVI FOOD
+          Voltar para KataGrowth
         </a>
       </p>
     </main>
   );
 }
 
-export default async function MenuPage({ params }: { params: { domain: string } }) {
+export default async function MenuPage({
+  params,
+  searchParams,
+}: {
+  params: { domain: string };
+  searchParams: { mesa?: string; qr?: string };
+}) {
   const headerSlug = headers().get("x-tenant-slug");
   const identifier = resolveTenantIdentifier(headerSlug, params.domain);
+  // QR de mesa (Fase 7): ?mesa=N&qr=TOKEN. Nesta fase so exibimos a
+  // mesa; a validacao do token e o pedido chegam na Fase 9.
+  const mesaNumber = Number.parseInt(searchParams.mesa ?? "", 10);
+  const tableNumber =
+    Number.isInteger(mesaNumber) && mesaNumber >= 1 && mesaNumber <= 9999 ? mesaNumber : null;
   let data: Awaited<ReturnType<typeof loadMenu>> = null;
   let loadFailed = false;
   try {
@@ -75,5 +86,14 @@ export default async function MenuPage({ params }: { params: { domain: string } 
   if (!data) {
     return loadFailed ? <MenuUnavailable /> : <MenuNotFound identifier={identifier} />;
   }
-  return <MenuBrowser data={data} />;
+  return (
+    <>
+      {tableNumber !== null && (
+        <div className="bg-neutral-900 px-4 py-2 text-center text-sm font-semibold text-white">
+          Mesa {tableNumber}
+        </div>
+      )}
+      <MenuBrowser data={data} />
+    </>
+  );
 }

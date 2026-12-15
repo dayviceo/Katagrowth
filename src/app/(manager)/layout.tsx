@@ -11,6 +11,8 @@ const NAV = [
   { href: "/manager/catalog", label: "Cardapio" },
   { href: "/manager/addons", label: "Adicionais" },
   { href: "/manager/identity", label: "Identidade" },
+  { href: "/manager/qr", label: "QR Codes" },
+  { href: "/manager/domains", label: "Dominios" },
   { href: "/manager/settings", label: "Configuracoes" },
   { href: "/manager/subscription", label: "Assinatura" },
   { href: "/manager/support", label: "Suporte" },

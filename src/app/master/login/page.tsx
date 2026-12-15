@@ -1,6 +1,7 @@
 // Edge Runtime (Cloudflare Pages / next-on-pages).
 export const runtime = "edge";
 
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentAdmin } from "@/lib/auth/master";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -27,7 +28,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 export default async function MasterLoginPage({
   searchParams,
 }: {
-  searchParams: { error?: string };
+  searchParams: { error?: string; message?: string };
 }) {
   const admin = await getCurrentAdmin();
   if (admin) {
@@ -69,8 +70,19 @@ export default async function MasterLoginPage({
           <Button type="submit" disabled={!configured}>
             Entrar
           </Button>
+          <p className="text-sm">
+            <Link href="/auth/forgot-password?next=/master/login" className="text-neutral-700 underline underline-offset-4">
+              Esqueci minha senha
+            </Link>
+          </p>
         </form>
       </Card>
+
+      {searchParams.message === "password-updated" && (
+        <Card className="mt-4 border-green-300 bg-green-50">
+          <p className="text-sm text-green-900">Senha atualizada. Entra com a senha nova.</p>
+        </Card>
+      )}
 
       <p className="mt-6 text-xs leading-relaxed text-neutral-500">
         Primeiro acesso: crie o usuario em Authentication no painel do

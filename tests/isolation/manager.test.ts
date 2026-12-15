@@ -202,11 +202,13 @@ describe("FOOD MANAGER - guarda de acesso e estrutura (estatico)", () => {
   });
   it("paginas fora de escopo aparecem como informacao, nao como rota quebrada", () => {
     const dashboard = read("src/app/(manager)/manager/page.tsx");
+    // Fase 8/9 seguem futuras; Fase 6 (Identidade) e Fase 7 (QR) ja
+    // existem como rotas reais e o dashboard linka para elas.
     expect(dashboard).toContain("Fase 9");
-    expect(dashboard).toContain("Fase 7");
-    expect(dashboard).toContain("Fase 6");
     expect(dashboard).toContain("Fase 8");
     expect(dashboard).not.toContain("/manager/orders");
-    expect(dashboard).not.toContain("/manager/qr");
+    expect(dashboard).toContain("/manager/qr");
+    expect(dashboard).toContain("/manager/identity");
+    expect(dashboard).not.toContain("ainda nao disponivel.\" },\n  { title: \"Identidade");
   });
 });

@@ -62,3 +62,31 @@ Previa demonstrativa antes do pagamento; construcao personalizada completa
 (identidade, cardapio, funcionalidades) somente apos pagamento confirmado.
 A base e reutilizavel para qualquer negocio. Objetivo de longo prazo: pagar
 planos de IA para otimizar a operacao e evoluir para operacao 100% automatica.
+
+## Fase 7 — QR Codes e dominios (2026-12-15)
+
+- QR Codes no Manager (`/manager/qr`): QR geral do menu em qualquer
+  plano + QR por mesa com CRUD de mesas (numero + rotulo, exclusao
+  logica, numero excluido pode ser reativado). Portao pelos limites
+  PROPOSTOS existentes (D2): `max_tables` Start 0 / Grow 20 / Pro 100
+  — nenhum preco novo inventado. Staff somente leitura.
+- URL do QR: origem publica configuravel (`NEXT_PUBLIC_SITE_URL`,
+  producao https://katagrowth.pages.dev) ou origem da requisicao,
+  nunca o subdominio que ainda nao resolve. Formato p/ Fase 9:
+  menu `{origem}/menu/{slug}`; mesa
+  `{origem}/menu/{slug}?mesa={numero}&qr={token}` (token unico de
+  qr_codes; menu publico so exibe "Mesa N" nesta fase).
+- Renderizacao: `qrcode-generator` 1.4.4 (MIT, JS puro, sem
+  dependencias, compativel com Edge Runtime). SVG gerado da matriz
+  de modulos; baixar SVG e copiar link funcionam de verdade.
+- Dominios (`/manager/domains`): link que funciona hoje
+  (pages.dev/menu/<slug>), subdominio registrado com status honesto
+  "ainda nao ativo" (DNS futuro, D4) e solicitacao de dominio
+  personalizado preparada (type=custom, nao verificado, portao
+  `max_custom_domains` Start 0 / Grow 1 / Pro 3). Nada e ativado
+  automaticamente; DNS/Cloudflare nao sao tocados nesta fase.
+- Migration 0015 (idempotente): registra os GRANTs `authenticated`
+  aplicados manualmente ao vivo em 2026-12-15 e adiciona
+  tables/qr_codes/audit_logs (a aplicar ao vivo antes do teste da
+  Fase 7). Duplicidade dos dois arquivos 0014 documentada na
+  propria migration; nenhum arquivo apagado/renomeado.

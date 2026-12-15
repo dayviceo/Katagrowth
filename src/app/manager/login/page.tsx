@@ -1,6 +1,7 @@
 // Edge Runtime (Cloudflare Pages / next-on-pages).
 export const runtime = "edge";
 
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentManager, isTenantBlocked } from "@/lib/auth/manager";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -28,7 +29,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 export default async function ManagerLoginPage({
   searchParams,
 }: {
-  searchParams: { error?: string };
+  searchParams: { error?: string; message?: string };
 }) {
   const manager = await getCurrentManager();
   if (manager && isTenantBlocked(manager.tenant.status)) {
@@ -76,8 +77,19 @@ export default async function ManagerLoginPage({
           <Button type="submit" disabled={!configured}>
             Entrar
           </Button>
+          <p className="text-sm">
+            <Link href="/auth/forgot-password?next=/manager/login" className="text-neutral-700 underline underline-offset-4">
+              Esqueci minha senha
+            </Link>
+          </p>
         </form>
       </Card>
+
+      {searchParams.message === "password-updated" && (
+        <Card className="mt-4 border-green-300 bg-green-50">
+          <p className="text-sm text-green-900">Senha atualizada. Entra com a senha nova.</p>
+        </Card>
+      )}
 
       <p className="mt-6 text-xs leading-relaxed text-neutral-500">
         Primeiro acesso: o operador da plataforma cria sua conta em

@@ -12,8 +12,6 @@ import { Card } from "@/components/ui/card";
 
 const COMING_SOON = [
   { title: "Pedidos", phase: "Fase 9", text: "Carrinho, adicionais, mesa e estados do pedido. Ainda nao disponivel." },
-  { title: "QR Codes e mesas", phase: "Fase 7", text: "Mesas do salao e QR Codes por mesa. Ainda nao disponivel." },
-  { title: "Identidade visual", phase: "Fase 6", text: "Aplicacao do template, logo e cores no Menu. Ainda nao disponivel." },
   { title: "Faturas e pagamentos", phase: "Fase 8", text: "Cobranca via Asaas com webhook validado. Ainda nao disponivel." },
 ];
 
@@ -135,16 +133,20 @@ export default async function ManagerDashboardPage({
           <h2 className="font-semibold">Identidade visual</h2>
           <p className="mt-2 text-sm text-neutral-600">
             {branding?.template_id
-              ? "Template aplicado (edicao chega na Fase 6)."
-              : "Nenhum template aplicado ainda. A personalizacao visual chega na Fase 6."}
+              ? "Template aplicado ao cardapio publico."
+              : "Nenhum template aplicado ainda. Escolha o visual do cardapio na tela Identidade."}
           </p>
           <p className="mt-2 text-sm">
-            <Link href="/manager/settings" className="underline underline-offset-4">
-              Horarios e links externos
+            <Link href="/manager/identity" className="underline underline-offset-4">
+              Editar identidade
             </Link>
             {" · "}
-            <Link href="/manager/catalog" className="underline underline-offset-4">
-              Editar cardapio
+            <Link href="/manager/qr" className="underline underline-offset-4">
+              QR Codes e mesas
+            </Link>
+            {" · "}
+            <Link href="/manager/domains" className="underline underline-offset-4">
+              Dominios
             </Link>
           </p>
         </Card>

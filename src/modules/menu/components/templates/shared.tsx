@@ -112,7 +112,7 @@ export function ContactBar({ settings }: { settings: MenuSettings | null }) {
 export function MenuFooterNote({ templateName }: { templateName: string | null }) {
   return (
     <footer className="mx-auto max-w-2xl px-4 pt-10 text-center text-xs text-neutral-400">
-      <p>Cardapio digital DAYVI FOOD</p>
+      <p>Cardapio digital KataGrowth</p>
       {templateName && <p className="mt-1">Template: {templateName}</p>}
       <p className="mt-1">Pedido online em breve (Fase 9) - por enquanto, fale com o restaurante pelos contatos abaixo.</p>
     </footer>

@@ -64,8 +64,11 @@ export default async function TemplatesPage() {
           </ul>
         )}
         <p className="mt-3 text-xs leading-relaxed text-neutral-500">
-          A ativacao e verificacao de dominios personalizados (incluindo
-          Cloudflare) chega na Fase 7. Nada e alterado por esta tela.
+          Fase 7: o restaurante solicita dominio personalizado no Manager
+          (type=custom, nao verificado). A ativacao continua manual e
+          futura — DNS/Cloudflare nao sao configurados por esta tela, e
+          subdominio katagrowth.com.br ainda nao resolve. Nada e alterado
+          por esta tela.
         </p>
       </Card>
     </div>
