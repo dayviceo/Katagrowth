@@ -17,9 +17,10 @@ import {
   ProductBadges,
   ProductPhoto,
   type TemplateProps,
+  AddToCartButton,
 } from "@/modules/menu/components/templates/shared";
 
-export function FastFoodMenu({ data, categories, query, onQueryChange }: TemplateProps) {
+export function FastFoodMenu({ data, categories, query, onQueryChange, onAddProduct, orderingEnabled }: TemplateProps) {
   const branding = data.branding;
   const settings = data.settings;
   const totalProducts = data.categories.reduce((n, c) => n + c.products.length, 0);
@@ -80,9 +81,12 @@ export function FastFoodMenu({ data, categories, query, onQueryChange }: Templat
                           {product.description && (
                             <p className="line-clamp-2 text-xs leading-snug text-neutral-600">{product.description}</p>
                           )}
-                          <p className="mt-1 inline-block self-start rounded-full bg-[var(--menu-primary)] px-2 py-0.5 text-sm font-extrabold text-white">
-                            {formatBRL(product.price_cents)}
-                          </p>
+                          <div className="mt-1 flex items-center justify-between gap-2">
+                            <p className="inline-block rounded-full bg-[var(--menu-primary)] px-2 py-0.5 text-sm font-extrabold text-white">
+                              {formatBRL(product.price_cents)}
+                            </p>
+                            <AddToCartButton product={product} orderingEnabled={orderingEnabled} onAddProduct={onAddProduct} className="px-3 py-1.5 text-xs" />
+                          </div>
                         </div>
                       </article>
                     ))}

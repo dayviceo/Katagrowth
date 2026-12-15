@@ -17,9 +17,10 @@ import {
   ProductBadges,
   ProductPhoto,
   type TemplateProps,
+  AddToCartButton,
 } from "@/modules/menu/components/templates/shared";
 
-export function MinimalMenu({ data, categories, query, onQueryChange }: TemplateProps) {
+export function MinimalMenu({ data, categories, query, onQueryChange, onAddProduct, orderingEnabled }: TemplateProps) {
   const branding = data.branding;
   const settings = data.settings;
   const totalProducts = data.categories.reduce((n, c) => n + c.products.length, 0);
@@ -76,7 +77,10 @@ export function MinimalMenu({ data, categories, query, onQueryChange }: Template
                             <ProductBadges product={product} />
                           </div>
                           {product.description && <p className="text-sm leading-snug text-neutral-600">{product.description}</p>}
-                          <p className="mt-auto pt-1 text-base font-bold text-[var(--menu-primary)]">{formatBRL(product.price_cents)}</p>
+                          <div className="mt-auto flex items-center justify-between gap-2 pt-1">
+                            <p className="text-base font-bold text-[var(--menu-primary)]">{formatBRL(product.price_cents)}</p>
+                            <AddToCartButton product={product} orderingEnabled={orderingEnabled} onAddProduct={onAddProduct} />
+                          </div>
                         </div>
                       </article>
                     ))}

@@ -9,7 +9,8 @@ import { getTenantSettings } from "@/modules/branding/service";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { saveSettingsAction } from "@/app/(manager)/manager/settings/actions";
+import { saveOrderSettingsAction, saveSettingsAction } from "@/app/(manager)/manager/settings/actions";
+import { parseOrderSettings } from "@/modules/orders/pricing";
 
 /**
  * FOOD MANAGER - Configuracoes (Fase 4).
@@ -29,6 +30,8 @@ export default async function SettingsPage({
   const hours = (settings?.opening_hours ?? {}) as Record<string, { open: string; close: string }>;
   const contacts = (settings?.contacts ?? {}) as Record<string, string>;
   const links = (settings?.external_links ?? {}) as Record<string, string>;
+  const orderSettings = parseOrderSettings(settings?.menu_options);
+  const centsToInput = (cents: number) => (cents / 100).toFixed(2).replace(".", ",");
 
   return (
     <div className="flex flex-col gap-6">
@@ -120,6 +123,37 @@ export default async function SettingsPage({
           </fieldset>
 
           {canWrite && <Button type="submit" className="self-start">Salvar configuracoes</Button>}
+        </form>
+      </Card>
+
+      <Card>
+        <form action={saveOrderSettingsAction} className="flex flex-col gap-4">
+          <fieldset>
+            <legend className="font-semibold">Pedidos (delivery, retirada e mesa)</legend>
+            <p className="mt-1 text-xs text-neutral-500">
+              Vale para o cardapio publico na hora. Pagamento e apenas registrado (Pix, dinheiro ou cartao direto
+              com o cliente) — nenhuma cobranca online.
+            </p>
+            <div className="mt-3 flex flex-col gap-3">
+              <label className="flex items-center gap-2 text-sm font-medium">
+                <input type="checkbox" name="accepting" defaultChecked={orderSettings.accepting} disabled={!canWrite} />
+                Aceitar pedidos pelo cardapio
+              </label>
+              <label className="flex flex-col gap-1 text-sm font-medium">
+                Taxa de entrega (R$)
+                <Input name="delivery_fee" defaultValue={centsToInput(orderSettings.deliveryFeeCents)} disabled={!canWrite} placeholder="0,00" inputMode="decimal" />
+              </label>
+              <label className="flex flex-col gap-1 text-sm font-medium">
+                Pedido minimo (R$)
+                <Input name="min_order" defaultValue={centsToInput(orderSettings.minOrderCents)} disabled={!canWrite} placeholder="0,00" inputMode="decimal" />
+              </label>
+              <label className="flex flex-col gap-1 text-sm font-medium">
+                Tempo estimado (minutos, opcional)
+                <Input name="eta_minutes" defaultValue={orderSettings.etaMinutes ?? ""} disabled={!canWrite} placeholder="Ex.: 40" inputMode="numeric" />
+              </label>
+            </div>
+          </fieldset>
+          {canWrite && <Button type="submit" className="self-start">Salvar pedidos</Button>}
         </form>
       </Card>
     </div>

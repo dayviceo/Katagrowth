@@ -123,8 +123,9 @@ describe("Fase 6 - 4 templates realmente distintos no menu publico", () => {
     expect(shared).toContain("WhatsApp");
     expect(shared).toContain("Instagram");
     expect(shared).toContain("Delivery");
-    expect(shared).toContain("Pedido online em breve (Fase 9)");
-    expect(shared).not.toMatch(/Adicionar ao pedido|carrinho|Pedir agora/i);
+    // FOOD ORDER: botao Pedir real nos templates; sem login de consumidor.
+    expect(shared).toContain("AddToCartButton");
+    expect(shared).toContain("Peca pelo cardapio");
     expect(shared).not.toContain("login");
   });
   it("cada template tem marcadores de layout proprios (nao e so estilo)", () => {

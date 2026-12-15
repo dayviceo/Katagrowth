@@ -3,9 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { recordManagerAudit } from "@/lib/manager/audit";
-import { formText, requireCatalogWriter } from "@/lib/manager/forms";
+import { formCheckbox, formInt, formText, parsePriceBRL, requireCatalogWriter } from "@/lib/manager/forms";
 import { WEEKDAYS, tenantSettingsSchema } from "@/modules/branding/schemas";
-import { upsertTenantSettings } from "@/modules/branding/service";
+import { getTenantSettings, upsertTenantSettings } from "@/modules/branding/service";
+import { orderSettingsSchema } from "@/modules/orders/schemas";
+import { orderSettingsToMenuOptions } from "@/modules/orders/pricing";
 
 /** Salva horarios, contatos e links externos do restaurante. */
 export async function saveSettingsAction(formData: FormData): Promise<void> {
@@ -44,6 +46,44 @@ export async function saveSettingsAction(formData: FormData): Promise<void> {
       entity: "tenant_settings",
       entityId: manager.tenantId,
       after: { opening_hours: parsed.data.opening_hours },
+    });
+  } catch {
+    redirect("/manager/settings?error=save");
+  }
+  revalidatePath("/manager/settings");
+  redirect("/manager/settings?saved=1");
+}
+
+/** Salva a configuracao de pedidos em menu_options.orders (preserva o resto). */
+export async function saveOrderSettingsAction(formData: FormData): Promise<void> {
+  const { manager, client } = await requireCatalogWriter();
+  const etaRaw = formText(formData, "eta_minutes");
+  const parsed = orderSettingsSchema.safeParse({
+    accepting: formCheckbox(formData, "accepting"),
+    deliveryFeeCents: parsePriceBRL(formData.get("delivery_fee")) ?? -1,
+    minOrderCents: parsePriceBRL(formData.get("min_order")) ?? -1,
+    etaMinutes: etaRaw ? formInt(formData, "eta_minutes", 0) || null : null,
+  });
+  if (!parsed.success) redirect("/manager/settings?error=invalid");
+  try {
+    const existing = await getTenantSettings(client, manager.tenantId);
+    await upsertTenantSettings(client, {
+      tenant_id: manager.tenantId,
+      opening_hours: (existing?.opening_hours ?? {}) as Record<string, { open: string; close: string }>,
+      external_links: (existing?.external_links ?? {}) as Record<string, unknown>,
+      contacts: (existing?.contacts ?? {}) as Record<string, unknown>,
+      menu_options: orderSettingsToMenuOptions(
+        (existing?.menu_options ?? {}) as Record<string, unknown>,
+        parsed.data,
+      ),
+    });
+    await recordManagerAudit(client, {
+      actorId: manager.user.id,
+      tenantId: manager.tenantId,
+      action: "orders.settings.update",
+      entity: "tenant_settings",
+      entityId: manager.tenantId,
+      after: { ...parsed.data },
     });
   } catch {
     redirect("/manager/settings?error=save");

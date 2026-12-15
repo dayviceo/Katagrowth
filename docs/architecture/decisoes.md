@@ -90,3 +90,30 @@ planos de IA para otimizar a operacao e evoluir para operacao 100% automatica.
   tables/qr_codes/audit_logs (a aplicar ao vivo antes do teste da
   Fase 7). Duplicidade dos dois arquivos 0014 documentada na
   propria migration; nenhum arquivo apagado/renomeado.
+
+## Pedidos antes do Asaas — FOOD ORDER (2026-12-15)
+
+- Decisao do Dayvidson: pedidos puxados para ANTES da Fase 8/Asaas.
+  Visao dele: menu interativo real estilo iFood para o restaurante,
+  delivery E presencial — QR por mesa, pedido enviado ao restaurante
+  sabendo o pedido exato e em qual mesa entregar.
+- Carrinho nos 4 templates (adicionais, quantidade, observacao,
+  persistente no aparelho), checkout mesa/delivery/retirada, taxa e
+  pedido minimo configuraveis, acompanhamento por token publico.
+- Pagamento apenas REGISTRADO (Pix, dinheiro, cartao na entrega ou
+  mesa): nenhum gateway, nenhuma cobranca online nesta entrega.
+  Assinatura do restaurante segue manual ate a Fase 8.
+- Preco SEMPRE do banco: cliente envia ids; servidor (service_role)
+  valida tenant ativo, catalogo do tenant, grupos de adicionais e
+  token da mesa, recalcula total e grava snapshot de nome/preco.
+  Anon nao acessa tabelas de pedidos. Idempotencia por chave do
+  cliente contra duplo toque.
+- Status segue o enum real da 0001: received -> accepted ->
+  preparing -> completed (+ cancelled com confirmacao). Historico em
+  order_status_history + auditoria. Equipe (staff) opera pedidos;
+  configuracao continua owner/manager.
+- Configuracao em tenant_settings.menu_options.orders (aceitar, taxa,
+  minimo, tempo estimado), ja exposta ao Menu pela visao da 0013.
+- Migration 0016: colunas de pedido, snapshots, visoes publicas de
+  adicionais, politicas service_role que faltavam (FORCE RLS) e
+  GRANTs authenticated. Aplicar ao vivo antes do teste de pedidos.

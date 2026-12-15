@@ -6,7 +6,7 @@
  * em todos os templates: o que muda por template e o layout, a
  * hierarquia, a grade e o tratamento da foto (ver minimal.tsx,
  * premium.tsx, fastFood.tsx e natural.tsx). Nenhuma peca aqui cria
- * acao de pedido: o pedido online chega na Fase 9.
+ * acao de pedido alem do botao Pedir (FOOD ORDER).
  */
 import type { MenuCategoryWithProducts, MenuData, MenuProduct, MenuSettings } from "@/modules/menu/types";
 import { buildInstagramUrl, buildWhatsAppUrl, normalizeExternalUrl } from "@/modules/menu/helpers";
@@ -18,6 +18,35 @@ export interface TemplateProps {
   categories: MenuCategoryWithProducts[];
   query: string;
   onQueryChange: (query: string) => void;
+  /** Abre o modal de pedido do produto (FOOD ORDER). */
+  onAddProduct: (product: MenuProduct) => void;
+  /** Restaurante aceitando pedidos (config do Manager). */
+  orderingEnabled: boolean;
+}
+
+/** Botao de pedir: so para item disponivel e pedidos abertos. */
+export function AddToCartButton({
+  product,
+  orderingEnabled,
+  onAddProduct,
+  className = "",
+}: {
+  product: MenuProduct;
+  orderingEnabled: boolean;
+  onAddProduct: (product: MenuProduct) => void;
+  className?: string;
+}) {
+  if (!product.is_available || !orderingEnabled) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => onAddProduct(product)}
+      className={`rounded-full bg-[var(--menu-primary)] px-4 py-2 text-sm font-semibold text-white ${className}`}
+      aria-label={`Pedir ${product.name}`}
+    >
+      Pedir
+    </button>
+  );
 }
 
 export function MenuSearchInput({ query, onQueryChange }: { query: string; onQueryChange: (q: string) => void }) {
@@ -114,7 +143,7 @@ export function MenuFooterNote({ templateName }: { templateName: string | null }
     <footer className="mx-auto max-w-2xl px-4 pt-10 text-center text-xs text-neutral-400">
       <p>Cardapio digital KataGrowth</p>
       {templateName && <p className="mt-1">Template: {templateName}</p>}
-      <p className="mt-1">Pedido online em breve (Fase 9) - por enquanto, fale com o restaurante pelos contatos abaixo.</p>
+      <p className="mt-1">Peca pelo cardapio: delivery, retirada ou na sua mesa pelo QR Code.</p>
     </footer>
   );
 }

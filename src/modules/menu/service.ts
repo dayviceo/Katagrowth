@@ -13,6 +13,7 @@ import { isSupabaseConfigured, serverEnv } from "@/lib/env";
 import { PRODUCT_IMAGES_BUCKET } from "@/lib/manager/storage";
 import { pickFirstImage } from "@/modules/menu/helpers";
 import type {
+  MenuAddonGroup,
   MenuBranding,
   MenuCategory,
   MenuCategoryWithProducts,
@@ -127,7 +128,36 @@ async function loadMenuRows(client: SupabaseClient, tenantId: string) {
   ] as const) {
     if (res.error) throw new Error(`Falha ao carregar ${label} do cardapio: ${res.error.message}`);
   }
+  // Adicionais (0016): se as visoes ainda nao existem ao vivo, o Menu
+  // segue como vitrine sem adicionais — nunca quebra por isso.
+  const [addonGroupsRes, addonOptionsRes, productAddonsRes] = await Promise.all([
+    client.from("public_menu_addon_groups").select("id, tenant_id, name, is_required, min_choices, max_choices").eq("tenant_id", tenantId),
+    client.from("public_menu_addon_options").select("id, tenant_id, group_id, name, extra_price_cents, is_available").eq("tenant_id", tenantId),
+    client.from("public_menu_product_addons").select("tenant_id, product_id, group_id").eq("tenant_id", tenantId),
+  ]);
+  const addonsByProduct: Record<string, MenuAddonGroup[]> = {};
+  if (!addonGroupsRes.error && !addonOptionsRes.error && !productAddonsRes.error) {
+    const optionsByGroup = new Map<string, MenuAddonGroup["options"]>();
+    for (const o of (addonOptionsRes.data ?? []) as { id: string; group_id: string; name: string; extra_price_cents: number }[]) {
+      const list = optionsByGroup.get(o.group_id) ?? [];
+      list.push({ id: o.id, name: o.name, extra_price_cents: o.extra_price_cents });
+      optionsByGroup.set(o.group_id, list);
+    }
+    const groupById = new Map<string, MenuAddonGroup>();
+    for (const g of (addonGroupsRes.data ?? []) as Omit<MenuAddonGroup, "options">[]) {
+      groupById.set(g.id, { ...g, options: optionsByGroup.get(g.id) ?? [] });
+    }
+    for (const link of (productAddonsRes.data ?? []) as { product_id: string; group_id: string }[]) {
+      const group = groupById.get(link.group_id);
+      if (!group || group.options.length === 0) continue;
+      const list = addonsByProduct[link.product_id] ?? [];
+      list.push(group);
+      addonsByProduct[link.product_id] = list;
+    }
+  }
+
   return {
+    addonsByProduct,
     categories: (categoriesRes.data ?? []) as MenuCategory[],
     products: (productsRes.data ?? []) as Omit<MenuProduct, "image_url">[],
     images: (imagesRes.data ?? []) as ProductImageRow[],
@@ -175,5 +205,5 @@ export async function loadMenu(identifier: string): Promise<MenuData | null> {
       }
     : null;
 
-  return { tenant, branding, settings: rows.settings, categories };
+  return { tenant, branding, settings: rows.settings, categories, addonsByProduct: rows.addonsByProduct };
 }

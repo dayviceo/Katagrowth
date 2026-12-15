@@ -66,12 +66,30 @@ export interface MenuSettings {
   menu_options: Record<string, unknown>;
 }
 
+/** Grupo de adicionais publico (public_menu_addon_groups, 0016). */
+export interface MenuAddonOption {
+  id: string;
+  name: string;
+  extra_price_cents: number;
+}
+
+export interface MenuAddonGroup {
+  id: string;
+  name: string;
+  is_required: boolean;
+  min_choices: number;
+  max_choices: number;
+  options: MenuAddonOption[];
+}
+
 /** Cardapio completo carregado para renderizar o Menu. */
 export interface MenuData {
   tenant: MenuTenant;
   branding: MenuBranding | null;
   settings: MenuSettings | null;
   categories: MenuCategoryWithProducts[];
+  /** Adicionais por produto (vazio antes da migration 0016 ao vivo). */
+  addonsByProduct: Record<string, MenuAddonGroup[]>;
 }
 
 /** Variantes de template (slugs de templates, 0004). Fase 5 aplica a

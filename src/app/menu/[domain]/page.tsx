@@ -71,8 +71,8 @@ export default async function MenuPage({
 }) {
   const headerSlug = headers().get("x-tenant-slug");
   const identifier = resolveTenantIdentifier(headerSlug, params.domain);
-  // QR de mesa (Fase 7): ?mesa=N&qr=TOKEN. Nesta fase so exibimos a
-  // mesa; a validacao do token e o pedido chegam na Fase 9.
+  // QR de mesa: ?mesa=N&qr=TOKEN. Exibimos a mesa e o checkout nasce
+  // em modo mesa; a validacao do token e no servidor, ao criar o pedido.
   const mesaNumber = Number.parseInt(searchParams.mesa ?? "", 10);
   const tableNumber =
     Number.isInteger(mesaNumber) && mesaNumber >= 1 && mesaNumber <= 9999 ? mesaNumber : null;
@@ -93,7 +93,7 @@ export default async function MenuPage({
           Mesa {tableNumber}
         </div>
       )}
-      <MenuBrowser data={data} />
+      <MenuBrowser data={data} tableNumber={tableNumber} qrToken={typeof searchParams.qr === "string" ? searchParams.qr : null} />
     </>
   );
 }

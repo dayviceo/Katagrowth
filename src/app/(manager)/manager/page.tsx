@@ -6,12 +6,12 @@ import { requireManager } from "@/lib/auth/manager";
 import { createSessionClient } from "@/lib/supabase/server";
 import { countTenantRows, getTenantPlanLimits } from "@/lib/manager/limits";
 import { getTenantBranding } from "@/modules/branding/service";
+import { countNewOrders } from "@/modules/orders/service";
 import { formatBRL, formatDate } from "@/lib/format";
 import { TENANT_STATUS_LABELS } from "@/modules/tenancy/types";
 import { Card } from "@/components/ui/card";
 
 const COMING_SOON = [
-  { title: "Pedidos", phase: "Fase 9", text: "Carrinho, adicionais, mesa e estados do pedido. Ainda nao disponivel." },
   { title: "Faturas e pagamentos", phase: "Fase 8", text: "Cobranca via Asaas com webhook validado. Ainda nao disponivel." },
 ];
 
@@ -49,6 +49,8 @@ export default async function ManagerDashboardPage({
   ]);
 
   const plan = subscription?.plans as { name?: string; price_cents?: number } | null;
+  // Pedidos novos reais; antes da migration 0016 ao vivo, null (sem inventar).
+  const newOrders = await countNewOrders(client, tenant.id).catch(() => null);
 
   return (
     <div className="flex flex-col gap-6">
@@ -106,6 +108,21 @@ export default async function ManagerDashboardPage({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
+        <Card className={newOrders && newOrders > 0 ? "border-green-500 ring-2 ring-green-200" : ""}>
+          <h2 className="font-semibold">Pedidos</h2>
+          <p className="mt-2 text-sm text-neutral-600">
+            {newOrders === null
+              ? "Delivery, retirada e mesa pelo QR Code."
+              : newOrders > 0
+                ? `${newOrders} pedido(s) novo(s) aguardando aceite.`
+                : "Nenhum pedido novo aguardando aceite."}
+          </p>
+          <p className="mt-2">
+            <Link href="/manager/orders" className="text-sm font-semibold underline underline-offset-4">
+              Abrir pedidos
+            </Link>
+          </p>
+        </Card>
         <Card>
           <h2 className="font-semibold">Assinatura</h2>
           {subscription ? (

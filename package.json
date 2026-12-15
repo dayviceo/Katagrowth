@@ -1,8 +1,8 @@
 {
   "name": "dayvi-food",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
-  "description": "DAYVI FOOD - SaaS multi-tenant para restaurantes. Fase 7: QR Codes e dominios.",
+  "description": "KataGrowth - SaaS multi-tenant para restaurantes. FOOD ORDER: pedidos delivery, retirada e mesa por QR.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
