@@ -8,11 +8,11 @@ export const WEEKDAYS = ["seg", "ter", "qua", "qui", "sex", "sab", "dom"] as con
 export type Weekday = (typeof WEEKDAYS)[number];
 export const WEEKDAY_LABELS: Record<Weekday, string> = {
   seg: "Segunda",
-  ter: "Terca",
+  ter: "Terça",
   qua: "Quarta",
   qui: "Quinta",
   sex: "Sexta",
-  sab: "Sabado",
+  sab: "Sábado",
   dom: "Domingo",
 };
 
@@ -29,9 +29,9 @@ export const openingHoursSchema = z.record(z.enum(WEEKDAYS), dayHoursSchema).def
 export const TYPOGRAPHY_OPTIONS = ["system", "serif", "rounded"] as const;
 export type TypographyOption = (typeof TYPOGRAPHY_OPTIONS)[number];
 export const TYPOGRAPHY_LABELS: Record<TypographyOption, string> = {
-  system: "Padrao do sistema",
+  system: "Padrão do sistema",
   serif: "Serifada (elegante)",
-  rounded: "Arredondada (amigavel)",
+  rounded: "Arredondada (amigável)",
 };
 export const typographySchema = z.enum(TYPOGRAPHY_OPTIONS);
 

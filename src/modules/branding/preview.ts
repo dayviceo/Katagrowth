@@ -164,3 +164,28 @@ const SPECS: Record<TemplateVariant, TemplatePreviewSpec> = {
 export function templatePreviewSpec(slug: string | null | undefined): TemplatePreviewSpec {
   return SPECS[templateVariant(slug)];
 }
+
+/**
+ * Descrições dos templates já gravadas no banco (seed antigo) vieram
+ * sem acento. Corrige só as palavras conhecidas dessa cópia da
+ * plataforma na exibição, sem migration e sem reescrever texto livre.
+ */
+const LEGACY_DESCRIPTION_ACCENTS: Array<[RegExp, string]> = [
+  [/\bespacamento\b/g, "espaçamento"],
+  [/\bEspacamento\b/g, "Espaçamento"],
+  [/\brapido\b/g, "rápido"],
+  [/\bRapido\b/g, "Rápido"],
+  [/\borganico\b/g, "orgânico"],
+  [/\bOrganico\b/g, "Orgânico"],
+  [/\bpadrao\b/g, "padrão"],
+  [/\bPadrao\b/g, "Padrão"],
+  [/\bamigavel\b/g, "amigável"],
+  [/\bAmigavel\b/g, "Amigável"],
+];
+
+export function templateDescriptionPtBr(description: string): string {
+  return LEGACY_DESCRIPTION_ACCENTS.reduce(
+    (text, [pattern, replacement]) => text.replace(pattern, replacement),
+    description,
+  );
+}

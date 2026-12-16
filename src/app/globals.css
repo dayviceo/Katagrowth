@@ -78,17 +78,24 @@
   /* Ate 3 linhas no celular (paginas encurtam o texto); inteiro no desktop. */
   .kg-id-subtitle { @apply mt-1 line-clamp-3 max-w-2xl text-[15px] leading-relaxed text-ink-600 sm:line-clamp-none sm:text-base; }
 
-  /* Cozinha (TV): escuro simples de alto contraste, sem enfeite.
-     Mantem cartao e leitura de longe tambem no celular:
-     titulo 30-36px e descricao 18px, brancos sobre ink-950 =
-     18.52:1; rotulo brand-200 = 12.00:1. */
-  .kg-id-tv { @apply rounded-2xl border border-ink-900 bg-ink-950 px-4 py-4 sm:px-6 sm:py-5; }
+  /* Cozinha (TV): painel escuro inteiro, simples e de alto contraste,
+     sem enfeite — celular, notebook e TV no mesmo fundo ink-950, para
+     fundo e texto nunca desencontrarem. Mantem cartao e leitura de
+     longe: titulo 30-36px e descricao 18px, brancos sobre ink-950 =
+     18.52:1; rotulo brand-200 = 12.00:1; colunas brancas = 18.52:1;
+     contadores ink-950 sobre branco = 18.52:1 (WCAG AA medido).
+     Especificidade dupla (.kg-id-header.kg-id-tv / .kg-page.kg-page-tv)
+     para o fundo escuro vencer sempre o cabecalho claro generico
+     (sm:bg-white), em qualquer ordem de cascata. As classes so
+     sobrevivem a poda do Tailwind porque page-identity.tsx as escreve
+     como literais completos — ver comentario la. */
+  .kg-id-header.kg-id-tv { @apply rounded-2xl border border-ink-800 bg-ink-950 px-4 py-4 sm:px-6 sm:py-5; }
   .kg-id-tv .kg-id-icon { @apply h-11 w-11 rounded-xl bg-white text-ink-950; }
   .kg-id-tv .kg-id-icon svg { width: 1.75rem; height: 1.75rem; }
   .kg-id-tv .kg-id-eyebrow { @apply block text-sm font-extrabold text-brand-200; }
   .kg-id-tv .kg-id-title { @apply text-[30px] text-white sm:text-[36px]; }
   .kg-id-tv .kg-id-subtitle { @apply line-clamp-none max-w-3xl text-lg font-medium leading-relaxed text-white; }
-  .kg-page-tv { @apply rounded-2xl bg-ink-950 p-3 sm:p-4; }
+  .kg-page.kg-page-tv { @apply rounded-2xl bg-ink-950 p-3 text-white sm:p-4; }
   .kg-page-tv .kg-card { @apply border-ink-600 bg-ink-900 text-white shadow-none; }
   .kg-page-tv .kg-section-title { @apply text-white; }
   .kg-page-tv .kg-help { @apply text-ink-100; }

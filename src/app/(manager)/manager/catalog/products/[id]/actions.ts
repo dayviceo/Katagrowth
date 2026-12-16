@@ -47,7 +47,7 @@ export async function uploadProductImageAction(formData: FormData): Promise<void
   } catch (e) {
     const message = e instanceof Error ? e.message : "save";
     if (message.includes("Bucket not found") || message.includes("bucket")) {
-      redirect(`/manager/catalog/products/${productId}?error=nobucket`);
+      redirect(`/manager/catalog/products/${productId}?error=upload`);
     }
     redirect(`/manager/catalog/products/${productId}?error=save`);
   }

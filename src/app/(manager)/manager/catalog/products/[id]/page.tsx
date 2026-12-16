@@ -28,6 +28,7 @@ import {
   unlinkAddonGroupAction,
   uploadProductImageAction,
 } from "@/app/(manager)/manager/catalog/products/[id]/actions";
+import { ImageUploadField } from "@/modules/branding/components/ImageUploadField";
 
 const ERROR_MESSAGES: Record<string, string> = {
   save: "Não foi possível salvar. Confira os campos e tente de novo.",
@@ -35,8 +36,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   file: "Escolha um arquivo de imagem para enviar.",
   filetype: "O arquivo precisa ser uma imagem (JPG, PNG ou WebP).",
   filesize: "A imagem pode ter no máximo 5 MB.",
-  nobucket:
-    "O bucket de imagens (product-images) ainda não foi criado no Supabase. Peça ao operador para criar o bucket em Storage (passo documentado no relatório da Fase 4). Nenhuma imagem foi enviada.",
+  upload:
+    "Não foi possível enviar a imagem agora. Nenhuma imagem foi enviada — tente de novo em alguns instantes.",
 };
 
 /**
@@ -217,13 +218,13 @@ export default async function ProductDetailPage({
           </div>
         )}
         {canWrite && (
-          <form action={uploadProductImageAction} className="mt-4 flex flex-wrap items-end gap-2" encType="multipart/form-data">
+          <form action={uploadProductImageAction} className="mt-4 flex flex-col gap-3" encType="multipart/form-data">
             <input type="hidden" name="product_id" value={product.id} />
-            <label className="kg-label min-w-0 flex-1 basis-64">
-              Nova imagem (JPG, PNG ou WebP, até 5 MB)
-              <Input name="file" type="file" accept="image/*" required className="w-full max-w-full" />
-            </label>
-            <Button type="submit" className="w-full sm:w-auto">Enviar imagem</Button>
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <p className="text-sm font-semibold text-ink-900">Nova imagem (JPG, PNG ou WebP, até 5 MB)</p>
+              <ImageUploadField id="product-image-file" ariaLabel="Escolher imagem do produto" />
+            </div>
+            <Button type="submit" pendingLabel="Enviando…" className="w-full sm:w-auto sm:self-start">Enviar imagem</Button>
           </form>
         )}
         <p className="mt-3 text-sm leading-relaxed text-ink-600">

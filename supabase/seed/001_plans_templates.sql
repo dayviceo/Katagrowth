@@ -15,7 +15,7 @@ on conflict (slug) do update set
 
 insert into public.templates (slug, name, base_config) values
   ('minimal', 'Minimal', '{"description":"Limpo, tipografia grande, foco no produto."}'::jsonb),
-  ('premium', 'Premium', '{"description":"Elegante, espacamento generoso, destaque para fotos."}'::jsonb),
-  ('fast_food', 'Fast Food', '{"description":"Direto, cores fortes, pedido rapido em destaque."}'::jsonb),
-  ('natural', 'Natural', '{"description":"Organico, tons terrosos, foco em ingredientes."}'::jsonb)
+  ('premium', 'Premium', '{"description":"Elegante, espaçamento generoso, destaque para fotos."}'::jsonb),
+  ('fast_food', 'Fast Food', '{"description":"Direto, cores fortes, pedido rápido em destaque."}'::jsonb),
+  ('natural', 'Natural', '{"description":"Orgânico, tons terrosos, foco em ingredientes."}'::jsonb)
 on conflict (slug) do update set name = excluded.name, base_config = excluded.base_config;

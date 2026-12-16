@@ -485,3 +485,23 @@ planos de IA para otimizar a operacao e evoluir para operacao 100% automatica.
 - Varredura nas demais telas e no cardapio/checkout: so classes e
   textos, nenhuma logica/permissao mudou.
 - Relatorio: docs/ux-mobile-operacao-relatorio.md.
+
+## Correcao UX Cozinha + Identidade mobile (2026-12-16)
+- Teste do Dayvidson 18:04 -03 (8 screenshots) apos o UX mobile.
+  Versao 0.22.0, local aguardando aprovacao. Sem migration.
+- Cozinha ilegivel: causa raiz provada — classes de fundo escuro
+  montadas por template eram podadas pelo Tailwind; texto branco
+  sobre fundo claro. Classes viraram literais completos com
+  especificidade dupla; painel escuro inteiro no celular e na TV,
+  contraste medido AA/AAA travado em teste. Icone cloche, estado
+  vazio compacto no celular, som em tom escuro.
+- Identidade: previa da marca recomposta (nome inteiro, sem quebra
+  por silaba), templates compactos no celular com selecao no topo,
+  acentos corrigidos inclusive descricoes legadas do banco na
+  exibicao e seed acentuado.
+- Upload de logo/banner (e foto do produto): controle proprio com
+  botao Escolher imagem e nome do arquivo inteiro; jargao de
+  bucket fora da tela, linguagem do dono, limite 5 MB mantido.
+- Varredura do menu Mais: nenhum outro texto branco em fundo
+  claro; acentos de dias da semana corrigidos.
+- Relatorio: docs/ux-cozinha-identidade-relatorio.md.

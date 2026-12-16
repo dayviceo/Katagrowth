@@ -17,6 +17,7 @@ export function OperationAutoRefresh({
   label,
   intervalMs = 8000,
   initialSignature,
+  tone = "light",
 }: {
   tenantId: string;
   /** Ids que, ao aparecerem, disparam o bip (novos/atribuidos). */
@@ -25,7 +26,14 @@ export function OperationAutoRefresh({
   intervalMs?: number;
   /** Assinatura dos abertos ja renderizados; null = base no 1o poll. */
   initialSignature: string | null;
+  /**
+   * "dark" = painel escuro da cozinha (fundo ink-900): texto branco
+   * 16.53:1, aviso amber-300 11.46:1, "ligado" brand-300 7.51:1.
+   * Padrao "light" mantem garcom/entregador como estavam.
+   */
+  tone?: "light" | "dark";
 }) {
+  const dark = tone === "dark";
   const storageKey = `katagrowth:orders-sound:${tenantId}`;
   const [sound, setSound] = useState(false);
   const [audioReady, setAudioReady] = useState(false);
@@ -116,13 +124,27 @@ export function OperationAutoRefresh({
           {label}
         </p>
       )}
-      <label className="flex min-h-11 min-w-0 cursor-pointer flex-wrap items-center gap-x-2 gap-y-0.5 text-base leading-snug text-ink-900">
-        <input type="checkbox" checked={sound} onChange={(e) => toggleSound(e.target.checked)} className="h-5 w-5 shrink-0 accent-brand-600" />
+      <label
+        className={`flex min-h-11 min-w-0 cursor-pointer flex-wrap items-center gap-x-2 gap-y-0.5 text-base leading-snug ${
+          dark ? "text-white" : "text-ink-900"
+        }`}
+      >
+        <input
+          type="checkbox"
+          checked={sound}
+          onChange={(e) => toggleSound(e.target.checked)}
+          className={`h-5 w-5 shrink-0 ${dark ? "accent-amber-400" : "accent-brand-600"}`}
+        />
         <span className="font-semibold">Som de aviso</span>
-        {sound && audioReady && <span className="text-sm font-semibold text-brand-800">ligado</span>}
+        {sound && audioReady && (
+          <span className={`text-sm font-semibold ${dark ? "text-brand-300" : "text-brand-800"}`}>ligado</span>
+        )}
       </label>
       {sound && !audioReady && (
-        <p className="break-words text-sm font-semibold leading-relaxed text-amber-900" role="status">
+        <p
+          className={`break-words text-sm font-semibold leading-relaxed ${dark ? "text-amber-300" : "text-amber-900"}`}
+          role="status"
+        >
           Toque uma vez na tela para liberar o som.
         </p>
       )}

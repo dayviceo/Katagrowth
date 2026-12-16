@@ -28,9 +28,23 @@ import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity
  * contraste medido (WCAG), nao so cor. Titulo de coluna 30px branco
  * sobre ink-950 (18.52:1), descricao 18px branca (18.52:1), itens
  * 24px brancos sobre ink-900 (16.53:1), proximo passo ink-950 sobre
- * amber-400 (11.09:1). A paleta ja era de alto contraste; a
- * divergencia video x CSS era tamanho pequeno + sessao/cache velho
- * (ver service worker v3) e o fade do main, removido no layout.
+ * amber-400 (11.09:1).
+ *
+ * Correcao UX cozinha mobile (screenshots 2026-12-16 18:04): titulo,
+ * descricao e colunas apareciam brancos sobre fundo claro no celular.
+ * Causa real: as classes do fundo escuro eram montadas por template
+ * em page-identity.tsx e o Tailwind podava `.kg-id-tv`/`.kg-page-tv`
+ * do CSS gerado, mantendo so o texto branco das regras filhas.
+ * Correcao na causa: literais completos em page-identity.tsx +
+ * especificidade dupla em globals.css; painel escuro inteiro no
+ * celular e na TV, fundo e texto sempre coerentes. Contrastes
+ * medidos (AA, maioria AAA): titulo/descricao/colunas branco sobre
+ * ink-950 18.52:1, rotulo brand-200 12.00:1, contadores ink-950
+ * sobre branco 18.52:1, resumo ink-950 sobre amber-400 11.09:1,
+ * vazio branco sobre ink-900 16.53:1, som branco 16.53:1 / aviso
+ * amber-300 11.46:1 / ligado brand-300 7.51:1 sobre ink-900.
+ * Estado vazio compacto no celular (sem cartao escuro gigante);
+ * leitura de longe preservada no lg (TV/desktop).
  */
 
 function elapsedMinutes(createdAt: string): number {
@@ -199,7 +213,7 @@ export default async function KitchenPage({
         }
       >
         <p
-          className="max-w-full break-words rounded-full bg-amber-400 px-3.5 py-2 text-center text-sm font-extrabold text-ink-950 lg:text-base"
+          className="max-w-full break-words rounded-full bg-amber-400 px-4 py-2.5 text-center text-base font-extrabold tabular-nums text-ink-950 lg:text-lg"
           role="status"
         >
           {columns[0].orders.length} {columns[0].orders.length === 1 ? "novo" : "novos"} ·{" "}
@@ -208,14 +222,16 @@ export default async function KitchenPage({
         </p>
       </IdentityHeader>
 
-      {/* Som numa linha discreta (fundo claro sobre o painel escuro). */}
-      <div className="w-full min-w-0 self-start rounded-xl bg-white px-3 sm:w-auto">
+      {/* Som discreto, no mesmo painel escuro (sem faixa branca nem
+          texto marrom): branco/amber-300 sobre ink-900, AA medido. */}
+      <div className="w-full min-w-0 self-start rounded-xl border border-ink-600 bg-ink-900 px-3 sm:w-auto">
         <OperationAutoRefresh
           tenantId={manager.tenantId}
           watchIds={orders.filter((o) => o.status === "received").map((o) => o.id)}
           label="Pedido novo na cozinha!"
           intervalMs={8000}
           initialSignature={openOrdersSignature(orders, Date.now())}
+          tone="dark"
         />
       </div>
 
@@ -229,7 +245,7 @@ export default async function KitchenPage({
       )}
       {loadError && <div className="kg-alert-warn text-base" role="alert">{loadError}</div>}
 
-      <div className="grid min-w-0 gap-6 lg:grid-cols-3 lg:gap-5">
+      <div className="grid min-w-0 gap-5 lg:grid-cols-3 lg:gap-5">
         {columns.map((column) => (
           <section key={column.title} aria-label={column.title} className="min-w-0">
             <h2 className="flex flex-wrap items-center gap-3 text-2xl font-extrabold tracking-tight text-white lg:text-3xl">
@@ -241,7 +257,7 @@ export default async function KitchenPage({
             </h2>
             <div className="mt-3 flex flex-col gap-4">
               {column.orders.length === 0 ? (
-                <div className="break-words rounded-2xl border border-dashed border-ink-400 bg-ink-900 px-5 py-6 text-center text-lg font-bold text-white lg:py-8 lg:text-xl">
+                <div className="break-words rounded-2xl border border-dashed border-ink-400 bg-ink-900 px-4 py-3.5 text-center text-base font-bold leading-snug text-white lg:px-5 lg:py-8 lg:text-xl">
                   {column.empty}
                 </div>
               ) : (

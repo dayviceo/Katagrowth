@@ -106,7 +106,7 @@ async function uploadBrandingAction(formData: FormData, kind: "logo" | "banner")
   } catch (e) {
     const message = e instanceof Error ? e.message : "save";
     if (message.includes("Bucket not found") || message.includes("bucket")) {
-      redirect(`/manager/identity?error=nobucket`);
+      redirect(`/manager/identity?error=upload`);
     }
     redirect(`/manager/identity?error=save`);
   }
