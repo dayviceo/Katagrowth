@@ -373,3 +373,31 @@ planos de IA para otimizar a operacao e evoluir para operacao 100% automatica.
   selo, sem opacity).
 - Nenhuma regra alterada; sem migration. Versao 0.16.0, local aguardando
   aprovacao visual dele. Relatorio: docs/ux-minimalista-contraste-relatorio.md.
+
+## ViaCEP + Web Push + PWA instalavel (2026-12-16)
+
+- Aprovado pelo Dayvidson a partir da analise de ferramentas
+  (docs/ferramentas-analise-2026-12-16.md). Versao 0.17.0, local
+  aguardando aprovacao para subir. Sem migration (push_subscriptions
+  da 0021 reaproveitada), sem dependencia nova, tudo gratuito.
+- ViaCEP no checkout delivery: mascara, busca ao completar 8
+  digitos, compoe o endereco existente com cursor no numero, nunca
+  trava o pedido nem sobrescreve edicao manual; CEP so no aparelho
+  (perfil/rascunho). BrasilAPI CNPJ fica para quando houver tela de
+  onboarding com CNPJ (hoje nao ha).
+- Web Push real sem SDK: VAPID ES256 + aes128gcm (RFC 8291/8292) com
+  WebCrypto/fetch, Edge-safe. Apita em pedido novo por funcao
+  relevante, atribuicao aguardando aceite, convite aceito e chamar
+  atencao, a partir do aviso existente sem duplicar; best-effort com
+  timeout, checkout nunca falha por push; 404/410 apaga assinatura;
+  revogar no aparelho funciona. Sem as 3 envs VAPID, nada quebra e a
+  tela diz pendente de configuracao. Chave privada so como secret na
+  Cloudflare, nunca no repositorio/chat.
+- PWA instalavel: icones PNG da marca (192/512/maskable/apple),
+  manifest do painel standalone, manifest dinamico por restaurante
+  no cardapio (visoes publicas, 404 para desconhecido), service
+  worker com cache so de estatico imutavel e offline honesto — nunca
+  cacheia rota autenticada/pedido/API. Convite de instalacao
+  dispensavel no painel; iOS com instrucao manual.
+- Relatorio: docs/viacep-push-pwa-relatorio.md (ativacao VAPID passo
+  a passo, roteiro de teste no celular, limites honestos).

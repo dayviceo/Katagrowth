@@ -22,10 +22,19 @@ import { loadMenu, resolveTenantIdentifier } from "@/modules/menu/service";
  */
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Cardápio | KataGrowth",
-  description: "Cardápio digital do restaurante — veja categorias, produtos e preços e peça pelo celular.",
-};
+/**
+ * Manifest instalável por restaurante: o cardápio aponta para o
+ * manifest dinâmico do próprio tenant (nome/logo/cor dele), não para
+ * o manifest do painel (/manager).
+ */
+export function generateMetadata({ params }: { params: { domain: string } }): Metadata {
+  const identifier = resolveTenantIdentifier(headers().get("x-tenant-slug"), params.domain);
+  return {
+    title: "Cardápio | KataGrowth",
+    description: "Cardápio digital do restaurante — veja categorias, produtos e preços e peça pelo celular.",
+    manifest: `/menu/${encodeURIComponent(identifier)}/manifest.webmanifest`,
+  };
+}
 
 function MenuStateShell({
   icon,

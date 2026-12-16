@@ -6,8 +6,20 @@
  * Escrita via service_role no servidor apos validar quem pede; leitura
  * com cliente de sessao (RLS: so os proprios avisos). Sem a 0021,
  * tudo degrada para lista vazia — nada quebra.
+ *
+ * Push: todo aviso NOVO (sem dedupe) tambem dispara Web Push
+ * best-effort para os aparelhos do membro (push.ts/webpush.ts) —
+ * convite aceito, atribuicao aguardando aceite, escala, atencao da
+ * cozinha. Sem chaves VAPID, o push retorna sent=false e nada muda.
+ * `push: false` desliga para avisos gerados com o app aberto (ex.:
+ * escala do dia na abertura da tela, que nao deve apitar no bolso).
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
+import {
+  isPushConfigured,
+  sendWebPushToMember,
+  sendWebPushToMembers,
+} from "@/modules/notifications/push";
 
 export interface AppNotification {
   id: string;
@@ -26,6 +38,11 @@ function isMissingNotifications(error: { message?: string } | null): boolean {
   return !!error && /notifications|push_subscriptions|customer_profiles/.test(error.message ?? "");
 }
 
+/**
+ * Grava o aviso e, se ele for novo, dispara o push do membro.
+ * Retorna true somente quando a linha foi criada (dedupe = false,
+ * sem push repetido). Nunca lanca: aviso nao derruba o fluxo.
+ */
 export async function createNotification(
   service: SupabaseClient,
   input: {
@@ -37,8 +54,10 @@ export async function createNotification(
     body?: string | null;
     link?: string | null;
     dedupeKey?: string | null;
+    /** Padrao true; false para aviso gerado com o app ja aberto. */
+    push?: boolean;
   },
-): Promise<void> {
+): Promise<boolean> {
   const { error } = await service.from("notifications").insert({
     tenant_id: input.tenantId,
     member_id: input.memberId ?? null,
@@ -51,9 +70,21 @@ export async function createNotification(
   });
   // Aviso nunca derruba o fluxo principal (pedido/convite ja gravados);
   // dedupe (23505) e tabela ausente (sem 0021) sao esperados.
-  if (error && error.code !== "23505" && !isMissingNotifications(error)) {
-    console.error("notifications insert:", error.message);
+  if (error) {
+    if (error.code !== "23505" && !isMissingNotifications(error)) {
+      console.error("notifications insert:", error.message);
+    }
+    return false;
   }
+  // Sem chaves VAPID nem consulta assinaturas: custo zero no fluxo.
+  if (input.push !== false && input.memberId && isPushConfigured()) {
+    await sendWebPushToMember(service, input.memberId, {
+      title: input.title,
+      body: input.body ?? "",
+      link: input.link ?? "/manager/notifications",
+    }).catch(() => null);
+  }
+  return true;
 }
 
 /** Avisa dono(s)/gerente(s) ativos do tenant (ex.: convite aceito). */
@@ -68,13 +99,28 @@ export async function notifyManagers(
     .eq("tenant_id", tenantId)
     .in("role", ["owner", "manager"])
     .eq("status", "active");
-  for (const row of (data ?? []) as { id: string; user_id: string | null }[]) {
-    await createNotification(service, {
-      tenantId,
-      memberId: row.id,
-      userId: row.user_id,
-      ...input,
-    });
+  const rows = (data ?? []) as { id: string; user_id: string | null }[];
+  // Avisos gravados sem push individual; um unico envio em lote para
+  // quem recebeu aviso novo (uma consulta de assinaturas, paralelo).
+  const created = await Promise.all(
+    rows.map(async (row) => ({
+      row,
+      isNew: await createNotification(service, {
+        tenantId,
+        memberId: row.id,
+        userId: row.user_id,
+        ...input,
+        push: false,
+      }),
+    })),
+  );
+  const memberIds = created.filter((c) => c.isNew).map((c) => c.row.id);
+  if (memberIds.length > 0 && isPushConfigured()) {
+    await sendWebPushToMembers(service, memberIds, {
+      title: input.title,
+      body: input.body ?? "",
+      link: input.link ?? "/manager/notifications",
+    }).catch(() => null);
   }
 }
 
@@ -98,22 +144,36 @@ export async function notifyRoles(
     .eq("tenant_id", tenantId)
     .in("role", roles)
     .eq("status", "active");
-  let sent = 0;
-  for (const row of (data ?? []) as { id: string; user_id: string | null }[]) {
-    if (input.excludeMemberId && row.id === input.excludeMemberId) continue;
-    await createNotification(service, {
-      tenantId,
-      memberId: row.id,
-      userId: row.user_id,
-      type: input.type,
+  const rows = ((data ?? []) as { id: string; user_id: string | null }[]).filter(
+    (row) => !input.excludeMemberId || row.id !== input.excludeMemberId,
+  );
+  const created = await Promise.all(
+    rows.map(async (row) => ({
+      row,
+      isNew: await createNotification(service, {
+        tenantId,
+        memberId: row.id,
+        userId: row.user_id,
+        type: input.type,
+        title: input.title,
+        body: input.body ?? null,
+        link: input.link ?? null,
+        dedupeKey: input.dedupeKey ? `${input.dedupeKey}:${row.id}` : null,
+        push: false,
+      }),
+    })),
+  );
+  // Push so para aviso novo: o dedupe de 5 min do "chamar atencao"
+  // tambem segura o apito repetido, nao so a linha no sino.
+  const memberIds = created.filter((c) => c.isNew).map((c) => c.row.id);
+  if (memberIds.length > 0 && isPushConfigured()) {
+    await sendWebPushToMembers(service, memberIds, {
       title: input.title,
-      body: input.body ?? null,
-      link: input.link ?? null,
-      dedupeKey: input.dedupeKey ? `${input.dedupeKey}:${row.id}` : null,
-    });
-    sent++;
+      body: input.body ?? "",
+      link: input.link ?? "/manager/notifications",
+    }).catch(() => null);
   }
-  return sent;
+  return rows.length;
 }
 
 export async function listMyNotifications(

@@ -22,7 +22,7 @@
  *   aceitar/recusar atribuicao, pegar pronto sem dono, retirar no
  *   balcao/saiu para entrega, entregue. Nao cancela, nao opera mesa.
  */
-import type { MemberRole } from "@/lib/auth/roles";
+import { MEMBER_ROLES, type MemberRole } from "@/lib/auth/roles";
 import type { Fulfillment, OrderStatus } from "@/modules/orders/types";
 
 export type OrderAction =
@@ -164,6 +164,22 @@ export function isOrderRelevantForAlert(
     );
   }
   return false;
+}
+
+/**
+ * Funcoes que recebem PUSH de pedido novo (app fechado): a mesma
+ * relevancia do alerta global para um pedido recem-recebido —
+ * dono/gerente/atendente/cozinha sempre, garcom se mesa, entregador
+ * se delivery, nenhum dos dois em retirada. Puro para testar.
+ */
+export function newOrderPushRoles(fulfillment: Fulfillment): MemberRole[] {
+  return MEMBER_ROLES.filter((role) =>
+    isOrderRelevantForAlert(
+      role,
+      { fulfillment, status: "received", assigned_member_id: null },
+      null,
+    ),
+  );
 }
 
 /** Quantos pedidos pendentes para o badge do topo (Pedidos). */

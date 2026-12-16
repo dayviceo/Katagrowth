@@ -224,3 +224,33 @@ export async function loadMenu(identifier: string): Promise<MenuData | null> {
 
   return { tenant, branding, settings: rows.settings, categories, addonsByProduct: rows.addonsByProduct, tables: rows.tables };
 }
+
+/* ---------------- manifest instalavel do cardapio (PWA) ---------------- */
+
+/**
+ * Dados leves para o manifest por restaurante: nome/slug da visao
+ * public_menu_tenants e logo/cor da public_menu_branding. Null quando
+ * o restaurante nao existe/nao esta publicado (a rota responde 404,
+ * nunca dados de outro tenant).
+ */
+export async function loadMenuManifestInfo(
+  identifier: string,
+): Promise<{ name: string; slug: string; logoUrl: string | null; primaryColor: string | null } | null> {
+  const client = createMenuClient();
+  if (!client) return null;
+  const tenant = await resolveMenuTenant(client, identifier);
+  if (!tenant) return null;
+  const { data, error } = await client
+    .from("public_menu_branding")
+    .select("logo_path, primary_color")
+    .eq("tenant_id", tenant.tenant_id)
+    .limit(1);
+  if (error) throw new Error(`Falha ao carregar identidade do cardapio: ${error.message}`);
+  const branding = (data ?? [])[0] as { logo_path: string | null; primary_color: string | null } | undefined;
+  return {
+    name: tenant.name,
+    slug: tenant.slug,
+    logoUrl: publicMenuImageUrl(branding?.logo_path),
+    primaryColor: branding?.primary_color ?? null,
+  };
+}

@@ -24,6 +24,15 @@ import {
   type CheckoutDraft,
   type CheckoutFieldErrors,
 } from "@/modules/orders/customer";
+import {
+  addressNumberIndex,
+  cepDigits,
+  composeAddress,
+  fetchCep,
+  formatCep,
+  isValidCep,
+  shouldFillAddress,
+} from "@/modules/orders/cep";
 
 export interface CartLine {
   key: string;
@@ -301,6 +310,9 @@ export function CartDrawer({
   const [selectedTableId, setSelectedTableId] = useState<string>("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [cep, setCep] = useState("");
+  const [cepSearching, setCepSearching] = useState(false);
+  const [cepMessage, setCepMessage] = useState<{ tone: "info" | "success" | "error"; text: string } | null>(null);
   const [address, setAddress] = useState("");
   const [reference, setReference] = useState("");
   const [payment, setPayment] = useState<PaymentMethod>("pix");
@@ -314,6 +326,15 @@ export function CartDrawer({
   const idempotencyRef = useRef<string>(crypto.randomUUID());
   const hydratedRef = useRef(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const addressInputRef = useRef<HTMLInputElement>(null);
+  // Espelho do endereço para a busca de CEP decidir sem closure velha,
+  // e o último texto que a própria busca colocou no campo. Regra:
+  // a busca só preenche se o campo estiver vazio ou igual a esse texto;
+  // edição manual do cliente nunca é sobrescrita (shouldFillAddress).
+  const addressValueRef = useRef("");
+  const lastAutoAddressRef = useRef<string | null>(null);
+  const lastSearchedCepRef = useRef("");
+  const cepRequestRef = useRef(0);
 
   // Rascunho (por restaurante) vence; perfil salvo (global no aparelho)
   // pré-preenche o que estiver vazio. Voltar/recarregar não perde nada.
@@ -331,7 +352,12 @@ export function CartDrawer({
         if (draft.tableId) setSelectedTableId(draft.tableId);
         setName(draft.name || profile?.name || "");
         setPhone(draft.phone ? formatPhoneBR(draft.phone) : profile ? formatPhoneBR(profile.phone) : "");
+        setCep(draft.cep || profile?.cep || "");
+        // CEP já completo do rascunho/perfil não dispara busca sozinho:
+        // o endereço salvo já está aí; buscar de novo só se ele editar.
+        lastSearchedCepRef.current = cepDigits(draft.cep || profile?.cep || "");
         setAddress(draft.address || profile?.address || "");
+        addressValueRef.current = draft.address || profile?.address || "";
         setReference(draft.reference || profile?.reference || "");
         setPayment(draft.payment);
         setNotes(draft.notes);
@@ -339,7 +365,10 @@ export function CartDrawer({
       } else if (profile) {
         setName(profile.name);
         setPhone(formatPhoneBR(profile.phone));
+        setCep(profile.cep ?? "");
+        lastSearchedCepRef.current = cepDigits(profile.cep ?? "");
         setAddress(profile.address);
+        addressValueRef.current = profile.address;
         setReference(profile.reference);
       }
     } catch {
@@ -358,6 +387,7 @@ export function CartDrawer({
       tableId: selectedTableId,
       name,
       phone,
+      cep,
       address,
       reference,
       payment,
@@ -369,7 +399,7 @@ export function CartDrawer({
     } catch {
       /* sem storage */
     }
-  }, [tenantSlug, fulfillment, selectedTableId, name, phone, address, reference, payment, notes]);
+  }, [tenantSlug, fulfillment, selectedTableId, name, phone, cep, address, reference, payment, notes]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -403,6 +433,87 @@ export function CartDrawer({
     }
     setHasSavedProfile(false);
     setProfileNotice("Dados salvos apagados deste aparelho. O que está digitado agora continua aqui.");
+  }
+
+  // CEP (ViaCEP): ao completar 8 dígitos busca e compõe o endereço
+  // existente, deixando o cursor no lugar do número. Qualquer falha
+  // só mostra mensagem — preenchimento manual sempre possível e o
+  // pedido nunca trava por causa do CEP.
+  async function searchCep(digits: string) {
+    const request = ++cepRequestRef.current;
+    setCepSearching(true);
+    setCepMessage({ tone: "info", text: "Buscando endereço pelo CEP…" });
+    const result = await fetchCep(digits);
+    if (request !== cepRequestRef.current) return; // resposta velha: ignora
+    setCepSearching(false);
+    if (result.status === "found") {
+      const composed = composeAddress(result.address);
+      if (shouldFillAddress(addressValueRef.current, lastAutoAddressRef.current)) {
+        lastAutoAddressRef.current = composed;
+        addressValueRef.current = composed;
+        setAddress(composed);
+        if (touched.address) refreshFieldErrors({ address: composed });
+        setCepMessage({
+          tone: "success",
+          text: "Endereço encontrado! Confira e complete o número da casa/prédio.",
+        });
+        // Cursor direto no lugar do número ("Rua X, nº |, Bairro...").
+        window.setTimeout(() => {
+          const input = addressInputRef.current;
+          if (!input) return;
+          input.focus();
+          const at = addressNumberIndex(composed);
+          if (at >= 0) input.setSelectionRange(at, at);
+        }, 0);
+      } else {
+        // Cliente já digitou/editou o endereço: texto dele vence.
+        setCepMessage({
+          tone: "success",
+          text: `CEP encontrado: ${composed.replace(", nº ,", ",")}. Mantivemos o endereço que você já digitou.`,
+        });
+      }
+    } else if (result.status === "not-found") {
+      setCepMessage({
+        tone: "error",
+        text: "CEP não encontrado. Confira os dígitos ou preencha o endereço manualmente abaixo.",
+      });
+    } else if (result.status === "timeout") {
+      setCepMessage({
+        tone: "error",
+        text: "A busca do CEP demorou demais. Preencha o endereço manualmente abaixo — dá para pedir do mesmo jeito.",
+      });
+    } else {
+      setCepMessage({
+        tone: "error",
+        text: "Não foi possível buscar o CEP agora. Preencha o endereço manualmente abaixo — dá para pedir do mesmo jeito.",
+      });
+    }
+  }
+
+  function onCepChange(value: string) {
+    const masked = formatCep(value);
+    setCep(masked);
+    const digits = cepDigits(masked);
+    if (!isValidCep(masked)) {
+      // Incompleto não busca; limpa estado para buscar ao completar.
+      cepRequestRef.current += 1;
+      setCepSearching(false);
+      setCepMessage(null);
+      lastSearchedCepRef.current = "";
+      return;
+    }
+    if (digits === lastSearchedCepRef.current) return;
+    lastSearchedCepRef.current = digits;
+    void searchCep(digits);
+  }
+
+  function onCepBlur() {
+    if (cep.trim() && !isValidCep(cep)) {
+      setCepMessage({
+        tone: "error",
+        text: "CEP incompleto: são 8 dígitos. Ou preencha o endereço manualmente abaixo.",
+      });
+    }
   }
 
   async function submit() {
@@ -449,10 +560,10 @@ export function CartDrawer({
       }
       // Pedido feito: salva perfil no aparelho e limpa o rascunho.
       try {
-        if (name.trim() || phone.trim() || address.trim()) {
+        if (name.trim() || phone.trim() || cep.trim() || address.trim()) {
           window.localStorage.setItem(
             CUSTOMER_PROFILE_KEY,
-            serializeCustomerProfile({ name, phone, address, reference }),
+            serializeCustomerProfile({ name, phone, cep, address, reference }),
           );
         }
         window.localStorage.removeItem(checkoutDraftStorageKey(tenantSlug));
@@ -714,11 +825,47 @@ export function CartDrawer({
               {fulfillment === "delivery" && (
                 <>
                   <label className="text-base font-semibold text-ink-950">
+                    CEP
+                    <input
+                      value={cep}
+                      onChange={(e) => onCepChange(e.target.value)}
+                      onBlur={onCepBlur}
+                      maxLength={9}
+                      className={inputClass}
+                      inputMode="numeric"
+                      autoComplete="postal-code"
+                      placeholder="00000-000"
+                      aria-describedby="cep-ajuda"
+                    />
+                    <span id="cep-ajuda" className="mt-1 block text-sm font-normal text-ink-700" role="status" aria-live="polite">
+                      {cepMessage ? (
+                        <span
+                          className={
+                            cepMessage.tone === "success"
+                              ? "font-semibold text-[var(--menu-primary-strong,#146c3e)]"
+                              : cepMessage.tone === "error"
+                                ? "font-semibold text-red-800"
+                                : "text-ink-700"
+                          }
+                        >
+                          {cepSearching && (
+                            <span className="mr-1.5 inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-ink-300 border-t-ink-800 align-[-2px]" aria-hidden="true" />
+                          )}
+                          {cepMessage.text}
+                        </span>
+                      ) : (
+                        "Digite o CEP para preencher rua, bairro e cidade automaticamente — ou preencha o endereço direto."
+                      )}
+                    </span>
+                  </label>
+                  <label className="text-base font-semibold text-ink-950">
                     Endereço completo
                     <input
+                      ref={addressInputRef}
                       value={address}
                       onChange={(e) => {
                         setAddress(e.target.value);
+                        addressValueRef.current = e.target.value;
                         if (touched.address) refreshFieldErrors({ address: e.target.value });
                       }}
                       onBlur={() => {
@@ -744,7 +891,7 @@ export function CartDrawer({
               {(hasSavedProfile || profileNotice) && (
                 <p className="text-sm text-ink-700">
                   {profileNotice ??
-                    "Nome, telefone e endereço ficam salvos só neste aparelho para o próximo pedido."}{" "}
+                    "Nome, telefone, CEP e endereço ficam salvos só neste aparelho para o próximo pedido."}{" "}
                   {hasSavedProfile && (
                     <button type="button" onClick={clearSavedProfile} className="font-semibold text-red-800 underline underline-offset-2">
                       Apagar meus dados salvos

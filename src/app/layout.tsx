@@ -1,17 +1,32 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { ServiceWorkerRegister } from "@/modules/pwa/ServiceWorkerRegister";
 
 export const metadata: Metadata = {
   title: "KataGrowth",
   description: "Plataforma SaaS multi-tenant para restaurantes — cardápio digital, gestão e pedidos.",
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/icon.svg" },
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  appleWebApp: { capable: true, title: "KataGrowth", statusBarStyle: "default" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#146c3e",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR">
-      <body className="min-h-screen bg-cream-50 text-base text-ink-950 antialiased">{children}</body>
+      <body className="min-h-screen bg-cream-50 text-base text-ink-950 antialiased">
+        {children}
+        <ServiceWorkerRegister />
+      </body>
     </html>
   );
 }

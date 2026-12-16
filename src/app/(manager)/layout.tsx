@@ -8,6 +8,7 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { countUnreadNotifications } from "@/modules/notifications/service";
 import { shiftState } from "@/modules/team/schedule";
 import { GlobalOrderAlert } from "@/modules/orders/components/GlobalOrderAlert";
+import { InstallPrompt } from "@/modules/pwa/InstallPrompt";
 
 /** Rotas do Manager nunca sao pre-renderizadas: dependem da sessao do membro. */
 export const dynamic = "force-dynamic";
@@ -191,6 +192,9 @@ export default async function ManagerLayout({ children }: { children: React.Reac
           </Link>
         </div>
       </nav>
+
+      {/* Convite discreto de instalacao (PWA), abaixo do alerta global. */}
+      <InstallPrompt />
 
       {/* Pedido e prioridade em qualquer aba (dono incluido). */}
       <GlobalOrderAlert tenantId={manager.tenantId} role={manager.role} />

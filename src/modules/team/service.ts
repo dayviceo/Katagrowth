@@ -22,7 +22,6 @@ import { assignmentExpired, canTakeAnother, pickAssignee, type AssignmentCandida
 import { generateInviteToken, hashInviteToken, inviteExpiryFrom, inviteState, type InviteState } from "@/modules/team/invite";
 import { parseSchedule, type ScheduleEntry } from "@/modules/team/schedule";
 import { createNotification, notifyManagers, notifyRoles } from "@/modules/notifications/service";
-import { sendWebPushToMember } from "@/modules/notifications/push";
 import { buildInviteAcceptedEmail, emailConfigured, sendEmailViaBrevo } from "@/modules/email/brevo";
 import { MEMBER_ROLE_LABELS } from "@/lib/auth/roles";
 import { normalizeEmail } from "@/modules/team/schemas";
@@ -968,11 +967,8 @@ export async function assignReadyOrders(
       body: `Aceite em ate ${settings.acceptTimeoutSeconds} segundos na sua tela de trabalho.`,
       link: order.fulfillment === "table" ? "/manager/waiter" : "/manager/courier",
     });
-    await sendWebPushToMember(service, pick.id, {
-      title: "Pedido atribuido a voce",
-      body: "Abra sua tela de trabalho para aceitar.",
-      link: order.fulfillment === "table" ? "/manager/waiter" : "/manager/courier",
-    }).catch(() => null);
+    // O push da atribuicao aguardando aceite sai do createNotification
+    // acima (best-effort, sem duplicar apito).
     assignments.push({ orderId: order.id, memberId: pick.id });
   }
   return assignments;

@@ -17,6 +17,8 @@ import {
   validateTableQr,
 } from "@/modules/orders/pricing";
 import { assertCustomerCanCancel, canRateOrder, isValidRating } from "@/modules/orders/customer";
+import { newOrderPushRoles, orderDestinationLabel } from "@/modules/orders/operation";
+import { isPushConfigured, sendWebPushToRoles } from "@/modules/notifications/push";
 import type {
   CreateOrderInput,
   OrderItemRecord,
@@ -336,6 +338,32 @@ export async function createOrder(
     to_status: "received",
     actor_id: null,
   });
+
+  // Push de pedido novo (app fechado) para as funcoes relevantes —
+  // dono/gerente/atendente/cozinha sempre, garcom se mesa, entregador
+  // se delivery (newOrderPushRoles). Best-effort de verdade: sem
+  // chaves VAPID nem consulta o banco; com chaves, envios em paralelo
+  // com timeout curto e qualquer falha e engolida — o checkout do
+  // cliente nunca espera alem do limite nem falha por causa do push.
+  // So neste caminho de criacao: retorno idempotente nao reapita.
+  if (isPushConfigured()) {
+    try {
+      const total = (orderRecord.total_cents / 100).toFixed(2).replace(".", ",");
+      await sendWebPushToRoles(
+        service,
+        tenantId,
+        newOrderPushRoles(orderRecord.fulfillment),
+        {
+          title: `Novo pedido${orderRecord.short_code ? ` ${orderRecord.short_code}` : ""}`,
+          body: `${orderDestinationLabel(orderRecord)} — total R$ ${total}. Toque para aceitar.`,
+          link: "/manager/orders",
+        },
+        { timeoutMs: 2500, ttlSeconds: 1800 },
+      );
+    } catch {
+      /* push nunca derruba o pedido ja gravado */
+    }
+  }
 
   const items = await loadItems(service, [orderRecord.id]);
   return { ...orderRecord, items: items.get(orderRecord.id) ?? [] };

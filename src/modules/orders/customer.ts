@@ -6,7 +6,7 @@
  * testaveis.
  *
  * Decisoes de armazenamento:
- * - Perfil (nome/telefone/endereco/referencia): GLOBAL no aparelho
+ * - Perfil (nome/telefone/cep/endereco/referencia): GLOBAL no aparelho
  *   (katagrowth-customer-profile). Sao dados da pessoa, nao do
  *   restaurante; pre-preenche qualquer cardapio. Cliente pode apagar
  *   no checkout ("apagar meus dados salvos"). Nunca vai ao servidor
@@ -23,6 +23,7 @@
  *   mesmo lugar, com a mesa certa.
  */
 import type { Fulfillment, OrderStatus, PaymentMethod } from "@/modules/orders/types";
+import { formatCep } from "@/modules/orders/cep";
 
 /* ---------------- visualizacao do cardapio ---------------- */
 
@@ -47,6 +48,12 @@ export function categoryAnchorId(categoryId: string): string {
 export interface CustomerProfile {
   name: string;
   phone: string;
+  /**
+   * CEP formatado (00000-000), só no aparelho para pré-preencher o
+   * checkout. Opcional e retrocompatível: perfis salvos antes do CEP
+   * não têm o campo, e quem monta perfil sem CEP continua válido.
+   */
+  cep?: string;
   address: string;
   reference: string;
 }
@@ -60,13 +67,16 @@ export function parseCustomerProfile(raw: string | null | undefined): CustomerPr
   if (!raw) return null;
   try {
     const data = JSON.parse(raw) as Record<string, unknown>;
+    const cepRaw = clean(data.cep, 9);
     const profile: CustomerProfile = {
       name: clean(data.name, 80),
       phone: clean(data.phone, 30),
+      // Sem CEP salvo (perfil antigo): campo ausente, nao string vazia.
+      cep: cepRaw ? formatCep(cepRaw) : undefined,
       address: clean(data.address, 300),
       reference: clean(data.reference, 200),
     };
-    return profile.name || profile.phone || profile.address ? profile : null;
+    return profile.name || profile.phone || profile.cep || profile.address ? profile : null;
   } catch {
     return null;
   }
@@ -76,6 +86,8 @@ export function serializeCustomerProfile(profile: CustomerProfile): string {
   return JSON.stringify({
     name: clean(profile.name, 80),
     phone: clean(profile.phone, 30),
+    // undefined some no JSON: perfil sem CEP serializa como antes.
+    cep: profile.cep ? formatCep(profile.cep) : undefined,
     address: clean(profile.address, 300),
     reference: clean(profile.reference, 200),
   });
@@ -89,6 +101,8 @@ export interface CheckoutDraft {
   tableId: string;
   name: string;
   phone: string;
+  /** CEP formatado do delivery; rascunhos antigos nao tem (parse poe ""). */
+  cep?: string;
   address: string;
   reference: string;
   payment: PaymentMethod;
@@ -127,6 +141,7 @@ export function parseCheckoutDraft(raw: string | null | undefined): CheckoutDraf
       tableId: clean(data.tableId, 64),
       name: clean(data.name, 80),
       phone: clean(data.phone, 30),
+      cep: formatCep(clean(data.cep, 9)),
       address: clean(data.address, 300),
       reference: clean(data.reference, 200),
       payment,

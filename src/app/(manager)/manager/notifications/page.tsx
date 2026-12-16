@@ -38,6 +38,8 @@ export default async function NotificationsPage() {
         body: `Hoje: ${shift.entry.start}-${shift.entry.end}. Fique disponível na sua tela de trabalho.`,
         link: "/manager/notifications",
         dedupeKey: `shift:${manager.member.id}:${today}`,
+        // Gerado ao abrir a tela: nao apita push no proprio aparelho.
+        push: false,
       });
     } catch {
       /* sem 0021/servico: banner abaixo continua mostrando */
