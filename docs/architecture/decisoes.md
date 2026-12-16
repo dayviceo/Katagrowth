@@ -141,3 +141,28 @@ planos de IA para otimizar a operacao e evoluir para operacao 100% automatica.
   finance_settings (dado interno; NAO em menu_options, que e publico
   no Menu). Estimativa operacional, nao contabilidade. Estatisticas
   linka para o Financeiro sem duplicar numeros.
+
+## Editabilidade e polimento (2026-12-15, reteste do Dayvidson)
+
+- Regra do dono: tudo que se cria no Manager precisa ser editavel sem
+  remover e recriar. Adicionais ganharam edicao de grupo (nome,
+  min/max, obrigatorio) e de opcao (nome, preco extra, disponibilidade)
+  na propria tela, com tenant da sessao, auditoria e remocao somente
+  com confirmacao marcada. Preco extra zero continua legitimo
+  (adicional gratis); a edicao corrige engano (ex.: Bacon R$ 0 -> R$ 5).
+- Auditoria de editabilidade: categorias, produtos, mesas (numero e
+  rotulo, token/QR nao muda), identidade, configuracoes de pedidos,
+  lancamentos financeiros e meta ja editavam. Nao editam de proposito:
+  dominio customizado (cancelar e solicitar outro), ticket de suporte
+  ja enviado (historico), assinatura (somente leitura ate a Fase 8),
+  pedido ja feito (status avanca; itens/precos sao snapshot).
+- Formularios de criacao (opcao de adicional, grupo, lancamento
+  financeiro) limpam apos salvar: a action redireciona com token novo
+  em ?saved= e o cliente reseta o form; em erro de validacao o token
+  anterior e preservado e nada e apagado. Financeiro tambem preserva
+  o periodo selecionado apos salvar/excluir.
+- Tela de Adicionais mostra onde cada grupo esta vinculado e o proximo
+  passo (Cardapio > Editar produto) quando ainda nao esta vinculado.
+- Grafico diario do Financeiro: area fixa, barra proporcional ao maior
+  dia com minimo visual de 10% quando ha receita, valor no topo
+  (periodos curtos ou maior dia) e title com data/valor exatos.

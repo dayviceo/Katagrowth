@@ -7,12 +7,14 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { canManageCatalog } from "@/lib/auth/roles";
 import { formatBRL, formatDate } from "@/lib/format";
 import { Card } from "@/components/ui/card";
+import { ResettableForm } from "@/components/ui/resettable-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import {
   CATEGORY_LABELS,
   EXPENSE_CATEGORIES,
+  dailyBarHeightPercent,
   FINANCE_PERIODS,
   INCOME_CATEGORIES,
   goalProgressPercent,
@@ -147,7 +149,7 @@ export default async function FinancePage({
         ))}
       </nav>
 
-      {searchParams.saved === "1" && (
+      {searchParams.saved && !errorMessage && (
         <Card className="border-green-300 bg-green-50"><p className="text-sm text-green-900">Salvo.</p></Card>
       )}
       {errorMessage && (
@@ -203,6 +205,7 @@ export default async function FinancePage({
         )}
         {canWrite && (
           <form action={setMonthlyGoalAction} className="mt-3 flex flex-wrap items-end gap-2">
+            <input type="hidden" name="period" value={period} />
             <label className="flex flex-col gap-1 text-sm font-medium">
               Meta do mes (R$)
               <Input name="monthly_goal" inputMode="decimal" placeholder="Ex.: 20000,00" className="w-40"
@@ -220,13 +223,26 @@ export default async function FinancePage({
           {s.dailyRevenue.every((d) => d.revenueCents === 0) ? (
             <p className="mt-2 text-sm text-neutral-600">Nenhum pedido concluido no periodo.</p>
           ) : (
-            <div className="mt-3 flex h-32 items-end gap-1">
-              {s.dailyRevenue.map((d) => (
-                <div key={d.date} className="flex min-w-0 flex-1 flex-col items-center gap-1" title={`${formatDate(d.date)}: ${formatBRL(d.revenueCents)}`}>
-                  <div className="w-full rounded-t bg-green-600" style={{ height: `${Math.max(2, (d.revenueCents / maxDaily) * 100)}%` }} />
-                  <span className="text-[10px] text-neutral-500">{d.date.slice(8, 10)}/{d.date.slice(5, 7)}</span>
-                </div>
-              ))}
+            <div className="mt-3 flex items-end gap-1">
+              {s.dailyRevenue.map((d) => {
+                const showValue =
+                  d.revenueCents > 0 &&
+                  (s.dailyRevenue.length <= 14 || d.revenueCents === maxDaily);
+                return (
+                  <div key={d.date} className="flex min-w-0 flex-1 flex-col items-center gap-1" title={`${formatDate(d.date)}: ${formatBRL(d.revenueCents)}`}>
+                    <span className="h-4 text-[10px] font-medium whitespace-nowrap text-neutral-700">
+                      {showValue ? formatBRL(d.revenueCents) : ""}
+                    </span>
+                    <div className="flex h-24 w-full items-end rounded-t bg-neutral-100">
+                      <div
+                        className="w-full rounded-t bg-green-600"
+                        style={{ height: `${dailyBarHeightPercent(d.revenueCents, maxDaily)}%` }}
+                      />
+                    </div>
+                    <span className="text-[10px] text-neutral-500">{d.date.slice(8, 10)}/{d.date.slice(5, 7)}</span>
+                  </div>
+                );
+              })}
             </div>
           )}
           <h3 className="mt-4 font-semibold">Por tipo de pedido</h3>
@@ -290,10 +306,15 @@ export default async function FinancePage({
             Despesa: insumos, aluguel, equipe, taxas... Outra receita: venda fora do cardapio, por exemplo.
             A categoria precisa combinar com o tipo.
           </p>
-          <form action={createFinanceEntryAction} className="mt-3 flex flex-wrap items-end gap-2">
+          <ResettableForm
+            action={createFinanceEntryAction}
+            savedToken={searchParams.saved?.startsWith("lancamento-") ? searchParams.saved : undefined}
+            className="mt-3 flex flex-wrap items-end gap-2"
+          >
+            <input type="hidden" name="period" value={period} />
             <EntryFields today={today} />
             <Button type="submit">Lancar</Button>
-          </form>
+          </ResettableForm>
         </Card>
       )}
 
@@ -319,11 +340,13 @@ export default async function FinancePage({
                     <summary className="cursor-pointer text-xs font-medium text-neutral-600">Editar / excluir</summary>
                     <form action={updateFinanceEntryAction} className="mt-2 flex flex-wrap items-end gap-2">
                       <input type="hidden" name="id" value={e.id} />
+                      <input type="hidden" name="period" value={period} />
                       <EntryFields entry={e} today={today} />
                       <Button type="submit" variant="secondary" className="px-3 py-1 text-xs">Salvar edicao</Button>
                     </form>
                     <form action={deleteFinanceEntryAction} className="mt-2 flex items-center gap-2">
                       <input type="hidden" name="id" value={e.id} />
+                      <input type="hidden" name="period" value={period} />
                       <label className="flex items-center gap-1 text-xs text-neutral-600">
                         <input type="checkbox" name="confirm_delete" required /> confirmo a exclusao
                       </label>

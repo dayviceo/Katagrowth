@@ -12,6 +12,26 @@ import {
   updateFinanceEntry,
 } from "@/modules/finance/service";
 
+const PERIODS = ["today", "7d", "30d", "month"];
+
+/** Volta para o mesmo periodo que o dono estava vendo. */
+function periodOf(formData: FormData): string {
+  const period = formText(formData, "period");
+  return PERIODS.includes(period) ? period : "month";
+}
+
+/** Sucesso: token novo faz o formulario de novo lancamento limpar. */
+function savedUrl(formData: FormData, scope = "geral"): string {
+  return `/manager/finance?period=${periodOf(formData)}&saved=${scope}-${Date.now()}`;
+}
+
+/** Erro: preserva periodo e token anterior para o formulario nao limpar. */
+function errorUrl(formData: FormData, message: string): string {
+  const previous = formText(formData, "_saved");
+  const saved = previous ? `&saved=${encodeURIComponent(previous)}` : "";
+  return `/manager/finance?period=${periodOf(formData)}&error=${encodeURIComponent(message)}${saved}`;
+}
+
 function parseEntry(formData: FormData) {
   return financeEntrySchema.safeParse({
     kind: formText(formData, "kind"),
@@ -26,7 +46,7 @@ export async function createFinanceEntryAction(formData: FormData): Promise<void
   const { manager, client } = await requireCatalogWriter();
   const parsed = parseEntry(formData);
   if (!parsed.success) {
-    redirect(`/manager/finance?error=${encodeURIComponent(parsed.error.issues[0]?.message ?? "Confira os campos do lancamento.")}`);
+    redirect(errorUrl(formData, parsed.error.issues[0]?.message ?? "Confira os campos do lancamento."));
   }
   try {
     const entry = await createFinanceEntry(client, manager.tenantId, manager.user.id, parsed.data);
@@ -36,10 +56,10 @@ export async function createFinanceEntryAction(formData: FormData): Promise<void
       after: { ...parsed.data },
     });
   } catch {
-    redirect("/manager/finance?error=save");
+    redirect(errorUrl(formData, "save"));
   }
   revalidatePath("/manager/finance");
-  redirect("/manager/finance?saved=1");
+  redirect(savedUrl(formData, "lancamento"));
 }
 
 export async function updateFinanceEntryAction(formData: FormData): Promise<void> {
@@ -47,7 +67,7 @@ export async function updateFinanceEntryAction(formData: FormData): Promise<void
   const parsed = parseEntry(formData);
   const id = formText(formData, "id");
   if (!parsed.success || !id) {
-    redirect(`/manager/finance?error=${encodeURIComponent(parsed.success ? "Lancamento invalido." : parsed.error.issues[0]?.message ?? "Confira os campos.")}`);
+    redirect(errorUrl(formData, parsed.success ? "Lancamento invalido." : parsed.error.issues[0]?.message ?? "Confira os campos."));
   }
   try {
     await updateFinanceEntry(client, manager.tenantId, id, parsed.data);
@@ -57,15 +77,15 @@ export async function updateFinanceEntryAction(formData: FormData): Promise<void
       after: { ...parsed.data },
     });
   } catch {
-    redirect("/manager/finance?error=save");
+    redirect(errorUrl(formData, "save"));
   }
   revalidatePath("/manager/finance");
-  redirect("/manager/finance?saved=1");
+  redirect(savedUrl(formData));
 }
 
 export async function deleteFinanceEntryAction(formData: FormData): Promise<void> {
   const { manager, client } = await requireCatalogWriter();
-  if (formData.get("confirm_delete") !== "on") redirect("/manager/finance?error=confirm");
+  if (formData.get("confirm_delete") !== "on") redirect(errorUrl(formData, "confirm"));
   const id = formText(formData, "id");
   try {
     await deleteFinanceEntry(client, manager.tenantId, id);
@@ -74,10 +94,10 @@ export async function deleteFinanceEntryAction(formData: FormData): Promise<void
       action: "finance.entry.delete", entity: "finance_entries", entityId: id,
     });
   } catch {
-    redirect("/manager/finance?error=save");
+    redirect(errorUrl(formData, "save"));
   }
   revalidatePath("/manager/finance");
-  redirect("/manager/finance?saved=1");
+  redirect(savedUrl(formData));
 }
 
 export async function setMonthlyGoalAction(formData: FormData): Promise<void> {
@@ -85,7 +105,7 @@ export async function setMonthlyGoalAction(formData: FormData): Promise<void> {
   const raw = formText(formData, "monthly_goal");
   const goal = raw === "" ? null : parsePriceBRL(formData.get("monthly_goal"));
   if (raw !== "" && (goal === null || goal <= 0)) {
-    redirect("/manager/finance?error=goal");
+    redirect(errorUrl(formData, "goal"));
   }
   try {
     await setMonthlyGoal(client, manager.tenantId, goal);
@@ -95,8 +115,8 @@ export async function setMonthlyGoalAction(formData: FormData): Promise<void> {
       after: { monthly_goal_cents: goal },
     });
   } catch {
-    redirect("/manager/finance?error=save");
+    redirect(errorUrl(formData, "save"));
   }
   revalidatePath("/manager/finance");
-  redirect("/manager/finance?saved=1");
+  redirect(savedUrl(formData));
 }

@@ -4,18 +4,32 @@
  * Novo grupo de adicionais com validacao imediata no cliente
  * (minimo <= maximo) — o servidor valida de novo com a mesma regra.
  */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createAddonGroupAction } from "@/app/(manager)/manager/addons/actions";
 
-export function AddonGroupForm() {
+export function AddonGroupForm({ savedToken }: { savedToken?: string }) {
   const [min, setMin] = useState(0);
   const [max, setMax] = useState(3);
   const [error, setError] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const previousToken = useRef(savedToken);
+
+  // Sucesso (token novo): limpa o formulario. Erro preserva o token: nao limpa.
+  useEffect(() => {
+    if (savedToken && savedToken !== previousToken.current) {
+      formRef.current?.reset();
+      setMin(0);
+      setMax(3);
+      setError(null);
+    }
+    previousToken.current = savedToken;
+  }, [savedToken]);
 
   return (
     <form
+      ref={formRef}
       action={createAddonGroupAction}
       className="mt-3 flex flex-col gap-3"
       onSubmit={(e) => {
@@ -29,6 +43,7 @@ export function AddonGroupForm() {
         }
       }}
     >
+      <input type="hidden" name="_saved" value={savedToken ?? ""} />
       <div className="flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1 text-sm font-medium">
           Nome do grupo

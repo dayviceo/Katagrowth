@@ -16,6 +16,8 @@ import {
   linkAddonGroupSchema,
   productImageSchema,
   productSchema,
+  updateAddonGroupSchema,
+  updateAddonOptionSchema,
   updateCategorySchema,
   updateProductSchema,
 } from "@/modules/catalog/schemas";
@@ -269,6 +271,27 @@ export async function createAddonGroup(client: SupabaseClient, input: unknown): 
   return data as AddonGroup;
 }
 
+/** Edita grupo existente sem remover/recriar (vinculos e opcoes ficam). */
+export async function updateAddonGroup(client: SupabaseClient, input: unknown): Promise<AddonGroup> {
+  const parsed = updateAddonGroupSchema.parse(input);
+  const { data, error } = await client
+    .from("addon_groups")
+    .update({
+      name: parsed.name,
+      is_required: parsed.is_required,
+      min_choices: parsed.min_choices,
+      max_choices: parsed.max_choices,
+    })
+    .eq("id", parsed.id)
+    .eq("tenant_id", parsed.tenant_id)
+    .is("deleted_at", null)
+    .select(GROUP_COLS)
+    .maybeSingle();
+  if (error) throw new Error(`Falha ao editar grupo de adicionais: ${error.message}`);
+  if (!data) throw new Error("Grupo de adicionais nao encontrado neste restaurante.");
+  return data as AddonGroup;
+}
+
 export async function deleteAddonGroup(client: SupabaseClient, tenantId: string, id: string): Promise<void> {
   const { error } = await client
     .from("addon_groups")
@@ -296,6 +319,26 @@ export async function createAddonOption(client: SupabaseClient, input: unknown):
   return data as AddonOption;
 }
 
+/** Edita opcao existente (ex.: corrigir Bacon de R$ 0,00 para R$ 5,00). */
+export async function updateAddonOption(client: SupabaseClient, input: unknown): Promise<AddonOption> {
+  const parsed = updateAddonOptionSchema.parse(input);
+  const { data, error } = await client
+    .from("addon_options")
+    .update({
+      name: parsed.name,
+      extra_price_cents: parsed.extra_price_cents,
+      is_available: parsed.is_available,
+    })
+    .eq("id", parsed.id)
+    .eq("tenant_id", parsed.tenant_id)
+    .is("deleted_at", null)
+    .select(OPTION_COLS)
+    .maybeSingle();
+  if (error) throw new Error(`Falha ao editar opcao: ${error.message}`);
+  if (!data) throw new Error("Opcao de adicional nao encontrada neste restaurante.");
+  return data as AddonOption;
+}
+
 export async function deleteAddonOption(client: SupabaseClient, tenantId: string, id: string): Promise<void> {
   const { error } = await client
     .from("addon_options")
@@ -313,6 +356,16 @@ export async function listProductAddonGroups(client: SupabaseClient, tenantId: s
     .eq("tenant_id", tenantId)
     .eq("product_id", productId);
   if (error) throw new Error(`Falha ao listar adicionais do produto: ${error.message}`);
+  return (data ?? []) as ProductAddonGroup[];
+}
+
+/** Todos os vinculos grupo->produto do tenant (para a tela de Adicionais mostrar onde cada grupo esta). */
+export async function listAddonGroupLinks(client: SupabaseClient, tenantId: string): Promise<ProductAddonGroup[]> {
+  const { data, error } = await client
+    .from("product_addon_groups")
+    .select("id, tenant_id, product_id, group_id, created_at")
+    .eq("tenant_id", tenantId);
+  if (error) throw new Error(`Falha ao listar vinculos de adicionais: ${error.message}`);
   return (data ?? []) as ProductAddonGroup[];
 }
 

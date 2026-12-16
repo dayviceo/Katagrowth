@@ -178,3 +178,14 @@ export function goalProgressPercent(revenueCents: number, goalCents: number | nu
   if (!goalCents || goalCents <= 0) return null;
   return Math.min(100, Math.round((revenueCents / goalCents) * 1000) / 10);
 }
+
+/**
+ * Altura da barra do grafico diario (% da area do grafico).
+ * Dia sem receita = 0 (sem barra). Dia com receita tem minimo visual
+ * de 10% para nao sumir ao lado de um dia forte; acima disso e
+ * proporcional ao maior dia. O valor exato vai no rotulo/title.
+ */
+export function dailyBarHeightPercent(revenueCents: number, maxRevenueCents: number): number {
+  if (revenueCents <= 0 || maxRevenueCents <= 0) return 0;
+  return Math.max(10, Math.round((revenueCents / maxRevenueCents) * 100));
+}
