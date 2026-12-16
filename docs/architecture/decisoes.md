@@ -166,3 +166,36 @@ planos de IA para otimizar a operacao e evoluir para operacao 100% automatica.
 - Grafico diario do Financeiro: area fixa, barra proporcional ao maior
   dia com minimo visual de 10% quando ha receita, valor no topo
   (periodos curtos ou maior dia) e title com data/valor exatos.
+
+## UX do cliente (2026-12-15 22:12, video delivery/retirada)
+
+- Provado ao vivo antes do sprint: delivery KG-F2CW concluido,
+  retirada KG-STBD cancelada pelo restaurante, som persiste apos F5.
+- Menu sem rolagem desorganizada: barra fixa (busca + chips de
+  categoria com destaque da secao visivel + lista/grade do cliente,
+  preferencia salva por restaurante no aparelho). Categoria sem
+  produto visivel nao aparece como secao vazia no menu publico.
+  "Sem foto" compacto em lista e grade. Premium: nome/subtitulo
+  abaixo do banner, logo sobrepoe so a borda (sem sobrepor texto).
+- Dados do cliente SOMENTE no aparelho: perfil global
+  (nome/telefone/endereco/referencia) pre-preenche o checkout e pode
+  ser apagado pelo cliente; rascunho do checkout por restaurante
+  (modo, pagamento, observacao, chave de idempotencia) sobrevive a
+  voltar/recarregar/sair e voltar pelo link. Voltar do navegador
+  fecha o modal em vez de sair do site; "Continuar comprando" sempre
+  visivel. Telefone com mascara/validacao BR e erros inline por campo.
+- Mesa sempre visivel: faixa fixa "Mesa N — pedido para esta mesa"
+  no menu, carrinho e checkout; modo delivery/retirada tambem fixo
+  no checkout. Ultimo cardapio (com mesa/QR) salvo no aparelho para
+  o acompanhamento voltar ao lugar certo.
+- Acompanhamento completo: mensagem/visual por status; concluido =
+  tela de conclusao (agradecimento, resumo, avaliacao 1-5 uma vez,
+  voltar ao cardapio, pedir de novo com precos atuais do banco e
+  itens indisponiveis pulados/avisados); cancelado com tela propria.
+- Cancelamento dos dois lados com modal de confirmacao (motivo
+  opcional), sem checkbox ao lado do botao. Cliente cancela sozinho
+  apenas em received (token validado no servidor, guarda de status,
+  historico + auditoria); depois do aceite, texto honesto. Migration
+  0019: rating/rating_comment/rated_at/cancel_reason/cancelled_by/
+  cancelled_at, sem grant anon. Leitura/avanco toleram deploy antes
+  da 0019; avaliar/cancelar com registro exigem a migration.

@@ -26,14 +26,17 @@ export function productMatchesQuery(product: MenuProduct, query: string): boolea
   return haystack.includes(q);
 }
 
-/** Filtra o cardapio carregado pela busca; sem busca, devolve como esta.
- * Categorias sem nenhum produto apos o filtro somem da lista. */
+/** Filtra o cardapio carregado pela busca.
+ * Categoria sem produto visivel NUNCA aparece como secao vazia no menu
+ * do cliente (ex.: Combos recem-criada e ainda sem itens) — estado
+ * vazio e assunto do Manager, nao do cardapio publico. */
 export function filterMenuCategories(
   categories: MenuCategoryWithProducts[],
   query: string,
 ): MenuCategoryWithProducts[] {
-  if (!normalizeSearchText(query)) return categories;
-  return categories
+  const visible = categories.filter((c) => c.products.length > 0);
+  if (!normalizeSearchText(query)) return visible;
+  return visible
     .map((c) => ({ ...c, products: c.products.filter((p) => productMatchesQuery(p, query)) }))
     .filter((c) => c.products.length > 0);
 }

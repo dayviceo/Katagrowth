@@ -15,6 +15,7 @@ import {
   type OrderWithItems,
 } from "@/modules/orders/types";
 import { OrdersAutoRefresh } from "@/modules/orders/components/OrdersAutoRefresh";
+import { ManagerCancelOrder } from "@/modules/orders/components/ManagerCancelOrder";
 import { updateOrderStatusAction } from "@/app/(manager)/manager/orders/actions";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -100,6 +101,27 @@ function OrderCard({ order }: { order: OrderWithItems }) {
           {` · subtotal ${formatBRL(order.subtotal_cents)}`}
         </div>
         {order.notes && <div className="italic">Obs. do pedido: {order.notes}</div>}
+        {order.status === "cancelled" && (
+          <div className="text-red-700">
+            Cancelado{" "}
+            {order.cancelled_by === "customer"
+              ? "pelo cliente"
+              : order.cancelled_by === "restaurant"
+                ? "pelo restaurante"
+                : ""}
+            {order.cancel_reason ? ` · motivo: ${order.cancel_reason}` : ""}
+          </div>
+        )}
+        {order.rating !== null && order.rating !== undefined && (
+          <div>
+            Avaliacao do cliente:{" "}
+            <span className="text-amber-500" aria-label={`${order.rating} de 5 estrelas`}>
+              {"★".repeat(order.rating)}
+              <span className="text-neutral-300">{"★".repeat(5 - order.rating)}</span>
+            </span>
+            {order.rating_comment ? <span className="italic"> — &ldquo;{order.rating_comment}&rdquo;</span> : null}
+          </div>
+        )}
       </dl>
 
       {(next || order.status !== "completed") && order.status !== "cancelled" && (
@@ -111,16 +133,7 @@ function OrderCard({ order }: { order: OrderWithItems }) {
               <Button type="submit">{NEXT_LABEL[order.status]}</Button>
             </form>
           )}
-          <form action={updateOrderStatusAction} className="flex items-center gap-2">
-            <input type="hidden" name="order_id" value={order.id} />
-            <input type="hidden" name="to_status" value="cancelled" />
-            <label className="flex items-center gap-1 text-xs text-neutral-600">
-              <input type="checkbox" name="confirm_cancel" required /> confirmo
-            </label>
-            <Button type="submit" variant="secondary" className="text-red-700">
-              Cancelar
-            </Button>
-          </form>
+          <ManagerCancelOrder orderId={order.id} shortCode={order.short_code} />
         </div>
       )}
     </Card>
@@ -149,7 +162,7 @@ export default async function ManagerOrdersPage({
     orders = await listOrders(client, manager.tenantId, status);
   } catch {
     loadError =
-      "Nao foi possivel carregar os pedidos. Se a migration 0016 ainda nao foi aplicada ao vivo, aplique-a no SQL Editor do Supabase.";
+      "Nao foi possivel carregar os pedidos. Se as migrations 0016/0019 ainda nao foram aplicadas ao vivo, aplique-as no SQL Editor do Supabase.";
   }
   const newCount = orders.filter((o) => o.status === "received").length;
 
@@ -190,9 +203,7 @@ export default async function ManagerOrdersPage({
       {searchParams.error && (
         <Card className="border-red-300 bg-red-50">
           <p className="text-sm text-red-900">
-            {searchParams.error === "confirm"
-              ? "Para cancelar, marque a confirmacao ao lado do botao."
-              : searchParams.error === "transition"
+            {searchParams.error === "transition"
                 ? "Essa mudanca de status nao e permitida a partir do estado atual."
                 : "Nao foi possivel atualizar o pedido. Tente de novo."}
           </p>

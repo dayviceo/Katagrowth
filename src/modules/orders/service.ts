@@ -15,16 +15,39 @@ import {
   priceCart,
   validateTableQr,
 } from "@/modules/orders/pricing";
+import { assertCustomerCanCancel, canRateOrder, isValidRating } from "@/modules/orders/customer";
 import type {
   CreateOrderInput,
   OrderItemRecord,
   OrderRecord,
   OrderStatus,
   OrderWithItems,
+  ReorderLine,
 } from "@/modules/orders/types";
 
 const ORDER_COLUMNS =
+  "id, tenant_id, table_id, table_number, fulfillment, customer_name, customer_contact, delivery_address, address_reference, payment_method, status, subtotal_cents, delivery_fee_cents, total_cents, notes, rating, rating_comment, rated_at, cancel_reason, cancelled_by, cancelled_at, short_code, public_token, created_at, updated_at";
+
+/** Colunas anteriores a 0019: leitura tolera deploy antes da migration
+ * (avaliacao/cancelamento do cliente so funcionam apos aplicar). */
+const LEGACY_ORDER_COLUMNS =
   "id, tenant_id, table_id, table_number, fulfillment, customer_name, customer_contact, delivery_address, address_reference, payment_method, status, subtotal_cents, delivery_fee_cents, total_cents, notes, short_code, public_token, created_at, updated_at";
+
+function withUxDefaults(row: Record<string, unknown>): OrderRecord {
+  return {
+    rating: null,
+    rating_comment: null,
+    rated_at: null,
+    cancel_reason: null,
+    cancelled_by: null,
+    cancelled_at: null,
+    ...row,
+  } as OrderRecord;
+}
+
+function isMissingUxColumn(error: { message?: string } | null): boolean {
+  return !!error && /rating|cancel_reason|cancelled_by|cancelled_at/.test(error.message ?? "");
+}
 
 async function loadItems(client: SupabaseClient, orderIds: string[]): Promise<Map<string, OrderItemRecord[]>> {
   const byOrder = new Map<string, OrderItemRecord[]>();
@@ -38,13 +61,24 @@ async function loadItems(client: SupabaseClient, orderIds: string[]): Promise<Ma
   const itemRows = (items ?? []) as Omit<OrderItemRecord, "addons">[];
   const { data: addons, error: addonsError } = await client
     .from("order_item_addons")
-    .select("id, item_id, addon_name, price_cents")
+    .select("id, item_id, addon_option_id, addon_name, price_cents")
     .in("item_id", itemRows.map((i) => i.id));
   if (addonsError) throw new Error(`Falha ao carregar adicionais do pedido: ${addonsError.message}`);
   const addonsByItem = new Map<string, OrderItemRecord["addons"]>();
-  for (const a of (addons ?? []) as { id: string; item_id: string; addon_name: string | null; price_cents: number }[]) {
+  for (const a of (addons ?? []) as {
+    id: string;
+    item_id: string;
+    addon_option_id: string | null;
+    addon_name: string | null;
+    price_cents: number;
+  }[]) {
     const list = addonsByItem.get(a.item_id) ?? [];
-    list.push({ id: a.id, addon_name: a.addon_name, price_cents: a.price_cents });
+    list.push({
+      id: a.id,
+      addon_option_id: a.addon_option_id,
+      addon_name: a.addon_name,
+      price_cents: a.price_cents,
+    });
     addonsByItem.set(a.item_id, list);
   }
   for (const item of itemRows) {
@@ -253,17 +287,267 @@ export async function getOrderByPublicToken(
   token: string,
 ): Promise<OrderWithItems | null> {
   if (!/^[a-f0-9]{32}$/.test(token)) return null;
-  const { data, error } = await service
+  let { data, error } = await service
     .from("orders")
     .select(ORDER_COLUMNS)
     .eq("public_token", token)
     .is("deleted_at", null)
     .limit(1)
     .maybeSingle();
+  if (isMissingUxColumn(error)) {
+    ({ data, error } = await service
+      .from("orders")
+      .select(LEGACY_ORDER_COLUMNS)
+      .eq("public_token", token)
+      .is("deleted_at", null)
+      .limit(1)
+      .maybeSingle());
+  }
   if (error) throw new Error(`Falha ao buscar pedido: ${error.message}`);
   if (!data) return null;
-  const items = await loadItems(service, [(data as OrderRecord).id]);
-  return { ...(data as OrderRecord), items: items.get((data as OrderRecord).id) ?? [] };
+  const record = withUxDefaults(data as Record<string, unknown>);
+  const items = await loadItems(service, [record.id]);
+  const { data: tenant } = await service
+    .from("tenants")
+    .select("slug, name")
+    .eq("id", record.tenant_id)
+    .limit(1)
+    .maybeSingle();
+  return {
+    ...record,
+    items: items.get(record.id) ?? [],
+    tenant_slug: (tenant as { slug?: string } | null)?.slug ?? null,
+    tenant_name: (tenant as { name?: string } | null)?.name ?? null,
+  };
+}
+
+/** Auditoria de acao do cliente (sem usuario logado: actor null). */
+async function recordCustomerAudit(
+  service: SupabaseClient,
+  order: OrderRecord,
+  action: string,
+  after: Record<string, unknown>,
+): Promise<void> {
+  const { error } = await service.from("audit_logs").insert({
+    actor_id: null,
+    tenant_id: order.tenant_id,
+    action,
+    entity: "orders",
+    entity_id: order.id,
+    before_data: { status: order.status },
+    after_data: after,
+  });
+  if (error) throw new Error(`Falha ao gravar auditoria do pedido: ${error.message}`);
+}
+
+async function loadOrderByToken(
+  service: SupabaseClient,
+  token: string,
+): Promise<OrderRecord | null> {
+  if (!/^[a-f0-9]{32}$/.test(token)) return null;
+  let { data, error } = await service
+    .from("orders")
+    .select(ORDER_COLUMNS)
+    .eq("public_token", token)
+    .is("deleted_at", null)
+    .limit(1)
+    .maybeSingle();
+  if (isMissingUxColumn(error)) {
+    ({ data, error } = await service
+      .from("orders")
+      .select(LEGACY_ORDER_COLUMNS)
+      .eq("public_token", token)
+      .is("deleted_at", null)
+      .limit(1)
+      .maybeSingle());
+  }
+  if (error) throw new Error(`Falha ao buscar pedido: ${error.message}`);
+  return data ? withUxDefaults(data as Record<string, unknown>) : null;
+}
+
+/**
+ * Cancelamento pelo CLIENTE, pelo token do acompanhamento.
+ * So enquanto "received" (antes do aceite); depois disso o restaurante
+ * ja esta com o pedido e o cancelamento e conversa direta com ele.
+ * Guarda de status no UPDATE evita corrida com o aceite do Manager.
+ */
+export async function cancelOrderByCustomer(
+  service: SupabaseClient,
+  token: string,
+  reason: string | null,
+): Promise<OrderRecord> {
+  const order = await loadOrderByToken(service, token);
+  if (!order) throw new OrderValidationError("Pedido nao encontrado. Confira o link.");
+  try {
+    assertCustomerCanCancel(order.status);
+  } catch (e) {
+    throw new OrderValidationError(e instanceof Error ? e.message : "Nao foi possivel cancelar.");
+  }
+  const { data: updated, error } = await service
+    .from("orders")
+    .update({
+      status: "cancelled",
+      cancel_reason: reason,
+      cancelled_by: "customer",
+      cancelled_at: new Date().toISOString(),
+    })
+    .eq("id", order.id)
+    .eq("tenant_id", order.tenant_id)
+    .eq("status", "received")
+    .select(ORDER_COLUMNS)
+    .maybeSingle();
+  if (error) throw new Error(`Falha ao cancelar pedido: ${error.message}`);
+  if (!updated) {
+    throw new OrderValidationError(
+      "O restaurante acabou de aceitar seu pedido. Para cancelar, fale direto com o restaurante.",
+    );
+  }
+  const { error: historyError } = await service.from("order_status_history").insert({
+    tenant_id: order.tenant_id,
+    order_id: order.id,
+    from_status: "received",
+    to_status: "cancelled",
+    actor_id: null,
+  });
+  if (historyError) throw new Error(`Falha ao gravar historico do pedido: ${historyError.message}`);
+  await recordCustomerAudit(service, order, "order.cancelled_by_customer", {
+    status: "cancelled",
+    cancel_reason: reason,
+  });
+  return updated as OrderRecord;
+}
+
+/**
+ * Avaliacao do cliente (1-5 + comentario opcional), uma unica vez e
+ * somente apos o pedido concluir. Guarda rating IS NULL no UPDATE.
+ */
+export async function rateOrderByCustomer(
+  service: SupabaseClient,
+  token: string,
+  rating: number,
+  comment: string | null,
+): Promise<OrderRecord> {
+  if (!isValidRating(rating)) {
+    throw new OrderValidationError("Escolha de 1 a 5 estrelas para avaliar.");
+  }
+  const order = await loadOrderByToken(service, token);
+  if (!order) throw new OrderValidationError("Pedido nao encontrado. Confira o link.");
+  if (order.status !== "completed") {
+    throw new OrderValidationError("A avaliacao abre quando o pedido for concluido.");
+  }
+  if (!canRateOrder(order.status, order.rating)) {
+    throw new OrderValidationError("Este pedido ja foi avaliado. Obrigado!");
+  }
+  const { data: updated, error } = await service
+    .from("orders")
+    .update({ rating, rating_comment: comment, rated_at: new Date().toISOString() })
+    .eq("id", order.id)
+    .eq("tenant_id", order.tenant_id)
+    .eq("status", "completed")
+    .is("rating", null)
+    .select(ORDER_COLUMNS)
+    .maybeSingle();
+  if (error) throw new Error(`Falha ao gravar avaliacao: ${error.message}`);
+  if (!updated) throw new OrderValidationError("Este pedido ja foi avaliado. Obrigado!");
+  await recordCustomerAudit(service, order, "order.rated_by_customer", { rating });
+  return updated as OrderRecord;
+}
+
+/**
+ * "Pedir de novo": repete os itens do pedido com precos ATUAIS do banco.
+ * Produto indisponivel/removido ou de outro tenant e pulado (nome vai
+ * em skipped para avisar o cliente); adicional indisponivel ou nao
+ * vinculado ao produto tambem e pulado. Nada e inventado.
+ */
+export async function buildReorderLines(
+  service: SupabaseClient,
+  token: string,
+): Promise<{ tenantSlug: string | null; lines: ReorderLine[]; skipped: string[] }> {
+  const order = await loadOrderByToken(service, token);
+  if (!order) throw new OrderValidationError("Pedido nao encontrado. Confira o link.");
+  const items = (await loadItems(service, [order.id])).get(order.id) ?? [];
+  const { data: tenant } = await service
+    .from("tenants")
+    .select("slug")
+    .eq("id", order.tenant_id)
+    .limit(1)
+    .maybeSingle();
+  const tenantSlug = (tenant as { slug?: string } | null)?.slug ?? null;
+
+  const productIds = [...new Set(items.map((i) => i.product_id).filter((v): v is string => !!v))];
+  const optionIds = [
+    ...new Set(
+      items.flatMap((i) => i.addons.map((a) => a.addon_option_id).filter((v): v is string => !!v)),
+    ),
+  ];
+  const [productsRes, optionsRes, linksRes] = await Promise.all([
+    productIds.length
+      ? service
+          .from("products")
+          .select("id, tenant_id, name, price_cents, is_available, deleted_at")
+          .in("id", productIds)
+      : Promise.resolve({ data: [], error: null }),
+    optionIds.length
+      ? service
+          .from("addon_options")
+          .select("id, tenant_id, group_id, name, extra_price_cents, is_available, deleted_at")
+          .in("id", optionIds)
+      : Promise.resolve({ data: [], error: null }),
+    service.from("product_addon_groups").select("product_id, group_id").eq("tenant_id", order.tenant_id),
+  ]);
+  for (const res of [productsRes, optionsRes, linksRes]) {
+    if (res.error) throw new Error(`Falha ao montar repeticao do pedido: ${res.error.message}`);
+  }
+  const productById = new Map(
+    ((productsRes.data ?? []) as { id: string; tenant_id: string; name: string; price_cents: number; is_available: boolean; deleted_at: string | null }[]).map(
+      (p) => [p.id, p],
+    ),
+  );
+  const optionById = new Map(
+    ((optionsRes.data ?? []) as { id: string; tenant_id: string; group_id: string; name: string; extra_price_cents: number; is_available: boolean; deleted_at: string | null }[]).map(
+      (o) => [o.id, o],
+    ),
+  );
+  const allowedGroups = new Map<string, Set<string>>();
+  for (const link of (linksRes.data ?? []) as { product_id: string; group_id: string }[]) {
+    const set = allowedGroups.get(link.product_id) ?? new Set<string>();
+    set.add(link.group_id);
+    allowedGroups.set(link.product_id, set);
+  }
+
+  const lines: ReorderLine[] = [];
+  const skipped: string[] = [];
+  for (const item of items) {
+    const product = item.product_id ? productById.get(item.product_id) : undefined;
+    if (!product || product.tenant_id !== order.tenant_id || product.deleted_at || !product.is_available) {
+      skipped.push(item.product_name ?? "Item");
+      continue;
+    }
+    const addons: ReorderLine["addons"] = [];
+    for (const addon of item.addons) {
+      const option = addon.addon_option_id ? optionById.get(addon.addon_option_id) : undefined;
+      if (
+        !option ||
+        option.tenant_id !== order.tenant_id ||
+        option.deleted_at ||
+        !option.is_available ||
+        !(allowedGroups.get(product.id)?.has(option.group_id) ?? false)
+      ) {
+        skipped.push(addon.addon_name ?? "Adicional");
+        continue;
+      }
+      addons.push({ id: option.id, name: option.name, priceCents: option.extra_price_cents });
+    }
+    lines.push({
+      productId: product.id,
+      name: product.name,
+      unitPriceCents: product.price_cents,
+      quantity: item.quantity,
+      note: item.note,
+      addons,
+    });
+  }
+  return { tenantSlug, lines, skipped };
 }
 
 /* ---------------- Manager (sessao do membro, RLS) ---------------- */
@@ -273,17 +557,21 @@ export async function listOrders(
   tenantId: string,
   status?: OrderStatus | null,
 ): Promise<OrderWithItems[]> {
-  let query = client
-    .from("orders")
-    .select(ORDER_COLUMNS)
-    .eq("tenant_id", tenantId)
-    .is("deleted_at", null)
-    .order("created_at", { ascending: false })
-    .limit(100);
-  if (status) query = query.eq("status", status);
-  const { data, error } = await query;
+  const run = (columns: string) => {
+    let query = client
+      .from("orders")
+      .select(columns)
+      .eq("tenant_id", tenantId)
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (status) query = query.eq("status", status);
+    return query;
+  };
+  let { data, error } = await run(ORDER_COLUMNS);
+  if (isMissingUxColumn(error)) ({ data, error } = await run(LEGACY_ORDER_COLUMNS));
   if (error) throw new Error(`Falha ao listar pedidos: ${error.message}`);
-  const orders = (data ?? []) as OrderRecord[];
+  const orders = ((data ?? []) as unknown as Record<string, unknown>[]).map(withUxDefaults);
   const items = await loadItems(client, orders.map((o) => o.id));
   return orders.map((o) => ({ ...o, items: items.get(o.id) ?? [] }));
 }
@@ -306,8 +594,9 @@ export async function updateOrderStatus(
   orderId: string,
   toStatus: OrderStatus,
   actorId: string,
+  options?: { cancelReason?: string | null },
 ): Promise<OrderRecord> {
-  const { data: current, error: readError } = await client
+  let { data: current, error: readError } = await client
     .from("orders")
     .select(ORDER_COLUMNS)
     .eq("id", orderId)
@@ -315,27 +604,70 @@ export async function updateOrderStatus(
     .is("deleted_at", null)
     .limit(1)
     .maybeSingle();
+  if (isMissingUxColumn(readError)) {
+    ({ data: current, error: readError } = await client
+      .from("orders")
+      .select(LEGACY_ORDER_COLUMNS)
+      .eq("id", orderId)
+      .eq("tenant_id", tenantId)
+      .is("deleted_at", null)
+      .limit(1)
+      .maybeSingle());
+  }
   if (readError) throw new Error(`Falha ao buscar pedido: ${readError.message}`);
   if (!current) throw new OrderValidationError("Pedido nao encontrado neste restaurante.");
-  assertOrderTransition((current as OrderRecord).status, toStatus);
+  const currentRecord = withUxDefaults(current as Record<string, unknown>);
+  assertOrderTransition(currentRecord.status, toStatus);
 
   const { data: updated, error } = await client
     .from("orders")
-    .update({ status: toStatus })
+    .update(
+      toStatus === "cancelled"
+        ? {
+            status: toStatus,
+            cancel_reason: options?.cancelReason ?? null,
+            cancelled_by: "restaurant",
+            cancelled_at: new Date().toISOString(),
+          }
+        : { status: toStatus },
+    )
     .eq("id", orderId)
     .eq("tenant_id", tenantId)
-    .eq("status", (current as OrderRecord).status)
+    .eq("status", currentRecord.status)
     .select(ORDER_COLUMNS)
-    .single();
+    .maybeSingle();
+  if (isMissingUxColumn(error) && toStatus !== "cancelled") {
+    // Deploy antes da 0019: avancar status continua funcionando.
+    const retry = await client
+      .from("orders")
+      .select(LEGACY_ORDER_COLUMNS)
+      .eq("id", orderId)
+      .eq("tenant_id", tenantId)
+      .limit(1)
+      .maybeSingle();
+    if (retry.error || !retry.data) {
+      throw new Error(`Falha ao atualizar pedido: ${error?.message ?? "sem retorno"}`);
+    }
+    const { error: historyError } = await client.from("order_status_history").insert({
+      tenant_id: tenantId,
+      order_id: orderId,
+      from_status: currentRecord.status,
+      to_status: toStatus,
+      actor_id: actorId,
+    });
+    if (historyError) throw new Error(`Falha ao gravar historico do pedido: ${historyError.message}`);
+    return withUxDefaults(retry.data as Record<string, unknown>);
+  }
   if (error) throw new Error(`Falha ao atualizar pedido: ${error.message}`);
+  if (!updated) throw new OrderValidationError("Pedido mudou de status. Atualize a pagina.");
 
   const { error: historyError } = await client.from("order_status_history").insert({
     tenant_id: tenantId,
     order_id: orderId,
-    from_status: (current as OrderRecord).status,
+    from_status: currentRecord.status,
     to_status: toStatus,
     actor_id: actorId,
   });
   if (historyError) throw new Error(`Falha ao gravar historico do pedido: ${historyError.message}`);
-  return updated as OrderRecord;
+  return withUxDefaults(updated as Record<string, unknown>);
 }

@@ -86,14 +86,9 @@ export default async function MenuPage({
   if (!data) {
     return loadFailed ? <MenuUnavailable /> : <MenuNotFound identifier={identifier} />;
   }
+  // A faixa "Mesa N" e fixa no MenuBrowser (menu, carrinho e checkout),
+  // nao so no topo ao abrir.
   return (
-    <>
-      {tableNumber !== null && (
-        <div className="bg-neutral-900 px-4 py-2 text-center text-sm font-semibold text-white">
-          Mesa {tableNumber}
-        </div>
-      )}
-      <MenuBrowser data={data} tableNumber={tableNumber} qrToken={typeof searchParams.qr === "string" ? searchParams.qr : null} />
-    </>
+    <MenuBrowser data={data} tableNumber={tableNumber} qrToken={typeof searchParams.qr === "string" ? searchParams.qr : null} />
   );
 }

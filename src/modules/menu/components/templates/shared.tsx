@@ -8,8 +8,10 @@
  * premium.tsx, fastFood.tsx e natural.tsx). Nenhuma peca aqui cria
  * acao de pedido alem do botao Pedir (FOOD ORDER).
  */
+import { useEffect, useRef, useState } from "react";
 import type { MenuCategoryWithProducts, MenuData, MenuProduct, MenuSettings } from "@/modules/menu/types";
 import { buildInstagramUrl, buildWhatsAppUrl, normalizeExternalUrl } from "@/modules/menu/helpers";
+import { categoryAnchorId, type MenuViewMode } from "@/modules/orders/customer";
 
 /** Props que todo template recebe do MenuBrowser (busca ja filtrada). */
 export interface TemplateProps {
@@ -22,6 +24,9 @@ export interface TemplateProps {
   onAddProduct: (product: MenuProduct) => void;
   /** Restaurante aceitando pedidos (config do Manager). */
   orderingEnabled: boolean;
+  /** Visualizacao escolhida pelo cliente: lista ou grade. */
+  viewMode: MenuViewMode;
+  onViewModeChange: (mode: MenuViewMode) => void;
 }
 
 /** Botao de pedir: so para item disponivel e pedidos abertos. */
@@ -64,6 +69,124 @@ export function MenuSearchInput({ query, onQueryChange }: { query: string; onQue
   );
 }
 
+/**
+ * Barra fixa do cardapio (UX 2026-12-15): busca acessivel, chips de
+ * categoria com rolagem horizontal (tocar rola ate a secao; a secao
+ * visivel fica destacada) e alternancia lista/grade do cliente.
+ * Fica sticky abaixo da faixa de mesa quando houver (--menu-sticky-top
+ * definido pelo MenuBrowser). Sem rolagem infinita desorganizada:
+ * o cliente sempre sabe onde esta e pula direto para a categoria.
+ */
+export function MenuToolbar({
+  categories,
+  query,
+  onQueryChange,
+  viewMode,
+  onViewModeChange,
+}: {
+  categories: MenuCategoryWithProducts[];
+  query: string;
+  onQueryChange: (q: string) => void;
+  viewMode: MenuViewMode;
+  onViewModeChange: (mode: MenuViewMode) => void;
+}) {
+  const [activeId, setActiveId] = useState<string | null>(categories[0]?.id ?? null);
+  const chipsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const sections = categories
+      .map((c) => document.getElementById(categoryAnchorId(c.id)))
+      .filter((el): el is HTMLElement => el !== null);
+    if (sections.length === 0) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveId(entry.target.id.replace("categoria-", ""));
+          }
+        }
+      },
+      { rootMargin: "-30% 0px -60% 0px" },
+    );
+    sections.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [categories]);
+
+  useEffect(() => {
+    if (!activeId) return;
+    chipsRef.current
+      ?.querySelector(`[data-category-chip="${activeId}"]`)
+      ?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+  }, [activeId]);
+
+  function goToCategory(id: string) {
+    setActiveId(id);
+    document
+      .getElementById(categoryAnchorId(id))
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  return (
+    <div
+      className="sticky z-30 -mx-4 border-b border-neutral-200/70 bg-white/95 px-4 pb-2.5 pt-3 backdrop-blur"
+      style={{ top: "var(--menu-sticky-top, 0px)" }}
+    >
+      <div className="flex items-center gap-2">
+        <div className="min-w-0 flex-1">
+          <MenuSearchInput query={query} onQueryChange={onQueryChange} />
+        </div>
+        <div
+          className="flex shrink-0 overflow-hidden rounded-full border border-neutral-300"
+          role="group"
+          aria-label="Visualizacao do cardapio"
+        >
+          <button
+            type="button"
+            onClick={() => onViewModeChange("list")}
+            aria-pressed={viewMode === "list"}
+            className={`px-3 py-2.5 text-xs font-semibold ${viewMode === "list" ? "bg-[var(--menu-primary)] text-white" : "bg-white text-neutral-700"}`}
+          >
+            Lista
+          </button>
+          <button
+            type="button"
+            onClick={() => onViewModeChange("grid")}
+            aria-pressed={viewMode === "grid"}
+            className={`px-3 py-2.5 text-xs font-semibold ${viewMode === "grid" ? "bg-[var(--menu-primary)] text-white" : "bg-white text-neutral-700"}`}
+          >
+            Grade
+          </button>
+        </div>
+      </div>
+      {categories.length > 1 && (
+        <div
+          ref={chipsRef}
+          className="mt-2.5 flex gap-2 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          role="navigation"
+          aria-label="Categorias do cardapio"
+        >
+          {categories.map((category) => (
+            <button
+              key={category.id}
+              type="button"
+              data-category-chip={category.id}
+              onClick={() => goToCategory(category.id)}
+              aria-current={activeId === category.id ? "true" : undefined}
+              className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-semibold ${
+                activeId === category.id
+                  ? "border-[var(--menu-primary)] bg-[var(--menu-primary)] text-white"
+                  : "border-neutral-300 bg-white text-neutral-700"
+              }`}
+            >
+              {category.name}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function EmptyMenuNotice() {
   return (
     <p className="rounded-xl border border-neutral-200 bg-neutral-50 p-6 text-center text-sm text-neutral-600">
@@ -81,14 +204,27 @@ export function NoResultsNotice({ query }: { query: string }) {
 }
 
 /** Foto do produto (primeira imagem aprovada) ou bloco "Sem foto".
- * Nunca imagem gerada ou falsa: sem foto aprovada, bloco neutro. */
-export function ProductPhoto({ product, className }: { product: MenuProduct; className: string }) {
+ * Nunca imagem gerada ou falsa: sem foto aprovada, bloco neutro e
+ * COMPACTO (emptyClassName) — placeholder gigante nao pode ocupar a
+ * tela do celular nem empurrar o cardapio. */
+export function ProductPhoto({
+  product,
+  className,
+  emptyClassName,
+}: {
+  product: MenuProduct;
+  className: string;
+  emptyClassName?: string;
+}) {
   if (product.image_url) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={product.image_url} alt={product.name} loading="lazy" className={`${className} object-cover`} />;
   }
   return (
-    <div className={`${className} flex items-center justify-center bg-neutral-100 text-xs text-neutral-400`} aria-hidden="true">
+    <div
+      className={`${emptyClassName ?? className} flex items-center justify-center bg-neutral-100 text-xs text-neutral-400`}
+      aria-hidden="true"
+    >
       Sem foto
     </div>
   );

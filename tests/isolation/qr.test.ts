@@ -112,7 +112,9 @@ describe("Fase 7 - estrutura estatica (rotas, tenant da sessao, sem segredo)", (
   it("menu publico continua sem service_role e exibe mesa valida", () => {
     const menuPage = stripComments(read("src/app/menu/[domain]/page.tsx"));
     expect(menuPage).not.toContain("service_role");
-    expect(menuPage).toContain("Mesa {tableNumber}");
+    // Faixa de mesa fixa vive no MenuBrowser (menu+carrinho+checkout).
+    const browser = stripComments(read("src/modules/menu/components/MenuBrowser.tsx"));
+    expect(browser).toContain("Mesa {tableNumber} — pedido para esta mesa");
   });
 
   it("dashboard nao anuncia mais Identidade/QR como indisponiveis", () => {

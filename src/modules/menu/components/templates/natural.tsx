@@ -8,11 +8,12 @@
  */
 import { formatBRL } from "@/lib/format";
 import { getContactAddress, todayHours } from "@/modules/menu/helpers";
+import { categoryAnchorId } from "@/modules/orders/customer";
 import {
   ContactBar,
   EmptyMenuNotice,
   MenuFooterNote,
-  MenuSearchInput,
+  MenuToolbar,
   NoResultsNotice,
   ProductBadges,
   ProductPhoto,
@@ -20,7 +21,7 @@ import {
   AddToCartButton,
 } from "@/modules/menu/components/templates/shared";
 
-export function NaturalMenu({ data, categories, query, onQueryChange, onAddProduct, orderingEnabled }: TemplateProps) {
+export function NaturalMenu({ data, categories, query, onQueryChange, onAddProduct, orderingEnabled, viewMode, onViewModeChange }: TemplateProps) {
   const branding = data.branding;
   const settings = data.settings;
   const totalProducts = data.categories.reduce((n, c) => n + c.products.length, 0);
@@ -56,22 +57,26 @@ export function NaturalMenu({ data, categories, query, onQueryChange, onAddProdu
           <EmptyMenuNotice />
         ) : (
           <>
-            <MenuSearchInput query={query} onQueryChange={onQueryChange} />
+            <MenuToolbar categories={categories} query={query} onQueryChange={onQueryChange} viewMode={viewMode} onViewModeChange={onViewModeChange} />
             {categories.length === 0 ? (
               <NoResultsNotice query={query} />
             ) : (
               categories.map((category) => (
-                <section key={category.id} className="mt-8" aria-label={category.name}>
+                <section key={category.id} id={categoryAnchorId(category.id)} className="mt-8 scroll-mt-36" aria-label={category.name}>
                   <h2 className="text-xl font-bold tracking-tight text-[var(--menu-primary)]">{category.name}</h2>
                   <div className="mt-1 h-px bg-stone-200" aria-hidden="true" />
-                  <div className="mt-4 flex flex-col gap-4">
+                  <div className={viewMode === "grid" ? "mt-4 grid grid-cols-2 gap-3" : "mt-4 flex flex-col gap-4"}>
                     {category.products.map((product) => (
                       <article
                         key={product.id}
                         className={`overflow-hidden rounded-3xl bg-white p-3 shadow-sm ${product.is_available ? "" : "opacity-60"}`}
                         aria-label={product.is_available ? product.name : `${product.name} (indisponivel)`}
                       >
-                        <ProductPhoto product={product} className="h-36 w-full rounded-2xl" />
+                        <ProductPhoto
+                          product={product}
+                          className={viewMode === "grid" ? "h-24 w-full rounded-2xl" : "h-36 w-full rounded-2xl"}
+                          emptyClassName={viewMode === "grid" ? "h-14 w-full rounded-2xl" : "h-20 w-full rounded-2xl"}
+                        />
                         <div className="flex flex-col gap-1 px-1 pb-1 pt-3">
                           <div className="flex flex-wrap items-center gap-2">
                             <h3 className="font-semibold leading-snug">{product.name}</h3>

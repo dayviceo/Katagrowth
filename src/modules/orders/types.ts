@@ -132,6 +132,14 @@ export interface OrderRecord {
   delivery_fee_cents: number;
   total_cents: number;
   notes: string | null;
+  /** Avaliacao do cliente (0019): 1-5, uma vez, apos concluir. */
+  rating: number | null;
+  rating_comment: string | null;
+  rated_at: string | null;
+  /** Cancelamento (0019): motivo opcional e quem cancelou. */
+  cancel_reason: string | null;
+  cancelled_by: "customer" | "restaurant" | null;
+  cancelled_at: string | null;
   short_code: string | null;
   public_token: string | null;
   created_at: string;
@@ -146,9 +154,27 @@ export interface OrderItemRecord {
   quantity: number;
   unit_price_cents: number;
   note: string | null;
-  addons: { id: string; addon_name: string | null; price_cents: number }[];
+  addons: {
+    id: string;
+    addon_option_id: string | null;
+    addon_name: string | null;
+    price_cents: number;
+  }[];
 }
 
 export interface OrderWithItems extends OrderRecord {
   items: OrderItemRecord[];
+  /** Preenchidos so no acompanhamento do cliente (link de volta). */
+  tenant_slug?: string | null;
+  tenant_name?: string | null;
+}
+
+/** Linha de "pedir de novo": precos ATUAIS do banco, nunca snapshot. */
+export interface ReorderLine {
+  productId: string;
+  name: string;
+  unitPriceCents: number;
+  quantity: number;
+  note: string | null;
+  addons: { id: string; name: string; priceCents: number }[];
 }

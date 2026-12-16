@@ -93,9 +93,10 @@ describe("FOOD MENU - busca filtra o cardapio carregado", () => {
     expect(productMatchesQuery(product({ name: "Suco de Acai", description: null }), "acai")).toBe(true);
     expect(productMatchesQuery(product(), "")).toBe(true);
   });
-  it("filtro devolve so as categorias com resultado; sem busca, tudo", () => {
+  it("filtro devolve so as categorias com resultado; sem busca, as visiveis", () => {
     const all = categoriesFixture();
-    expect(filterMenuCategories(all, "")).toBe(all);
+    // Categoria vazia nunca vira secao no menu do cliente (UX 2026-12-15).
+    expect(filterMenuCategories(all, "")).toEqual(all.filter((c) => c.products.length > 0));
     const burger = filterMenuCategories(all, "burger");
     expect(burger).toHaveLength(1);
     expect(burger[0].name).toBe("Lanches");

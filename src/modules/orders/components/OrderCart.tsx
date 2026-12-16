@@ -7,11 +7,22 @@
  * registrado (Pix/dinheiro/cartao na entrega ou mesa), sem gateway.
  * Carrinho persiste no aparelho (localStorage por restaurante).
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { formatBRL } from "@/lib/format";
 import type { MenuAddonGroup, MenuProduct } from "@/modules/menu/types";
 import type { Fulfillment, OrderSettings, PaymentMethod } from "@/modules/orders/types";
-import { PAYMENT_LABELS } from "@/modules/orders/types";
+import { FULFILLMENT_LABELS, PAYMENT_LABELS } from "@/modules/orders/types";
+import {
+  CUSTOMER_PROFILE_KEY,
+  checkoutDraftStorageKey,
+  formatPhoneBR,
+  parseCheckoutDraft,
+  parseCustomerProfile,
+  serializeCustomerProfile,
+  validateCheckoutFields,
+  type CheckoutDraft,
+  type CheckoutFieldErrors,
+} from "@/modules/orders/customer";
 
 export interface CartLine {
   key: string;
@@ -89,6 +100,14 @@ export function ProductOrderModal({
   const [note, setNote] = useState("");
   const [chosen, setChosen] = useState<Record<string, string[]>>({});
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
 
   const chosenAddons = useMemo(
     () =>
@@ -216,6 +235,7 @@ export function ProductOrderModal({
 }
 
 /* ---------------- carrinho + checkout ---------------- */
+/* ---------------- carrinho + checkout ---------------- */
 
 export function CartDrawer({
   lines,
@@ -249,21 +269,107 @@ export function CartDrawer({
   const [payment, setPayment] = useState<PaymentMethod>("pix");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<CheckoutFieldErrors>({});
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [sending, setSending] = useState(false);
-  const [idempotencyKey] = useState(() => crypto.randomUUID());
+  const [hasSavedProfile, setHasSavedProfile] = useState(false);
+  const [profileNotice, setProfileNotice] = useState<string | null>(null);
+  const idempotencyRef = useRef<string>(crypto.randomUUID());
+  const hydratedRef = useRef(false);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Rascunho (por restaurante) vence; perfil salvo (global no aparelho)
+  // pre-preenche o que estiver vazio. Voltar/recarregar nao perde nada.
+  useEffect(() => {
+    try {
+      const draft = parseCheckoutDraft(
+        window.localStorage.getItem(checkoutDraftStorageKey(tenantSlug)),
+      );
+      const profile = parseCustomerProfile(window.localStorage.getItem(CUSTOMER_PROFILE_KEY));
+      setHasSavedProfile(profile !== null);
+      if (draft) {
+        if (!isTable && draft.fulfillment !== "table") setFulfillment(draft.fulfillment);
+        setName(draft.name || profile?.name || "");
+        setPhone(draft.phone ? formatPhoneBR(draft.phone) : profile ? formatPhoneBR(profile.phone) : "");
+        setAddress(draft.address || profile?.address || "");
+        setReference(draft.reference || profile?.reference || "");
+        setPayment(draft.payment);
+        setNotes(draft.notes);
+        if (draft.idempotencyKey) idempotencyRef.current = draft.idempotencyKey;
+      } else if (profile) {
+        setName(profile.name);
+        setPhone(formatPhoneBR(profile.phone));
+        setAddress(profile.address);
+        setReference(profile.reference);
+      }
+    } catch {
+      /* sem storage: checkout so em memoria */
+    }
+    hydratedRef.current = true;
+    closeButtonRef.current?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tenantSlug]);
+
+  // Persiste o rascunho a cada digitacao (apos hidratar).
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+    const draft: CheckoutDraft = {
+      fulfillment,
+      name,
+      phone,
+      address,
+      reference,
+      payment,
+      notes,
+      idempotencyKey: idempotencyRef.current,
+    };
+    try {
+      window.localStorage.setItem(checkoutDraftStorageKey(tenantSlug), JSON.stringify(draft));
+    } catch {
+      /* sem storage */
+    }
+  }, [tenantSlug, fulfillment, name, phone, address, reference, payment, notes]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
 
   const fee = fulfillment === "delivery" ? settings.deliveryFeeCents : 0;
   const total = subtotalCents + fee;
   const belowMinimum = settings.minOrderCents > 0 && subtotalCents < settings.minOrderCents;
+  const missingForMinimum = belowMinimum ? settings.minOrderCents - subtotalCents : 0;
+
+  function refreshFieldErrors(next?: Partial<{ name: string; phone: string; address: string; fulfillment: Fulfillment }>) {
+    const errors = validateCheckoutFields({
+      fulfillment: next?.fulfillment ?? fulfillment,
+      name: next?.name ?? name,
+      phone: next?.phone ?? phone,
+      address: next?.address ?? address,
+    });
+    setFieldErrors(errors);
+    return errors;
+  }
+
+  function clearSavedProfile() {
+    try {
+      window.localStorage.removeItem(CUSTOMER_PROFILE_KEY);
+    } catch {
+      /* sem storage */
+    }
+    setHasSavedProfile(false);
+    setProfileNotice("Dados salvos apagados deste aparelho. O que esta digitado agora continua aqui.");
+  }
 
   async function submit() {
     setError(null);
-    if (fulfillment === "delivery" && (!name.trim() || phone.replace(/\D/g, "").length < 10 || address.trim().length < 8)) {
-      setError("Para delivery, informe nome, telefone/WhatsApp e endereco completo.");
-      return;
-    }
-    if (fulfillment === "pickup" && !name.trim()) {
-      setError("Informe seu nome para retirada.");
+    const errors = refreshFieldErrors();
+    setTouched({ name: true, phone: true, address: true });
+    if (Object.keys(errors).length > 0) {
+      setError("Confira os campos destacados antes de enviar.");
       return;
     }
     setSending(true);
@@ -281,7 +387,7 @@ export function CartDrawer({
           addressReference: fulfillment === "delivery" ? reference.trim() || null : null,
           paymentMethod: payment,
           notes: notes.trim() || null,
-          idempotencyKey,
+          idempotencyKey: idempotencyRef.current,
           items: lines.map((l) => ({
             productId: l.productId,
             quantity: l.quantity,
@@ -295,6 +401,18 @@ export function CartDrawer({
         setError(payload?.error ?? "Nao foi possivel enviar o pedido. Tente de novo.");
         return;
       }
+      // Pedido feito: salva perfil no aparelho e limpa o rascunho.
+      try {
+        if (name.trim() || phone.trim() || address.trim()) {
+          window.localStorage.setItem(
+            CUSTOMER_PROFILE_KEY,
+            serializeCustomerProfile({ name, phone, address, reference }),
+          );
+        }
+        window.localStorage.removeItem(checkoutDraftStorageKey(tenantSlug));
+      } catch {
+        /* sem storage */
+      }
       onPlaced(payload.publicToken);
     } catch {
       setError("Sem conexao para enviar o pedido. Confira a internet e tente de novo.");
@@ -304,16 +422,41 @@ export function CartDrawer({
   }
 
   const inputClass = "mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2.5 text-base font-normal";
+  const inputErrorClass = "mt-1 w-full rounded-xl border border-red-400 px-3 py-2.5 text-base font-normal";
+  const modeLabel = isTable
+    ? `Mesa ${tableNumber} — pedido para esta mesa`
+    : fulfillment === "delivery"
+      ? "Delivery — entrega no seu endereco"
+      : "Retirada no balcao";
 
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/50 sm:items-center" role="dialog" aria-modal="true" aria-label="Seu pedido">
       <div className="max-h-[94vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 text-neutral-900 sm:rounded-3xl">
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-lg font-bold">Seu pedido{isTable ? ` · Mesa ${tableNumber}` : ""}</h3>
-          <button type="button" onClick={onClose} aria-label="Fechar" className="rounded-full border border-neutral-300 px-3 py-1 text-sm">
+          <button
+            type="button"
+            ref={closeButtonRef}
+            onClick={onClose}
+            aria-label="Voltar ao cardapio"
+            className="rounded-full border border-neutral-300 px-3 py-1 text-sm"
+          >
             Fechar
           </button>
         </div>
+        <p className="mt-2 rounded-full bg-neutral-900 px-3 py-1.5 text-center text-sm font-semibold text-white" role="status">
+          {modeLabel}
+        </p>
+        <button
+          type="button"
+          onClick={onClose}
+          className="mt-3 w-full rounded-full border border-neutral-300 px-4 py-2.5 text-sm font-semibold"
+        >
+          Continuar comprando — voltar ao cardapio
+        </button>
+        <p className="mt-1.5 text-center text-xs text-neutral-500">
+          Seu carrinho e os dados digitados ficam salvos neste aparelho.
+        </p>
 
         {lines.length === 0 ? (
           <p className="mt-4 text-sm text-neutral-600">Carrinho vazio. Adicione itens do cardapio.</p>
@@ -362,7 +505,12 @@ export function CartDrawer({
                   <button
                     key={value}
                     type="button"
-                    onClick={() => setFulfillment(value)}
+                    role="radio"
+                    aria-checked={fulfillment === value}
+                    onClick={() => {
+                      setFulfillment(value);
+                      refreshFieldErrors({ fulfillment: value });
+                    }}
                     className={`rounded-full border px-4 py-2.5 text-sm font-semibold ${fulfillment === value ? "border-[var(--menu-primary)] bg-[var(--menu-primary)] text-white" : "border-neutral-300"}`}
                   >
                     {label}
@@ -374,25 +522,91 @@ export function CartDrawer({
             <div className="mt-4 flex flex-col gap-3">
               <label className="text-sm font-semibold">
                 Seu nome{fulfillment === "table" ? " (opcional)" : ""}
-                <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} className={inputClass} autoComplete="name" />
+                <input
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    if (touched.name) refreshFieldErrors({ name: e.target.value });
+                  }}
+                  onBlur={() => {
+                    setTouched((t) => ({ ...t, name: true }));
+                    refreshFieldErrors();
+                  }}
+                  maxLength={80}
+                  className={touched.name && fieldErrors.name ? inputErrorClass : inputClass}
+                  autoComplete="name"
+                  aria-invalid={touched.name && !!fieldErrors.name}
+                />
+                {touched.name && fieldErrors.name && (
+                  <span className="mt-1 block text-xs font-normal text-red-700">{fieldErrors.name}</span>
+                )}
               </label>
               {fulfillment !== "table" && (
                 <label className="text-sm font-semibold">
-                  Telefone / WhatsApp
-                  <input value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} className={inputClass} inputMode="tel" autoComplete="tel" />
+                  Telefone / WhatsApp{fulfillment === "pickup" ? " (opcional)" : ""}
+                  <input
+                    value={phone}
+                    onChange={(e) => {
+                      const masked = formatPhoneBR(e.target.value);
+                      setPhone(masked);
+                      if (touched.phone) refreshFieldErrors({ phone: masked });
+                    }}
+                    onBlur={() => {
+                      setTouched((t) => ({ ...t, phone: true }));
+                      refreshFieldErrors();
+                    }}
+                    maxLength={20}
+                    className={touched.phone && fieldErrors.phone ? inputErrorClass : inputClass}
+                    inputMode="tel"
+                    autoComplete="tel"
+                    placeholder="(47) 99999-1234"
+                    aria-invalid={touched.phone && !!fieldErrors.phone}
+                  />
+                  {touched.phone && fieldErrors.phone && (
+                    <span className="mt-1 block text-xs font-normal text-red-700">{fieldErrors.phone}</span>
+                  )}
                 </label>
               )}
               {fulfillment === "delivery" && (
                 <>
                   <label className="text-sm font-semibold">
                     Endereco completo
-                    <input value={address} onChange={(e) => setAddress(e.target.value)} maxLength={300} className={inputClass} placeholder="Rua, numero, bairro" autoComplete="street-address" />
+                    <input
+                      value={address}
+                      onChange={(e) => {
+                        setAddress(e.target.value);
+                        if (touched.address) refreshFieldErrors({ address: e.target.value });
+                      }}
+                      onBlur={() => {
+                        setTouched((t) => ({ ...t, address: true }));
+                        refreshFieldErrors();
+                      }}
+                      maxLength={300}
+                      className={touched.address && fieldErrors.address ? inputErrorClass : inputClass}
+                      placeholder="Rua, numero, bairro"
+                      autoComplete="street-address"
+                      aria-invalid={touched.address && !!fieldErrors.address}
+                    />
+                    {touched.address && fieldErrors.address && (
+                      <span className="mt-1 block text-xs font-normal text-red-700">{fieldErrors.address}</span>
+                    )}
                   </label>
                   <label className="text-sm font-semibold">
                     Referencia (opcional)
                     <input value={reference} onChange={(e) => setReference(e.target.value)} maxLength={200} className={inputClass} />
                   </label>
                 </>
+              )}
+              {(hasSavedProfile || profileNotice) && (
+                <p className="text-xs text-neutral-500">
+                  {profileNotice ??
+                    "Nome, telefone e endereco ficam salvos so neste aparelho para o proximo pedido."}{" "}
+                  {hasSavedProfile && (
+                    <button type="button" onClick={clearSavedProfile} className="font-semibold text-red-700 underline underline-offset-2">
+                      Apagar meus dados salvos
+                    </button>
+                  )}
+                </p>
               )}
               <label className="text-sm font-semibold">
                 Observacao do pedido (opcional)
@@ -405,6 +619,7 @@ export function CartDrawer({
                     <button
                       key={method}
                       type="button"
+                      aria-pressed={payment === method}
                       onClick={() => setPayment(method)}
                       className={`rounded-full border px-3 py-2 text-sm font-medium ${payment === method ? "border-[var(--menu-primary)] bg-[var(--menu-primary)] text-white" : "border-neutral-300"}`}
                     >
@@ -429,6 +644,12 @@ export function CartDrawer({
                   <dd>{fee > 0 ? formatBRL(fee) : "Gratis"}</dd>
                 </div>
               )}
+              {settings.minOrderCents > 0 && (
+                <div className="flex justify-between text-neutral-600">
+                  <dt>Pedido minimo</dt>
+                  <dd>{formatBRL(settings.minOrderCents)}</dd>
+                </div>
+              )}
               {settings.etaMinutes && (
                 <div className="flex justify-between text-neutral-600">
                   <dt>Tempo estimado</dt>
@@ -444,10 +665,15 @@ export function CartDrawer({
 
             {belowMinimum && (
               <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">
-                Pedido minimo de {formatBRL(settings.minOrderCents)}. Adicione mais itens.
+                Faltam {formatBRL(missingForMinimum)} para o pedido minimo de {formatBRL(settings.minOrderCents)}.
+                Toque em &ldquo;Continuar comprando&rdquo; para adicionar itens sem perder seus dados.
               </p>
             )}
-            {error && <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
+            {error && (
+              <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">
+                {error}
+              </p>
+            )}
 
             <button
               type="button"
@@ -455,7 +681,18 @@ export function CartDrawer({
               onClick={submit}
               className="mt-4 w-full rounded-full bg-[var(--menu-primary)] px-4 py-3.5 font-semibold text-white disabled:opacity-50"
             >
-              {sending ? "Enviando pedido..." : settings.accepting ? `Enviar pedido · ${formatBRL(total)}` : "Restaurante nao esta aceitando pedidos"}
+              {sending
+                ? "Enviando pedido..."
+                : settings.accepting
+                  ? `Enviar pedido (${FULFILLMENT_LABELS[fulfillment]}) · ${formatBRL(total)}`
+                  : "Restaurante nao esta aceitando pedidos"}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="mt-2 w-full rounded-full border border-neutral-300 px-4 py-3 text-sm font-semibold"
+            >
+              Continuar comprando
             </button>
           </>
         )}

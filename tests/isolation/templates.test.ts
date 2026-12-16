@@ -108,7 +108,7 @@ describe("Fase 6 - 4 templates realmente distintos no menu publico", () => {
       expect(src).toContain("ProductPhoto");
       expect(src).toContain("ContactBar");
       expect(src).toContain("MenuFooterNote");
-      expect(src).toContain("MenuSearchInput");
+      expect(src).toContain("MenuToolbar");
       expect(src).toContain("EmptyMenuNotice");
       expect(src).toContain("NoResultsNotice");
       expect(src).not.toMatch(/Adicionar ao pedido|carrinho|Pedir agora/i);
@@ -146,8 +146,9 @@ describe("Fase 6 - 4 templates realmente distintos no menu publico", () => {
     expect(natural).toContain("rounded-3xl");
     expect(natural).toContain("bg-stone-50");
     expect(natural).toContain("h-36 w-full rounded-2xl");
-    // Nenhum template copia a grade do outro.
-    expect(minimal).not.toContain("grid-cols-2");
+    // Grade e escolha do cliente (lista/grade) em todos os templates;
+    // a identidade de cada um continua propria.
+    expect(minimal).toContain("grid-cols-2");
     expect(minimal).not.toContain("rounded-3xl");
     expect(fastFood).not.toContain("rounded-3xl");
   });

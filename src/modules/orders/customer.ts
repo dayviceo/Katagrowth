@@ -1,0 +1,221 @@
+/**
+ * orders - regras puras da experiencia do cliente (UX 2026-12-15).
+ * Sem banco, sem Next, sem DOM: preferencias e dados que vivem SOMENTE
+ * no aparelho do cliente (localStorage) sao lidos/escritos pelos
+ * componentes; aqui ficam as chaves, o parse defensivo e as validacoes
+ * testaveis.
+ *
+ * Decisoes de armazenamento:
+ * - Perfil (nome/telefone/endereco/referencia): GLOBAL no aparelho
+ *   (katagrowth-customer-profile). Sao dados da pessoa, nao do
+ *   restaurante; pre-preenche qualquer cardapio. Cliente pode apagar
+ *   no checkout ("apagar meus dados salvos"). Nunca vai ao servidor
+ *   alem do proprio pedido.
+ * - Rascunho do checkout: POR RESTAURANTE
+ *   (katagrowth-checkout-<slug>), incluindo modo de entrega, pagamento,
+ *   observacao e a chave de idempotencia — voltar do modal, recarregar
+ *   ou sair e voltar pelo link nao apaga o que foi digitado.
+ * - Visualizacao lista/grade: POR RESTAURANTE
+ *   (katagrowth-menu-view-<slug>).
+ * - Ultimo cardapio visitado: POR RESTAURANTE
+ *   (katagrowth-last-menu-<slug>), guarda caminho+query (inclui
+ *   ?mesa=&qr=) para "voltar ao cardapio" do acompanhamento cair no
+ *   mesmo lugar, com a mesa certa.
+ */
+import type { Fulfillment, OrderStatus, PaymentMethod } from "@/modules/orders/types";
+
+/* ---------------- visualizacao do cardapio ---------------- */
+
+export type MenuViewMode = "list" | "grid";
+
+export function menuViewStorageKey(tenantSlug: string): string {
+  return `katagrowth-menu-view-${tenantSlug}`;
+}
+
+/** Preferencia salva valida ou null (usa o padrao do template). */
+export function parseMenuViewMode(raw: string | null | undefined): MenuViewMode | null {
+  return raw === "list" || raw === "grid" ? raw : null;
+}
+
+/** Ancora da secao de uma categoria (chips de navegacao). */
+export function categoryAnchorId(categoryId: string): string {
+  return `categoria-${categoryId}`;
+}
+
+/* ---------------- perfil salvo no aparelho ---------------- */
+
+export interface CustomerProfile {
+  name: string;
+  phone: string;
+  address: string;
+  reference: string;
+}
+
+export const CUSTOMER_PROFILE_KEY = "katagrowth-customer-profile";
+
+const clean = (v: unknown, max: number): string =>
+  typeof v === "string" ? v.trim().slice(0, max) : "";
+
+export function parseCustomerProfile(raw: string | null | undefined): CustomerProfile | null {
+  if (!raw) return null;
+  try {
+    const data = JSON.parse(raw) as Record<string, unknown>;
+    const profile: CustomerProfile = {
+      name: clean(data.name, 80),
+      phone: clean(data.phone, 30),
+      address: clean(data.address, 300),
+      reference: clean(data.reference, 200),
+    };
+    return profile.name || profile.phone || profile.address ? profile : null;
+  } catch {
+    return null;
+  }
+}
+
+export function serializeCustomerProfile(profile: CustomerProfile): string {
+  return JSON.stringify({
+    name: clean(profile.name, 80),
+    phone: clean(profile.phone, 30),
+    address: clean(profile.address, 300),
+    reference: clean(profile.reference, 200),
+  });
+}
+
+/* ---------------- rascunho do checkout ---------------- */
+
+export interface CheckoutDraft {
+  fulfillment: Fulfillment;
+  name: string;
+  phone: string;
+  address: string;
+  reference: string;
+  payment: PaymentMethod;
+  notes: string;
+  /** Mesma chave enquanto o rascunho vive: reenviar nao duplica. */
+  idempotencyKey: string;
+}
+
+export function checkoutDraftStorageKey(tenantSlug: string): string {
+  return `katagrowth-checkout-${tenantSlug}`;
+}
+
+export function lastMenuStorageKey(tenantSlug: string): string {
+  return `katagrowth-last-menu-${tenantSlug}`;
+}
+
+/** So caminho interno do cardapio pode ser restaurado (nunca URL externa). */
+export function parseLastMenuPath(raw: string | null | undefined, tenantSlug: string): string {
+  const fallback = `/menu/${tenantSlug}`;
+  if (!raw || !raw.startsWith(`/menu/${tenantSlug}`)) return fallback;
+  if (/^https?:/i.test(raw) || raw.includes("//")) return fallback;
+  return raw.slice(0, 500);
+}
+
+export function parseCheckoutDraft(raw: string | null | undefined): CheckoutDraft | null {
+  if (!raw) return null;
+  try {
+    const data = JSON.parse(raw) as Record<string, unknown>;
+    const fulfillment: Fulfillment =
+      data.fulfillment === "table" || data.fulfillment === "pickup" ? data.fulfillment : "delivery";
+    const payment: PaymentMethod =
+      data.payment === "cash" || data.payment === "card" ? data.payment : "pix";
+    const idempotencyKey = clean(data.idempotencyKey, 80);
+    return {
+      fulfillment,
+      name: clean(data.name, 80),
+      phone: clean(data.phone, 30),
+      address: clean(data.address, 300),
+      reference: clean(data.reference, 200),
+      payment,
+      notes: clean(data.notes, 300),
+      idempotencyKey: idempotencyKey.length >= 8 ? idempotencyKey : "",
+    };
+  } catch {
+    return null;
+  }
+}
+
+/* ---------------- telefone BR ---------------- */
+
+export function phoneDigits(value: string): string {
+  let digits = value.replace(/\D/g, "");
+  if (digits.length > 11 && digits.startsWith("55")) digits = digits.slice(2);
+  return digits.slice(0, 11);
+}
+
+/** Mascara amigavel: (47) 99999-1234 / (47) 3333-1234. */
+export function formatPhoneBR(value: string): string {
+  const d = phoneDigits(value);
+  if (d.length <= 2) return d ? `(${d}` : "";
+  if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+}
+
+export function isValidPhoneBR(value: string): boolean {
+  const d = phoneDigits(value);
+  if (d.length < 10 || d.length > 11) return false;
+  const ddd = Number.parseInt(d.slice(0, 2), 10);
+  if (ddd < 11 || ddd > 99) return false;
+  // Celular de 11 digitos comeca com 9 apos o DDD.
+  if (d.length === 11 && d[2] !== "9") return false;
+  return true;
+}
+
+/* ---------------- validacao inline do checkout ---------------- */
+
+export interface CheckoutFields {
+  fulfillment: Fulfillment;
+  name: string;
+  phone: string;
+  address: string;
+}
+
+export type CheckoutFieldErrors = Partial<Record<"name" | "phone" | "address", string>>;
+
+/** Erros por campo, mensagens claras para exibir sob cada input. */
+export function validateCheckoutFields(fields: CheckoutFields): CheckoutFieldErrors {
+  const errors: CheckoutFieldErrors = {};
+  if (fields.fulfillment !== "table" && fields.name.trim().length < 2) {
+    errors.name = "Informe seu nome para o restaurante identificar o pedido.";
+  }
+  if (fields.fulfillment === "delivery") {
+    if (!isValidPhoneBR(fields.phone)) {
+      errors.phone = "Informe um telefone/WhatsApp valido com DDD, ex.: (47) 99999-1234.";
+    }
+    if (fields.address.trim().length < 8) {
+      errors.address = "Informe o endereco completo: rua, numero e bairro.";
+    }
+  }
+  if (fields.fulfillment === "pickup" && fields.phone.trim() && !isValidPhoneBR(fields.phone)) {
+    errors.phone = "Telefone invalido. Confira o DDD e o numero, ou deixe em branco.";
+  }
+  return errors;
+}
+
+/* ---------------- cancelamento e avaliacao ---------------- */
+
+/** Cliente cancela sozinho apenas enquanto o pedido esta "recebido". */
+export function canCustomerCancel(status: OrderStatus): boolean {
+  return status === "received";
+}
+
+export function assertCustomerCanCancel(status: OrderStatus): void {
+  if (status === "cancelled") throw new Error("Este pedido ja esta cancelado.");
+  if (status === "completed") throw new Error("Pedido concluido nao pode ser cancelado.");
+  if (!canCustomerCancel(status)) {
+    throw new Error(
+      "O restaurante ja aceitou seu pedido. Para cancelar agora, fale direto com o restaurante.",
+    );
+  }
+}
+
+/** Avaliacao valida: inteiro de 1 a 5. */
+export function isValidRating(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 5;
+}
+
+/** Avalia uma unica vez, somente depois de concluido. */
+export function canRateOrder(status: OrderStatus, currentRating: number | null | undefined): boolean {
+  return status === "completed" && (currentRating === null || currentRating === undefined);
+}

@@ -73,3 +73,18 @@ export const orderSettingsSchema = z.object({
   minOrderCents: z.number().int().min(0).max(1_000_000),
   etaMinutes: z.number().int().min(1).max(600).nullable(),
 });
+
+/** Cancelamento pelo cliente (token do acompanhamento). Motivo opcional. */
+export const cancelOrderSchema = z.object({
+  reason: optionalText(200),
+});
+
+/** Avaliacao do cliente: 1-5 estrelas, comentario opcional, uma vez. */
+export const rateOrderSchema = z.object({
+  rating: z
+    .number()
+    .int("Avaliacao invalida.")
+    .min(1, "Escolha de 1 a 5 estrelas.")
+    .max(5, "Escolha de 1 a 5 estrelas."),
+  comment: optionalText(500),
+});
