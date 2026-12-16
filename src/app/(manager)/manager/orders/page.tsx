@@ -9,7 +9,6 @@ import { listOrders } from "@/modules/orders/service";
 import {
   ORDER_STATUS_LABELS,
   PAYMENT_LABELS,
-  type Fulfillment,
   type OrderStatus,
 } from "@/modules/orders/types";
 import {
@@ -19,14 +18,31 @@ import {
   parseOrderListParams,
   toOrderListItem,
   GROUP_STATUSES,
-  ORDER_GROUPS,
-  type OrderGroup,
   type OrderListFilter,
   type OrderListItem,
 } from "@/modules/orders/list-view";
 import { OrdersAutoRefresh } from "@/modules/orders/components/OrdersAutoRefresh";
 import { openOrdersSignature } from "@/modules/orders/polling";
 import { ManagerCancelOrder } from "@/modules/orders/components/ManagerCancelOrder";
+import { PaymentSheet } from "@/modules/orders/components/PaymentSheet";
+import { QuickActions } from "@/modules/orders/components/QuickActions";
+import { ReceiptPrint } from "@/modules/orders/components/ReceiptPrint";
+import {
+  countLateOrders,
+  countOpenByChannel,
+  elapsedMinutes,
+  formatElapsed,
+  isLateOrder,
+  isLateStatusParam,
+  lateThresholdMinutes,
+  openTableOrders,
+  orderCardAnchorId,
+  quickActionAccess,
+  ORDER_CHANNEL_TABS,
+} from "@/modules/orders/active-view";
+import { canRegisterPayment } from "@/modules/orders/payment";
+import { parseOrderSettings } from "@/modules/orders/pricing";
+import { getTenantSettings } from "@/modules/branding/service";
 import { operateOrderAction, reassignOrderAction } from "@/app/(manager)/manager/orders/actions";
 import type { MemberRole } from "@/lib/auth/roles";
 import {
@@ -44,20 +60,13 @@ import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity
 
 /** Rótulos curtos dos chips de status dentro de cada aba. */
 const STATUS_CHIP_LABELS: Record<OrderStatus, string> = {
-  received: "Novos",
+  received: "Novo",
   accepted: "Aceitos",
   preparing: "Preparando",
-  ready: "Prontos",
+  ready: "Pronto",
   completed: "Concluídos",
   cancelled: "Cancelados",
 };
-
-const TYPE_FILTERS: { value: Fulfillment | null; label: string }[] = [
-  { value: null, label: "Todos" },
-  { value: "table", label: "Mesa" },
-  { value: "delivery", label: "Delivery" },
-  { value: "pickup", label: "Retirada" },
-];
 
 const BUTTON_ACTIONS: OrderAction[] = [
   "accept",
@@ -105,6 +114,10 @@ function OrderCard({
   role,
   memberId,
   canReassign,
+  nowMs,
+  lateThreshold,
+  storeName,
+  canPay,
 }: {
   order: OrderListItem;
   customerContact: string | null;
@@ -112,6 +125,11 @@ function OrderCard({
   role: MemberRole;
   memberId: string;
   canReassign: boolean;
+  /** Agora do servidor: tempo decorrido calculado na renderização. */
+  nowMs: number;
+  lateThreshold: number;
+  storeName: string;
+  canPay: boolean;
 }) {
   const assignee = order.assigned_member_id
     ? members.find((m) => m.id === order.assigned_member_id)
@@ -123,7 +141,11 @@ function OrderCard({
   const isNew = order.status === "received";
   const actions = allowedOrderActions(role, order, memberId);
   const phoneDigits = (customerContact ?? "").replace(/\D/g, "");
+  const isOpen = order.status !== "completed" && order.status !== "cancelled";
+  const elapsed = elapsedMinutes(order.created_at, nowMs);
+  const late = isLateOrder(order, nowMs, lateThreshold);
   return (
+    <div id={orderCardAnchorId(order.id)} className="min-w-0 scroll-mt-24">
     <Card className={`border-l-4 ${STATUS_STRIPE[order.status]} ${isNew ? "ring-2 ring-[var(--kg-status-new-dot)]" : ""}`}>
       <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-3 gap-y-2">
         <div className="min-w-0 flex-1">
@@ -140,7 +162,16 @@ function OrderCard({
                 ? "DELIVERY"
                 : "RETIRADA NO BALCÃO"}
           </p>
-          <p className="mt-1.5 text-sm font-medium text-[var(--kg-muted)]">{formatDateTime(order.created_at)}</p>
+          <p className="mt-1.5 flex min-w-0 flex-wrap items-center gap-2 text-sm font-medium text-[var(--kg-muted)]">
+            <span>{formatDateTime(order.created_at)}</span>
+            {isOpen && (
+              <span
+                className={`kg-badge ${late ? "bg-[var(--kg-status-late-bg)] text-[var(--kg-status-late-fg)]" : "bg-[var(--kg-surface-2)] text-[var(--kg-text)]"}`}
+              >
+                {late ? `Atrasado · há ${formatElapsed(elapsed)}` : `há ${formatElapsed(elapsed)}`}
+              </span>
+            )}
+          </p>
         </div>
         <p className="shrink-0 text-xl font-extrabold tabular-nums tracking-tight text-[var(--kg-text)] sm:text-2xl">{formatBRL(order.total_cents)}</p>
       </div>
@@ -246,6 +277,20 @@ function OrderCard({
         </dl>
       </details>
 
+      {/* Pagamento em um toque (dono/gerente/atendente) + cupom
+          térmico (qualquer papel do painel: é leitura do pedido). */}
+      <div className="mt-3 flex min-w-0 flex-wrap items-stretch gap-2.5">
+        {canPay && order.status !== "cancelled" && (
+          <PaymentSheet
+            orderId={order.id}
+            shortCode={order.short_code}
+            totalCents={order.total_cents}
+            currentPaymentLabel={order.payment_method ? PAYMENT_LABELS[order.payment_method] : null}
+          />
+        )}
+        <ReceiptPrint storeName={storeName} order={order} />
+      </div>
+
       {order.status !== "completed" && order.status !== "cancelled" && (
         <p className="mt-2.5 break-words rounded-xl border border-[var(--kg-status-new-dot)] bg-[var(--kg-status-new-bg)] px-3.5 py-2.5 text-base font-bold text-[var(--kg-status-new-fg)]">
           {nextStepLabel(order, assignee?.display_name ?? assignee?.invited_email ?? null)}
@@ -302,18 +347,25 @@ function OrderCard({
         </form>
       )}
     </Card>
+    </div>
   );
 }
 
 /**
- * FOOD MANAGER - Pedidos (FOOD ORDER), Sprint 3 Parte C.
- * A lista ABRE nos abertos (recebido/aceito/preparando/pronto);
- * fechados (concluído/cancelado) ficam na aba própria, sem misturar
- * com a fila. Busca (código/nome/telefone) e filtro por tipo rodam
- * sobre o conjunto já carregado via searchParams — sem consulta
- * extra (ver modules/orders/list-view). Telefone só no detalhe.
- * Polling leve (Sprint 1) e alerta global intactos; ações, matriz
- * allowedOrderActions, cancelamento com modal e reatribuição idem.
+ * FOOD MANAGER - Pedidos Ativos.
+ * Abas por canal real (Mesas/Delivery/Retirada, sem "Comandas" —
+ * não existe) com contador de abertos do conjunto carregado, acesso
+ * claro a Fechados, chips de status (Todos/Novo/Aceitos/Preparando/
+ * Pronto/Atrasados), grade compacta de mesas e busca. Atrasado =
+ * aberto esperando além do limiar: etaMinutes das configurações de
+ * pedidos quando configurado, senão LATE_AFTER_MINUTES (30 min) —
+ * ver active-view. `status=atrasados` nunca vai ao banco: o parse
+ * devolve status null e o filtro roda sobre a lista carregada.
+ * Contadores só aparecem sem filtro de status (carga completa
+ * abertos+fechados); com status, a carga é só daquele status e
+ * contar seria mentira. Polling leve, alerta global, ações por
+ * papel, cancelamento com modal e reatribuição intactos; telefone
+ * só no detalhe.
  */
 export default async function ManagerOrdersPage({
   searchParams,
@@ -323,43 +375,83 @@ export default async function ManagerOrdersPage({
   const manager = await requireManager();
   const client = createSessionClient();
   const filter: OrderListFilter = parseOrderListParams(searchParams);
+  const lateOnly = isLateStatusParam(searchParams.status);
+  const nowMs = Date.now();
 
   let orders: Awaited<ReturnType<typeof listOrders>> = [];
   let loadError: string | null = null;
   try {
     // Sem status: abertos + fechados recentes numa carga (abas com
     // contagem real). Com status: a lista daquele status, como antes.
+    // Atrasados tem status null aqui — nunca valor inválido ao banco.
     orders = await listOrders(client, manager.tenantId, filter.status);
   } catch {
     loadError =
       "Não foi possível carregar os pedidos. Se as migrations 0016/0019/0020 ainda não foram aplicadas ao vivo, aplique-as no SQL Editor do Supabase.";
   }
   const members = await listTeamMembers(client, manager.tenantId).catch(() => [] as TeamMember[]);
-  const canReassign = ["owner", "manager", "staff"].includes(manager.role);
-  const grouped = groupOrders(orders);
-  const visible = filterOrders(orders, filter);
-  const newCount = orders.filter((o) => o.status === "received").length;
-  const hasSearchOrFilter = Boolean(filter.query || filter.fulfillment || filter.status);
-  const groupLabel = filter.group === "abertos" ? "Pedidos abertos" : "Pedidos fechados";
+  // Uma linha leve (tenant_settings) para o limiar de atraso real do
+  // restaurante; falha ou ausência cai no padrão de 30 min.
+  const tenantSettings = await getTenantSettings(client, manager.tenantId).catch(() => null);
+  const lateThreshold = lateThresholdMinutes(parseOrderSettings(tenantSettings?.menu_options).etaMinutes);
 
-  const tabHref = (group: OrderGroup) =>
-    orderListHref({ group, fulfillment: filter.fulfillment, query: filter.query });
+  const canReassign = ["owner", "manager", "staff"].includes(manager.role);
+  const canPay = canRegisterPayment(manager.role);
+  const quickAccess = quickActionAccess(manager.role);
+  const grouped = groupOrders(orders);
+  const filtered = filterOrders(orders, filter);
+  const visible = lateOnly
+    ? filtered.filter((order) => isLateOrder(order, nowMs, lateThreshold))
+    : filtered;
+  const newCount = orders.filter((o) => o.status === "received").length;
+  const fullLoad = filter.status === null;
+  const channelCounts = countOpenByChannel(orders);
+  const lateCount = countLateOrders(orders, nowMs, lateThreshold);
+  const hasSearchOrFilter = Boolean(filter.query || filter.fulfillment || filter.status || lateOnly);
+  const isClosedTab = filter.group === "fechados";
+  const groupLabel = isClosedTab
+    ? "Pedidos fechados"
+    : lateOnly
+      ? "Pedidos atrasados"
+      : filter.fulfillment === "table"
+        ? "Mesas com pedido aberto"
+        : filter.fulfillment === "delivery"
+          ? "Delivery em aberto"
+          : filter.fulfillment === "pickup"
+            ? "Retirada em aberto"
+            : "Pedidos ativos";
+  const tableGrid =
+    !isClosedTab && filter.fulfillment === "table" ? openTableOrders(visible) : [];
+
+  const channelTabClass = (active: boolean) =>
+    `flex min-h-12 min-w-0 flex-col items-center justify-center break-words rounded-xl border px-1.5 py-2 text-center text-sm font-extrabold leading-tight sm:text-base ${
+      active
+        ? "border-brand-600 bg-brand-600 text-white"
+        : "border-transparent bg-[var(--kg-surface)] text-[var(--kg-text)]"
+    }`;
 
   return (
     <div className={`${pageIdentityClass("queue")} flex min-w-0 flex-col gap-3`}>
       <IdentityHeader
         identity="queue"
-        title="Pedidos"
-        subtitle="Abertos primeiro; concluídos e cancelados em Fechados."
+        title="Pedidos ativos"
+        subtitle="Mesas, delivery e retirada em operação; concluídos e cancelados em Fechados."
       >
-        {newCount > 0 && (
-          <p
-            className="max-w-full break-words rounded-full bg-amber-700 px-3.5 py-2 text-center text-sm font-extrabold text-white"
-            role="status"
-          >
-            {newCount} {newCount === 1 ? "novo" : "novos"} aguardando aceite
-          </p>
-        )}
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          {newCount > 0 && (
+            <p
+              className="max-w-full break-words rounded-full bg-amber-700 px-3.5 py-2 text-center text-sm font-extrabold text-white"
+              role="status"
+            >
+              {newCount} {newCount === 1 ? "novo" : "novos"} aguardando aceite
+            </p>
+          )}
+          <QuickActions
+            menuPath={`/menu/${manager.tenant.slug}`}
+            showQr={quickAccess.qr}
+            showKitchen={quickAccess.kitchen}
+          />
+        </div>
       </IdentityHeader>
 
       {/* Som numa linha discreta, sem cartão dentro de cartão. */}
@@ -372,6 +464,7 @@ export default async function ManagerOrdersPage({
 
       {searchParams.saved === "1" && <div className="kg-alert-ok" role="status">Pedido atualizado.</div>}
       {searchParams.saved === "nudged" && <div className="kg-alert-ok" role="status">Cozinha e atendimento avisados.</div>}
+      {searchParams.saved === "payment" && <div className="kg-alert-ok" role="status">Pagamento registrado.</div>}
       {searchParams.error && (
         <div className="kg-alert-error" role="alert">
           {searchParams.error === "transition"
@@ -383,30 +476,59 @@ export default async function ManagerOrdersPage({
       )}
       {loadError && <div className="kg-alert-warn" role="alert">{loadError}</div>}
 
+      {/* Abas por canal real + Fechados. Contador = abertos do
+          conjunto carregado (só na carga completa). */}
       <nav
-        className="grid w-full min-w-0 grid-cols-2 gap-1 rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] p-1"
-        aria-label="Pedidos abertos ou fechados"
+        className="grid w-full min-w-0 grid-cols-5 gap-1 rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] p-1"
+        aria-label="Canal do pedido"
       >
-        {ORDER_GROUPS.map((group) => (
+        <Link
+          href={orderListHref({
+            group: "abertos",
+            status: isClosedTab ? null : filter.status,
+            lateOnly: !isClosedTab && lateOnly,
+            fulfillment: null,
+            query: filter.query,
+          })}
+          aria-current={!isClosedTab && filter.fulfillment === null ? "page" : undefined}
+          className={channelTabClass(!isClosedTab && filter.fulfillment === null)}
+        >
+          <span className="break-words text-xs sm:text-base">Todos</span>
+          {fullLoad && <span className="text-[11px] font-bold leading-tight opacity-80 sm:text-xs">{channelCounts.total} abertos</span>}
+        </Link>
+        {ORDER_CHANNEL_TABS.map((channel) => (
           <Link
-            key={group.value}
-            href={tabHref(group.value)}
-            aria-current={filter.group === group.value ? "page" : undefined}
-            className={`flex min-h-12 min-w-0 items-center justify-center break-words rounded-xl border px-2 py-2 text-center text-base font-extrabold leading-tight ${
-              filter.group === group.value
-                ? "border-brand-600 bg-brand-600 text-white"
-                : "border-transparent bg-[var(--kg-surface)] text-[var(--kg-text)]"
-            }`}
+            key={channel.value}
+            href={orderListHref({
+              group: "abertos",
+              status: isClosedTab ? null : filter.status,
+              lateOnly: !isClosedTab && lateOnly,
+              fulfillment: channel.value,
+              query: filter.query,
+            })}
+            aria-current={!isClosedTab && filter.fulfillment === channel.value ? "page" : undefined}
+            className={channelTabClass(!isClosedTab && filter.fulfillment === channel.value)}
           >
-            {group.label}
-            {filter.status === null ? ` (${grouped[group.value].length})` : ""}
+            <span className="break-words text-xs sm:text-base">{channel.label}</span>
+            {fullLoad && (
+              <span className="text-[11px] font-bold leading-tight opacity-80 sm:text-xs">{channelCounts[channel.value]} abertos</span>
+            )}
           </Link>
         ))}
+        <Link
+          href={orderListHref({ group: "fechados", fulfillment: filter.fulfillment, query: filter.query })}
+          aria-current={isClosedTab ? "page" : undefined}
+          className={channelTabClass(isClosedTab)}
+        >
+          <span className="break-words text-xs sm:text-base">Fechados</span>
+          {fullLoad && <span className="text-[11px] font-bold leading-tight opacity-80 sm:text-xs">{grouped.fechados.length} recentes</span>}
+        </Link>
       </nav>
 
       <form action="/manager/orders" method="get" className="flex w-full min-w-0 items-center gap-2" role="search">
-        {filter.group === "fechados" && !filter.status && <input type="hidden" name="aba" value="fechados" />}
+        {isClosedTab && !filter.status && <input type="hidden" name="aba" value="fechados" />}
         {filter.status && <input type="hidden" name="status" value={filter.status} />}
+        {!filter.status && lateOnly && <input type="hidden" name="status" value="atrasados" />}
         {filter.fulfillment && <input type="hidden" name="tipo" value={filter.fulfillment} />}
         <label className="min-w-0 flex-1">
           <span className="sr-only">Buscar pedido por código, nome ou telefone</span>
@@ -422,7 +544,12 @@ export default async function ManagerOrdersPage({
         <Button type="submit" className="min-h-12 shrink-0 px-5 text-base">Buscar</Button>
         {filter.query && (
           <Link
-            href={orderListHref({ group: filter.group, status: filter.status, fulfillment: filter.fulfillment })}
+            href={orderListHref({
+              group: filter.group,
+              status: filter.status,
+              lateOnly,
+              fulfillment: filter.fulfillment,
+            })}
             className={`${chipClass(false)} min-h-12`}
           >
             Limpar
@@ -433,17 +560,17 @@ export default async function ManagerOrdersPage({
         Busca nesta lista; o telefone só aparece em &ldquo;Detalhes do pedido&rdquo;.
       </p>
 
-      {/* Status + tipo numa rolagem horizontal CONTIDA: rola a
-          fileira de chips, nunca a página. */}
+      {/* Chips de status numa rolagem horizontal CONTIDA: rola a
+          fileira, nunca a página. */}
       <nav
         className="-my-1 flex w-full min-w-0 items-center gap-2 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        aria-label="Filtrar por status e tipo"
+        aria-label="Filtrar por status"
       >
         <span className="shrink-0 text-sm font-bold text-[var(--kg-muted)]" aria-hidden="true">Status</span>
         <Link
           href={orderListHref({ group: filter.group, fulfillment: filter.fulfillment, query: filter.query })}
-          aria-current={filter.status === null ? "page" : undefined}
-          className={chipClass(filter.status === null)}
+          aria-current={filter.status === null && !lateOnly ? "page" : undefined}
+          className={chipClass(filter.status === null && !lateOnly)}
         >
           Todos
         </Link>
@@ -457,19 +584,60 @@ export default async function ManagerOrdersPage({
             {STATUS_CHIP_LABELS[status]}
           </Link>
         ))}
-        <span className="h-6 w-px shrink-0 bg-[var(--kg-surface-2)]" aria-hidden="true" />
-        <span className="shrink-0 text-sm font-bold text-[var(--kg-muted)]" aria-hidden="true">Tipo</span>
-        {TYPE_FILTERS.map((type) => (
+        {!isClosedTab && (
           <Link
-            key={type.label}
-            href={orderListHref({ group: filter.group, status: filter.status, fulfillment: type.value, query: filter.query })}
-            aria-current={filter.fulfillment === type.value ? "page" : undefined}
-            className={chipClass(filter.fulfillment === type.value)}
+            href={orderListHref({
+              group: "abertos",
+              lateOnly: true,
+              fulfillment: filter.fulfillment,
+              query: filter.query,
+            })}
+            aria-current={lateOnly ? "page" : undefined}
+            className={chipClass(lateOnly)}
           >
-            {type.label}
+            Atrasados{fullLoad ? ` (${lateCount})` : ""}
           </Link>
-        ))}
+        )}
       </nav>
+      {!isClosedTab && (
+        <p className="-mt-1 break-words text-sm leading-relaxed text-[var(--kg-muted)]">
+          Atrasado: pedido aberto esperando há mais de {lateThreshold} min.
+        </p>
+      )}
+
+      {tableGrid.length > 0 && (
+        <section aria-label="Grade de mesas com pedido aberto" className="flex flex-col gap-2">
+          <h2 className="kg-section-title">Mesas agora ({tableGrid.length})</h2>
+          <div className="grid min-w-0 grid-cols-3 gap-2 sm:grid-cols-4">
+            {tableGrid.map((order) => {
+              const late = isLateOrder(order, nowMs, lateThreshold);
+              return (
+                <a
+                  key={order.id}
+                  href={`#${orderCardAnchorId(order.id)}`}
+                  className={`flex min-h-24 min-w-0 flex-col items-center justify-center gap-1 break-words rounded-2xl border px-2 py-3 text-center ${
+                    late
+                      ? "border-[var(--kg-status-late-dot)] bg-[var(--kg-status-late-bg)] text-[var(--kg-status-late-fg)]"
+                      : "border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]"
+                  }`}
+                >
+                  <span className="text-xs font-bold uppercase tracking-wide opacity-80">Mesa</span>
+                  <span className="text-3xl font-extrabold leading-none tabular-nums">
+                    {order.table_number ?? "?"}
+                  </span>
+                  <span className={`kg-badge ${STATUS_BADGE[order.status]}`}>
+                    {ORDER_STATUS_LABELS[order.status]}
+                  </span>
+                  <span className="text-sm font-bold tabular-nums">
+                    há {formatElapsed(elapsedMinutes(order.created_at, nowMs))}
+                    {late ? " · atrasado" : ""}
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       <section aria-label={groupLabel} className="flex flex-col gap-3">
         <h2 className="kg-section-title">
@@ -480,25 +648,29 @@ export default async function ManagerOrdersPage({
             {hasSearchOrFilter ? (
               <>
                 <p className="text-base font-bold text-[var(--kg-text)]">Nenhum pedido encontrado com essa busca ou filtro.</p>
-                <p className="mt-1">Confira o código, nome ou telefone, ou limpe a busca para ver a fila inteira.</p>
+                <p className="mt-1">
+                  {lateOnly
+                    ? `Nenhum pedido aberto esperando há mais de ${lateThreshold} min neste canal.`
+                    : "Confira o código, nome ou telefone, ou limpe a busca para ver a fila inteira."}
+                </p>
                 <p className="mt-3">
                   <Link href={orderListHref({ group: filter.group })} className={chipClass(false)}>
                     Limpar busca e filtros
                   </Link>
                 </p>
               </>
-            ) : filter.group === "abertos" ? (
+            ) : isClosedTab ? (
+              <>
+                <p className="text-base font-bold text-[var(--kg-text)]">Nenhum pedido fechado recente.</p>
+                <p className="mt-1">Pedidos concluídos e cancelados aparecem aqui, fora da fila de operação.</p>
+              </>
+            ) : (
               <>
                 <p className="text-base font-bold text-[var(--kg-text)]">Nenhum pedido aberto agora.</p>
                 <p className="mt-1">
                   Compartilhe o link do cardápio ou o QR Code das mesas para receber o primeiro. Quando
                   chegar, ele aparece aqui no topo da fila e apita.
                 </p>
-              </>
-            ) : (
-              <>
-                <p className="text-base font-bold text-[var(--kg-text)]">Nenhum pedido fechado recente.</p>
-                <p className="mt-1">Pedidos concluídos e cancelados aparecem aqui, fora da fila de operação.</p>
               </>
             )}
           </div>
@@ -512,6 +684,10 @@ export default async function ManagerOrdersPage({
               role={manager.role}
               memberId={manager.member.id}
               canReassign={canReassign}
+              nowMs={nowMs}
+              lateThreshold={lateThreshold}
+              storeName={manager.tenant.name}
+              canPay={canPay}
             />
           ))
         )}

@@ -16,6 +16,11 @@ import { recordManagerAudit } from "@/lib/manager/audit";
 import { formText, getManagerContext } from "@/lib/manager/forms";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { allowedOrderActions, type OrderAction } from "@/modules/orders/operation";
+import {
+  canRegisterPayment,
+  coarsePaymentMethod,
+  parseExactPaymentMethod,
+} from "@/modules/orders/payment";
 import { OrderValidationError } from "@/modules/orders/pricing";
 import { listOrders, updateOrderStatus } from "@/modules/orders/service";
 import type { OrderStatus, OrderWithItems } from "@/modules/orders/types";
@@ -217,3 +222,77 @@ export async function reassignOrderAction(formData: FormData): Promise<void> {
   redirect("/manager/orders?saved=1");
 }
 
+
+/**
+ * Pagamento em um toque (dono/gerente/atendente — canRegisterPayment,
+ * mesmos papéis que cancelam; garçom/entregador/cozinha não executam).
+ * Só REGISTRA como o cliente pagou: sem cobrança online e sem desconto
+ * (não existe regra de desconto no sistema).
+ *
+ * Restrição real do banco (check 0016, sem migration nesta fase):
+ * payment_method aceita só pix/cash/card. Crédito/débito gravam
+ * 'card'; 'other' não grava payment_method (mantém o atual/null) —
+ * a forma EXATA fica na auditoria (method_exact), nunca uma mentira
+ * no pedido. Update pelo cliente de sessão, mesmo caminho de
+ * updateOrderStatus (RLS do tenant + filtro id/tenant_id).
+ */
+export async function registerPaymentAction(formData: FormData): Promise<void> {
+  const { manager, client } = await getManagerContext();
+  const orderId = formText(formData, "order_id");
+  const exact = parseExactPaymentMethod(formText(formData, "method_exact"));
+  if (!orderId || !exact) redirect("/manager/orders?error=invalid");
+  if (!canRegisterPayment(manager.role)) redirect("/manager/orders?error=role");
+
+  let order: OrderWithItems | undefined;
+  try {
+    const orders = await listOrders(client, manager.tenantId);
+    order = orders.find((o) => o.id === orderId);
+  } catch {
+    redirect("/manager/orders?error=save");
+  }
+  // Pedido de outro tenant não aparece na lista do tenant da sessão.
+  if (!order) redirect("/manager/orders?error=transition");
+  if (order.status === "cancelled") redirect("/manager/orders?error=transition");
+
+  const coarse = coarsePaymentMethod(exact);
+  let racedCancel = false;
+  try {
+    if (coarse !== null) {
+      const { data: updated, error } = await client
+        .from("orders")
+        .update({ payment_method: coarse })
+        .eq("id", orderId)
+        .eq("tenant_id", manager.tenantId)
+        .neq("status", "cancelled")
+        .select("id")
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      // Cancelou entre a leitura e a gravação: nada foi registrado.
+      if (!updated) racedCancel = true;
+    }
+    if (!racedCancel) await recordManagerAudit(client, {
+      actorId: manager.user.id,
+      tenantId: manager.tenantId,
+      action: "order.payment_registered",
+      entity: "orders",
+      entityId: order.id,
+      before: { payment_method: order.payment_method },
+      after: {
+        method_exact: exact,
+        // O que foi gravado em orders.payment_method (null = 'other',
+        // nada gravado; a forma exata está em method_exact).
+        payment_method: coarse,
+        total_cents: order.total_cents,
+        short_code: order.short_code,
+        role: manager.role,
+      },
+    });
+  } catch {
+    redirect("/manager/orders?error=save");
+  }
+  if (racedCancel) redirect("/manager/orders?error=transition");
+  revalidatePath("/manager/orders");
+  revalidatePath("/manager/finance");
+  revalidatePath("/manager");
+  redirect("/manager/orders?saved=payment");
+}

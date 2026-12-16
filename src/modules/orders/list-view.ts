@@ -135,6 +135,9 @@ const ALL_FULFILLMENTS: readonly Fulfillment[] = ["table", "delivery", "pickup"]
  * (abertos, sem filtro) em vez de quebrar ou mostrar lista vazia
  * sem explicação. `status` válido manda na aba (link antigo
  * ?status=completed continua abrindo nos fechados).
+ * `status=atrasados` (Pedidos Ativos) NÃO é status do banco: cai em
+ * status null + aba abertos, e quem filtra o atraso é a página via
+ * isLateOrder (active-view) — listOrders nunca recebe valor inválido.
  */
 export function parseOrderListParams(params: {
   aba?: string;
@@ -148,9 +151,11 @@ export function parseOrderListParams(params: {
   const group: OrderGroup =
     status !== null
       ? groupForStatus(status)
-      : params.aba === "fechados"
-        ? "fechados"
-        : "abertos";
+      : params.status === "atrasados"
+        ? "abertos"
+        : params.aba === "fechados"
+          ? "fechados"
+          : "abertos";
   return {
     group,
     status,
@@ -161,11 +166,16 @@ export function parseOrderListParams(params: {
   };
 }
 
-/** Monta a URL da lista preservando busca/filtro (chips e abas). */
-export function orderListHref(filter: Partial<OrderListFilter>): string {
+/**
+ * Monta a URL da lista preservando busca/filtro (chips e abas).
+ * `lateOnly` vira `status=atrasados` (só sem status real: os dois
+ * filtros não coexistem na URL).
+ */
+export function orderListHref(filter: Partial<OrderListFilter> & { lateOnly?: boolean }): string {
   const params = new URLSearchParams();
   if (filter.group === "fechados" && !filter.status) params.set("aba", "fechados");
   if (filter.status) params.set("status", filter.status);
+  else if (filter.lateOnly) params.set("status", "atrasados");
   if (filter.fulfillment) params.set("tipo", filter.fulfillment);
   if (filter.query?.trim()) params.set("q", filter.query.trim());
   const qs = params.toString();

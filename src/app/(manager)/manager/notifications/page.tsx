@@ -22,7 +22,21 @@ import { Button } from "@/components/ui/button";
  * Central de avisos dentro do app: convite aceito, pedido atribuído,
  * escala. Mostra também a escala do funcionário e o estado do turno
  * de hoje; o aviso de escala do dia e gerado uma vez por dia (dedupe).
+ *
+ * Redesenho nos tokens --kg-* (claro/escuro AA): chip de não lidos
+ * sem fundo fixo escuro, escala em card com selo do estado do turno
+ * e urgência honesta na lista — urgente (vermelho) só para pedido
+ * atribuído não lido e ainda dentro do prazo; atribuição vencida é
+ * rebaixada com selo "Expirado", sem chamar para agir.
  */
+
+/** Rótulo curto do tipo de aviso (tipos gravados pelo service). */
+const NOTIFICATION_TYPE_LABELS: Record<string, string> = {
+  order_assigned: "Pedido atribuído",
+  invite_accepted: "Convite aceito",
+  shift_today: "Escala de hoje",
+};
+
 export default async function NotificationsPage() {
   const manager = await requireManager();
   const client = createSessionClient();
@@ -58,6 +72,21 @@ export default async function NotificationsPage() {
 
   const now = Date.now();
   const unreadLabel = unread === 1 ? "1 não lido" : `${unread} não lidos`;
+  // Urgente de verdade: atribuição não lida ainda dentro do prazo.
+  const urgentCount = notifications.filter(
+    (n) => !n.read_at && n.type === "order_assigned" && !isExpiredAssignment(n, now),
+  ).length;
+
+  const shiftBadge =
+    shift.state === "in_shift"
+      ? { tone: "brand" as const, label: "Turno em andamento" }
+      : shift.state === "starting_soon"
+        ? { tone: "amber" as const, label: "Turno próximo" }
+        : shift.state === "upcoming"
+          ? { tone: "neutral" as const, label: "Turno hoje" }
+          : shift.state === "finished"
+            ? { tone: "neutral" as const, label: "Turno de hoje encerrado" }
+            : { tone: "neutral" as const, label: "Sem turno hoje" };
 
   return (
     <div className={`${pageIdentityClass("inbox")} flex min-w-0 flex-col gap-4`}>
@@ -66,18 +95,30 @@ export default async function NotificationsPage() {
         title="Avisos"
         subtitle="Convites, pedidos atribuídos e sua escala."
       >
-        {unread > 0 ? (
-          <span className="kg-chip max-w-full break-words border-ink-900 bg-ink-900 font-bold text-white">{unreadLabel}</span>
-        ) : (
-          <span className="kg-chip max-w-full border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">Tudo lido</span>
-        )}
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          {unread > 0 ? (
+            <span className="kg-chip max-w-full break-words border-[var(--kg-primary)] bg-[var(--kg-primary-soft)] font-bold text-[var(--kg-on-primary-soft)]">{unreadLabel}</span>
+          ) : (
+            <span className="kg-chip max-w-full border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-muted)]">Tudo lido</span>
+          )}
+          {urgentCount > 0 && (
+            <span className="kg-chip max-w-full break-words border-[var(--kg-status-late-dot)] bg-[var(--kg-status-late-bg)] font-bold text-[var(--kg-status-late-fg)]">
+              {urgentCount === 1
+                ? "1 pedido pedindo ação agora"
+                : `${urgentCount} pedidos pedindo ação agora`}
+            </span>
+          )}
+        </div>
       </IdentityHeader>
 
       <Card>
-        <h2 className="kg-section-title">Minha escala</h2>
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+          <h2 className="kg-section-title">Minha escala</h2>
+          <Badge tone={shiftBadge.tone}>{shiftBadge.label}</Badge>
+        </div>
         <p className="mt-1 break-words text-base font-medium text-[var(--kg-text)]">{describeSchedule(manager.teamMember.schedule)}</p>
         {shift.entry && shift.state === "in_shift" && (
-          <p className="mt-2 break-words rounded-2xl border border-brand-300 bg-[var(--kg-primary-soft)] px-3.5 py-2.5 text-base font-semibold text-[var(--kg-on-primary-soft)]">
+          <p className="mt-2 break-words rounded-2xl border border-[var(--kg-status-ready-dot)] bg-[var(--kg-status-ready-bg)] px-3.5 py-2.5 text-base font-semibold text-[var(--kg-status-ready-fg)]">
             Seu turno de hoje ({shift.entry.start}-{shift.entry.end}) já começou. Fique disponível na
             sua tela de trabalho.
           </p>
@@ -92,6 +133,11 @@ export default async function NotificationsPage() {
             Hoje seu turno é {shift.entry.start}-{shift.entry.end}.
           </p>
         )}
+        {shift.entry && shift.state === "finished" && (
+          <p className="mt-2 break-words text-base font-medium text-[var(--kg-muted)]">
+            Seu turno de hoje ({shift.entry.start}-{shift.entry.end}) já terminou.
+          </p>
+        )}
         <div className="mt-4 min-w-0 border-t border-[var(--kg-border)] pt-4">
           <PushSubscribe memberId={manager.member.id} tenantId={manager.tenantId} />
         </div>
@@ -99,7 +145,14 @@ export default async function NotificationsPage() {
 
       <section aria-label="Meus avisos" className="flex min-w-0 flex-col gap-3">
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
-          <h2 className="kg-section-title">Meus avisos</h2>
+          <h2 className="kg-section-title">
+            Meus avisos
+            {unread > 0 && (
+              <span className="ml-2 align-middle text-sm font-bold text-[var(--kg-muted)]">
+                {unreadLabel}
+              </span>
+            )}
+          </h2>
           {unread > 0 && (
             <form action={markRead}>
               <Button type="submit" variant="secondary" className="min-h-11 px-4 text-sm">
@@ -119,21 +172,27 @@ export default async function NotificationsPage() {
             // vermelho urgente e sem botão chamando para agir.
             const expired = isExpiredAssignment(n, now);
             const urgent = !n.read_at && !expired && n.type === "order_assigned";
+            const typeLabel = NOTIFICATION_TYPE_LABELS[n.type];
             return (
               <Card
                 key={n.id}
-                className={urgent ? "border-l-4 border-l-red-700" : !n.read_at && !expired ? "border-l-4 border-l-brand-600" : ""}
+                className={urgent ? "border-l-4 border-l-[var(--kg-danger)]" : !n.read_at && !expired ? "border-l-4 border-l-[var(--kg-primary)]" : ""}
               >
                 <div className="flex min-w-0 items-start gap-3">
                   <span
                     aria-hidden="true"
                     className={`mt-2 h-3 w-3 shrink-0 rounded-full ${
-                      urgent ? "bg-red-700" : !n.read_at && !expired ? "bg-brand-600" : "bg-[var(--kg-border-strong)]"
+                      urgent ? "bg-[var(--kg-danger)]" : !n.read_at && !expired ? "bg-[var(--kg-primary)]" : "bg-[var(--kg-border-strong)]"
                     }`}
                   />
                   <div className="min-w-0 flex-1">
+                    {typeLabel && (
+                      <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-[var(--kg-muted)]">
+                        {typeLabel}
+                      </p>
+                    )}
                     <p
-                      className={`flex flex-wrap items-center gap-2 break-words text-base font-bold ${
+                      className={`mt-0.5 flex flex-wrap items-center gap-2 break-words text-base font-bold ${
                         expired ? "text-[var(--kg-muted)]" : "text-[var(--kg-text)]"
                       }`}
                     >
@@ -166,7 +225,7 @@ export default async function NotificationsPage() {
                       ) : (
                         <Link
                           href={n.link}
-                          className="mt-2.5 inline-flex min-h-11 items-center rounded-full bg-brand-600 px-4 py-2 text-base font-bold text-white shadow-soft transition-colors hover:bg-brand-700"
+                          className="kg-btn-primary mt-2.5 inline-flex min-h-11 items-center rounded-full px-4 py-2 text-base font-bold shadow-soft transition-colors"
                         >
                           Abrir
                         </Link>

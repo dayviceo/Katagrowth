@@ -125,3 +125,24 @@ export const MANAGER_NAV: ManagerNavItem[] = [
 export function navForRole(role: MemberRole): ManagerNavItem[] {
   return MANAGER_NAV.filter((item) => item.roles === "all" || item.roles.includes(role));
 }
+
+/**
+ * Agrupamento de exibicao (Operacao/Financeiro/Administracao) da
+ * folha "Mais" e da sidebar. So organiza os itens que navForRole ja
+ * entregou — nao muda permissao nem visibilidade. Implementacao
+ * pura em src/lib/manager/nav-groups.ts.
+ */
+export {
+  NAV_GROUPS,
+  OTHER_NAV_GROUP_ID,
+  OTHER_NAV_GROUP_TITLE,
+  QUICK_ACTIONS,
+  groupNavItems,
+  quickActionsForItems,
+} from "@/lib/manager/nav-groups";
+export type {
+  NavGroupDefinition,
+  NavGroupId,
+  NavItemGroup,
+  QuickAction,
+} from "@/lib/manager/nav-groups";

@@ -533,3 +533,21 @@ planos de IA para otimizar a operacao e evoluir para operacao 100% automatica.
   impressao, cardapio do cliente e previa de template (marca do
   restaurante). Teste trava a varredura e o contraste AA.
 - Relatorio: docs/rebrand-dark-varredura-relatorio.md.
+
+## Rebrand fase 2 (2026-12-16, v0.24.0)
+- Liberada por ele 20:23 -03. Pedidos Ativos: abas por canal real
+  (Mesas/Delivery/Retirada/Fechados, sem Comandas inventada),
+  filtros incl. Atrasados (limiar etaMinutes ou 30min), grade de
+  mesas com tempo, acoes rapidas honestas (sem pedido manual falso).
+- Pagamento em um toque (Pix/Credito/Debito/Dinheiro/Outros) so
+  dono/gerente/atendente, com auditoria da forma exata; banco segue
+  pix/cash/card sem migration (credito/debito=card, Outros so na
+  auditoria). Sem desconto/cobranca online.
+- Menu Mais e sidebar agrupados (Operacao/Financeiro/Administracao,
+  so telas existentes); botao central de acao rapida so para quem
+  tem muitas telas, garcom/entregador/cozinha com barra direta.
+- Avisos nos tokens com urgencia honesta; cupom termico 58/80mm via
+  impressao do navegador, so pedido real, telefone nunca no cupom,
+  sem prometer integracao Bluetooth/USB/rede.
+- Relatorio: docs/rebrand-fase2-relatorio.md. Aguardando aprovacao
+  e reteste no aparelho; sem push/deploy/migration nesta entrega.
