@@ -16,10 +16,13 @@ import {
   CATEGORY_LABELS,
   EXPENSE_CATEGORIES,
   dailyBarHeightPercent,
+  dailyChartBars,
   FINANCE_PERIODS,
   INCOME_CATEGORIES,
+  goalContext,
   goalProgressPercent,
   monthRevenueCents,
+  periodRangeLabel,
   spDateKey,
   summarizeFinance,
   type FinanceEntry,
@@ -123,7 +126,9 @@ export default async function FinancePage({
   const s = summarizeFinance(orders, entries, period, now);
   const monthRevenue = monthRevenueCents(orders, entries, now);
   const progress = goalProgressPercent(monthRevenue, goal);
+  const goalCtx = goalContext(monthRevenue, goal, now);
   const maxDaily = Math.max(1, ...s.dailyRevenue.map((d) => d.revenueCents));
+  const chartBars = dailyChartBars(s.dailyRevenue, today);
   const errorMessage = searchParams.error
     ? ERROR_MESSAGES[searchParams.error] ?? decodeURIComponent(searchParams.error)
     : null;
@@ -153,6 +158,10 @@ export default async function FinancePage({
           </Link>
         ))}
       </nav>
+      <p className="-mt-2 text-base font-semibold text-ink-800">
+        Mostrando: {periodRangeLabel(period, now)}. Receita só de pedidos concluídos, mais os
+        lançamentos manuais do período.
+      </p>
 
       {searchParams.saved && !errorMessage && <p className="kg-alert-ok" role="status">Salvo.</p>}
       {errorMessage && <p className="kg-alert-error" role="alert">{errorMessage}</p>}
@@ -176,14 +185,23 @@ export default async function FinancePage({
         <Card>
           <p className="text-xs font-bold uppercase tracking-wide text-red-800">Despesas lançadas</p>
           <p className="mt-1 break-words text-3xl font-extrabold tracking-tight text-ink-950">{formatBRL(s.expensesCents)}</p>
+          <p className="mt-1 text-sm text-ink-600">
+            {s.expenseEntriesCount > 0
+              ? `${s.expenseEntriesCount} lançamento(s) no período`
+              : "nenhuma despesa lançada no período"}
+          </p>
         </Card>
         <Card className={s.resultCents >= 0 ? "border-ink-900 bg-ink-900 text-white" : "border-red-800 bg-red-800 text-white"}>
           <p className="text-xs font-bold uppercase tracking-wide text-ink-100">Resultado do período</p>
           <p className="mt-1 break-words text-3xl font-extrabold tracking-tight tabular-nums">
             {formatBRL(s.resultCents)}
           </p>
-          <p className="mt-1 text-sm text-ink-100">
-            {s.marginPercent === null ? "sem receita no período" : `margem de ${String(s.marginPercent).replace(".", ",")}% sobre a receita`}
+          <p className="mt-1 text-sm font-semibold leading-relaxed text-ink-100">
+            {s.marginState === "ok" && s.marginPercent !== null
+              ? `margem de ${String(s.marginPercent).replace(".", ",")}% sobre a receita`
+              : s.marginState === "no-expenses"
+                ? "sem despesas lançadas no período — margem não calculada (não é 100%: o custo só não foi lançado)"
+                : "sem receita no período"}
           </p>
         </Card>
       </div>
@@ -198,6 +216,23 @@ export default async function FinancePage({
             <div className="mt-3 h-3.5 w-full overflow-hidden rounded-full bg-ink-100">
               <div className="h-full rounded-full bg-brand-600" style={{ width: `${progress ?? 0}%` }} />
             </div>
+            {goalCtx &&
+              (goalCtx.reached ? (
+                <p className="mt-2 text-base font-semibold text-ink-900">
+                  Meta do mês batida
+                  {goalCtx.exceededCents > 0
+                    ? `, com ${formatBRL(goalCtx.exceededCents)} acima da meta`
+                    : ""}
+                  .
+                </p>
+              ) : (
+                <p className="mt-2 text-base leading-relaxed text-ink-800">
+                  Faltam <strong className="text-ink-950">{formatBRL(goalCtx.remainingCents)}</strong>{" "}
+                  em {goalCtx.daysRemaining} dia(s) restante(s) do mês, contando hoje:{" "}
+                  <strong className="text-ink-950">{formatBRL(goalCtx.perDayCents)} por dia</strong>{" "}
+                  para bater a meta.
+                </p>
+              ))}
           </>
         ) : (
           <p className="mt-1 text-base leading-relaxed text-ink-700">Nenhuma meta definida ainda. Receita do mês até agora: <strong className="text-ink-950">{formatBRL(monthRevenue)}</strong>.</p>
@@ -222,27 +257,62 @@ export default async function FinancePage({
           {s.dailyRevenue.every((d) => d.revenueCents === 0) ? (
             <p className="kg-empty mt-3">Nenhum pedido concluído no período.</p>
           ) : (
-            <div className="mt-4 flex items-end gap-1.5 overflow-hidden rounded-2xl border border-ink-200 bg-cream-100 px-3 pb-2 pt-3">
-              {s.dailyRevenue.map((d, dayIndex) => {
-                const showValue =
-                  d.revenueCents > 0 &&
-                  (s.dailyRevenue.length <= 14 || d.revenueCents === maxDaily);
-                return (
-                  <div key={d.date} className="flex min-w-0 flex-1 flex-col items-center gap-1" title={`${formatDate(d.date)}: ${formatBRL(d.revenueCents)}`}>
-                    <span className={`h-5 whitespace-nowrap text-xs font-semibold text-ink-800 ${s.dailyRevenue.length > 7 ? "hidden sm:block" : ""}`}>
-                      {showValue ? formatBRL(d.revenueCents) : ""}
-                    </span>
-                    <div className="flex h-40 w-full items-end rounded-t-lg bg-white sm:h-48">
-                      <div
-                        className="w-full rounded-t-lg bg-brand-600"
-                        style={{ height: `${dailyBarHeightPercent(d.revenueCents, maxDaily)}%` }}
-                      />
+            <>
+              <p className="mt-1 text-sm leading-relaxed text-ink-600">
+                Só pedidos concluídos. Barra escura é hoje; o valor exato de cada dia está na
+                lista abaixo do gráfico.
+              </p>
+              <div
+                className="mt-3 flex items-end gap-1.5 overflow-hidden rounded-2xl border border-ink-300 bg-white px-3 pb-2 pt-3"
+                role="img"
+                aria-label={`Gráfico de barras da receita de pedidos concluídos por dia, de ${formatDate(s.dailyRevenue[0].date)} a ${formatDate(s.dailyRevenue[s.dailyRevenue.length - 1].date)}. Maior dia: ${formatBRL(maxDaily)}.`}
+              >
+                {chartBars.map((d, dayIndex) => {
+                  const showValue = d.showValue;
+                  const showDayLabel =
+                    chartBars.length <= 14 || dayIndex % 5 === 0 || d.isToday || dayIndex === chartBars.length - 1;
+                  return (
+                    <div key={d.date} className="flex min-w-0 flex-1 flex-col items-center gap-1" title={`${formatDate(d.date)}: ${formatBRL(d.revenueCents)}`}>
+                      <span className={`flex h-6 items-end whitespace-nowrap text-xs font-bold tabular-nums text-ink-950 sm:text-sm ${chartBars.length > 7 ? "hidden sm:flex" : ""}`}>
+                        {showValue ? formatBRL(d.revenueCents) : ""}
+                      </span>
+                      <div className="flex h-40 w-full items-end border-b-2 border-ink-400 bg-ink-50 sm:h-48">
+                        <div
+                          className={`w-full rounded-t-md ${d.isToday ? "bg-ink-900" : "bg-brand-700"}`}
+                          style={{ height: `${dailyBarHeightPercent(d.revenueCents, maxDaily)}%` }}
+                        />
+                      </div>
+                      <span className={`whitespace-nowrap text-xs tabular-nums ${d.isToday ? "font-extrabold text-ink-950" : "font-semibold text-ink-700"}`}>
+                        {showDayLabel ? (d.isToday ? `${d.dayLabel} hoje` : d.dayLabel) : ""}
+                      </span>
                     </div>
-                    <span className="whitespace-nowrap text-xs font-medium text-ink-600">{s.dailyRevenue.length <= 14 || dayIndex % 5 === 0 ? `${d.date.slice(8, 10)}/${d.date.slice(5, 7)}` : ""}</span>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+              <details className="mt-3">
+                <summary className="flex min-h-11 cursor-pointer items-center text-base font-bold text-ink-900">
+                  Valores por dia
+                </summary>
+                <ul className="mt-1 flex flex-col text-base">
+                  {chartBars
+                    .filter((d) => d.revenueCents > 0)
+                    .map((d) => (
+                      <li
+                        key={d.date}
+                        className="flex items-center justify-between gap-3 border-b border-ink-100 py-2 last:border-0"
+                      >
+                        <span className={d.isToday ? "font-bold text-ink-950" : "text-ink-800"}>
+                          {formatDate(d.date)}
+                          {d.isToday ? " (hoje)" : ""}
+                        </span>
+                        <span className="font-semibold tabular-nums text-ink-950">
+                          {formatBRL(d.revenueCents)}
+                        </span>
+                      </li>
+                    ))}
+                </ul>
+              </details>
+            </>
           )}
           <div className="mt-5 grid gap-5 border-t border-ink-100 pt-4 sm:grid-cols-2">
           <div>

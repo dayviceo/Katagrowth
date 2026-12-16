@@ -125,7 +125,8 @@ describe("Fase 6 - 4 templates realmente distintos no menu publico", () => {
     expect(shared).toContain("Delivery");
     // FOOD ORDER: botao Pedir real nos templates; sem login de consumidor.
     expect(shared).toContain("AddToCartButton");
-    expect(shared).toContain("Peça pelo cardápio");
+    // Sprint 3 B: plataforma só no crédito discreto do rodapé.
+    expect(shared).toContain("MENU_PLATFORM_CREDIT");
     expect(shared).not.toContain("login");
   });
   it("cada template tem marcadores de layout proprios (nao e so estilo)", () => {

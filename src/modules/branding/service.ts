@@ -5,6 +5,13 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Template, TenantBranding, TenantSettings } from "@/modules/branding/types";
+import {
+  pickPreviewProduct,
+  type PreviewCategoryRow,
+  type PreviewImageRow,
+  type PreviewProductRow,
+  type TemplatePreviewProduct,
+} from "@/modules/branding/preview";
 import type { TenantDomain } from "@/modules/tenancy/types";
 
 export async function listTemplates(client: SupabaseClient): Promise<Template[]> {
@@ -78,6 +85,56 @@ export async function upsertTenantBranding(
     .single();
   if (error) throw new Error(`Falha ao salvar identidade: ${error.message}`);
   return data as TenantBranding;
+}
+
+/**
+ * Produto real do tenant para a prévia dos templates na Identidade
+ * (Sprint 3): lê produtos/categorias/imagens aprovadas do PRÓPRIO
+ * tenant com o cliente de sessão (RLS reforça o isolamento) e escolhe
+ * um item representativo via pickPreviewProduct. Sem produto
+ * cadastrado devolve null — a prévia nunca inventa item nem foto.
+ * `imageUrl` resolve o storage_path (a página passa publicImageUrl).
+ */
+export async function getTemplatePreviewProduct(
+  client: SupabaseClient,
+  tenantId: string,
+  imageUrl: (storagePath: string) => string | null,
+): Promise<TemplatePreviewProduct | null> {
+  const [productsRes, categoriesRes, imagesRes] = await Promise.all([
+    client
+      .from("products")
+      .select("id, category_id, name, description, price_cents, is_available, is_featured, sort_order")
+      .eq("tenant_id", tenantId)
+      .is("deleted_at", null)
+      .order("sort_order", { ascending: true })
+      .order("name", { ascending: true })
+      .limit(100),
+    client
+      .from("categories")
+      .select("id, name")
+      .eq("tenant_id", tenantId)
+      .is("deleted_at", null),
+    client
+      .from("product_images")
+      .select("product_id, storage_path, sort_order")
+      .eq("tenant_id", tenantId)
+      .eq("approved", true)
+      .is("deleted_at", null)
+      .order("sort_order", { ascending: true }),
+  ]);
+  for (const [label, res] of [
+    ["produtos", productsRes],
+    ["categorias", categoriesRes],
+    ["imagens", imagesRes],
+  ] as const) {
+    if (res.error) throw new Error(`Falha ao buscar ${label} para a prévia: ${res.error.message}`);
+  }
+  return pickPreviewProduct(
+    (productsRes.data ?? []) as PreviewProductRow[],
+    (categoriesRes.data ?? []) as PreviewCategoryRow[],
+    (imagesRes.data ?? []) as PreviewImageRow[],
+    imageUrl,
+  );
 }
 
 /* ---------------- configuracoes do restaurante (Fase 4) ---------------- */

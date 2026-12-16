@@ -12,7 +12,7 @@ export const FINANCE_PERIODS: { value: FinancePeriod; label: string }[] = [
   { value: "today", label: "Hoje" },
   { value: "7d", label: "7 dias" },
   { value: "30d", label: "30 dias" },
-  { value: "month", label: "Mes atual" },
+  { value: "month", label: "Mês atual" },
 ];
 
 export type EntryKind = "expense" | "income";
@@ -72,6 +72,16 @@ export function periodRange(period: FinancePeriod, now: Date): { start: string; 
   return { start: `${today.slice(0, 8)}01`, end: today };
 }
 
+/**
+ * Estado da margem (Sprint 3, Financeiro honesto):
+ * - "no-revenue": sem receita no periodo, margem nao existe.
+ * - "no-expenses": tem receita mas NENHUMA despesa lancada — mostrar
+ *   100% seria enganoso (o custo real so nao foi lancado), entao a
+ *   margem fica null e a tela avisa "sem despesas lancadas".
+ * - "ok": receita e despesa lancadas, margem calculada de verdade.
+ */
+export type MarginState = "no-revenue" | "no-expenses" | "ok";
+
 export interface FinanceSummary {
   orderRevenueCents: number;
   completedOrders: number;
@@ -82,10 +92,14 @@ export interface FinanceSummary {
   dailyRevenue: { date: string; revenueCents: number }[];
   otherIncomeCents: number;
   expensesCents: number;
+  /** Quantas despesas foram lancadas no periodo (0 = margem nao calculada). */
+  expenseEntriesCount: number;
   expensesByCategory: { category: string; totalCents: number }[];
   totalRevenueCents: number;
   resultCents: number;
+  /** Null sem receita ou sem despesa lancada (nunca 100% enganoso). */
   marginPercent: number | null;
+  marginState: MarginState;
 }
 
 export function summarizeFinance(
@@ -157,10 +171,16 @@ export function summarizeFinance(
     dailyRevenue,
     otherIncomeCents,
     expensesCents,
+    expenseEntriesCount: expenseEntries.length,
     expensesByCategory,
     totalRevenueCents,
     resultCents,
-    marginPercent: totalRevenueCents > 0 ? Math.round((resultCents / totalRevenueCents) * 1000) / 10 : null,
+    marginPercent:
+      totalRevenueCents > 0 && expenseEntries.length > 0
+        ? Math.round((resultCents / totalRevenueCents) * 1000) / 10
+        : null,
+    marginState:
+      totalRevenueCents <= 0 ? "no-revenue" : expenseEntries.length === 0 ? "no-expenses" : "ok",
   };
 }
 
@@ -184,4 +204,94 @@ export function goalProgressPercent(revenueCents: number, goalCents: number | nu
 export function dailyBarHeightPercent(revenueCents: number, maxRevenueCents: number): number {
   if (revenueCents <= 0 || maxRevenueCents <= 0) return 0;
   return Math.max(10, Math.round((revenueCents / maxRevenueCents) * 100));
+}
+
+function dayMonthLabel(key: string): string {
+  return `${key.slice(8, 10)}/${key.slice(5, 7)}`;
+}
+
+/**
+ * Rotulo claro do periodo exibido, com as datas reais no fuso do app.
+ * Ex.: "Hoje, 16/12/2026" / "De 10/12 a 16/12/2026 (últimos 7 dias,
+ * contando hoje)" / "De 01/12 a 16/12/2026 (mês atual, até hoje)".
+ */
+export function periodRangeLabel(period: FinancePeriod, now: Date): string {
+  const { start, end } = periodRange(period, now);
+  const year = end.slice(0, 4);
+  if (period === "today") return `Hoje, ${dayMonthLabel(end)}/${year}`;
+  if (period === "month") {
+    return `De ${dayMonthLabel(start)} a ${dayMonthLabel(end)}/${year} (mês atual, até hoje)`;
+  }
+  const days = period === "7d" ? 7 : 30;
+  return `De ${dayMonthLabel(start)} a ${dayMonthLabel(end)}/${year} (últimos ${days} dias, contando hoje)`;
+}
+
+export interface GoalContext {
+  /** Quanto falta para a meta (0 quando ja bateu). */
+  remainingCents: number;
+  /** Quanto passou da meta (0 quando ainda nao bateu). */
+  exceededCents: number;
+  reached: boolean;
+  /** Dias restantes do mes contando hoje (hoje ainda da para vender). */
+  daysRemaining: number;
+  /** Receita por dia restante para bater a meta (teto, em centavos). */
+  perDayCents: number;
+}
+
+/**
+ * Contexto da meta mensal: quanto falta e quanto precisa entrar por
+ * dia restante do mes (contando hoje, no fuso do app). Null sem meta.
+ */
+export function goalContext(
+  revenueCents: number,
+  goalCents: number | null,
+  now: Date,
+): GoalContext | null {
+  if (!goalCents || goalCents <= 0) return null;
+  const today = spDateKey(now);
+  const [year, month, day] = today.split("-").map(Number);
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const daysRemaining = Math.max(1, daysInMonth - day + 1);
+  const remainingCents = Math.max(0, goalCents - revenueCents);
+  return {
+    remainingCents,
+    exceededCents: Math.max(0, revenueCents - goalCents),
+    reached: revenueCents >= goalCents,
+    daysRemaining,
+    perDayCents: remainingCents > 0 ? Math.ceil(remainingCents / daysRemaining) : 0,
+  };
+}
+
+export interface DailyChartBar {
+  date: string;
+  /** Dia rotulado "16/12". */
+  dayLabel: string;
+  revenueCents: number;
+  isToday: boolean;
+  isMax: boolean;
+  /**
+   * Valor legivel sobre a barra: sempre em periodos curtos (ate 14
+   * dias); em periodos longos, so no maior dia (o resto fica no
+   * titulo da barra e na lista de valores abaixo do grafico).
+   */
+  showValue: boolean;
+}
+
+/** Barras do grafico diario com rotulo de dia/valor e destaque de hoje. */
+export function dailyChartBars(
+  dailyRevenue: { date: string; revenueCents: number }[],
+  todayKey: string,
+): DailyChartBar[] {
+  const maxRevenueCents = Math.max(0, ...dailyRevenue.map((d) => d.revenueCents));
+  return dailyRevenue.map((d) => {
+    const isMax = d.revenueCents > 0 && d.revenueCents === maxRevenueCents;
+    return {
+      date: d.date,
+      dayLabel: dayMonthLabel(d.date),
+      revenueCents: d.revenueCents,
+      isToday: d.date === todayKey,
+      isMax,
+      showValue: d.revenueCents > 0 && (dailyRevenue.length <= 14 || isMax),
+    };
+  });
 }

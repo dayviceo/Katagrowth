@@ -8,7 +8,7 @@
  * na cor do restaurante. O oposto do Fast Food: calma e leitura.
  */
 import { formatBRL } from "@/lib/format";
-import { getContactAddress, todayHours } from "@/modules/menu/helpers";
+import { emptyPhotoClass, getContactAddress, todayHours } from "@/modules/menu/helpers";
 import { categoryAnchorId } from "@/modules/orders/customer";
 import {
   ContactBar,
@@ -18,6 +18,7 @@ import {
   NoResultsNotice,
   ProductBadges,
   ProductPhoto,
+  RestaurantLogo,
   type TemplateProps,
   AddToCartButton,
 } from "@/modules/menu/components/templates/shared";
@@ -36,10 +37,11 @@ export function MinimalMenu({ data, categories, query, onQueryChange, onAddProdu
       )}
       <header className="mx-auto max-w-2xl px-5 pt-10">
         <div className="flex items-start gap-5">
-          {branding?.logo_url && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={branding.logo_url} alt={`Logo de ${data.tenant.name}`} className="h-16 w-16 shrink-0 rounded-full object-cover ring-1 ring-ink-200" />
-          )}
+          <RestaurantLogo
+            logoUrl={branding?.logo_url}
+            restaurantName={data.tenant.name}
+            className="h-16 w-16 shrink-0 rounded-full ring-1 ring-ink-200"
+          />
           <div className="min-w-0">
             <p className="text-xs font-extrabold uppercase tracking-[0.28em] text-[var(--menu-primary-strong,#146c3e)]">
               Cardápio
@@ -95,7 +97,7 @@ export function MinimalMenu({ data, categories, query, onQueryChange, onAddProdu
                         <ProductPhoto
                           product={product}
                           className={viewMode === "grid" ? "aspect-[4/3] w-full rounded-2xl" : "h-24 w-24 shrink-0 rounded-2xl"}
-                          emptyClassName={viewMode === "grid" ? "h-14 w-full rounded-2xl" : "h-20 w-20 shrink-0 rounded-2xl"}
+                          emptyClassName={emptyPhotoClass("minimal", viewMode)}
                         />
                         <div className="flex min-w-0 flex-1 flex-col gap-1">
                           <div className="flex flex-wrap items-center gap-2">
@@ -122,7 +124,7 @@ export function MinimalMenu({ data, categories, query, onQueryChange, onAddProdu
         )}
       </main>
 
-      <MenuFooterNote templateName={branding?.template_name ?? null} />
+      <MenuFooterNote />
       <ContactBar settings={settings} />
     </div>
   );

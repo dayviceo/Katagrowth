@@ -12,7 +12,12 @@
  */
 import { useEffect, useRef, useState } from "react";
 import type { MenuCategoryWithProducts, MenuData, MenuProduct, MenuSettings } from "@/modules/menu/types";
-import { buildInstagramUrl, buildWhatsAppUrl, normalizeExternalUrl } from "@/modules/menu/helpers";
+import {
+  MENU_PLATFORM_CREDIT,
+  buildInstagramUrl,
+  buildWhatsAppUrl,
+  normalizeExternalUrl,
+} from "@/modules/menu/helpers";
 import { categoryAnchorId, type MenuViewMode } from "@/modules/orders/customer";
 
 /** Props que todo template recebe do MenuBrowser (busca já filtrada). */
@@ -285,10 +290,52 @@ export function NoResultsNotice({ query, tone = "light" }: { query: string; tone
 }
 
 /**
+ * Marca do restaurante no topo do cardápio: a logo real dele quando
+ * existe; sem logo enviada, monograma com a inicial do nome na cor do
+ * restaurante (contraste calculado) — nunca logo da plataforma nem
+ * imagem inventada. `onPrimary` adapta ao cabeçalho chapado do Fast
+ * Food (fundo branco, inicial na cor do restaurante).
+ */
+export function RestaurantLogo({
+  logoUrl,
+  restaurantName,
+  className,
+  imgClassName = "",
+  textClassName = "text-2xl",
+  onPrimary = false,
+}: {
+  logoUrl: string | null | undefined;
+  restaurantName: string;
+  className: string;
+  /** Fundo só da foto real (o monograma usa a cor do restaurante). */
+  imgClassName?: string;
+  textClassName?: string;
+  onPrimary?: boolean;
+}) {
+  if (logoUrl) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={logoUrl} alt={`Logo de ${restaurantName}`} className={`${className} ${imgClassName} object-cover`} />;
+  }
+  return (
+    <span
+      aria-hidden="true"
+      className={`${className} ${textClassName} flex items-center justify-center font-extrabold ${
+        onPrimary
+          ? "bg-white text-[var(--menu-primary-strong,#146c3e)]"
+          : "bg-[var(--menu-primary-strong,#146c3e)] text-white"
+      }`}
+    >
+      {restaurantName.trim().charAt(0).toUpperCase() || "?"}
+    </span>
+  );
+}
+
+/**
  * Foto do produto (primeira imagem aprovada) ou bloco "Sem foto".
  * Nunca imagem gerada ou falsa: sem foto aprovada, bloco neutro e
- * COMPACTO (emptyClassName) — placeholder gigante não pode ocupar a
- * tela do celular nem empurrar o cardápio.
+ * COMPACTO (emptyClassName, ver emptyPhotoClass: altura contida em
+ * lista e grade) com ícone e texto discretos — placeholder gigante
+ * não pode ocupar a tela do celular nem empurrar o cardápio.
  */
 export function ProductPhoto({
   product,
@@ -307,11 +354,26 @@ export function ProductPhoto({
   }
   return (
     <div
-      className={`${emptyClassName ?? className} flex items-center justify-center text-sm font-semibold ${
+      data-empty-photo="compact"
+      className={`${emptyClassName ?? className} flex flex-col items-center justify-center gap-0.5 px-1 text-center text-xs font-semibold leading-tight ${
         tone === "dark" ? "bg-ink-800 text-ink-100" : "bg-cream-100 text-ink-700"
       }`}
       aria-hidden="true"
     >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="h-4 w-4 shrink-0 opacity-70"
+        aria-hidden="true"
+      >
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <circle cx="8.5" cy="10" r="1.5" />
+        <path d="m21 15-4.5-4.5L9 18" />
+      </svg>
       Sem foto
     </div>
   );
@@ -394,22 +456,20 @@ export function ContactBar({ settings, tone = "light" }: { settings: MenuSetting
   );
 }
 
-export function MenuFooterNote({
-  templateName,
-  tone = "light",
-}: {
-  templateName: string | null;
-  tone?: MenuTone;
-}) {
+/**
+ * Rodapé do cardápio público: só o crédito discreto da plataforma.
+ * A marca em destaque é a do restaurante (nome, logo e banner no
+ * topo); "KataGrowth" não vira título, selo nem nome de template na
+ * frente do cliente.
+ */
+export function MenuFooterNote({ tone = "light" }: { tone?: MenuTone }) {
   return (
     <footer
-      className={`mx-auto max-w-2xl px-4 pt-12 text-center text-sm leading-relaxed ${
+      className={`mx-auto max-w-2xl px-4 pt-12 text-center text-xs leading-relaxed ${
         tone === "dark" ? "text-ink-200" : "text-ink-600"
       }`}
     >
-      <p className="font-bold">Cardápio digital KataGrowth</p>
-      {templateName && <p className="mt-1">Template: {templateName}</p>}
-      <p className="mt-1">Peça pelo cardápio: delivery, retirada ou na sua mesa pelo QR Code.</p>
+      <p>{MENU_PLATFORM_CREDIT}</p>
     </footer>
   );
 }

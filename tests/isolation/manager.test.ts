@@ -209,8 +209,9 @@ describe("FOOD MANAGER - guarda de acesso e estrutura (estatico)", () => {
   it("paginas fora de escopo aparecem como informacao, nao como rota quebrada", () => {
     const dashboard = read("src/app/(manager)/manager/page.tsx");
     // Pedidos (FOOD ORDER, puxado p/ antes do Asaas) ja e rota real e
-    // o dashboard linka para ela; Fase 8 (Asaas) segue futura.
-    expect(dashboard).toContain("Fase 8");
+    // o dashboard linka para ela. Sprint 3: o card de promessa futura
+    // ("Em breve"/Fase 8) saiu da tela principal do dono.
+    expect(dashboard).not.toContain("Em breve");
     expect(dashboard).toContain("/manager/orders");
     expect(dashboard).toContain("/manager/qr");
     expect(dashboard).toContain("/manager/identity");

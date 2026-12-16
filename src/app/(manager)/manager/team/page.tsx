@@ -307,14 +307,41 @@ export default async function TeamPage({
       )}
       {loadError && <p className="kg-alert-warn" role="alert">{loadError}</p>}
 
+      {/* Sprint 3 Parte C: quem já é da equipe vem primeiro; o
+          cadastro fica abaixo, recolhível, sem empurrar a lista. */}
+      <section aria-label="Funcionários" className="flex flex-col gap-4">
+        <h2 className="kg-section-title">Funcionários ({members.length})</h2>
+        {members.length === 0 && !loadError && (
+          <EmptyState>Nenhum funcionário cadastrado ainda. Cadastre a primeira pessoa no formulário abaixo e ela recebe o convite para criar a própria senha.</EmptyState>
+        )}
+        {members.map((member) => (
+          <MemberCard
+            key={member.id}
+            member={member}
+            actorRole={manager.role}
+            actorId={manager.user.id}
+            restaurantName={manager.tenant.name}
+            emailNote={emailNotes.get(member.id) ?? null}
+            inviteLink={
+              searchParams.invite_token && searchParams.invite_member === member.id
+                ? inviteUrl(origin, searchParams.invite_token)
+                : null
+            }
+          />
+        ))}
+      </section>
+
       <p className={emailOn ? "kg-alert-ok" : "kg-alert-warn"} role="status">
           {emailOn
             ? "E-mail automático do convite: LIGADO (Brevo). Ao cadastrar ou gerar novo link, o funcionário recebe o convite por e-mail; o link e o WhatsApp continuam disponíveis."
             : "E-mail automático do convite: DESLIGADO. Para ligar grátis: crie a conta no Brevo, verifique o remetente e configure BREVO_API_KEY e EMAIL_FROM nas variáveis do Cloudflare Pages (passo a passo no relatório de e-mail automático). Até lá, envie pelo link/WhatsApp."}
       </p>
 
-      <Card>
-        <h2 className="kg-section-title">Cadastrar funcionário</h2>
+      <details open={members.length === 0} className="rounded-3xl border border-ink-200 bg-white shadow-soft">
+        <summary className="flex min-h-12 cursor-pointer items-center px-5 py-3 text-base font-extrabold text-ink-950">
+          + Cadastrar funcionário
+        </summary>
+        <div className="px-5 pb-5">
         <form action={inviteTeamMemberAction} className="mt-4 grid gap-3 sm:grid-cols-2">
           <label className="kg-label">
             Nome
@@ -351,29 +378,8 @@ export default async function TeamPage({
             </li>
           ))}
         </ul>
-      </Card>
-
-      <section aria-label="Funcionários" className="flex flex-col gap-4">
-        <h2 className="kg-section-title">Funcionários ({members.length})</h2>
-        {members.length === 0 && !loadError && (
-          <EmptyState>Nenhum funcionário cadastrado ainda. Cadastre a primeira pessoa no formulário acima e ela recebe o convite para criar a própria senha.</EmptyState>
-        )}
-        {members.map((member) => (
-          <MemberCard
-            key={member.id}
-            member={member}
-            actorRole={manager.role}
-            actorId={manager.user.id}
-            restaurantName={manager.tenant.name}
-            emailNote={emailNotes.get(member.id) ?? null}
-            inviteLink={
-              searchParams.invite_token && searchParams.invite_member === member.id
-                ? inviteUrl(origin, searchParams.invite_token)
-                : null
-            }
-          />
-        ))}
-      </section>
+              </div>
+      </details>
     </div>
   );
 }

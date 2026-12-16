@@ -10,7 +10,7 @@
  * texto direto sobre a foto.
  */
 import { formatBRL } from "@/lib/format";
-import { getContactAddress, todayHours } from "@/modules/menu/helpers";
+import { emptyPhotoClass, getContactAddress, todayHours } from "@/modules/menu/helpers";
 import { categoryAnchorId } from "@/modules/orders/customer";
 import {
   ContactBar,
@@ -20,6 +20,7 @@ import {
   NoResultsNotice,
   ProductBadges,
   ProductPhoto,
+  RestaurantLogo,
   type TemplateProps,
   AddToCartButton,
 } from "@/modules/menu/components/templates/shared";
@@ -37,14 +38,13 @@ export function PremiumMenu({ data, categories, query, onQueryChange, onAddProdu
         <img src={branding.banner_url} alt="" aria-hidden="true" className="h-56 w-full object-cover sm:h-64" />
       )}
       <header className="mx-auto max-w-2xl px-4 pt-8 text-center">
-        {branding?.logo_url && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={branding.logo_url}
-            alt={`Logo de ${data.tenant.name}`}
-            className="mx-auto h-24 w-24 rounded-full bg-ink-900 object-cover ring-2 ring-white"
-          />
-        )}
+        <RestaurantLogo
+          logoUrl={branding?.logo_url}
+          restaurantName={data.tenant.name}
+          className="mx-auto h-24 w-24 rounded-full ring-2 ring-white"
+          imgClassName="bg-ink-900"
+          textClassName="text-4xl"
+        />
         <p className="mt-5 text-xs font-extrabold uppercase tracking-[0.3em] text-[var(--menu-primary-on-dark,#ffffff)]">
           Cardápio
         </p>
@@ -92,7 +92,7 @@ export function PremiumMenu({ data, categories, query, onQueryChange, onAddProdu
                           product={product}
                           tone="dark"
                           className={viewMode === "grid" ? "aspect-[4/3] w-full" : "h-52 w-full"}
-                          emptyClassName={viewMode === "grid" ? "h-14 w-full" : "h-20 w-full"}
+                          emptyClassName={emptyPhotoClass("premium", viewMode)}
                         />
                         <div className="flex flex-col gap-1.5 p-5">
                           <div className="flex flex-wrap items-center gap-2">
@@ -119,7 +119,7 @@ export function PremiumMenu({ data, categories, query, onQueryChange, onAddProdu
         )}
       </main>
 
-      <MenuFooterNote templateName={branding?.template_name ?? null} tone="dark" />
+      <MenuFooterNote tone="dark" />
       <ContactBar settings={settings} tone="dark" />
     </div>
   );

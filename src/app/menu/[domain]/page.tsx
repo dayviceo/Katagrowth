@@ -4,7 +4,7 @@ export const runtime = "edge";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { MenuBrowser } from "@/modules/menu/components/MenuBrowser";
-import { loadMenu, resolveTenantIdentifier } from "@/modules/menu/service";
+import { loadMenu, loadMenuManifestInfo, resolveTenantIdentifier } from "@/modules/menu/service";
 
 /**
  * FOOD MENU - página pública do cardápio (Fase 5).
@@ -25,13 +25,25 @@ export const revalidate = 300;
 /**
  * Manifest instalável por restaurante: o cardápio aponta para o
  * manifest dinâmico do próprio tenant (nome/logo/cor dele), não para
- * o manifest do painel (/manager).
+ * o manifest do painel (/manager). O título da aba também é do
+ * restaurante ("Nome — Cardápio"): a marca da plataforma fica só no
+ * crédito discreto do rodapé, nunca competindo com a do cliente.
+ * Restaurante desconhecido ou falha de leitura -> título genérico,
+ * sem inventar nome.
  */
-export function generateMetadata({ params }: { params: { domain: string } }): Metadata {
+export async function generateMetadata({ params }: { params: { domain: string } }): Promise<Metadata> {
   const identifier = resolveTenantIdentifier(headers().get("x-tenant-slug"), params.domain);
+  let restaurantName: string | null = null;
+  try {
+    restaurantName = (await loadMenuManifestInfo(identifier))?.name ?? null;
+  } catch {
+    restaurantName = null;
+  }
   return {
-    title: "Cardápio | KataGrowth",
-    description: "Cardápio digital do restaurante — veja categorias, produtos e preços e peça pelo celular.",
+    title: restaurantName ? `${restaurantName} — Cardápio` : "Cardápio",
+    description: restaurantName
+      ? `Cardápio de ${restaurantName} — veja categorias, produtos e preços e peça pelo celular.`
+      : "Cardápio digital do restaurante — veja categorias, produtos e preços e peça pelo celular.",
     manifest: `/menu/${encodeURIComponent(identifier)}/manifest.webmanifest`,
   };
 }

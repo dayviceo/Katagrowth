@@ -443,3 +443,26 @@ planos de IA para otimizar a operacao e evoluir para operacao 100% automatica.
   problema e botao comunicando o que falta. CEP incompleto avisa
   mas nao bloqueia endereco manual completo (CEP e conveniencia).
 - Relatorio: docs/confianca-p1-relatorio.md.
+
+## Sprint 3 — Operacao que vende P2 (2026-12-16)
+- Aprovado pelo Dayvidson (Sprint 3 da analise do video). Versao
+  0.20.0, local aguardando aprovacao para subir. Sem migration.
+- Dashboard do dia: receita/ticket/mais vendidos so de concluidos
+  de hoje (fuso America/Sao_Paulo), abertos agora com proximo
+  passo, pendencias reais com link direto; falha de consulta mostra
+  aviso e "—", nunca zero inventado. Card "Em breve" fora da tela
+  principal; cadastro e assinatura discretos.
+- Financeiro honesto: sem despesa lancada a margem e nula com
+  aviso (nunca 100% enganoso); meta com quanto falta e R$/dia
+  restante; grafico com barra contrastante e valor/dia legiveis.
+- Previa de templates com dados reais do restaurante (produto real
+  ou sem-foto compacto, nunca foto falsa); cardapio do cliente com
+  marca do restaurante em destaque e "Cardapio por KataGrowth" so
+  discreto no rodape; sem-foto compacto nos 4 templates.
+- Pedidos abrem nos abertos; fechados em aba separada; busca por
+  codigo/nome/telefone e filtro por tipo via searchParams sobre o
+  conjunto ja carregado (zero consulta extra; limite dito na tela);
+  telefone so no detalhe, fora da estrutura da lista.
+- Equipe: lista antes do formulario recolhivel. Placeholder de
+  produto sem foto digno e deterministico na gestao.
+- Relatorio: docs/operacao-que-vende-relatorio.md.

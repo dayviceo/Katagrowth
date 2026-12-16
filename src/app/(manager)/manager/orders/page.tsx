@@ -10,9 +10,21 @@ import {
   FULFILLMENT_LABELS,
   ORDER_STATUS_LABELS,
   PAYMENT_LABELS,
+  type Fulfillment,
   type OrderStatus,
-  type OrderWithItems,
 } from "@/modules/orders/types";
+import {
+  filterOrders,
+  groupOrders,
+  orderListHref,
+  parseOrderListParams,
+  toOrderListItem,
+  GROUP_STATUSES,
+  ORDER_GROUPS,
+  type OrderGroup,
+  type OrderListFilter,
+  type OrderListItem,
+} from "@/modules/orders/list-view";
 import { OrdersAutoRefresh } from "@/modules/orders/components/OrdersAutoRefresh";
 import { openOrdersSignature } from "@/modules/orders/polling";
 import { ManagerCancelOrder } from "@/modules/orders/components/ManagerCancelOrder";
@@ -28,16 +40,24 @@ import { listTeamMembers } from "@/modules/team/service";
 import { AVAILABILITY_LABELS, deliveryRoleFor, type TeamMember } from "@/modules/team/types";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
 
-const FILTERS: { value: OrderStatus | null; label: string }[] = [
-  { value: null, label: "Todos" },
-  { value: "received", label: "Novos" },
-  { value: "accepted", label: "Aceitos" },
-  { value: "preparing", label: "Preparando" },
-  { value: "ready", label: "Prontos" },
-  { value: "completed", label: "Concluídos" },
-  { value: "cancelled", label: "Cancelados" },
+/** Rótulos curtos dos chips de status dentro de cada aba. */
+const STATUS_CHIP_LABELS: Record<OrderStatus, string> = {
+  received: "Novos",
+  accepted: "Aceitos",
+  preparing: "Preparando",
+  ready: "Prontos",
+  completed: "Concluídos",
+  cancelled: "Cancelados",
+};
+
+const TYPE_FILTERS: { value: Fulfillment | null; label: string }[] = [
+  { value: null, label: "Todos os tipos" },
+  { value: "table", label: "Mesa" },
+  { value: "delivery", label: "Delivery" },
+  { value: "pickup", label: "Retirada" },
 ];
 
 const BUTTON_ACTIONS: OrderAction[] = [
@@ -51,7 +71,6 @@ const BUTTON_ACTIONS: OrderAction[] = [
   "decline_assignment",
 ];
 
-/** Cores de status consistentes em todo o sistema (UX/UI 2026-12-16). */
 /** Faixa lateral por status: a fila se lê pela cor antes do texto. */
 const STATUS_STRIPE: Record<OrderStatus, string> = {
   received: "border-l-amber-600",
@@ -71,14 +90,25 @@ const STATUS_BADGE: Record<OrderStatus, string> = {
   cancelled: "bg-red-100 text-red-800",
 };
 
+function chipClass(active: boolean): string {
+  return `kg-chip min-h-11 px-4 ${active ? "border-brand-600 bg-brand-600 text-white" : "border-ink-200 bg-white text-ink-800"}`;
+}
+
+/**
+ * Card da LISTA: recebe OrderListItem (sem telefone — ver
+ * toOrderListItem). O telefone chega separado e só é renderizado
+ * dentro de "Detalhes do pedido", nunca exposto na lista.
+ */
 function OrderCard({
   order,
+  customerContact,
   members,
   role,
   memberId,
   canReassign,
 }: {
-  order: OrderWithItems;
+  order: OrderListItem;
+  customerContact: string | null;
   members: TeamMember[];
   role: MemberRole;
   memberId: string;
@@ -93,6 +123,7 @@ function OrderCard({
     : [];
   const isNew = order.status === "received";
   const actions = allowedOrderActions(role, order, memberId);
+  const phoneDigits = (customerContact ?? "").replace(/\D/g, "");
   return (
     <Card className={`border-l-4 ${STATUS_STRIPE[order.status]} ${isNew ? "ring-2 ring-amber-300" : ""}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -139,7 +170,6 @@ function OrderCard({
         {order.customer_name && (
           <div>
             Cliente: <strong>{order.customer_name}</strong>
-            {order.customer_contact ? ` · ${order.customer_contact}` : ""}
           </div>
         )}
         {order.fulfillment === "delivery" && order.delivery_address && (
@@ -148,12 +178,6 @@ function OrderCard({
             {order.address_reference ? ` (${order.address_reference})` : ""}
           </div>
         )}
-        <div>
-          Pagamento: <strong>{order.payment_method ? PAYMENT_LABELS[order.payment_method] : "—"}</strong>
-          {order.delivery_fee_cents > 0 ? ` · taxa ${formatBRL(order.delivery_fee_cents)}` : ""}
-          {` · subtotal ${formatBRL(order.subtotal_cents)}`}
-        </div>
-        {order.notes && <div className="italic">Obs. do pedido: {order.notes}</div>}
         {order.status === "ready" && order.fulfillment !== "pickup" && (
           <div>
             {assignee ? (
@@ -171,28 +195,57 @@ function OrderCard({
         {order.status === "ready" && order.fulfillment === "pickup" && (
           <div className="font-semibold text-ink-900">Cliente avisado: pronto para retirar no balcão.</div>
         )}
-        {order.status === "cancelled" && (
-          <div className="text-red-700">
-            Cancelado{" "}
-            {order.cancelled_by === "customer"
-              ? "pelo cliente"
-              : order.cancelled_by === "restaurant"
-                ? "pelo restaurante"
-                : ""}
-            {order.cancel_reason ? ` · motivo: ${order.cancel_reason}` : ""}
-          </div>
-        )}
-        {order.rating !== null && order.rating !== undefined && (
-          <div>
-            Avaliação do cliente:{" "}
-            <span className="text-amber-700" aria-label={`${order.rating} de 5 estrelas`}>
-              {"★".repeat(order.rating)}
-              <span className="text-ink-300">{"★".repeat(5 - order.rating)}</span>
-            </span>
-            {order.rating_comment ? <span className="italic"> — &ldquo;{order.rating_comment}&rdquo;</span> : null}
-          </div>
-        )}
       </dl>
+
+      {/* Detalhe: telefone, pagamento, observações e avaliação só aqui. */}
+      <details className="mt-2.5 rounded-xl border border-ink-200 bg-cream-100 px-3.5">
+        <summary className="flex min-h-11 cursor-pointer items-center text-base font-bold text-ink-900">
+          Detalhes do pedido
+        </summary>
+        <dl className="grid gap-x-6 gap-y-1.5 break-words pb-3 text-base leading-relaxed text-ink-800 sm:grid-cols-2">
+          <div>
+            Telefone do cliente:{" "}
+            {customerContact ? (
+              phoneDigits.length >= 8 ? (
+                <a href={`tel:${phoneDigits}`} className="font-bold text-brand-800 underline underline-offset-2">
+                  {customerContact}
+                </a>
+              ) : (
+                <strong>{customerContact}</strong>
+              )
+            ) : (
+              <span className="text-ink-600">não informado</span>
+            )}
+          </div>
+          <div>
+            Pagamento: <strong>{order.payment_method ? PAYMENT_LABELS[order.payment_method] : "—"}</strong>
+            {order.delivery_fee_cents > 0 ? ` · taxa ${formatBRL(order.delivery_fee_cents)}` : ""}
+            {` · subtotal ${formatBRL(order.subtotal_cents)}`}
+          </div>
+          {order.notes && <div className="italic">Obs. do pedido: {order.notes}</div>}
+          {order.status === "cancelled" && (
+            <div className="text-red-700">
+              Cancelado{" "}
+              {order.cancelled_by === "customer"
+                ? "pelo cliente"
+                : order.cancelled_by === "restaurant"
+                  ? "pelo restaurante"
+                  : ""}
+              {order.cancel_reason ? ` · motivo: ${order.cancel_reason}` : ""}
+            </div>
+          )}
+          {order.rating !== null && order.rating !== undefined && (
+            <div>
+              Avaliação do cliente:{" "}
+              <span className="text-amber-700" aria-label={`${order.rating} de 5 estrelas`}>
+                {"★".repeat(order.rating)}
+                <span className="text-ink-300">{"★".repeat(5 - order.rating)}</span>
+              </span>
+              {order.rating_comment ? <span className="italic"> — &ldquo;{order.rating_comment}&rdquo;</span> : null}
+            </div>
+          )}
+        </dl>
+      </details>
 
       {order.status !== "completed" && order.status !== "cancelled" && (
         <p className="mt-2.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-base font-bold text-amber-950">
@@ -254,44 +307,56 @@ function OrderCard({
 }
 
 /**
- * FOOD MANAGER - Pedidos (FOOD ORDER).
- * Lista do tenant da sessao (RLS), atualizacao por polling curto,
- * detalhe completo e avanco de status com historico/auditoria.
+ * FOOD MANAGER - Pedidos (FOOD ORDER), Sprint 3 Parte C.
+ * A lista ABRE nos abertos (recebido/aceito/preparando/pronto);
+ * fechados (concluído/cancelado) ficam na aba própria, sem misturar
+ * com a fila. Busca (código/nome/telefone) e filtro por tipo rodam
+ * sobre o conjunto já carregado via searchParams — sem consulta
+ * extra (ver modules/orders/list-view). Telefone só no detalhe.
+ * Polling leve (Sprint 1) e alerta global intactos; ações, matriz
+ * allowedOrderActions, cancelamento com modal e reatribuição idem.
  */
 export default async function ManagerOrdersPage({
   searchParams,
 }: {
-  searchParams: { status?: string; error?: string; saved?: string };
+  searchParams: { aba?: string; status?: string; tipo?: string; q?: string; error?: string; saved?: string };
 }) {
   const manager = await requireManager();
   const client = createSessionClient();
-  const status = FILTERS.some((f) => f.value === searchParams.status)
-    ? (searchParams.status as OrderStatus)
-    : null;
+  const filter: OrderListFilter = parseOrderListParams(searchParams);
 
-  let orders: OrderWithItems[] = [];
+  let orders: Awaited<ReturnType<typeof listOrders>> = [];
   let loadError: string | null = null;
   try {
-    orders = await listOrders(client, manager.tenantId, status);
+    // Sem status: abertos + fechados recentes numa carga (abas com
+    // contagem real). Com status: a lista daquele status, como antes.
+    orders = await listOrders(client, manager.tenantId, filter.status);
   } catch {
     loadError =
       "Não foi possível carregar os pedidos. Se as migrations 0016/0019/0020 ainda não foram aplicadas ao vivo, aplique-as no SQL Editor do Supabase.";
   }
   const members = await listTeamMembers(client, manager.tenantId).catch(() => [] as TeamMember[]);
   const canReassign = ["owner", "manager", "staff"].includes(manager.role);
+  const grouped = groupOrders(orders);
+  const visible = filterOrders(orders, filter);
   const newCount = orders.filter((o) => o.status === "received").length;
+  const hasSearchOrFilter = Boolean(filter.query || filter.fulfillment || filter.status);
+  const groupLabel = filter.group === "abertos" ? "Pedidos abertos" : "Pedidos fechados";
+
+  const tabHref = (group: OrderGroup) =>
+    orderListHref({ group, fulfillment: filter.fulfillment, query: filter.query });
 
   return (
     <div className={`${pageIdentityClass("queue")} flex flex-col gap-4`}>
       <IdentityHeader
         identity="queue"
         title="Pedidos"
-        subtitle="Delivery, retirada e mesa (QR ou escolhida). Cada função opera o que é dela: garçom aceita e leva à mesa, entregador aceita e entrega o delivery, cozinha prepara. Pedido novo apita em qualquer aba. Atualiza sozinho quando algo muda."
+        subtitle="A fila abre nos pedidos abertos; concluídos e cancelados ficam na aba Fechados. Cada função opera o que é dela: garçom aceita e leva à mesa, entregador aceita e entrega o delivery, cozinha prepara. Pedido novo apita em qualquer aba. Atualiza sozinho quando algo muda."
       >
         <div className="flex max-w-sm flex-col items-stretch gap-2">
           {newCount > 0 && (
             <p className="rounded-2xl bg-amber-700 px-4 py-2.5 text-center text-base font-extrabold text-white" role="status">
-              {newCount} novo(s) nesta lista, aguardando aceite
+              {newCount} novo(s) aguardando aceite
             </p>
           )}
           <div className="rounded-2xl border border-ink-200 bg-white px-3 py-2">
@@ -299,24 +364,11 @@ export default async function ManagerOrdersPage({
               tenantId={manager.tenantId}
               orderIds={orders.map((o) => o.id)}
               newOrderIds={orders.filter((o) => o.status === "received").map((o) => o.id)}
-              initialSignature={status === null ? openOrdersSignature(orders, Date.now()) : null}
+              initialSignature={filter.status === null ? openOrdersSignature(orders, Date.now()) : null}
             />
           </div>
         </div>
       </IdentityHeader>
-
-      <nav className="flex flex-wrap gap-2" aria-label="Filtrar por status">
-        {FILTERS.map((filter) => (
-          <Link
-            key={filter.label}
-            href={filter.value ? `/manager/orders?status=${filter.value}` : "/manager/orders"}
-            aria-current={status === filter.value ? "page" : undefined}
-            className={`kg-chip min-h-11 px-4 ${status === filter.value ? "border-brand-600 bg-brand-600 text-white" : "border-ink-200 bg-white text-ink-800"}`}
-          >
-            {filter.label}
-          </Link>
-        ))}
-      </nav>
 
       {searchParams.saved === "1" && <div className="kg-alert-ok" role="status">Pedido atualizado.</div>}
       {searchParams.saved === "nudged" && <div className="kg-alert-ok" role="status">Cozinha e atendimento avisados.</div>}
@@ -331,28 +383,128 @@ export default async function ManagerOrdersPage({
       )}
       {loadError && <div className="kg-alert-warn" role="alert">{loadError}</div>}
 
-      {orders.length === 0 && !loadError ? (
-        <div className="kg-empty">
-          <p className="text-base font-bold text-ink-800">Nenhum pedido {status ? "neste status" : "ainda"}.</p>
-          <p className="mt-1">
-            Compartilhe o link do cardápio ou o QR Code das mesas para receber o primeiro. Quando chegar,
-            ele aparece aqui no topo da fila e apita.
-          </p>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-3">
-          {orders.map((order) => (
+      <nav className="flex flex-wrap gap-2" aria-label="Pedidos abertos ou fechados">
+        {ORDER_GROUPS.map((group) => (
+          <Link
+            key={group.value}
+            href={tabHref(group.value)}
+            aria-current={filter.group === group.value ? "page" : undefined}
+            className={`kg-chip min-h-12 px-5 text-base font-extrabold ${filter.group === group.value ? "border-brand-600 bg-brand-600 text-white" : "border-ink-200 bg-white text-ink-800"}`}
+          >
+            {group.label}
+            {filter.status === null ? ` (${grouped[group.value].length})` : ""}
+          </Link>
+        ))}
+      </nav>
+
+      <form action="/manager/orders" method="get" className="flex flex-wrap items-end gap-2" role="search">
+        {filter.group === "fechados" && !filter.status && <input type="hidden" name="aba" value="fechados" />}
+        {filter.status && <input type="hidden" name="status" value={filter.status} />}
+        {filter.fulfillment && <input type="hidden" name="tipo" value={filter.fulfillment} />}
+        <label className="kg-label min-w-0 flex-1 basis-56">
+          Buscar pedido
+          <Input
+            name="q"
+            type="search"
+            defaultValue={filter.query}
+            maxLength={80}
+            placeholder="Código, nome ou telefone do cliente"
+            className="w-full"
+          />
+        </label>
+        <Button type="submit" className="min-h-12 px-6 text-base">Buscar</Button>
+        {filter.query && (
+          <Link
+            href={orderListHref({ group: filter.group, status: filter.status, fulfillment: filter.fulfillment })}
+            className={chipClass(false)}
+          >
+            Limpar busca
+          </Link>
+        )}
+      </form>
+      <p className="-mt-2 text-sm leading-relaxed text-ink-700">
+        A busca procura nos pedidos carregados nesta lista (abertos e fechados recentes), por código,
+        nome ou telefone. O telefone só aparece dentro de &ldquo;Detalhes do pedido&rdquo;.
+      </p>
+
+      <nav className="flex flex-wrap gap-2" aria-label="Filtrar por status">
+        <Link
+          href={orderListHref({ group: filter.group, fulfillment: filter.fulfillment, query: filter.query })}
+          aria-current={filter.status === null ? "page" : undefined}
+          className={chipClass(filter.status === null)}
+        >
+          {filter.group === "abertos" ? "Todos os abertos" : "Todos os fechados"}
+        </Link>
+        {GROUP_STATUSES[filter.group].map((status) => (
+          <Link
+            key={status}
+            href={orderListHref({ group: filter.group, status, fulfillment: filter.fulfillment, query: filter.query })}
+            aria-current={filter.status === status ? "page" : undefined}
+            className={chipClass(filter.status === status)}
+          >
+            {STATUS_CHIP_LABELS[status]}
+          </Link>
+        ))}
+      </nav>
+
+      <nav className="flex flex-wrap gap-2" aria-label="Filtrar por tipo">
+        {TYPE_FILTERS.map((type) => (
+          <Link
+            key={type.label}
+            href={orderListHref({ group: filter.group, status: filter.status, fulfillment: type.value, query: filter.query })}
+            aria-current={filter.fulfillment === type.value ? "page" : undefined}
+            className={chipClass(filter.fulfillment === type.value)}
+          >
+            {type.label}
+          </Link>
+        ))}
+      </nav>
+
+      <section aria-label={groupLabel} className="flex flex-col gap-3">
+        <h2 className="kg-section-title">
+          {groupLabel} ({visible.length})
+        </h2>
+        {visible.length === 0 && !loadError ? (
+          <div className="kg-empty">
+            {hasSearchOrFilter ? (
+              <>
+                <p className="text-base font-bold text-ink-800">Nenhum pedido encontrado com essa busca ou filtro.</p>
+                <p className="mt-1">Confira o código, nome ou telefone, ou limpe a busca para ver a fila inteira.</p>
+                <p className="mt-3">
+                  <Link href={orderListHref({ group: filter.group })} className={chipClass(false)}>
+                    Limpar busca e filtros
+                  </Link>
+                </p>
+              </>
+            ) : filter.group === "abertos" ? (
+              <>
+                <p className="text-base font-bold text-ink-800">Nenhum pedido aberto agora.</p>
+                <p className="mt-1">
+                  Compartilhe o link do cardápio ou o QR Code das mesas para receber o primeiro. Quando
+                  chegar, ele aparece aqui no topo da fila e apita.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="text-base font-bold text-ink-800">Nenhum pedido fechado recente.</p>
+                <p className="mt-1">Pedidos concluídos e cancelados aparecem aqui, fora da fila de operação.</p>
+              </>
+            )}
+          </div>
+        ) : (
+          visible.map((order) => (
             <OrderCard
               key={order.id}
-              order={order}
+              order={toOrderListItem(order)}
+              customerContact={order.customer_contact}
               members={members}
               role={manager.role}
               memberId={manager.member.id}
               canReassign={canReassign}
             />
-          ))}
-        </div>
-      )}
+          ))
+        )}
+      </section>
       <p className="text-sm text-ink-600">
         Tipos: {Object.values(FULFILLMENT_LABELS).join(" · ")}. Pagamento é registrado e cobrado direto com o cliente.
       </p>

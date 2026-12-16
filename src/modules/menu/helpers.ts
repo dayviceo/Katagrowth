@@ -111,6 +111,38 @@ export function templateVariant(slug: string | null | undefined): TemplateVarian
 }
 
 /**
+ * Área "Sem foto" do produto sem imagem aprovada: sempre COMPACTA
+ * (altura contida, no máximo 80px), nos 4 templates e em lista/grade.
+ * Produto sem foto não pode dominar a tela do celular nem empurrar o
+ * cardápio — quem manda é nome, descrição e preço. A foto real, quando
+ * existe, continua no tamanho cheio de cada template.
+ */
+export function emptyPhotoClass(variant: TemplateVariant, viewMode: "list" | "grid"): string {
+  if (viewMode === "grid") {
+    if (variant === "minimal") return "h-12 w-full rounded-2xl";
+    if (variant === "natural") return "h-12 w-full rounded-xl";
+    return "h-12 w-full";
+  }
+  switch (variant) {
+    case "minimal":
+      return "h-16 w-16 shrink-0 rounded-2xl";
+    case "fast_food":
+      return "h-20 w-20 shrink-0";
+    case "natural":
+      return "h-16 w-full rounded-xl";
+    case "premium":
+      return "h-16 w-full";
+  }
+}
+
+/**
+ * Crédito da plataforma no cardápio público: só discreto no rodapé.
+ * Quem aparece em destaque é o restaurante (nome, logo e banner
+ * dele); "KataGrowth" nunca compete com a marca do cliente.
+ */
+export const MENU_PLATFORM_CREDIT = "Cardápio por KataGrowth";
+
+/**
  * Tipografia escolhida pelo restaurante (tenant_branding.typography,
  * Fase 6) -> pilha de fontes CSS. Somente os 3 valores validos do
  * backend chegam aqui; qualquer outro valor cai na pilha do sistema

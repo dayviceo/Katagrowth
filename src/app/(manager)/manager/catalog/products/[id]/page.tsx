@@ -15,6 +15,7 @@ import {
   listProductImages,
 } from "@/modules/catalog/service";
 import { formatBRL } from "@/lib/format";
+import { ProductPhotoPlaceholder } from "@/modules/catalog/components/ProductPhotoPlaceholder";
 import { Badge, Card, EmptyState } from "@/components/ui/card";
 import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
 import { Button } from "@/components/ui/button";
@@ -181,7 +182,13 @@ export default async function ProductDetailPage({
       <Card>
         <h2 className="kg-section-title">Imagens</h2>
         {images.length === 0 ? (
-          <div className="mt-3"><EmptyState>Nenhuma imagem vinculada a este produto. Envie a primeira foto abaixo.</EmptyState></div>
+          <div className="mt-3 overflow-hidden rounded-2xl border border-ink-200">
+            <ProductPhotoPlaceholder name={product.name} className="h-36" initialClassName="h-20 w-20 text-4xl" />
+            <p className="bg-white px-4 py-3 text-base leading-relaxed text-ink-700">
+              Ainda sem foto: no catálogo ele aparece com a inicial acima. Envie a primeira foto abaixo
+              quando tiver uma imagem real do produto.
+            </p>
+          </div>
         ) : (
           <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-3">
             {images.map((img) => (

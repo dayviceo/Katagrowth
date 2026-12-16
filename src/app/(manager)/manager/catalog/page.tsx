@@ -8,6 +8,7 @@ import { canManageCatalog } from "@/lib/auth/roles";
 import { getTenantPlanLimits } from "@/lib/manager/limits";
 import { listCategories, listDeletedCategories, listProducts } from "@/modules/catalog/service";
 import { formatBRL } from "@/lib/format";
+import { ProductPhotoPlaceholder } from "@/modules/catalog/components/ProductPhotoPlaceholder";
 import { Badge, Card, EmptyState } from "@/components/ui/card";
 import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
 import { Button } from "@/components/ui/button";
@@ -185,8 +186,8 @@ export default async function CatalogPage({
               const category = categories.find((c) => c.id === p.category_id);
               return (
                 <Card key={p.id} className="overflow-hidden p-0">
-                  <div aria-hidden="true" className="relative flex h-28 items-center justify-center border-b border-ink-200 bg-cream-100">
-                    <span className="text-5xl font-extrabold text-ink-600">{p.name.trim().charAt(0).toUpperCase() || "?"}</span>
+                  <div className="relative border-b border-ink-200">
+                    <ProductPhotoPlaceholder name={p.name} />
                     <span className="absolute left-3 top-3 flex gap-1.5">
                       {p.is_featured && <span className="kg-badge bg-amber-100 text-amber-900">Destaque</span>}
                       {!p.is_available && <span className="kg-badge bg-ink-900 text-white">Indisponível</span>}

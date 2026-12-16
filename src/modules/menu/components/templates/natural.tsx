@@ -7,7 +7,7 @@
  * brancos com borda leve. Nome e preço nunca sobre a foto.
  */
 import { formatBRL } from "@/lib/format";
-import { getContactAddress, todayHours } from "@/modules/menu/helpers";
+import { emptyPhotoClass, getContactAddress, todayHours } from "@/modules/menu/helpers";
 import { categoryAnchorId } from "@/modules/orders/customer";
 import {
   ContactBar,
@@ -17,6 +17,7 @@ import {
   NoResultsNotice,
   ProductBadges,
   ProductPhoto,
+  RestaurantLogo,
   type TemplateProps,
   AddToCartButton,
 } from "@/modules/menu/components/templates/shared";
@@ -48,14 +49,13 @@ export function NaturalMenu({ data, categories, query, onQueryChange, onAddProdu
           />
         )}
         <header className="mx-auto max-w-2xl px-4 pt-8 text-center">
-          {branding?.logo_url && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={branding.logo_url}
-              alt={`Logo de ${data.tenant.name}`}
-              className="mx-auto h-24 w-24 rounded-full bg-white object-cover p-1 shadow-soft ring-2 ring-[var(--menu-primary-strong,#146c3e)]"
-            />
-          )}
+          <RestaurantLogo
+            logoUrl={branding?.logo_url}
+            restaurantName={data.tenant.name}
+            className="mx-auto h-24 w-24 rounded-full p-1 shadow-soft ring-2 ring-[var(--menu-primary-strong,#146c3e)]"
+            imgClassName="bg-white"
+            textClassName="text-4xl"
+          />
           <p className="mt-5 inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.26em] text-[var(--menu-primary-strong,#146c3e)]">
             <Leaf className="h-3.5 w-3.5" />
             Cardápio
@@ -106,7 +106,7 @@ export function NaturalMenu({ data, categories, query, onQueryChange, onAddProdu
                           <ProductPhoto
                             product={product}
                             className={viewMode === "grid" ? "aspect-[4/3] w-full rounded-xl" : "h-44 w-full rounded-xl"}
-                            emptyClassName={viewMode === "grid" ? "h-14 w-full rounded-xl" : "h-20 w-full rounded-xl"}
+                            emptyClassName={emptyPhotoClass("natural", viewMode)}
                           />
                           <div className="flex flex-col gap-1 px-1.5 pb-1.5 pt-3.5">
                             <div className="flex flex-wrap items-center gap-2">
@@ -133,7 +133,7 @@ export function NaturalMenu({ data, categories, query, onQueryChange, onAddProdu
           )}
         </main>
 
-        <MenuFooterNote templateName={branding?.template_name ?? null} />
+        <MenuFooterNote />
         <ContactBar settings={settings} />
       </div>
     </div>

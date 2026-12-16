@@ -8,7 +8,8 @@ import { templateAllowedByPlan } from "@/lib/plans/limits";
 import { getTenantPlanLimits } from "@/lib/manager/limits";
 import { publicImageUrl } from "@/lib/manager/storage";
 import { TYPOGRAPHY_LABELS, TYPOGRAPHY_OPTIONS } from "@/modules/branding/schemas";
-import { getTenantBranding, listTemplates } from "@/modules/branding/service";
+import { getTemplatePreviewProduct, getTenantBranding, listTemplates } from "@/modules/branding/service";
+import { TemplatePreview } from "@/modules/branding/components/TemplatePreview";
 import { Badge, Card } from "@/components/ui/card";
 import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
 import { Button } from "@/components/ui/button";
@@ -54,10 +55,15 @@ export default async function IdentityPage({
   const manager = await requireManager();
   const client = createSessionClient();
   const canWrite = canManageCatalog(manager.role);
-  const [branding, templates, plan] = await Promise.all([
+  const [branding, templates, plan, previewProduct] = await Promise.all([
     getTenantBranding(client, manager.tenantId),
     listTemplates(client),
     getTenantPlanLimits(client, manager.tenant),
+    // Prévia com produto real do restaurante; se a leitura falhar, a
+    // Identidade continua editável e a prévia mostra só a marca.
+    getTemplatePreviewProduct(client, manager.tenantId, (path) => publicImageUrl(path) || null).catch(
+      () => null,
+    ),
   ]);
   const activeTemplates = templates.filter((t) => t.is_active);
   const minimalId = activeTemplates.find((t) => t.slug === "minimal")?.id ?? null;
@@ -154,10 +160,19 @@ export default async function IdentityPage({
               <legend className="kg-section-title">Template do cardápio</legend>
               <p className="mt-1 text-sm leading-relaxed text-ink-600">
                 Cada template tem layout, grade e tratamento de foto próprios. O template Minimal vale em qualquer plano.
+                A prévia de cada um usa o nome, a logo, o banner e a cor do seu restaurante
+                {previewProduct ? (
+                  <>
+                    {" "}e um produto real seu: <strong className="font-semibold text-ink-800">{previewProduct.name}</strong>.
+                  </>
+                ) : (
+                  ". A prévia mostra só a sua marca por enquanto — com um produto cadastrado no catálogo, um item real seu aparece nos templates."
+                )}
               </p>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 {activeTemplates.map((template) => {
                   const allowed = templateAllowedByPlan(plan.limits, template.slug);
+                  const isCurrent = template.id === currentTemplateId;
                   const description = (template.base_config as { description?: string }).description ?? "";
                   return (
                     <label
@@ -166,21 +181,26 @@ export default async function IdentityPage({
                         !allowed || !canWrite ? "cursor-not-allowed border-ink-200 bg-cream-100" : "cursor-pointer border-ink-200 bg-white"
                       }`}
                     >
-                      <span
-                        aria-hidden="true"
-                        className="mb-1 h-12 rounded-2xl"
-                        style={{ backgroundColor: /^#[0-9a-fA-F]{6}$/.test(primary) ? primary : "#292524" }}
+                      <TemplatePreview
+                        slug={template.slug}
+                        restaurantName={manager.tenant.name}
+                        logoUrl={logoUrl}
+                        bannerUrl={bannerUrl}
+                        primaryColor={primary}
+                        typography={typography}
+                        product={previewProduct}
                       />
-                      <span className="flex min-h-11 items-center gap-2.5 text-base font-bold text-ink-950">
+                      <span className="flex min-h-11 flex-wrap items-center gap-2.5 text-base font-bold text-ink-950">
                         <input
                           type="radio"
                           className="h-5 w-5 shrink-0 accent-brand-600"
                           name="template_id"
                           value={template.id}
-                          defaultChecked={template.id === currentTemplateId}
+                          defaultChecked={isCurrent}
                           disabled={!canWrite || !allowed}
                         />
                         {template.name}
+                        {isCurrent && <Badge tone="brand">Atual</Badge>}
                       </span>
                       {description && <span className="text-base leading-relaxed text-ink-700">{description}</span>}
                       {!allowed && (

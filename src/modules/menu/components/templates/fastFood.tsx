@@ -7,7 +7,7 @@
  * categorias em faixa escura e cartões brancos com borda leve.
  */
 import { formatBRL } from "@/lib/format";
-import { getContactAddress, todayHours } from "@/modules/menu/helpers";
+import { emptyPhotoClass, getContactAddress, todayHours } from "@/modules/menu/helpers";
 import { categoryAnchorId } from "@/modules/orders/customer";
 import {
   ContactBar,
@@ -17,6 +17,7 @@ import {
   NoResultsNotice,
   ProductBadges,
   ProductPhoto,
+  RestaurantLogo,
   type TemplateProps,
   AddToCartButton,
 } from "@/modules/menu/components/templates/shared";
@@ -31,10 +32,12 @@ export function FastFoodMenu({ data, categories, query, onQueryChange, onAddProd
     <div className="min-h-screen bg-cream-50 pb-44 text-ink-950">
       <header className="bg-[var(--menu-primary-strong,#146c3e)] px-4 pb-7 pt-7 text-white">
         <div className="mx-auto flex max-w-2xl items-center gap-4">
-          {branding?.logo_url && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={branding.logo_url} alt={`Logo de ${data.tenant.name}`} className="h-16 w-16 shrink-0 rounded-2xl bg-white object-cover p-0.5" />
-          )}
+          <RestaurantLogo
+            logoUrl={branding?.logo_url}
+            restaurantName={data.tenant.name}
+            className="h-16 w-16 shrink-0 rounded-2xl bg-white p-0.5"
+            onPrimary
+          />
           <div className="min-w-0">
             <p className="inline-block rounded-md bg-ink-950 px-2 py-1 text-xs font-extrabold uppercase tracking-[0.18em] text-white">
               Cardápio
@@ -85,7 +88,7 @@ export function FastFoodMenu({ data, categories, query, onQueryChange, onAddProd
                           <ProductPhoto
                             product={product}
                             className={viewMode === "grid" ? "aspect-[4/3] w-full" : "h-full min-h-28 w-28"}
-                            emptyClassName={viewMode === "grid" ? "h-14 w-full" : "h-24 w-24"}
+                            emptyClassName={emptyPhotoClass("fast_food", viewMode)}
                           />
                           {product.is_featured && (
                             <span className="absolute left-2 top-2 rounded-full border border-amber-300 bg-amber-100 px-2.5 py-1 text-xs font-extrabold uppercase tracking-wide text-amber-900">
@@ -124,7 +127,7 @@ export function FastFoodMenu({ data, categories, query, onQueryChange, onAddProd
         )}
       </main>
 
-      <MenuFooterNote templateName={branding?.template_name ?? null} />
+      <MenuFooterNote />
       <ContactBar settings={settings} />
     </div>
   );
