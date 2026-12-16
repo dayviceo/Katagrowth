@@ -152,8 +152,8 @@ export function ProductOrderModal({
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink-950/60 backdrop-blur-[2px] sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={product.name}>
-      <div className="max-h-[92vh] w-full max-w-lg animate-fade-up overflow-y-auto rounded-t-[28px] bg-white text-ink-950 shadow-pop sm:rounded-[28px]">
+    <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink-950/70 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={product.name}>
+      <div className="max-h-[92dvh] w-full max-w-lg animate-fade-up overflow-y-auto overscroll-contain rounded-t-3xl bg-white text-ink-950 shadow-soft sm:rounded-3xl">
         {product.image_url ? (
           <div className="relative">
             {/* Foto real aprovada do produto — nunca imagem gerada. */}
@@ -163,7 +163,7 @@ export function ProductOrderModal({
               type="button"
               onClick={onClose}
               aria-label="Fechar"
-              className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-ink-950/55 text-lg font-bold text-white backdrop-blur transition-transform active:scale-95"
+              className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-ink-950 text-lg font-bold text-white transition-transform active:scale-95"
             >
               ✕
             </button>
@@ -176,14 +176,14 @@ export function ProductOrderModal({
         <div className="p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="text-xl font-extrabold leading-snug tracking-tight">{product.name}</h3>
-            {product.description && <p className="mt-1 text-sm leading-relaxed text-ink-600">{product.description}</p>}
-            <p className="mt-2.5 inline-block rounded-full bg-[color-mix(in_srgb,var(--menu-primary)_12%,transparent)] px-3 py-1 text-[15px] font-extrabold tabular-nums text-[var(--menu-primary)]">
+            <h3 className="break-words text-xl font-extrabold leading-snug tracking-tight">{product.name}</h3>
+            {product.description && <p className="mt-1 text-base leading-relaxed text-ink-700">{product.description}</p>}
+            <p className="mt-2.5 inline-block rounded-full border border-ink-200 bg-cream-50 px-3 py-1 text-lg font-extrabold tabular-nums text-ink-950">
               {formatBRL(product.price_cents)}
             </p>
           </div>
           {!product.image_url && (
-            <button type="button" onClick={onClose} aria-label="Fechar" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-ink-200 text-base font-bold transition-transform active:scale-95">
+            <button type="button" onClick={onClose} aria-label="Fechar" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-ink-300 bg-white text-base font-bold text-ink-950 transition-transform active:scale-95">
               ✕
             </button>
           )}
@@ -194,10 +194,10 @@ export function ProductOrderModal({
             <legend className="flex flex-wrap items-center gap-2 font-extrabold tracking-tight">
               {group.name}
               <span
-                className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide ${
+                className={`rounded-full px-2.5 py-1 text-xs font-extrabold uppercase tracking-wide ${
                   group.is_required || group.min_choices > 0
-                    ? "bg-accent-500/15 text-accent-600"
-                    : "bg-ink-50 text-ink-500"
+                    ? "border border-amber-300 bg-amber-100 text-amber-900"
+                    : "bg-cream-100 text-ink-700"
                 }`}
               >
                 {group.is_required || group.min_choices > 0 ? "obrigatório" : "opcional"}
@@ -210,10 +210,11 @@ export function ProductOrderModal({
                 return (
                   <label
                     key={option.id}
-                    className={`flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 text-sm transition-colors ${active ? "border-[var(--menu-primary)] bg-[color-mix(in_srgb,var(--menu-primary)_8%,transparent)] font-semibold" : "border-ink-100 hover:border-ink-200"}`}
+                    className={`flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 text-base text-ink-950 transition-colors ${active ? "border-2 border-[var(--menu-primary-strong,#146c3e)] bg-[color-mix(in_srgb,var(--menu-primary)_8%,white)] font-semibold" : "border-ink-300 bg-white hover:border-ink-600"}`}
                   >
-                    <span className="flex items-center gap-2">
+                    <span className="flex min-w-0 items-center gap-2.5">
                       <input
+                        className="h-5 w-5 shrink-0 accent-brand-700"
                         type={group.max_choices === 1 ? "radio" : "checkbox"}
                         name={`addon-${group.id}`}
                         checked={active}
@@ -221,7 +222,7 @@ export function ProductOrderModal({
                       />
                       {option.name}
                     </span>
-                    <span className={`tabular-nums ${option.extra_price_cents > 0 ? "font-bold text-[var(--menu-primary)]" : "font-semibold text-brand-700"}`}>{option.extra_price_cents > 0 ? `+ ${formatBRL(option.extra_price_cents)}` : "Grátis"}</span>
+                    <span className={`tabular-nums ${option.extra_price_cents > 0 ? "font-bold text-[var(--menu-primary-strong,#146c3e)]" : "font-semibold text-brand-700"}`}>{option.extra_price_cents > 0 ? `+ ${formatBRL(option.extra_price_cents)}` : "Grátis"}</span>
                   </label>
                 );
               })}
@@ -229,7 +230,7 @@ export function ProductOrderModal({
           </fieldset>
         ))}
 
-        <label className="mt-5 block text-sm font-semibold">
+        <label className="mt-5 block text-base font-semibold text-ink-950">
           Observação
           <input
             value={note}
@@ -244,18 +245,18 @@ export function ProductOrderModal({
 
         <div className="mt-5 flex items-center gap-3">
           <div className="flex items-center gap-2" aria-label="Quantidade">
-            <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} className="flex h-12 w-12 items-center justify-center rounded-full border border-ink-200 text-xl font-bold transition-transform active:scale-95" aria-label="Diminuir">
+            <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-ink-300 bg-white text-xl font-bold text-ink-950 transition-transform active:scale-95" aria-label="Diminuir">
               −
             </button>
             <span className="w-7 text-center text-lg font-extrabold tabular-nums">{quantity}</span>
-            <button type="button" onClick={() => setQuantity((q) => Math.min(50, q + 1))} className="flex h-12 w-12 items-center justify-center rounded-full border border-ink-200 text-xl font-bold transition-transform active:scale-95" aria-label="Aumentar">
+            <button type="button" onClick={() => setQuantity((q) => Math.min(50, q + 1))} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-ink-300 bg-white text-xl font-bold text-ink-950 transition-transform active:scale-95" aria-label="Aumentar">
               +
             </button>
           </div>
           <button
             type="button"
             onClick={confirm}
-            className="min-h-12 flex-1 rounded-full bg-[var(--menu-primary)] px-4 py-3 font-extrabold text-white shadow-soft transition-transform active:scale-[0.98]"
+            className="min-h-12 min-w-0 flex-1 rounded-full bg-[var(--menu-primary-strong,#146c3e)] px-4 py-3 text-base font-extrabold text-white shadow-soft transition-transform active:scale-[0.98]"
           >
             Adicionar · {formatBRL(total)}
           </button>
@@ -483,7 +484,7 @@ export function CartDrawer({
   }
 
   const inputClass = "kg-input mt-1 font-normal";
-  const inputErrorClass = "kg-input mt-1 border-red-400 font-normal focus:border-red-500 focus:ring-red-500/25";
+  const inputErrorClass = "kg-input mt-1 border-red-700 font-normal focus:border-red-800 focus:ring-red-800/25";
   const manualTable = tables.find((t) => t.id === selectedTableId) ?? null;
   const modeLabel =
     fulfillment === "table"
@@ -498,11 +499,11 @@ export function CartDrawer({
 
   const checkoutSteps = ["Seus itens", "Como receber", "Pagamento"];
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink-950/60 backdrop-blur-[2px] sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Seu pedido">
-      <div className="max-h-[94vh] w-full max-w-lg animate-fade-up overflow-y-auto rounded-t-[28px] bg-cream-50 px-5 pt-5 text-ink-950 shadow-pop sm:rounded-[28px]">
+    <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink-950/70 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Seu pedido">
+      <div className="max-h-[94dvh] w-full max-w-lg animate-fade-up overflow-y-auto overscroll-contain rounded-t-3xl bg-cream-50 px-5 pt-5 text-ink-950 shadow-soft sm:rounded-3xl">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[var(--menu-primary)]">
+            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--menu-primary-strong,#146c3e)]">
               Finalizar pedido
             </p>
             <h3 className="mt-1 text-[26px] font-extrabold leading-tight tracking-tight">Seu pedido{fulfillment === "table" && (hasQrTable || manualTable) ? ` · Mesa ${hasQrTable ? tableNumber : manualTable?.number}` : ""}</h3>
@@ -512,7 +513,7 @@ export function CartDrawer({
             ref={closeButtonRef}
             onClick={onClose}
             aria-label="Voltar ao cardápio"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-ink-200 bg-white text-base font-bold transition-transform active:scale-95"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-ink-300 bg-white text-base font-bold text-ink-950 transition-transform active:scale-95"
           >
             ✕
           </button>
@@ -522,27 +523,27 @@ export function CartDrawer({
         <ol className="mt-4 flex items-center gap-1.5" aria-label="Etapas do pedido">
           {checkoutSteps.map((step, i) => (
             <li key={step} className="flex flex-1 items-center gap-1.5">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--menu-primary)] text-[11px] font-black text-white" aria-hidden="true">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--menu-primary-strong,#146c3e)] text-xs font-black text-white" aria-hidden="true">
                 {i + 1}
               </span>
-              <span className="truncate text-xs font-bold text-ink-800">{step}</span>
+              <span className="truncate text-xs font-bold text-ink-800 sm:text-sm">{step}</span>
               {i < checkoutSteps.length - 1 && <span className="h-px min-w-2 flex-1 bg-ink-200" aria-hidden="true" />}
             </li>
           ))}
         </ol>
 
-        <p className="mt-4 rounded-full bg-ink-950 px-3 py-2 text-center text-sm font-bold text-white" role="status">
+        <p className="mt-4 rounded-2xl bg-ink-950 px-4 py-2.5 text-center text-base font-bold text-white" role="status">
           {modeLabel}
         </p>
         <button
           type="button"
           onClick={onClose}
-          className="mt-3 min-h-11 w-full rounded-full border border-ink-200 bg-white px-4 py-2.5 text-sm font-bold transition-transform active:scale-[0.99]"
+          className="mt-3 min-h-11 w-full rounded-full border border-ink-300 bg-white px-4 py-2.5 text-base font-bold text-ink-950 transition-transform active:scale-[0.99]"
         >
           ← Continuar comprando — voltar ao cardápio
         </button>
-        <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-xs text-ink-500">
-          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current text-brand-600" aria-hidden="true">
+        <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-sm text-ink-700">
+          <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 fill-current text-brand-700" aria-hidden="true">
             <path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z" />
           </svg>
           Seu carrinho e os dados digitados ficam salvos neste aparelho.
@@ -555,35 +556,35 @@ export function CartDrawer({
           </div>
         ) : (
           <>
-            <p className="mt-5 flex items-center gap-2 text-[15px] font-extrabold tracking-tight">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--menu-primary)] text-[11px] font-black text-white" aria-hidden="true">1</span>
+            <p className="mt-5 flex items-center gap-2 text-base font-extrabold tracking-tight text-ink-950">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--menu-primary-strong,#146c3e)] text-xs font-black text-white" aria-hidden="true">1</span>
               Seus itens
             </p>
             <ul className="mt-3 flex flex-col gap-3">
               {lines.map((line) => (
-                <li key={line.key} className="rounded-[22px] border border-ink-100/80 bg-white p-3.5 shadow-soft">
+                <li key={line.key} className="rounded-2xl border border-ink-200 bg-white p-3.5 shadow-soft">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="font-semibold leading-snug">{line.name}</p>
+                      <p className="break-words text-base font-semibold leading-snug text-ink-950">{line.name}</p>
                       {line.addons.map((a) => (
-                        <p key={a.id} className="text-xs text-ink-600">
+                        <p key={a.id} className="text-sm text-ink-700">
                           + {a.name}
                           {a.priceCents > 0 ? ` (${formatBRL(a.priceCents)})` : ""}
                         </p>
                       ))}
-                      {line.note && <p className="text-xs italic text-ink-500">Obs.: {line.note}</p>}
+                      {line.note && <p className="text-sm italic text-ink-700">Obs.: {line.note}</p>}
                     </div>
-                    <p className="font-extrabold tabular-nums text-[var(--menu-primary)]">{formatBRL(lineTotalCents(line))}</p>
+                    <p className="shrink-0 text-base font-extrabold tabular-nums text-ink-950">{formatBRL(lineTotalCents(line))}</p>
                   </div>
                   <div className="mt-2 flex items-center gap-2">
-                    <button type="button" onClick={() => onSetQuantity(line.key, line.quantity - 1)} className="flex h-10 w-10 items-center justify-center rounded-full border border-ink-200 text-lg font-bold transition-transform active:scale-95" aria-label="Diminuir">
+                    <button type="button" onClick={() => onSetQuantity(line.key, line.quantity - 1)} className="flex h-11 w-11 items-center justify-center rounded-full border border-ink-300 bg-white text-lg font-bold text-ink-950 transition-transform active:scale-95" aria-label="Diminuir">
                       −
                     </button>
-                    <span className="w-7 text-center font-extrabold tabular-nums">{line.quantity}</span>
-                    <button type="button" onClick={() => onSetQuantity(line.key, Math.min(50, line.quantity + 1))} className="flex h-10 w-10 items-center justify-center rounded-full border border-ink-200 text-lg font-bold transition-transform active:scale-95" aria-label="Aumentar">
+                    <span className="w-7 text-center text-base font-extrabold tabular-nums">{line.quantity}</span>
+                    <button type="button" onClick={() => onSetQuantity(line.key, Math.min(50, line.quantity + 1))} className="flex h-11 w-11 items-center justify-center rounded-full border border-ink-300 bg-white text-lg font-bold text-ink-950 transition-transform active:scale-95" aria-label="Aumentar">
                       +
                     </button>
-                    <button type="button" onClick={() => onRemove(line.key)} className="ml-auto text-sm text-red-700 underline underline-offset-2">
+                    <button type="button" onClick={() => onRemove(line.key)} className="ml-auto min-h-11 px-2 text-sm font-semibold text-red-800 underline underline-offset-2">
                       Remover
                     </button>
                   </div>
@@ -591,12 +592,12 @@ export function CartDrawer({
               ))}
             </ul>
 
-            <div className="mt-5 rounded-[22px] border border-ink-100/80 bg-white p-4 shadow-soft">
-              <p className="flex items-center gap-2 text-[15px] font-extrabold tracking-tight">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--menu-primary)] text-[11px] font-black text-white" aria-hidden="true">2</span>
+            <div className="mt-5 rounded-2xl border border-ink-200 bg-white p-4 shadow-soft">
+              <p className="flex items-center gap-2 text-base font-extrabold tracking-tight text-ink-950">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--menu-primary-strong,#146c3e)] text-xs font-black text-white" aria-hidden="true">2</span>
                 Como quer receber?
               </p>
-              <p className="mt-1 text-xs text-ink-500">Pode trocar sem perder o carrinho nem os dados digitados.</p>
+              <p className="mt-1 text-sm text-ink-700">Pode trocar sem perder o carrinho nem os dados digitados.</p>
               <div className="mt-2 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Como quer receber">
                 {(
                   [
@@ -614,14 +615,14 @@ export function CartDrawer({
                       setFulfillment(value);
                       refreshFieldErrors({ fulfillment: value });
                     }}
-                    className={`min-h-12 rounded-2xl border px-3 py-2.5 text-sm font-bold transition-colors ${fulfillment === value ? "border-[var(--menu-primary)] bg-[var(--menu-primary)] text-white shadow-soft" : "border-ink-200 bg-white text-ink-700 hover:border-ink-300"}`}
+                    className={`min-h-12 rounded-2xl border px-2 py-2.5 text-base font-bold transition-colors ${fulfillment === value ? "border-[var(--menu-primary-strong,#146c3e)] bg-[var(--menu-primary-strong,#146c3e)] text-white shadow-soft" : "border-ink-300 bg-white text-ink-800 hover:border-ink-600"}`}
                   >
                     {label}
                   </button>
                 ))}
               </div>
               {fulfillment === "table" && !hasQrTable && (
-                <label className="mt-3 block text-sm font-semibold">
+                <label className="mt-3 block text-base font-semibold text-ink-950">
                   Qual é a sua mesa?
                   {tables.length > 0 ? (
                     <select
@@ -639,31 +640,31 @@ export function CartDrawer({
                       ))}
                     </select>
                   ) : (
-                    <span className="mt-1 block rounded-xl bg-amber-50 px-3 py-2.5 text-sm font-normal text-amber-900">
+                    <span className="mt-1 block rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-sm font-normal text-amber-900">
                       A escolha manual de mesa não está disponível agora. Escaneie o QR Code da sua mesa ou
                       peça por delivery/retirada.
                     </span>
                   )}
-                  <span className="mt-1 block text-xs font-normal text-ink-500">
+                  <span className="mt-1 block text-sm font-normal text-ink-700">
                     Começou em casa e veio para o restaurante? Seu carrinho e seus dados continuam aqui; a
                     taxa de entrega sai do total. O restaurante confere a mesa ao receber.
                   </span>
                 </label>
               )}
               {fulfillment === "table" && hasQrTable && (
-                <p className="mt-2 text-xs text-ink-500">
+                <p className="mt-2 text-sm text-ink-700">
                   Mesa {tableNumber} pelo QR Code. Se mudar de ideia, troque para delivery/retirada sem
                   perder o carrinho.
                 </p>
               )}
             </div>
 
-            <div className="mt-4 flex flex-col gap-3 rounded-[22px] border border-ink-100/80 bg-white p-4 shadow-soft">
-              <p className="flex items-center gap-2 text-[15px] font-extrabold tracking-tight">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--menu-primary)] text-[11px] font-black text-white" aria-hidden="true">3</span>
+            <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-ink-200 bg-white p-4 shadow-soft">
+              <p className="flex items-center gap-2 text-base font-extrabold tracking-tight text-ink-950">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--menu-primary-strong,#146c3e)] text-xs font-black text-white" aria-hidden="true">3</span>
                 Seus dados e pagamento
               </p>
-              <label className="text-sm font-semibold">
+              <label className="text-base font-semibold text-ink-950">
                 Seu nome{fulfillment === "table" ? " (opcional)" : ""}
                 <input
                   value={name}
@@ -681,11 +682,11 @@ export function CartDrawer({
                   aria-invalid={touched.name && !!fieldErrors.name}
                 />
                 {touched.name && fieldErrors.name && (
-                  <span className="mt-1 block text-xs font-normal text-red-700">{fieldErrors.name}</span>
+                  <span className="mt-1 block text-sm font-semibold text-red-800">{fieldErrors.name}</span>
                 )}
               </label>
               {fulfillment !== "table" && (
-                <label className="text-sm font-semibold">
+                <label className="text-base font-semibold text-ink-950">
                   Telefone / WhatsApp{fulfillment === "pickup" ? " (opcional)" : ""}
                   <input
                     value={phone}
@@ -706,13 +707,13 @@ export function CartDrawer({
                     aria-invalid={touched.phone && !!fieldErrors.phone}
                   />
                   {touched.phone && fieldErrors.phone && (
-                    <span className="mt-1 block text-xs font-normal text-red-700">{fieldErrors.phone}</span>
+                    <span className="mt-1 block text-sm font-semibold text-red-800">{fieldErrors.phone}</span>
                   )}
                 </label>
               )}
               {fulfillment === "delivery" && (
                 <>
-                  <label className="text-sm font-semibold">
+                  <label className="text-base font-semibold text-ink-950">
                     Endereço completo
                     <input
                       value={address}
@@ -731,32 +732,32 @@ export function CartDrawer({
                       aria-invalid={touched.address && !!fieldErrors.address}
                     />
                     {touched.address && fieldErrors.address && (
-                      <span className="mt-1 block text-xs font-normal text-red-700">{fieldErrors.address}</span>
+                      <span className="mt-1 block text-sm font-semibold text-red-800">{fieldErrors.address}</span>
                     )}
                   </label>
-                  <label className="text-sm font-semibold">
+                  <label className="text-base font-semibold text-ink-950">
                     Referência (opcional)
                     <input value={reference} onChange={(e) => setReference(e.target.value)} maxLength={200} className={inputClass} />
                   </label>
                 </>
               )}
               {(hasSavedProfile || profileNotice) && (
-                <p className="text-xs text-ink-500">
+                <p className="text-sm text-ink-700">
                   {profileNotice ??
                     "Nome, telefone e endereço ficam salvos só neste aparelho para o próximo pedido."}{" "}
                   {hasSavedProfile && (
-                    <button type="button" onClick={clearSavedProfile} className="font-semibold text-red-700 underline underline-offset-2">
+                    <button type="button" onClick={clearSavedProfile} className="font-semibold text-red-800 underline underline-offset-2">
                       Apagar meus dados salvos
                     </button>
                   )}
                 </p>
               )}
-              <label className="text-sm font-semibold">
+              <label className="text-base font-semibold text-ink-950">
                 Observação do pedido (opcional)
                 <input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={300} className={inputClass} />
               </label>
               <fieldset>
-                <legend className="text-sm font-semibold">Pagamento — direto com o restaurante</legend>
+                <legend className="text-base font-semibold text-ink-950">Pagamento — direto com o restaurante</legend>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {(Object.keys(PAYMENT_LABELS) as PaymentMethod[]).map((method) => (
                     <button
@@ -764,19 +765,19 @@ export function CartDrawer({
                       type="button"
                       aria-pressed={payment === method}
                       onClick={() => setPayment(method)}
-                      className={`min-h-11 rounded-full border px-4 py-2 text-sm font-bold transition-colors ${payment === method ? "border-[var(--menu-primary)] bg-[var(--menu-primary)] text-white shadow-soft" : "border-ink-200 bg-white text-ink-700 hover:border-ink-300"}`}
+                      className={`min-h-11 rounded-full border px-4 py-2 text-base font-bold transition-colors ${payment === method ? "border-[var(--menu-primary-strong,#146c3e)] bg-[var(--menu-primary-strong,#146c3e)] text-white shadow-soft" : "border-ink-300 bg-white text-ink-800 hover:border-ink-600"}`}
                     >
                       {PAYMENT_LABELS[method]}
                     </button>
                   ))}
                 </div>
-                <p className="mt-2 text-xs text-ink-500">
+                <p className="mt-2 text-sm text-ink-700">
                   Pagamento feito direto com o restaurante (na entrega, na retirada ou na mesa). Nenhuma cobrança online aqui.
                 </p>
               </fieldset>
             </div>
 
-            <dl className="mt-4 space-y-1.5 rounded-[22px] border border-dashed border-ink-200 bg-white p-4 text-sm shadow-soft">
+            <dl className="mt-4 space-y-1.5 rounded-2xl border border-ink-200 bg-white p-4 text-base text-ink-900 shadow-soft">
               <div className="flex justify-between">
                 <dt>Subtotal</dt>
                 <dd>{formatBRL(subtotalCents)}</dd>
@@ -788,22 +789,22 @@ export function CartDrawer({
                 </div>
               )}
               {settings.minOrderCents > 0 && (
-                <div className="flex justify-between text-ink-600">
+                <div className="flex justify-between text-ink-700">
                   <dt>Pedido mínimo</dt>
                   <dd>{formatBRL(settings.minOrderCents)}</dd>
                 </div>
               )}
               {settings.etaMinutes && (
-                <div className="flex justify-between text-ink-600">
+                <div className="flex justify-between text-ink-700">
                   <dt>Tempo estimado</dt>
                   <dd>{settings.etaMinutes} min</dd>
                 </div>
               )}
-              <div className="flex items-baseline justify-between border-t border-ink-100 pt-2.5 text-lg font-extrabold">
+              <div className="flex items-baseline justify-between gap-3 border-t border-ink-200 pt-2.5 text-xl font-extrabold text-ink-950">
                 <dt>Total</dt>
-                <dd className="tabular-nums text-[var(--menu-primary)]">{formatBRL(total)}</dd>
+                <dd className="shrink-0 tabular-nums text-ink-950">{formatBRL(total)}</dd>
               </div>
-              <p className="flex items-center gap-1.5 pt-1 text-xs text-ink-500"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" aria-hidden="true" />Valores confirmados pelo restaurante ao receber o pedido. Sem cobrança online aqui.</p>
+              <p className="flex items-center gap-1.5 pt-1 text-sm text-ink-700"><span className="h-2 w-2 shrink-0 rounded-full bg-brand-700" aria-hidden="true" />Valores confirmados pelo restaurante ao receber o pedido. Sem cobrança online aqui.</p>
             </dl>
 
             {belowMinimum && (
@@ -818,16 +819,16 @@ export function CartDrawer({
               </p>
             )}
 
-            <div className="sticky bottom-0 -mx-5 mt-5 border-t border-ink-100 bg-cream-50/95 px-5 pb-5 pt-3 backdrop-blur">
+            <div className="sticky bottom-0 -mx-5 mt-5 border-t border-ink-200 bg-cream-50 px-5 pb-5 pt-3">
               <button
                 type="button"
                 disabled={sending || belowMinimum || !settings.accepting}
                 onClick={submit}
-                className="flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[var(--menu-primary)] px-4 py-3.5 text-base font-extrabold text-white shadow-pop transition-transform active:scale-[0.99] disabled:opacity-50"
+                className="flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[var(--menu-primary-strong,#146c3e)] px-4 py-3.5 text-base font-extrabold text-white shadow-soft transition-transform active:scale-[0.99] disabled:opacity-60"
               >
                 {sending ? (
                   <>
-                    <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />
+                    <span className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-white border-t-transparent" aria-hidden="true" />
                     Enviando pedido…
                   </>
                 ) : settings.accepting ? (
@@ -839,7 +840,7 @@ export function CartDrawer({
               <button
                 type="button"
                 onClick={onClose}
-                className="mt-2 min-h-11 w-full rounded-full border border-ink-200 bg-white px-4 py-3 text-sm font-bold"
+                className="mt-2 min-h-11 w-full rounded-full border border-ink-300 bg-white px-4 py-3 text-base font-bold text-ink-950"
               >
                 Continuar comprando
               </button>

@@ -63,7 +63,7 @@ export default async function ProductDetailPage({
     return (
       <div className={`${pageIdentityClass("catalog")} flex flex-col gap-5`}>
         <IdentityHeader identity="catalog" title="Produto" subtitle="Não foi possível carregar este produto agora.">
-          <Link href="/manager/catalog" className="kg-chip border-orange-200 bg-orange-50 font-bold text-orange-800">
+          <Link href="/manager/catalog" className="kg-chip border-ink-300 bg-white font-bold text-ink-900">
             ← Voltar ao cardápio
           </Link>
         </IdentityHeader>
@@ -112,7 +112,7 @@ export default async function ProductDetailPage({
         subtitle={
           <>
             {categories.find((c) => c.id === product.category_id)?.name ?? "Sem categoria"} ·{" "}
-            <strong className="tabular-nums text-ink-800">{formatBRL(product.price_cents)}</strong>
+            <strong className="tabular-nums text-ink-950">{formatBRL(product.price_cents)}</strong>
             {product.description ? ` · ${product.description}` : ""}
           </>
         }
@@ -122,7 +122,7 @@ export default async function ProductDetailPage({
           <Badge tone={product.is_available ? "brand" : "neutral"}>
             {product.is_available ? "Disponível" : "Indisponível"}
           </Badge>
-          <Link href="/manager/catalog" className="kg-chip border-orange-200 bg-orange-50 font-bold text-orange-800">
+          <Link href="/manager/catalog" className="kg-chip border-ink-300 bg-white font-bold text-ink-900">
             ← Voltar ao cardápio
           </Link>
         </div>
@@ -137,13 +137,13 @@ export default async function ProductDetailPage({
       )}
 
       {canWrite && (
-        <Card className="border-l-4 border-l-orange-500">
+        <Card>
           <h2 className="kg-section-title">Editar produto</h2>
           <form action={updateProductAction} className="mt-3 flex flex-wrap items-end gap-2">
             <input type="hidden" name="id" value={product.id} />
-            <label className="kg-label">
+            <label className="kg-label min-w-0 flex-1 basis-48">
               Categoria
-              <Select name="category_id" required className="w-48" defaultValue={product.category_id}>
+              <Select name="category_id" required className="w-full" defaultValue={product.category_id}>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -151,27 +151,27 @@ export default async function ProductDetailPage({
                 ))}
               </Select>
             </label>
-            <label className="kg-label">
+            <label className="kg-label min-w-0 flex-1 basis-56">
               Nome
-              <Input name="name" required maxLength={120} defaultValue={product.name} className="w-56" />
+              <Input name="name" required maxLength={120} defaultValue={product.name} className="w-full" />
             </label>
-            <label className="kg-label">
+            <label className="kg-label w-32">
               Preço (R$)
-              <Input name="price" required inputMode="decimal" defaultValue={(product.price_cents / 100).toFixed(2).replace(".", ",")} className="w-28" />
+              <Input name="price" required inputMode="decimal" defaultValue={(product.price_cents / 100).toFixed(2).replace(".", ",")} className="w-full" />
             </label>
-            <label className="kg-label">
+            <label className="kg-label min-w-0 flex-1 basis-56">
               Descrição
-              <Input name="description" maxLength={500} defaultValue={product.description ?? ""} className="w-56" />
+              <Input name="description" maxLength={500} defaultValue={product.description ?? ""} className="w-full" />
             </label>
-            <label className="kg-label">
+            <label className="kg-label w-24">
               Ordem
-              <Input name="sort_order" type="number" min={0} defaultValue={product.sort_order} className="w-20" />
+              <Input name="sort_order" type="number" min={0} defaultValue={product.sort_order} className="w-full" />
             </label>
-            <label className="flex items-center gap-1 text-sm">
-              <input type="checkbox" name="is_available" defaultChecked={product.is_available} /> Disponível
+            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-ink-900">
+              <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="is_available" defaultChecked={product.is_available} /> Disponível
             </label>
-            <label className="flex items-center gap-1 text-sm">
-              <input type="checkbox" name="is_featured" defaultChecked={product.is_featured} /> Destaque
+            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-ink-900">
+              <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="is_featured" defaultChecked={product.is_featured} /> Destaque
             </label>
             <Button type="submit">Salvar produto</Button>
           </form>
@@ -185,7 +185,7 @@ export default async function ProductDetailPage({
         ) : (
           <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-3">
             {images.map((img) => (
-              <div key={img.id} className="overflow-hidden rounded-3xl border border-orange-100 shadow-soft">
+              <div key={img.id} className="overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-soft">
                 <div className="relative">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={publicImageUrl(img.storage_path)} alt={product.name} className="aspect-[4/3] w-full object-cover" />
@@ -193,13 +193,13 @@ export default async function ProductDetailPage({
                     {img.approved ? "Aprovada" : "Aguardando aprovação"}
                   </span>
                 </div>
-                <div className="flex items-center justify-between gap-2 p-2.5">
-                  <span className="text-xs text-ink-500">{img.approved ? "No cardápio público" : "Aguardando aprovação (Studio)"}</span>
+                <div className="flex flex-wrap items-center justify-between gap-2 p-3">
+                  <span className="text-sm font-medium text-ink-700">{img.approved ? "No cardápio público" : "Aguardando aprovação (Studio)"}</span>
                   {canWrite && (
                     <form action={deleteProductImageAction}>
                       <input type="hidden" name="id" value={img.id} />
                       <input type="hidden" name="product_id" value={product.id} />
-                      <Button type="submit" variant="secondary" className="px-2 py-1 text-xs">
+                      <Button type="submit" variant="secondary">
                         Remover
                       </Button>
                     </form>
@@ -212,14 +212,14 @@ export default async function ProductDetailPage({
         {canWrite && (
           <form action={uploadProductImageAction} className="mt-4 flex flex-wrap items-end gap-2" encType="multipart/form-data">
             <input type="hidden" name="product_id" value={product.id} />
-            <label className="kg-label">
+            <label className="kg-label min-w-0 flex-1 basis-64">
               Nova imagem (JPG, PNG ou WebP, até 5 MB)
-              <Input name="file" type="file" accept="image/*" required />
+              <Input name="file" type="file" accept="image/*" required className="w-full max-w-full" />
             </label>
             <Button type="submit">Enviar imagem</Button>
           </form>
         )}
-        <p className="mt-3 text-xs text-ink-500">
+        <p className="mt-3 text-sm leading-relaxed text-ink-600">
           Imagens enviadas entram como não aprovadas e só aparecem no Menu público depois da aprovação no FOOD STUDIO
           (fases seguintes). Nunca apresente uma imagem gerada por IA como foto real do restaurante.
         </p>
@@ -234,14 +234,14 @@ export default async function ProductDetailPage({
             {linked.map((l) => {
               const group = addonGroups.find((g) => g.id === l.group_id);
               return (
-                <li key={l.id} className="flex items-center gap-3 rounded-2xl border border-orange-100 bg-orange-50/60 px-3.5 py-2.5 text-sm">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-orange-600 text-sm font-extrabold text-white" aria-hidden="true">+</span>
-                  <span className="flex-1 font-semibold">{group?.name ?? l.group_id}</span>
+                <li key={l.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-ink-200 bg-white px-3.5 py-2.5 text-base">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink-900 text-base font-extrabold text-white" aria-hidden="true">+</span>
+                  <span className="min-w-0 flex-1 break-words font-semibold text-ink-950">{group?.name ?? l.group_id}</span>
                   {canWrite && (
                     <form action={unlinkAddonGroupAction}>
                       <input type="hidden" name="product_id" value={product.id} />
                       <input type="hidden" name="group_id" value={l.group_id} />
-                      <Button type="submit" variant="secondary" className="px-2 py-1 text-xs">
+                      <Button type="submit" variant="secondary">
                         Desvincular
                       </Button>
                     </form>
@@ -254,9 +254,9 @@ export default async function ProductDetailPage({
         {canWrite && unlinkedGroups.length > 0 && (
           <form action={linkAddonGroupAction} className="mt-3 flex flex-wrap items-end gap-2">
             <input type="hidden" name="product_id" value={product.id} />
-            <label className="kg-label">
+            <label className="kg-label min-w-0 flex-1 basis-56">
               Vincular grupo
-              <Select name="group_id" required className="w-56" defaultValue={unlinkedGroups[0].id}>
+              <Select name="group_id" required className="w-full" defaultValue={unlinkedGroups[0].id}>
                 {unlinkedGroups.map((g) => (
                   <option key={g.id} value={g.id}>
                     {g.name}
@@ -268,8 +268,8 @@ export default async function ProductDetailPage({
           </form>
         )}
         {addonGroups.length === 0 && (
-          <p className="mt-2 text-sm text-ink-600">
-            Nenhum grupo de adicionais criado ainda. Crie grupos na página <Link href="/manager/addons" className="underline underline-offset-4">Adicionais</Link>.
+          <p className="mt-2 text-base leading-relaxed text-ink-700">
+            Nenhum grupo de adicionais criado ainda. Crie grupos na página <Link href="/manager/addons" className="font-bold text-brand-700 underline underline-offset-4">Adicionais</Link>.
           </p>
         )}
       </Card>

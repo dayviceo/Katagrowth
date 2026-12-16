@@ -43,7 +43,7 @@ export default async function SettingsPage({
         title="Configurações"
         subtitle="Horários, contatos, links e regras de pedido e operação — cada grupo salva separado, sem mexer nos outros."
       >
-        <span className="kg-chip border-slate-300 bg-slate-50 text-slate-800">{manager.tenant.name}</span>
+        <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">{manager.tenant.name}</span>
       </IdentityHeader>
 
       {searchParams.saved === "1" && <p className="kg-alert-ok" role="status">Configurações salvas.</p>}
@@ -60,31 +60,31 @@ export default async function SettingsPage({
 
       <Card>
         <form action={saveSettingsAction} className="flex flex-col gap-5">
-          <fieldset className="rounded-3xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5">
+          <fieldset className="rounded-2xl border border-ink-200 bg-cream-100 p-4 sm:p-5">
             <legend className="kg-section-title px-1">Horários de funcionamento</legend>
-            <p className="mt-1 text-xs text-ink-500">Deixe abertura e fechamento vazios nos dias em que o restaurante fecha.</p>
+            <p className="mt-1 text-sm leading-relaxed text-ink-600">Deixe abertura e fechamento vazios nos dias em que o restaurante fecha.</p>
             <div className="mt-3 flex flex-col gap-2">
               {WEEKDAYS.map((day) => (
-                <div key={day} className="flex flex-wrap items-center gap-2 rounded-2xl bg-white px-3.5 py-2.5 text-sm shadow-soft">
-                  <span className="w-24 font-bold text-slate-800">{WEEKDAY_LABELS[day]}</span>
-                  <label className="flex items-center gap-1 text-xs">
+                <div key={day} className="flex flex-wrap items-center gap-2 rounded-2xl border border-ink-200 bg-white px-3.5 py-2.5 text-base shadow-soft">
+                  <span className="w-full font-bold text-ink-950 min-[480px]:w-28">{WEEKDAY_LABELS[day]}</span>
+                  <label className="flex min-w-0 flex-1 basis-32 items-center gap-2 text-sm font-semibold text-ink-900">
                     Abre
                     <Input
                       name={`hours_${day}_open`}
                       placeholder="09:00"
                       defaultValue={hours[day]?.open ?? ""}
                       disabled={!canWrite}
-                      className="w-24"
+                      className="w-full min-w-0"
                     />
                   </label>
-                  <label className="flex items-center gap-1 text-xs">
+                  <label className="flex min-w-0 flex-1 basis-32 items-center gap-2 text-sm font-semibold text-ink-900">
                     Fecha
                     <Input
                       name={`hours_${day}_close`}
                       placeholder="18:00"
                       defaultValue={hours[day]?.close ?? ""}
                       disabled={!canWrite}
-                      className="w-24"
+                      className="w-full min-w-0"
                     />
                   </label>
                 </div>
@@ -92,7 +92,7 @@ export default async function SettingsPage({
             </div>
           </fieldset>
 
-          <fieldset className="rounded-3xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5">
+          <fieldset className="rounded-2xl border border-ink-200 bg-cream-100 p-4 sm:p-5">
             <legend className="kg-section-title px-1">Contatos</legend>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <label className="kg-label">
@@ -110,7 +110,7 @@ export default async function SettingsPage({
             </div>
           </fieldset>
 
-          <fieldset className="rounded-3xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5">
+          <fieldset className="rounded-2xl border border-ink-200 bg-cream-100 p-4 sm:p-5">
             <legend className="kg-section-title px-1">Links externos</legend>
             <div className="mt-3 flex flex-col gap-3">
               <label className="kg-label">
@@ -124,16 +124,16 @@ export default async function SettingsPage({
         </form>
       </Card>
 
-      <Card className="border-l-4 border-l-slate-500">
+      <Card>
         <form action={saveOrderSettingsAction} className="flex flex-col gap-4">
           <fieldset>
             <legend className="kg-section-title">Pedidos (delivery, retirada e mesa)</legend>
-            <p className="mt-1 text-xs text-ink-500">
-              Vale para o cardápio público na hora. Pagamento e apenas registrado (Pix, dinheiro ou cartão direto
+            <p className="mt-1 text-sm leading-relaxed text-ink-600">
+              Vale para o cardápio público na hora. Pagamento é apenas registrado (Pix, dinheiro ou cartão direto
               com o cliente) — nenhuma cobrança online.
             </p>
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
-              <label className="flex cursor-pointer items-center gap-2.5 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-800 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 sm:col-span-3">
+              <label className="flex min-h-14 cursor-pointer items-center gap-2.5 rounded-2xl border border-ink-200 bg-white px-4 py-3 text-base font-bold text-ink-900 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50 sm:col-span-3">
                 <input type="checkbox" name="accepting" defaultChecked={orderSettings.accepting} disabled={!canWrite} className="h-5 w-5 accent-brand-600" />
                 Aceitar pedidos pelo cardápio
               </label>
@@ -155,17 +155,17 @@ export default async function SettingsPage({
         </form>
       </Card>
 
-      <Card className="border-l-4 border-l-slate-500">
+      <Card>
         <form action={saveOperationSettingsAction} className="flex flex-col gap-4">
           <fieldset>
             <legend className="kg-section-title">Operação da equipe (garçom, cozinha, entregador)</legend>
-            <p className="mt-1 text-xs text-ink-500">
+            <p className="mt-1 text-sm leading-relaxed text-ink-600">
               Quando um pedido fica pronto, o sistema chama automaticamente um garçom (mesa) ou entregador
               (delivery) disponível, na fila justa: quem tem menos entregas e está há mais tempo sem receber.
               Retirada avisa o cliente para pegar no balcão.
             </p>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <label className="flex cursor-pointer items-center gap-2.5 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-800 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 sm:col-span-2">
+              <label className="flex min-h-14 cursor-pointer items-center gap-2.5 rounded-2xl border border-ink-200 bg-white px-4 py-3 text-base font-bold text-ink-900 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50 sm:col-span-2">
                 <input
                   type="checkbox"
                   name="auto_assign"
@@ -196,7 +196,7 @@ export default async function SettingsPage({
                   className="kg-input"
                 >
                   <option value="1">1 por vez (só recebe outra depois de entregar)</option>
-                  <option value="2">Ate 2 (pode levar dois pedidos juntos)</option>
+                  <option value="2">Até 2 (pode levar dois pedidos juntos)</option>
                 </select>
               </label>
               <label className="kg-label">
@@ -209,7 +209,7 @@ export default async function SettingsPage({
                   defaultValue={operationSettings?.acceptTimeoutSeconds ?? 60}
                   disabled={!canWrite}
                 />
-                <span className="text-xs font-normal text-ink-500">
+                <span className="text-sm font-normal leading-relaxed text-ink-600">
                   O alerta apita em tela cheia até aceitar/recusar; vencendo, o pedido vai para o
                   próximo disponível.
                 </span>

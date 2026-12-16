@@ -43,40 +43,40 @@ export default async function SubscriptionDetailPage({ params }: { params: { id:
         title={`Assinatura — ${tenant?.name ?? "Cliente removido"}`}
         subtitle={`Plano: ${subscription.plan_name ?? "—"}`}
       >
-        <span className={`kg-badge px-3 py-1 text-xs ${statusBadgeClass(subscription.status)}`}>
+        <span className={`kg-badge px-3.5 py-1.5 text-sm ${statusBadgeClass(subscription.status)}`}>
           {subscription.status}
         </span>
       </IdentityHeader>
 
-      <Card className="border-l-4 border-l-brand-800 p-4">
+      <Card>
         <h2 className="kg-section-title">Contrato</h2>
-        <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
-          <div className="rounded-2xl bg-cream-100/70 px-4 py-3">
-            <dt className="text-[11px] font-bold uppercase tracking-wide text-ink-500">Início</dt>
-            <dd className="mt-0.5 font-bold tabular-nums">{formatDate(subscription.starts_at)}</dd>
+        <dl className="mt-3 grid gap-3 text-base sm:grid-cols-2">
+          <div className="rounded-2xl border border-ink-200 bg-cream-100 px-4 py-3">
+            <dt className="text-xs font-bold uppercase tracking-wide text-ink-600">Início</dt>
+            <dd className="mt-0.5 text-lg font-bold tabular-nums text-ink-950">{formatDate(subscription.starts_at)}</dd>
           </div>
-          <div className="rounded-2xl bg-cream-100/70 px-4 py-3">
-            <dt className="text-[11px] font-bold uppercase tracking-wide text-ink-500">Próximo vencimento</dt>
-            <dd className="mt-0.5 font-bold tabular-nums">{formatDate(subscription.next_billing_at)}</dd>
+          <div className="rounded-2xl border border-ink-200 bg-cream-100 px-4 py-3">
+            <dt className="text-xs font-bold uppercase tracking-wide text-ink-600">Próximo vencimento</dt>
+            <dd className="mt-0.5 text-lg font-bold tabular-nums text-ink-950">{formatDate(subscription.next_billing_at)}</dd>
           </div>
-          <div className="rounded-2xl bg-cream-100/70 px-4 py-3">
-            <dt className="text-[11px] font-bold uppercase tracking-wide text-ink-500">ID externo (Asaas)</dt>
-            <dd className="mt-0.5 break-all font-mono text-[13px] font-semibold">
+          <div className="rounded-2xl border border-ink-200 bg-cream-100 px-4 py-3">
+            <dt className="text-xs font-bold uppercase tracking-wide text-ink-600">ID externo (Asaas)</dt>
+            <dd className="mt-0.5 break-all font-mono text-sm font-semibold text-ink-950">
               {subscription.external_id ?? "sem id externo — assinatura ainda sem cobrança no Asaas"}
             </dd>
           </div>
-          <div className="rounded-2xl bg-cream-100/70 px-4 py-3">
-            <dt className="text-[11px] font-bold uppercase tracking-wide text-ink-500">Criada em</dt>
-            <dd className="mt-0.5 font-bold tabular-nums">{formatDateTime(subscription.created_at)}</dd>
+          <div className="rounded-2xl border border-ink-200 bg-cream-100 px-4 py-3">
+            <dt className="text-xs font-bold uppercase tracking-wide text-ink-600">Criada em</dt>
+            <dd className="mt-0.5 text-lg font-bold tabular-nums text-ink-950">{formatDateTime(subscription.created_at)}</dd>
           </div>
         </dl>
-        <p className="mt-3 text-xs leading-relaxed text-ink-500">
+        <p className="mt-3 text-sm leading-relaxed text-ink-600">
           Nenhum pagamento é confirmado por esta tela. Pagamento só existe
-          apos webhook Asaas validado no backend (Fase 8, regra 17).
+          após webhook Asaas validado no backend (Fase 8, regra 17).
         </p>
       </Card>
 
-      <Card className="p-4">
+      <Card>
         <h2 className="kg-section-title">Histórico de eventos de billing ({events.length})</h2>
         {events.length === 0 ? (
           <div className="mt-3">
@@ -85,13 +85,13 @@ export default async function SubscriptionDetailPage({ params }: { params: { id:
             </EmptyState>
           </div>
         ) : (
-          <ul className="mt-2 divide-y divide-ink-50 text-sm">
+          <ul className="mt-2 divide-y divide-ink-100 text-base">
             {events.map((event) => (
               <li key={event.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
                 <Badge>{event.provider}</Badge>
-                <span className="break-all font-mono text-[13px] font-semibold text-ink-800">{event.external_event_id}</span>
-                <span className="tabular-nums text-ink-600">processado: {formatDateTime(event.processed_at)}</span>
-                <span className="ml-auto tabular-nums text-ink-500">recebido em {formatDateTime(event.created_at)}</span>
+                <span className="min-w-0 break-all font-mono text-sm font-semibold text-ink-900">{event.external_event_id}</span>
+                <span className="text-sm tabular-nums text-ink-700">processado: {formatDateTime(event.processed_at)}</span>
+                <span className="text-sm tabular-nums text-ink-600 sm:ml-auto">recebido em {formatDateTime(event.created_at)}</span>
               </li>
             ))}
           </ul>

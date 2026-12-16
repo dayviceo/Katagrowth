@@ -75,17 +75,17 @@ export function CustomerAccountBar({ tenantSlug, tone = "light" }: { tenantSlug:
 
   const dark = tone === "dark";
   const shell = dark
-    ? "border-b border-white/10 bg-[#121110] text-white/80"
-    : "border-b border-ink-100 bg-cream-100 text-ink-700";
+    ? "border-b border-ink-700 bg-ink-950 text-ink-100"
+    : "border-b border-ink-200 bg-white text-ink-800";
   const linkClass = dark
-    ? "inline-flex min-h-9 items-center rounded-full border border-white/20 px-3.5 py-1 font-bold text-white transition-colors hover:bg-white/10"
-    : "inline-flex min-h-9 items-center rounded-full border border-ink-200 bg-white px-3.5 py-1 font-bold text-ink-800 transition-colors hover:border-[var(--menu-primary)] hover:text-[var(--menu-primary)]";
+    ? "inline-flex min-h-11 items-center rounded-full border border-ink-600 bg-ink-900 px-3.5 py-1 font-bold text-white transition-colors hover:bg-ink-800"
+    : "inline-flex min-h-11 items-center rounded-full border border-ink-300 bg-white px-3.5 py-1 font-bold text-ink-800 transition-colors hover:border-[var(--menu-primary-strong,#146c3e)] hover:text-[var(--menu-primary-strong,#146c3e)]";
 
   if (name) {
     return (
       <div className={`flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm ${shell}`}>
-        <span className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--menu-primary)] text-xs font-extrabold text-white" aria-hidden="true">
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--menu-primary-strong,#146c3e)] text-sm font-extrabold text-white" aria-hidden="true">
             {name.trim().charAt(0).toUpperCase() || "C"}
           </span>
           <span>
@@ -104,7 +104,7 @@ export function CustomerAccountBar({ tenantSlug, tone = "light" }: { tenantSlug:
 
   return (
     <div className={`flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm ${shell}`}>
-      <span className={dark ? "text-white/65" : "text-ink-600"}>
+      <span className={dark ? "text-ink-100" : "text-ink-700"}>
         Pedindo como convidado — conta é opcional.
       </span>
       <span className="flex gap-2">

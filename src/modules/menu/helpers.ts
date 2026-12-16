@@ -120,3 +120,99 @@ export function typographyFontStack(value: string | null | undefined): string {
   if (value === "rounded") return "ui-rounded, 'SF Pro Rounded', 'Segoe UI', system-ui, sans-serif";
   return "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 }
+
+/* ------------------------------------------------------------------ */
+/* Contraste da cor do restaurante (WCAG AA)                           */
+/* A cor escolhida pelo restaurante pode ser clara demais para texto   */
+/* branco ou para texto sobre branco. Derivamos variantes legíveis:   */
+/* - strong: escurecida até ≥4.5:1 sobre branco (texto e botão com     */
+/*   texto branco usam esta);                                          */
+/* - onDark: clareada até ≥4.5:1 sobre o fundo escuro do Premium;      */
+/* - onPrimary: branco ou tinta escura, o que contrastar mais com a    */
+/*   cor original (para fundos chapados na cor original).              */
+/* A cor original continua só em detalhe decorativo (anel, filete).    */
+/* ------------------------------------------------------------------ */
+
+type Rgb = { r: number; g: number; b: number };
+
+function hexToRgb(hex: string): Rgb {
+  const value = hex.trim().replace(/^#/, "");
+  return {
+    r: parseInt(value.slice(0, 2), 16),
+    g: parseInt(value.slice(2, 4), 16),
+    b: parseInt(value.slice(4, 6), 16),
+  };
+}
+
+function rgbToHex({ r, g, b }: Rgb): string {
+  const part = (n: number) => Math.round(Math.min(255, Math.max(0, n))).toString(16).padStart(2, "0");
+  return `#${part(r)}${part(g)}${part(b)}`;
+}
+
+/** Luminância relativa WCAG de uma cor #rrggbb. */
+export function relativeLuminance(hex: string): number {
+  const { r, g, b } = hexToRgb(hex);
+  const channel = (n: number) => {
+    const s = n / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+}
+
+/** Razão de contraste WCAG entre duas cores #rrggbb (1 a 21). */
+export function contrastRatio(a: string, b: string): number {
+  const la = relativeLuminance(a);
+  const lb = relativeLuminance(b);
+  const [hi, lo] = la >= lb ? [la, lb] : [lb, la];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+function mixToward(hex: string, target: Rgb, amount: number): string {
+  const c = hexToRgb(hex);
+  return rgbToHex({
+    r: c.r + (target.r - c.r) * amount,
+    g: c.g + (target.g - c.g) * amount,
+    b: c.b + (target.b - c.b) * amount,
+  });
+}
+
+/**
+ * Ajusta a cor em direção ao preto (ou ao branco) até atingir o
+ * contraste mínimo contra `background`. Se já atinge, devolve a cor
+ * original intacta — restaurante com cor escura não muda nada.
+ */
+export function adjustForContrast(hex: string, background: string, minRatio = 4.5): string {
+  if (!isValidHexColor(hex)) return hex;
+  if (contrastRatio(hex, background) >= minRatio) return hex;
+  const towardBlack = relativeLuminance(background) > 0.18;
+  const target: Rgb = towardBlack ? { r: 0, g: 0, b: 0 } : { r: 255, g: 255, b: 255 };
+  for (let step = 1; step <= 50; step += 1) {
+    const candidate = mixToward(hex, target, step / 50);
+    if (contrastRatio(candidate, background) >= minRatio) return candidate;
+  }
+  return rgbToHex(target);
+}
+
+/** Fundo escuro do template Premium (ink-950). */
+export const MENU_DARK_BACKGROUND = "#0e1511";
+
+/**
+ * Variáveis CSS do cardápio derivadas da cor do restaurante, todas
+ * com contraste WCAG AA garantido para o uso indicado.
+ */
+export function menuColorVars(primary: string): Record<string, string> {
+  const safe = isValidHexColor(primary) ? primary : "#292524";
+  return {
+    "--menu-primary": safe,
+    // Texto sobre branco e fundo de botão com texto branco.
+    // 4.7 (não 4.5) para sobrar margem sobre fundos levemente
+    // tingidos da própria cor (pílulas e cartões selecionados).
+    "--menu-primary-strong": adjustForContrast(safe, "#ffffff", 4.7),
+    // Texto sobre o fundo escuro (Premium).
+    "--menu-primary-on-dark": adjustForContrast(safe, MENU_DARK_BACKGROUND, 4.7),
+    // Texto sobre fundo chapado na cor original: o melhor dos dois
+    // (o pior caso dessa escolha ainda fica ≈4.5:1).
+    "--menu-on-primary":
+      contrastRatio(safe, "#ffffff") >= contrastRatio(safe, "#000000") ? "#ffffff" : "#000000",
+  };
+}

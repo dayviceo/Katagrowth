@@ -28,7 +28,7 @@ export function PushSubscribe({ memberId, tenantId }: { memberId: string; tenant
 
   if (!vapidKey) {
     return (
-      <p className="text-sm text-ink-600">
+      <p className="text-base leading-relaxed text-ink-700">
         Avisos com o app fechado (push) estao <strong>pendentes de configuracao</strong> das chaves
         VAPID pelo dono da plataforma. Com o app aberto, os avisos e o alerta de pedido funcionam
         normalmente.
@@ -86,11 +86,15 @@ export function PushSubscribe({ memberId, tenantId }: { memberId: string; tenant
         type="button"
         onClick={subscribe}
         disabled={state === "working" || state === "on"}
-        className="self-start rounded-full bg-ink-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+        className="min-h-11 self-start rounded-full bg-brand-600 px-5 py-2.5 text-base font-bold text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
       >
         {state === "on" ? "Push ativado neste aparelho" : state === "working" ? "Ativando..." : "Ativar avisos neste aparelho"}
       </button>
-      {message && <p className="text-sm text-ink-700">{message}</p>}
+      {message && (
+        <p role={state === "error" ? "alert" : "status"} className={`text-base leading-relaxed ${state === "error" ? "font-semibold text-red-800" : "text-ink-800"}`}>
+          {message}
+        </p>
+      )}
     </div>
   );
 }

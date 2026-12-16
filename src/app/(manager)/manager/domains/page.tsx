@@ -62,11 +62,11 @@ export default async function DomainsPage({
         title="Domínios"
         subtitle="O endereço do seu cardápio público e o estado real de cada domínio — sem promessa: o selo mostra o que já funciona."
       >
-        <div className="flex flex-wrap gap-2">
-          <span className="kg-chip border-sky-200 bg-sky-50 text-sky-900">
+        <div className="flex max-w-full flex-wrap gap-2">
+          <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">
             Personalizados: {customDomains.length} de {plan.limits.max_custom_domains}
           </span>
-          <span className="kg-chip border-ink-200 bg-white text-ink-600">
+          <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">
             Plano: {plan.planName ?? "Food Start (padrão)"}
           </span>
         </div>
@@ -82,19 +82,19 @@ export default async function DomainsPage({
         </p>
       )}
 
-      <Card className="border-sky-900/15">
+      <Card>
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="kg-section-title">Link que funciona hoje</h2>
           <Badge tone="brand">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-brand-600" /> Ativo — use este
           </Badge>
         </div>
-        <p className="mt-3 break-all rounded-2xl bg-ink-950 px-4 py-3 font-mono text-sm">
-          <a href={workingUrl} target="_blank" rel="noreferrer" className="font-semibold text-emerald-300 underline-offset-4 hover:underline">
+        <p className="mt-3 break-all rounded-2xl bg-ink-900 px-4 py-3 font-mono text-base">
+          <a href={workingUrl} target="_blank" rel="noreferrer" className="font-semibold text-white underline underline-offset-4">
             {workingUrl}
           </a>
         </p>
-        <p className="mt-2 text-sm text-ink-600">
+        <p className="mt-2 text-base leading-relaxed text-ink-700">
           É este endereço que os QR Codes usam e que você pode divulgar agora.
         </p>
       </Card>
@@ -104,7 +104,7 @@ export default async function DomainsPage({
           <h2 className="kg-section-title">Subdomínio da plataforma</h2>
           {subdomain ? (
             <Badge tone="amber">
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-500" /> Registrado · ainda não ativo
+              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-amber-600" /> Registrado · ainda não ativo
             </Badge>
           ) : (
             <Badge>Não registrado</Badge>
@@ -112,8 +112,8 @@ export default async function DomainsPage({
         </div>
         {subdomain ? (
           <>
-            <p className="mt-3 break-all rounded-2xl border border-dashed border-sky-200 bg-sky-50/60 px-4 py-3 font-mono text-sm font-semibold text-sky-950">{subdomain.domain}</p>
-            <p className="mt-2 text-sm leading-relaxed text-ink-600">
+            <p className="mt-3 break-all rounded-2xl border border-dashed border-ink-300 bg-cream-100 px-4 py-3 font-mono text-base font-semibold text-ink-950">{subdomain.domain}</p>
+            <p className="mt-2 text-base leading-relaxed text-ink-700">
               Esse endereço ainda não abre: falta a configuração de DNS da plataforma (katagrowth.com.br), que é um
               passo futuro do operador. Até lá, use o link acima — não divulgue o subdomínio ainda.
             </p>
@@ -130,9 +130,9 @@ export default async function DomainsPage({
 
       <Card>
         <h2 className="kg-section-title">Domínio personalizado</h2>
-        <p className="mt-2 text-sm text-ink-600">
-          Voce pode solicitar o uso de um domínio seu (ex.: cardápio.meu-restaurante.com.br). A solicitação fica
-          registrada; a ativação não e automática — o operador confirma o plano, orienta o DNS no seu provedor e
+        <p className="mt-2 text-base leading-relaxed text-ink-700">
+          Você pode solicitar o uso de um domínio seu (ex.: cardápio.meu-restaurante.com.br). A solicitação fica
+          registrada; a ativação não é automática — o operador confirma o plano, orienta o DNS no seu provedor e
           só depois o domínio passa a abrir o cardápio.
         </p>
 
@@ -141,23 +141,23 @@ export default async function DomainsPage({
             <EmptyState>Nenhum domínio personalizado solicitado ainda.</EmptyState>
           </div>
         ) : (
-          <ul className="mt-4 flex flex-col gap-2 text-sm">
+          <ul className="mt-4 flex flex-col gap-2 text-base">
             {customDomains.map((d) => (
-              <li key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-sky-100 bg-sky-50/50 px-4 py-3">
-                <span className="break-all font-mono font-semibold text-sky-950">{d.domain}</span>
+              <li key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-ink-200 bg-white px-4 py-3">
+                <span className="min-w-0 break-all font-mono font-semibold text-ink-950">{d.domain}</span>
                 {d.verified_at ? (
                   <Badge tone="brand">
                     <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-brand-600" /> Verificado
                   </Badge>
                 ) : (
                   <Badge tone="amber">
-                    <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-500" /> Solicitado · aguardando ativação do operador
+                    <span aria-hidden="true" className="h-2 w-2 rounded-full bg-amber-600" /> Solicitado · aguardando ativação do operador
                   </Badge>
                 )}
                 {canWrite && !d.verified_at && (
                   <form action={cancelDomainAction} className="ml-auto">
                     <input type="hidden" name="domain_id" value={d.id} />
-                    <Button type="submit" variant="secondary" className="px-3 py-1.5 text-xs">
+                    <Button type="submit" variant="secondary">
                       Cancelar solicitação
                     </Button>
                   </form>
@@ -169,15 +169,15 @@ export default async function DomainsPage({
 
         {canWrite &&
           (plan.limits.max_custom_domains === 0 ? (
-            <p className="mt-4 text-sm text-ink-600">
+            <p className="mt-4 text-base leading-relaxed text-ink-700">
               Domínio personalizado não está incluído no seu plano atual. Fale com o operador da plataforma
               (DAYVI MASTER) sobre os planos Grow e Pro.
             </p>
           ) : (
             <form action={requestDomainAction} className="mt-4 flex flex-wrap items-end gap-3">
-              <label className="flex flex-1 flex-col gap-1 text-sm font-medium">
+              <label className="kg-label min-w-0 flex-1 basis-64">
                 Seu domínio
-                <Input name="domain" type="text" placeholder="cardápio.meu-restaurante.com.br" required />
+                <Input name="domain" type="text" placeholder="cardápio.meu-restaurante.com.br" required className="w-full" />
               </label>
               <Button type="submit" disabled={atLimit}>
                 {atLimit ? "Limite atingido" : "Solicitar domínio"}

@@ -213,7 +213,7 @@ describe("FOOD MENU - indisponivel esmaecido, sem botao de pedido", () => {
       "src/modules/menu/components/templates/natural.tsx",
     ]) {
       const template = stripComments(read(file));
-      expect(template).toContain("opacity-60");
+      expect(template).toContain("grayscale"); // indisponivel: foto cinza + selo, texto legivel (minimalista 2026-12-16)
       expect(template).toContain("ProductBadges");
       expect(template).toContain("ProductPhoto");
       expect(template).not.toMatch(/Adicionar ao pedido|carrinho|Pedir agora/i);

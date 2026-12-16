@@ -81,9 +81,9 @@ export default async function AddonsPage({
         title="Adicionais"
         subtitle="Grupos de extras que o cliente combina ao pedir: Bacon, ovo, molho extra — cada opção com seu preço."
       >
-        <div className="flex flex-wrap gap-2">
-          <span className="kg-chip border-pink-200 bg-pink-50 text-pink-800">{groups.length} grupo(s)</span>
-          <span className="kg-chip border-ink-200 bg-white text-ink-600">
+        <div className="flex max-w-full flex-wrap gap-2">
+          <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">{groups.length} grupo(s)</span>
+          <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">
             Limite: {planInfo.limits.max_addon_groups} grupos
             {planInfo.planName ? ` (${planInfo.planName})` : " (plano a confirmar)"}
           </span>
@@ -91,29 +91,29 @@ export default async function AddonsPage({
       </IdentityHeader>
 
       <div className="grid gap-3 md:grid-cols-3">
-      <Card className="border-pink-100 bg-pink-50/60">
-        <h2 className="font-bold text-pink-900">O que é um grupo de adicionais?</h2>
-        <p className="mt-1 text-sm leading-relaxed text-ink-700">
+      <Card>
+        <h2 className="text-lg font-bold text-ink-950">O que é um grupo de adicionais?</h2>
+        <p className="mt-1 text-base leading-relaxed text-ink-700">
           São as escolhas extras que o cliente faz ao pedir um produto. Exemplo: grupo
           &quot;Adicionais do lanche&quot; com opções Bacon +R$ 5,00 e Ovo +R$ 3,00 — o cliente
           marca o que quer e o preço entra no pedido. Tudo aqui é editável: errou o preço,
           abra &quot;Editar&quot; na opção e corrija, sem remover.
         </p>
       </Card>
-      <Card className="border-pink-100 bg-white">
-        <h2 className="font-bold text-pink-900">Próximo passo depois de criar</h2>
-        <p className="mt-1 text-sm leading-relaxed text-ink-700">
+      <Card>
+        <h2 className="text-lg font-bold text-ink-950">Próximo passo depois de criar</h2>
+        <p className="mt-1 text-base leading-relaxed text-ink-700">
           Vincule o grupo a um produto em{" "}
-          <Link href="/manager/catalog" className="font-medium underline">
+          <Link href="/manager/catalog" className="font-bold text-brand-700 underline underline-offset-4">
             Cardápio
           </Link>{" "}
           &gt; Editar produto &gt; Grupos de adicionais vinculados. Sem vínculo, o grupo não
           aparece para o cliente.
         </p>
       </Card>
-      <Card className="border-pink-100 bg-white">
-        <h2 className="font-bold text-pink-900">Combo não é adicional</h2>
-        <p className="mt-1 text-sm leading-relaxed text-ink-700">
+      <Card>
+        <h2 className="text-lg font-bold text-ink-950">Combo não é adicional</h2>
+        <p className="mt-1 text-base leading-relaxed text-ink-700">
           Combo é um produto com preço fechado. Crie a
           categoria &quot;Combos&quot; no Cardápio e um produto como &quot;Combo X-Burger + refrigerante&quot;
           pelo preço do conjunto.
@@ -136,25 +136,25 @@ export default async function AddonsPage({
           return (
             <Card key={g.id}>
               <div className="flex min-w-0 items-start gap-3">
-                <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-pink-600 text-xl font-extrabold text-white shadow-soft">+</span>
+                <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-ink-900 text-xl font-extrabold text-white shadow-soft">+</span>
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2 text-lg font-extrabold tracking-tight text-ink-950">
                     {g.name}
                     {g.is_required && <Badge tone="amber">Obrigatório</Badge>}
-                    <span className="kg-badge bg-pink-100 text-pink-800">{options.length} opção(ões)</span>
+                    <span className="kg-badge bg-ink-100 text-ink-800">{options.length} opção(ões)</span>
                   </p>
-                  <p className="mt-1 text-xs font-semibold text-ink-500">
+                  <p className="mt-1 text-sm font-semibold text-ink-700">
                     Escolhas: mín. {g.min_choices} · máx. {g.max_choices}
                   </p>
                   {linked.length > 0 ? (
-                    <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-ink-600">
+                    <p className="mt-2 flex flex-wrap items-center gap-1.5 text-sm text-ink-700">
                       <span className="font-semibold">Vinculado a:</span>
                       {linked.map((name) => (
-                        <span key={name} className="rounded-full border border-pink-200 bg-pink-50 px-2.5 py-0.5 font-medium text-pink-900">{name}</span>
+                        <span key={name} className="rounded-full border border-ink-200 bg-ink-100 px-3 py-1 font-semibold text-ink-800">{name}</span>
                       ))}
                     </p>
                   ) : (
-                    <p className="mt-2 text-xs font-medium text-amber-800">
+                    <p className="mt-2 text-sm font-semibold leading-relaxed text-amber-900">
                       Ainda não vinculado a nenhum produto —{" "}
                       <Link href="/manager/catalog" className="font-bold underline underline-offset-2">
                         vincular em Cardápio &gt; Editar produto
@@ -166,7 +166,7 @@ export default async function AddonsPage({
 
               {canWrite && (
                 <details className="mt-3">
-                  <summary className="cursor-pointer text-xs font-medium text-ink-600">
+                  <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-ink-800">
                     Editar grupo / remover
                   </summary>
                   <form
@@ -175,31 +175,31 @@ export default async function AddonsPage({
                     className="mt-2 flex flex-wrap items-end gap-2"
                   >
                     <input type="hidden" name="id" value={g.id} />
-                    <label className="kg-label">
+                    <label className="kg-label min-w-0 flex-1 basis-56">
                       Nome do grupo
-                      <Input name="name" required maxLength={80} defaultValue={g.name} className="w-56" />
+                      <Input name="name" required maxLength={80} defaultValue={g.name} className="w-full" />
                     </label>
-                    <label className="kg-label">
-                      Min. escolhas
-                      <Input name="min_choices" type="number" min={0} max={50} defaultValue={g.min_choices} className="w-20" />
+                    <label className="kg-label w-28">
+                      Mín. escolhas
+                      <Input name="min_choices" type="number" min={0} max={50} defaultValue={g.min_choices} className="w-full" />
                     </label>
-                    <label className="kg-label">
-                      Max. escolhas
-                      <Input name="max_choices" type="number" min={1} max={50} defaultValue={g.max_choices} className="w-20" />
+                    <label className="kg-label w-28">
+                      Máx. escolhas
+                      <Input name="max_choices" type="number" min={1} max={50} defaultValue={g.max_choices} className="w-full" />
                     </label>
-                    <label className="flex items-center gap-1 text-sm">
-                      <input type="checkbox" name="is_required" defaultChecked={g.is_required} /> Obrigatório
+                    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-ink-900">
+                      <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="is_required" defaultChecked={g.is_required} /> Obrigatório
                     </label>
-                    <Button type="submit" variant="secondary" className="px-3 py-1 text-xs">
+                    <Button type="submit" variant="secondary">
                       Salvar grupo
                     </Button>
                   </form>
                   <form action={deleteAddonGroupAction} className="mt-2 flex flex-wrap items-center gap-2">
                     <input type="hidden" name="id" value={g.id} />
-                    <label className="flex items-center gap-1 text-xs text-ink-600">
-                      <input type="checkbox" name="confirm_delete" required /> confirmo a remoção do grupo
+                    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-ink-800">
+                      <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="confirm_delete" required /> confirmo a remoção do grupo
                     </label>
-                    <Button type="submit" variant="secondary" className="px-3 py-1 text-xs text-red-700">
+                    <Button type="submit" variant="secondary" className="text-red-800">
                       Remover grupo
                     </Button>
                   </form>
@@ -209,15 +209,15 @@ export default async function AddonsPage({
               {options.length > 0 && (
                 <ul className="mt-3 flex flex-col gap-2">
                   {options.map((o) => (
-                    <li key={o.id} className="rounded-2xl border border-pink-100 bg-pink-50/40 px-3.5 py-2.5 text-sm">
+                    <li key={o.id} className="rounded-2xl border border-ink-200 bg-white px-3.5 py-3 text-base">
                       <span className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold text-ink-900">{o.name}</span>
-                        <span className="rounded-full bg-pink-600 px-2.5 py-0.5 text-xs font-extrabold tabular-nums text-white">+{formatBRL(o.extra_price_cents)}</span>
+                        <span className="break-words font-semibold text-ink-950">{o.name}</span>
+                        <span className="rounded-full bg-ink-900 px-3 py-1 text-sm font-extrabold tabular-nums text-white">+{formatBRL(o.extra_price_cents)}</span>
                         {!o.is_available && <Badge>Indisponível</Badge>}
                       </span>
                       {canWrite && (
                         <details className="mt-1">
-                          <summary className="cursor-pointer text-xs font-medium text-ink-600">
+                          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-ink-800">
                             Editar opção / remover
                           </summary>
                           <form
@@ -226,33 +226,33 @@ export default async function AddonsPage({
                             className="mt-2 flex flex-wrap items-end gap-2"
                           >
                             <input type="hidden" name="id" value={o.id} />
-                            <label className="kg-label">
+                            <label className="kg-label min-w-0 flex-1 basis-48">
                               Nome
-                              <Input name="name" required maxLength={80} defaultValue={o.name} className="w-48" />
+                              <Input name="name" required maxLength={80} defaultValue={o.name} className="w-full" />
                             </label>
-                            <label className="kg-label">
+                            <label className="kg-label w-32">
                               Preço extra (R$)
                               <Input
                                 name="extra_price"
                                 required
                                 inputMode="decimal"
                                 defaultValue={priceInputValue(o.extra_price_cents)}
-                                className="w-24"
+                                className="w-full"
                               />
                             </label>
-                            <label className="flex items-center gap-1 text-sm">
-                              <input type="checkbox" name="is_available" defaultChecked={o.is_available} /> Disponível
+                            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-ink-900">
+                              <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="is_available" defaultChecked={o.is_available} /> Disponível
                             </label>
-                            <Button type="submit" variant="secondary" className="px-3 py-1 text-xs">
+                            <Button type="submit" variant="secondary">
                               Salvar opção
                             </Button>
                           </form>
                           <form action={deleteAddonOptionAction} className="mt-2 flex flex-wrap items-center gap-2">
                             <input type="hidden" name="id" value={o.id} />
-                            <label className="flex items-center gap-1 text-xs text-ink-600">
-                              <input type="checkbox" name="confirm_delete" required /> confirmo a remoção
+                            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-ink-800">
+                              <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="confirm_delete" required /> confirmo a remoção
                             </label>
-                            <Button type="submit" variant="secondary" className="px-3 py-1 text-xs text-red-700">
+                            <Button type="submit" variant="secondary" className="text-red-800">
                               Remover
                             </Button>
                           </form>
@@ -266,21 +266,21 @@ export default async function AddonsPage({
                 <ResettableForm
                   action={createAddonOptionAction}
                   savedToken={searchParams.saved?.startsWith(`${g.id}-`) ? searchParams.saved : undefined}
-                  className="mt-3 flex flex-wrap items-end gap-2 border-t border-ink-50 pt-3"
+                  className="mt-3 flex flex-wrap items-end gap-2 border-t border-ink-100 pt-3"
                 >
                   <input type="hidden" name="group_id" value={g.id} />
-                  <label className="kg-label">
+                  <label className="kg-label min-w-0 flex-1 basis-48">
                     Nova opção
-                    <Input name="name" required maxLength={80} placeholder="Ex.: Bacon" className="w-48" />
+                    <Input name="name" required maxLength={80} placeholder="Ex.: Bacon" className="w-full" />
                   </label>
-                  <label className="kg-label">
+                  <label className="kg-label w-32">
                     Preço extra (R$)
-                    <Input name="extra_price" required inputMode="decimal" placeholder="Ex.: 5,00" defaultValue="0,00" className="w-24" />
+                    <Input name="extra_price" required inputMode="decimal" placeholder="Ex.: 5,00" defaultValue="0,00" className="w-full" />
                   </label>
-                  <label className="flex items-center gap-1 text-sm">
-                    <input type="checkbox" name="is_available" defaultChecked /> Disponível
+                  <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-ink-900">
+                    <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="is_available" defaultChecked /> Disponível
                   </label>
-                  <Button type="submit" variant="secondary" className="px-3 py-1 text-xs">
+                  <Button type="submit" variant="secondary">
                     Adicionar opção
                   </Button>
                 </ResettableForm>
@@ -291,7 +291,7 @@ export default async function AddonsPage({
       )}
 
       {canWrite && (
-        <Card className="border-l-4 border-l-pink-600">
+        <Card>
           <h2 className="kg-section-title">Novo grupo de adicionais</h2>
           <AddonGroupForm savedToken={searchParams.saved?.startsWith("grupo-") ? searchParams.saved : undefined} />
         </Card>

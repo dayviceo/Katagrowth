@@ -39,11 +39,11 @@ function typeLabel(order: OrderWithItems): { text: string; className: string } {
   if (order.fulfillment === "table") {
     return {
       text: `MESA ${order.table_number ?? "?"}${order.table_selection === "manual" ? " (conferir)" : ""}`,
-      className: "bg-blue-600 text-white",
+      className: "bg-white text-ink-950",
     };
   }
-  if (order.fulfillment === "delivery") return { text: "DELIVERY", className: "bg-purple-600 text-white" };
-  return { text: "RETIRADA", className: "bg-orange-500 text-white" };
+  if (order.fulfillment === "delivery") return { text: "DELIVERY", className: "bg-brand-600 text-white" };
+  return { text: "RETIRADA", className: "bg-amber-400 text-ink-950" };
 }
 
 function KitchenCard({
@@ -83,7 +83,7 @@ function KitchenCard({
           {elapsedLabel(order.created_at)}
         </span>
       </div>
-      <p className="mt-2 text-base font-semibold text-ink-300">
+      <p className="mt-2 text-base font-semibold text-ink-200">
         {order.short_code ?? ""} · {ORDER_STATUS_LABELS[order.status]}
       </p>
       <ul className="mt-3 flex flex-col gap-2 text-xl leading-snug">
@@ -93,7 +93,7 @@ function KitchenCard({
               {item.quantity}x {item.product_name ?? "Item"}
             </span>
             {item.addons.map((a) => (
-              <span key={a.id} className="block pl-6 text-lg text-ink-300">
+              <span key={a.id} className="block pl-6 text-lg text-ink-200">
                 + {a.addon_name ?? "Adicional"}
               </span>
             ))}
@@ -102,7 +102,7 @@ function KitchenCard({
         ))}
       </ul>
       {order.notes && <p className="mt-2 text-lg font-semibold italic text-amber-300">Obs. do pedido: {order.notes}</p>}
-      <p className="mt-2 text-base text-ink-300">
+      <p className="mt-2 text-base text-ink-200">
         {order.customer_name ? `${order.customer_name} · ` : ""}
         {formatDateTime(order.created_at)}
       </p>
@@ -118,11 +118,11 @@ function KitchenCard({
         </p>
       )}
       {order.status === "ready" && order.fulfillment === "pickup" && (
-        <p className="mt-3 rounded-xl bg-orange-500/20 px-3 py-2.5 text-lg font-bold text-orange-200">
+        <p className="mt-3 rounded-xl bg-ink-800 px-3 py-2.5 text-lg font-bold text-white">
           Cliente avisado: pronto para retirar no balcão.
         </p>
       )}
-      <p className="mt-3 rounded-xl bg-amber-400/15 px-3 py-2.5 text-lg font-bold text-amber-200">
+      <p className="mt-3 rounded-xl border border-amber-400 bg-ink-800 px-3 py-2.5 text-lg font-bold text-amber-100">
         {nextStepLabel(order, assigneeName)}
       </p>
       {intent && (
@@ -167,7 +167,7 @@ export default async function KitchenPage({
     },
     {
       title: "Preparando",
-      dot: "bg-sky-400",
+      dot: "bg-ink-100",
       orders: orders.filter((o) => o.status === "preparing"),
       empty: "Nada no preparo.",
     },
@@ -191,7 +191,7 @@ export default async function KitchenPage({
         } Atualiza sozinho; ideal para TV ou notebook na cozinha.`}
       >
         <div className="flex max-w-sm flex-col items-stretch gap-2">
-          <p className="rounded-full bg-amber-400 px-4 py-2 text-center text-sm font-extrabold text-ink-950" role="status">
+          <p className="rounded-2xl bg-amber-400 px-4 py-2.5 text-center text-base font-extrabold text-ink-950" role="status">
             {columns[0].orders.length} novo(s) · {columns[1].orders.length} preparando · {columns[2].orders.length} pronto(s)
           </p>
           <div className="rounded-2xl bg-white px-3 py-2">
@@ -227,7 +227,7 @@ export default async function KitchenPage({
             </h2>
             <div className="mt-3 flex flex-col gap-4">
               {column.orders.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-ink-700 px-5 py-8 text-center text-lg font-semibold text-ink-300">
+                <div className="rounded-2xl border border-dashed border-ink-600 px-5 py-8 text-center text-lg font-semibold text-ink-200">
                   {column.empty}
                 </div>
               ) : (

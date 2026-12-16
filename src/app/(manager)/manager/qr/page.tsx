@@ -31,7 +31,7 @@ import {
 
 const ERROR_MESSAGES: Record<string, string> = {
   invalid: "Dados inválidos. O número da mesa vai de 1 a 9999 e o rótulo tem até 60 caracteres.",
-  duplicate: "Ja existe uma mesa com esse número.",
+  duplicate: "Já existe uma mesa com esse número.",
   limit: "Limite de mesas do seu plano atingido. Fale com o operador da plataforma (DAYVI MASTER) para subir de plano.",
   save: "Não foi possível salvar. Tente de novo.",
 };
@@ -71,11 +71,11 @@ export default async function QrPage({
         title="QR Codes e mesas"
         subtitle="QR do cardápio para divulgar e QR por mesa para o salão. Baixe o SVG e imprima, ou copie o link."
       >
-        <div className="flex flex-wrap gap-2">
-          <span className="kg-chip border-slate-300 bg-slate-50 text-slate-800">
+        <div className="flex max-w-full flex-wrap gap-2">
+          <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">
             Mesas: {tables.length} de {plan.limits.max_tables}
           </span>
-          <span className="kg-chip border-ink-200 bg-white text-ink-600">
+          <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">
             Plano: {plan.planName ?? "Food Start (padrão)"}
           </span>
         </div>
@@ -96,10 +96,10 @@ export default async function QrPage({
           <h2 className="kg-section-title">QR geral do cardápio</h2>
           {menuQr ? <Badge tone="brand">Registrado na plataforma</Badge> : <Badge tone="amber">Ainda não registrado</Badge>}
         </div>
-        <p className="mt-1 text-sm text-ink-600">
+        <p className="mt-1 text-base leading-relaxed text-ink-700">
           Aponta para o menu público do restaurante. Vale em qualquer plano — imprima para balcão, vitrine e delivery.
         </p>
-        <div className="mt-4 max-w-xs rounded-2xl border-2 border-dashed border-slate-300 bg-white p-3">
+        <div className="mt-4 max-w-xs rounded-2xl border-2 border-dashed border-ink-300 bg-white p-3">
           <QrCard title={manager.tenant.name} url={generalUrl} downloadName={`qr-menu-${manager.tenant.slug}.svg`} />
         </div>
         {canWrite && !menuQr && (
@@ -132,7 +132,7 @@ export default async function QrPage({
                 ? tableMenuUrl(origin, manager.tenant.slug, table.number, qr.token)
                 : generalUrl;
               return (
-                <div key={table.id} className="flex flex-col gap-3 rounded-2xl border-2 border-dashed border-slate-300 bg-white p-3">
+                <div key={table.id} className="flex min-w-0 flex-col gap-3 rounded-2xl border-2 border-dashed border-ink-300 bg-white p-3">
                   <QrCard
                     title={`Mesa ${table.number}${table.label ? ` · ${table.label}` : ""}`}
                     url={url}
@@ -142,19 +142,19 @@ export default async function QrPage({
                     <div className="flex flex-col gap-2">
                       <form action={updateTableAction} className="flex flex-wrap items-end gap-2">
                         <input type="hidden" name="table_id" value={table.id} />
-                        <label className="flex flex-col gap-1 text-xs font-medium">
+                        <label className="kg-label w-28">
                           Número
-                          <Input name="number" type="number" min={1} max={9999} defaultValue={table.number} className="w-24" required />
+                          <Input name="number" type="number" min={1} max={9999} defaultValue={table.number} className="w-full" required />
                         </label>
-                        <label className="flex flex-1 flex-col gap-1 text-xs font-medium">
+                        <label className="kg-label min-w-0 flex-1 basis-40">
                           Rótulo (opcional)
-                          <Input name="label" type="text" maxLength={60} defaultValue={table.label ?? ""} placeholder="Ex.: Varanda" />
+                          <Input name="label" type="text" maxLength={60} defaultValue={table.label ?? ""} placeholder="Ex.: Varanda" className="w-full" />
                         </label>
-                        <Button type="submit" variant="secondary" className="px-3 py-1.5 text-xs">Salvar</Button>
+                        <Button type="submit" variant="secondary">Salvar</Button>
                       </form>
                       <form action={deleteTableAction}>
                         <input type="hidden" name="table_id" value={table.id} />
-                        <Button type="submit" variant="secondary" className="px-3 py-1.5 text-xs">
+                        <Button type="submit" variant="secondary">
                           Excluir mesa {table.number}
                         </Button>
                       </form>
@@ -167,14 +167,14 @@ export default async function QrPage({
         )}
 
         {canWrite && tablesAllowed && (
-          <form action={createTableAction} className="mt-6 flex flex-wrap items-end gap-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 p-4">
-            <label className="kg-label">
+          <form action={createTableAction} className="mt-6 flex flex-wrap items-end gap-3 rounded-2xl border border-dashed border-ink-300 bg-cream-100 p-4">
+            <label className="kg-label w-36">
               Número da mesa
-              <Input name="number" type="number" min={1} max={9999} placeholder="1" className="w-28" required />
+              <Input name="number" type="number" min={1} max={9999} placeholder="1" className="w-full" required />
             </label>
-            <label className="flex flex-1 flex-col gap-1 text-sm font-medium">
+            <label className="kg-label min-w-0 flex-1 basis-48">
               Rótulo (opcional)
-              <Input name="label" type="text" maxLength={60} placeholder="Ex.: Varanda, Balcao" />
+              <Input name="label" type="text" maxLength={60} placeholder="Ex.: Varanda, Balcão" className="w-full" />
             </label>
             <Button type="submit" disabled={atLimit}>
               {atLimit ? "Limite de mesas atingido" : "Adicionar mesa e gerar QR"}

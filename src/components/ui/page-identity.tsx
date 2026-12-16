@@ -1,11 +1,11 @@
 /**
- * Identidade propria por pagina/aba/funcao (UX/UI Evolution Engine,
- * redesign pagina por pagina 2026-12-16).
+ * Cabecalho de pagina minimalista (simplificacao 2026-12-16).
  *
- * Cada tela tem conceito, acento, padrao e densidade proprios dentro
- * do sistema comum: reconhecivel de relance, sem virar colcha
- * incoerente. O cabecalho carrega a identidade; a classe kg-page-*
- * no container ajusta densidade e tratamento dos cards daquela tela.
+ * Feedback do Dayvidson apos o redesign colorido: simples, legivel,
+ * contraste garantido. Todas as telas usam o mesmo cabecalho limpo;
+ * a diferenciacao e titulo, conteudo e layout — nao cor. O tipo
+ * PageIdentity e mantido para nao quebrar as paginas; ele so escolhe
+ * icone e rotulo, sem acento colorido nem padrao decorativo.
  */
 import type { ReactNode } from "react";
 
@@ -54,8 +54,8 @@ const IDENTITY_META: Record<
 };
 
 /**
- * Cabecalho com identidade da pagina: faixa com acento e padrao
- * proprios, icone, conceito e titulo. `children` = acoes/stats.
+ * Cabecalho limpo da pagina: icone neutro, rotulo, titulo e subtitulo
+ * legiveis. `children` = acoes/stats.
  */
 export function IdentityHeader({
   identity,
@@ -90,7 +90,7 @@ export function IdentityHeader({
   );
 }
 
-/** Classe do container da pagina: densidade e cards da identidade. */
+/** Classe do container da pagina (operacao mantem alvos grandes; cozinha, TV escura). */
 export function pageIdentityClass(identity: PageIdentity): string {
   return `kg-page kg-page-${identity}`;
 }

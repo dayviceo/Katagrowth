@@ -61,18 +61,18 @@ function MemberCard({
     .map((part) => part[0]?.toUpperCase())
     .join("");
   return (
-    <Card className={member.status === "inactive" ? "opacity-60" : ""}>
+    <Card>
       <div className="flex flex-wrap items-start gap-3.5">
-        <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-violet-700 text-lg font-extrabold text-white shadow-soft">
+        <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-ink-900 text-lg font-extrabold text-white shadow-soft">
           {initials || "?"}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-lg font-extrabold tracking-tight text-ink-950">
+          <p className="break-words text-lg font-extrabold tracking-tight text-ink-950">
             {personName}
             {isSelf ? " (você)" : ""}
           </p>
           <p className="mt-1.5 flex flex-wrap items-center gap-1.5">
-            <span className="kg-badge bg-violet-100 text-violet-800">{MEMBER_ROLE_LABELS[member.role]}</span>
+            <span className="kg-badge bg-ink-100 text-ink-800">{MEMBER_ROLE_LABELS[member.role]}</span>
             <Badge tone={member.status === "active" ? "brand" : member.status === "pending" ? "amber" : "neutral"}>
               {MEMBER_STATUS_LABELS[member.status]}
             </Badge>
@@ -82,17 +82,17 @@ function MemberCard({
               </Badge>
             )}
           </p>
-          {member.invited_email && <p className="text-sm text-ink-500">{member.invited_email}</p>}
-          {member.phone && <p className="text-sm text-ink-500">WhatsApp: {member.phone}</p>}
-          <p className="mt-1 text-xs text-ink-500">Escala: {describeSchedule(member.schedule)}</p>
+          {member.invited_email && <p className="mt-1 break-all text-base text-ink-700">{member.invited_email}</p>}
+          {member.phone && <p className="break-words text-base text-ink-700">WhatsApp: {member.phone}</p>}
+          <p className="mt-1 text-sm font-medium text-ink-700">Escala: {describeSchedule(member.schedule)}</p>
           {member.status === "pending" && (
-            <p className="mt-1 text-xs text-amber-700">
+            <p className="mt-1 text-sm font-medium leading-relaxed text-amber-900">
               Aguardando a pessoa abrir o link do convite, confirmar os dados e criar a senha (ou
               entrar com Google). Sem o link, ela também pode criar a conta com este e-mail.
             </p>
           )}
           {member.status === "pending" && emailNote && (
-            <p className="mt-1 text-xs text-ink-600">{emailNote}</p>
+            <p className="mt-1 text-sm leading-relaxed text-ink-700">{emailNote}</p>
           )}
           {member.status === "pending" && inviteLink && (
             <InviteLinkActions
@@ -110,7 +110,7 @@ function MemberCard({
       </div>
 
       {canEdit && (
-        <form action={editTeamMemberAction} className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end">
+        <form action={editTeamMemberAction} className="mt-4 grid gap-3 sm:grid-cols-2 sm:items-end xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto]">
           <input type="hidden" name="member_id" value={member.id} />
           <label className="kg-label">
             Nome
@@ -137,35 +137,35 @@ function MemberCard({
       )}
 
       {canEdit && member.status !== "inactive" && (
-        <form action={saveMemberScheduleAction} className="mt-4 rounded-3xl border border-violet-100 bg-violet-50/60 p-4">
+        <form action={saveMemberScheduleAction} className="mt-4 rounded-2xl border border-ink-200 bg-cream-100 p-4">
           <input type="hidden" name="member_id" value={member.id} />
-          <p className="text-sm font-semibold">Escala de trabalho</p>
+          <p className="text-base font-bold text-ink-950">Escala de trabalho</p>
           <div className="mt-2 flex flex-wrap gap-3 text-sm">
             {WEEKDAY_LABELS.map((label, weekday) => (
-              <label key={label} className="flex cursor-pointer items-center gap-1.5 rounded-full border border-violet-200 bg-white px-3 py-1.5 font-medium transition-colors has-[:checked]:border-violet-600 has-[:checked]:bg-violet-600 has-[:checked]:text-white">
+              <label key={label} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-ink-300 bg-white px-3.5 py-2 font-semibold text-ink-900 transition-colors has-[:checked]:border-brand-600 has-[:checked]:bg-brand-600 has-[:checked]:text-white">
                 <input
                   type="checkbox"
                   name="schedule_day"
                   value={weekday}
                   defaultChecked={member.schedule.some((e) => e.weekday === weekday)}
-                  className="accent-violet-600"
+                  className="h-5 w-5 shrink-0 accent-brand-600"
                 />
                 {label}
               </label>
             ))}
           </div>
           <div className="mt-3 flex flex-wrap items-end gap-3">
-            <label className="kg-label">
+            <label className="kg-label w-36">
               Início
-              <Input name="schedule_start" type="time" defaultValue={member.schedule[0]?.start ?? "18:00"} />
+              <Input name="schedule_start" type="time" defaultValue={member.schedule[0]?.start ?? "18:00"} className="w-full" />
             </label>
-            <label className="kg-label">
+            <label className="kg-label w-36">
               Fim
-              <Input name="schedule_end" type="time" defaultValue={member.schedule[0]?.end ?? "23:00"} />
+              <Input name="schedule_end" type="time" defaultValue={member.schedule[0]?.end ?? "23:00"} className="w-full" />
             </label>
             <Button type="submit" variant="secondary">Salvar escala</Button>
           </div>
-          <p className="mt-2 text-xs text-ink-500">
+          <p className="mt-2 text-sm leading-relaxed text-ink-600">
             O funcionário vê a escala e recebe aviso no app quando o turno está próximo (com o app
             aberto). Desmarque todos os dias para limpar.
           </p>
@@ -177,7 +177,7 @@ function MemberCard({
           <form action={setTeamMemberStatusAction}>
             <input type="hidden" name="member_id" value={member.id} />
             <input type="hidden" name="status" value="inactive" />
-            <button type="submit" className="rounded-full border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700">
+            <button type="submit" className="inline-flex min-h-11 items-center rounded-full border border-red-300 bg-white px-4 py-2 text-base font-bold text-red-800">
               Desativar acesso
             </button>
           </form>
@@ -186,7 +186,7 @@ function MemberCard({
           <form action={setTeamMemberStatusAction}>
             <input type="hidden" name="member_id" value={member.id} />
             <input type="hidden" name="status" value="active" />
-            <button type="submit" className="rounded-full border border-green-300 px-3 py-1.5 text-sm font-medium text-brand-700">
+            <button type="submit" className="inline-flex min-h-11 items-center rounded-full border border-brand-600 bg-white px-4 py-2 text-base font-bold text-brand-800">
               Reativar
             </button>
           </form>
@@ -194,7 +194,7 @@ function MemberCard({
         {member.status === "pending" && canEdit && (
           <form action={regenerateInviteLinkAction}>
             <input type="hidden" name="member_id" value={member.id} />
-            <button type="submit" className="rounded-full border border-ink-200 px-3 py-1.5 text-sm font-medium">
+            <button type="submit" className="inline-flex min-h-11 items-center rounded-full border border-ink-300 bg-white px-4 py-2 text-base font-bold text-ink-900">
               Gerar novo link do convite
             </button>
           </form>
@@ -202,7 +202,7 @@ function MemberCard({
         {member.status === "pending" && canEdit && (
           <form action={removePendingInviteAction}>
             <input type="hidden" name="member_id" value={member.id} />
-            <button type="submit" className="rounded-full border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700">
+            <button type="submit" className="inline-flex min-h-11 items-center rounded-full border border-red-300 bg-white px-4 py-2 text-base font-bold text-red-800">
               Remover convite
             </button>
           </form>
@@ -276,11 +276,11 @@ export default async function TeamPage({
         title="Equipe"
         subtitle="Cadastre cada funcionário com a função dele. Garçom, cozinha e entregador têm telas próprias de operação; você continua vendo tudo. O funcionário cria a própria senha — você nunca vê nem define a senha dele."
       >
-        <div className="flex flex-wrap gap-2">
-          <span className="kg-chip border-violet-200 bg-violet-50 text-violet-800">
+        <div className="flex max-w-full flex-wrap gap-2">
+          <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">
             {members.filter((m) => m.status === "active").length} ativo(s)
           </span>
-          <span className="kg-chip border-amber-200 bg-amber-50 text-amber-900">
+          <span className="kg-chip max-w-full border-amber-300 bg-amber-50 text-amber-900">
             {members.filter((m) => m.status === "pending").length} convite(s) pendente(s)
           </span>
         </div>
@@ -295,7 +295,7 @@ export default async function TeamPage({
                   ? "Convite pronto, mas o e-mail automático falhou (veja a nota no funcionário). Copie o link abaixo ou envie no WhatsApp."
                   : "Convite pronto: copie o link abaixo ou envie no WhatsApp. E-mail automático está desligado (Brevo não configurado)."
               : searchParams.saved === "invite-no-link"
-                ? "Funcionário cadastrado, mas o link de convite exige a migration 0021 aplicada. Por enquanto, peca para ele criar a conta com o mesmo e-mail."
+                ? "Funcionário cadastrado, mas o link de convite exige a migration 0021 aplicada. Por enquanto, peça para ele criar a conta com o mesmo e-mail."
                 : searchParams.saved === "schedule"
                   ? "Escala salva."
                   : "Equipe atualizada."}
@@ -312,7 +312,7 @@ export default async function TeamPage({
             : "E-mail automático do convite: DESLIGADO. Para ligar grátis: crie a conta no Brevo, verifique o remetente e configure BREVO_API_KEY e EMAIL_FROM nas variáveis do Cloudflare Pages (passo a passo no relatório de e-mail automático). Até lá, envie pelo link/WhatsApp."}
       </p>
 
-      <Card className="border-l-4 border-l-violet-600">
+      <Card>
         <h2 className="kg-section-title">Cadastrar funcionário</h2>
         <form action={inviteTeamMemberAction} className="mt-4 grid gap-3 sm:grid-cols-2">
           <label className="kg-label">
@@ -341,10 +341,10 @@ export default async function TeamPage({
             <Button type="submit">Cadastrar e convidar</Button>
           </div>
         </form>
-        <ul className="mt-5 grid gap-2 text-xs text-ink-600 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-5 grid gap-2 text-sm leading-relaxed text-ink-700 sm:grid-cols-2 lg:grid-cols-3">
           {MEMBER_ROLES.map((role) => (
-            <li key={role} className="rounded-2xl border border-violet-100 bg-violet-50/50 px-3.5 py-3 leading-relaxed">
-              <strong className="text-violet-800">{MEMBER_ROLE_LABELS[role]}</strong>
+            <li key={role} className="rounded-2xl border border-ink-200 bg-cream-100 px-3.5 py-3 leading-relaxed">
+              <strong className="text-base text-ink-950">{MEMBER_ROLE_LABELS[role]}</strong>
               <br />
               {ROLE_HELP[role]}
             </li>

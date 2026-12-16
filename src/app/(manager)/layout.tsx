@@ -44,7 +44,7 @@ function OrdersBadge() {
   return (
     <span
       data-orders-badge
-      className="ml-auto hidden min-w-5 rounded-full bg-red-600 px-1.5 py-0.5 text-center text-[11px] font-extrabold text-white"
+      className="ml-auto hidden min-w-5 rounded-full bg-red-600 px-1.5 py-0.5 text-center text-xs font-extrabold text-white"
       aria-label="pedidos pendentes para você"
     />
   );
@@ -72,11 +72,11 @@ export default async function ManagerLayout({ children }: { children: React.Reac
       {/* Sidebar (desktop) */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col bg-ink-950 text-white lg:flex">
         <div className="px-5 pb-4 pt-6">
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-brand-300">KataGrowth</p>
-          <Link href={roleHomePath(manager.role)} className="mt-1 block truncate text-xl font-extrabold tracking-tight">
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-300">KataGrowth</p>
+          <Link href={roleHomePath(manager.role)} className="mt-1 flex min-h-11 items-center truncate text-xl font-extrabold tracking-tight">
             {manager.tenant.name}
           </Link>
-          <p className="mt-0.5 truncate text-xs text-ink-200/70">
+          <p className="mt-0.5 truncate text-sm text-ink-100">
             {manager.name} · {MEMBER_ROLE_LABELS[manager.role]}
           </p>
         </div>
@@ -86,7 +86,7 @@ export default async function ManagerLayout({ children }: { children: React.Reac
               key={item.href}
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
-              className={`kg-nav-link ${isActive(item.href) ? "bg-brand-600 text-white shadow-glow hover:bg-brand-600" : ""}`}
+              className={`kg-nav-link ${isActive(item.href) ? "bg-brand-600 text-white hover:bg-brand-600" : ""}`}
             >
               <NavIcon href={item.href} />
               <span className="truncate">{item.label}</span>
@@ -100,7 +100,7 @@ export default async function ManagerLayout({ children }: { children: React.Reac
               <path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 20a2 2 0 0 0 4 0" />
             </svg>
             Avisos
-            {unread > 0 && <span className="ml-auto rounded-full bg-red-600 px-1.5 py-0.5 text-[11px] font-extrabold">{unread}</span>}
+            {unread > 0 && <span className="ml-auto rounded-full bg-red-600 px-1.5 py-0.5 text-xs font-extrabold">{unread}</span>}
           </Link>
           <form action={signOutManager}>
             <button type="submit" className="kg-nav-link w-full text-left">
@@ -117,21 +117,21 @@ export default async function ManagerLayout({ children }: { children: React.Reac
       <header className="sticky top-0 z-40 border-b border-ink-100 bg-cream-50/95 backdrop-blur lg:hidden">
         <div className="flex items-center gap-3 px-4 py-3">
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-600">KataGrowth</p>
-            <Link href={roleHomePath(manager.role)} className="block truncate text-lg font-extrabold tracking-tight text-ink-950">
+            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-600">KataGrowth</p>
+            <Link href={roleHomePath(manager.role)} className="flex min-h-11 items-center truncate text-lg font-extrabold tracking-tight text-ink-950">
               {manager.tenant.name}
             </Link>
           </div>
           <Link
             href="/manager/notifications"
-            className="relative inline-flex min-h-11 items-center rounded-full border border-ink-200 bg-white px-4 text-sm font-bold shadow-soft"
+            className="relative inline-flex min-h-11 items-center rounded-full border border-ink-200 bg-white px-4 text-base font-bold text-ink-900 shadow-soft"
             aria-label={`Avisos${unread > 0 ? `, ${unread} não lidos` : ""}`}
           >
             Avisos
-            {unread > 0 && <span className="ml-1.5 rounded-full bg-red-600 px-1.5 py-0.5 text-[11px] font-extrabold text-white">{unread}</span>}
+            {unread > 0 && <span className="ml-1.5 rounded-full bg-red-600 px-1.5 py-0.5 text-xs font-extrabold text-white">{unread}</span>}
           </Link>
           <form action={signOutManager}>
-            <button type="submit" className="inline-flex min-h-11 items-center rounded-full border border-ink-200 bg-white px-4 text-sm font-bold shadow-soft">
+            <button type="submit" className="inline-flex min-h-11 items-center rounded-full border border-ink-200 bg-white px-4 text-base font-bold text-ink-900 shadow-soft">
               Sair
             </button>
           </form>
@@ -155,18 +155,18 @@ export default async function ManagerLayout({ children }: { children: React.Reac
       <div className="lg:pl-64">
         {(shift.state === "starting_soon" || shift.state === "in_shift") && shift.entry && (
           <div className="border-b border-amber-200 bg-amber-50">
-            <p className="mx-auto max-w-6xl px-4 py-2.5 text-sm font-semibold text-amber-900">
+            <p className="mx-auto max-w-6xl px-4 py-2.5 text-base font-semibold text-amber-950">
               {shift.state === "in_shift"
                 ? `Seu turno (${shift.entry.start}–${shift.entry.end}) já começou — fique disponível na sua tela de trabalho.`
                 : `Seu turno começa em ${shift.minutesToStart} min (${shift.entry.start}–${shift.entry.end}).`}
             </p>
           </div>
         )}
-        <main className="mx-auto max-w-6xl animate-fade-up px-4 pb-24 pt-5 lg:pb-10 lg:pt-8">{children}</main>
+        <main className="mx-auto max-w-6xl animate-fade-up px-4 pb-28 pt-5 lg:pb-10 lg:pt-8">{children}</main>
       </div>
 
       {/* Barra inferior (celular): acoes principais sempre ao alcance do polegar */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-ink-100 bg-white/97 pb-[env(safe-area-inset-bottom)] shadow-pop backdrop-blur lg:hidden" aria-label="Ações principais">
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-ink-200 bg-white pb-[env(safe-area-inset-bottom)] shadow-soft lg:hidden" aria-label="Ações principais">
         <div className="mx-auto flex max-w-lg">
           {bottomNav.map((item) => (
             <Link
@@ -178,7 +178,7 @@ export default async function ManagerLayout({ children }: { children: React.Reac
               <NavIcon href={item.href} className="h-6 w-6" />
               <span className="max-w-full truncate">{item.label}</span>
               {item.href === "/manager/orders" && (
-                <span data-orders-badge className="absolute right-2 top-1.5 hidden min-w-5 rounded-full bg-red-600 px-1 py-0.5 text-center text-[10px] font-extrabold text-white" />
+                <span data-orders-badge className="absolute right-2 top-1.5 hidden min-w-5 rounded-full bg-red-600 px-1 py-0.5 text-center text-xs font-extrabold text-white" />
               )}
             </Link>
           ))}
@@ -187,7 +187,7 @@ export default async function ManagerLayout({ children }: { children: React.Reac
               <path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 20a2 2 0 0 0 4 0" />
             </svg>
             Avisos
-            {unread > 0 && <span className="absolute right-2 top-1.5 min-w-5 rounded-full bg-red-600 px-1 py-0.5 text-center text-[10px] font-extrabold text-white">{unread}</span>}
+            {unread > 0 && <span className="absolute right-2 top-1.5 min-w-5 rounded-full bg-red-600 px-1 py-0.5 text-center text-xs font-extrabold text-white">{unread}</span>}
           </Link>
         </div>
       </nav>

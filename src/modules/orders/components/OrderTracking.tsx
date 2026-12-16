@@ -48,7 +48,7 @@ function Stars({
           role={onChange ? "radio" : undefined}
           aria-checked={onChange ? value === star : undefined}
           aria-label={`${star} estrela${star > 1 ? "s" : ""}`}
-          className={`flex h-12 w-11 items-center justify-center text-4xl leading-none transition-transform ${star <= value ? "text-amber-500" : "text-ink-200"} ${onChange && !disabled ? "cursor-pointer active:scale-90" : "cursor-default"}`}
+          className={`flex h-12 w-11 items-center justify-center text-4xl leading-none transition-transform ${star <= value ? "text-amber-800" : "text-ink-600"} ${onChange && !disabled ? "cursor-pointer active:scale-90" : "cursor-default"}`}
         >
           ★
         </button>
@@ -111,17 +111,12 @@ export function OrderTracking({ token }: { token: string }) {
   if (!order) {
     return (
       <main className="relative min-h-screen overflow-hidden bg-cream-50">
-        <div
-          className="pointer-events-none absolute inset-0"
-          aria-hidden="true"
-          style={{ background: "radial-gradient(540px 300px at 50% -12%, rgb(34 163 95 / .18), transparent 65%)" }}
-        />
         <div className="relative mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col items-center justify-center px-5 py-16 text-center">
           {!error && (
-            <span className="h-12 w-12 animate-spin rounded-full border-4 border-brand-100 border-t-brand-600" aria-hidden="true" />
+            <span className="h-12 w-12 animate-spin rounded-full border-4 border-ink-200 border-t-brand-700" aria-hidden="true" />
           )}
           <h1 className="kg-title mt-6">Seu pedido</h1>
-          <p className="mt-3 text-sm leading-relaxed text-ink-600" role="status">
+          <p className="mt-3 text-base leading-relaxed text-ink-700" role="status">
             {error ?? "Carregando seu pedido…"}
           </p>
         </div>
@@ -252,58 +247,50 @@ export function OrderTracking({ token }: { token: string }) {
 
   const heroTone =
     order.status === "cancelled"
-      ? "bg-gradient-to-b from-red-50 to-white border-red-100"
+      ? "bg-red-50 border-red-300"
       : order.status === "completed"
-        ? "bg-gradient-to-b from-brand-50 to-white border-brand-100"
-        : "bg-white border-ink-100/80";
+        ? "bg-brand-50 border-brand-300"
+        : "bg-white border-ink-200";
   return (
     <main className="relative min-h-screen overflow-hidden bg-cream-50">
-      <div
-        className="pointer-events-none absolute inset-0"
-        aria-hidden="true"
-        style={{ background: "radial-gradient(560px 300px at 50% -12%, rgb(34 163 95 / .16), transparent 65%)" }}
-      />
       <div className="relative mx-auto w-full max-w-lg animate-fade-up px-4 py-8 pb-12">
-      <section className={`rounded-[28px] border px-5 py-7 text-center shadow-soft ${heroTone}`} aria-label="Status do pedido">
+      <section className={`rounded-2xl border px-5 py-7 text-center shadow-soft ${heroTone}`} aria-label="Status do pedido">
         {order.tenant_name && (
-          <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-ink-500">{order.tenant_name}</p>
+          <p className="break-words text-xs font-extrabold uppercase tracking-[0.2em] text-ink-700">{order.tenant_name}</p>
         )}
         {order.short_code && (
-          <p className="mt-2 inline-block rounded-full bg-ink-950 px-3.5 py-1 text-xs font-extrabold tracking-wide text-white">
+          <p className="mt-2 inline-block rounded-full bg-ink-950 px-3.5 py-1.5 text-sm font-extrabold tracking-wide text-white">
             Pedido {order.short_code}
           </p>
         )}
         <div aria-live="polite">
           {order.status === "completed" && (
-            <p className="mx-auto mt-5 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-b from-brand-400 to-brand-600 text-4xl font-extrabold text-white shadow-glow ring-8 ring-brand-100" aria-hidden="true">
+            <p className="mx-auto mt-5 flex h-20 w-20 items-center justify-center rounded-full bg-brand-600 text-4xl font-extrabold text-white ring-8 ring-brand-200" aria-hidden="true">
               ✓
             </p>
           )}
           {order.status === "cancelled" && (
-            <p className="mx-auto mt-5 flex h-16 w-16 items-center justify-center rounded-full bg-red-100 text-3xl font-bold text-red-700 ring-8 ring-red-50" aria-hidden="true">
+            <p className="mx-auto mt-5 flex h-16 w-16 items-center justify-center rounded-full bg-red-100 text-3xl font-bold text-red-800 ring-8 ring-red-200" aria-hidden="true">
               ✕
             </p>
           )}
           {!isFinal && (
-            <p className="mx-auto mt-5 flex h-16 w-16 items-center justify-center rounded-full bg-brand-50 ring-8 ring-brand-50/60" aria-hidden="true">
-              <span className="relative flex h-4 w-4">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-400 opacity-60" />
-                <span className="relative inline-flex h-4 w-4 rounded-full bg-brand-600" />
-              </span>
+            <p className="mx-auto mt-5 flex h-16 w-16 items-center justify-center rounded-full bg-brand-50 ring-8 ring-brand-100" aria-hidden="true">
+              <span className="h-4 w-4 rounded-full bg-brand-700" />
             </p>
           )}
           <h1 className="mt-4 text-[32px] font-extrabold leading-tight tracking-tight text-ink-950">{message.title}</h1>
-          <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink-600">{message.text}</p>
+          <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-ink-800">{message.text}</p>
         </div>
-        <p className="mt-4 inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full bg-cream-100 px-4 py-1.5 text-sm font-bold text-ink-800">
+        <p className="mt-4 inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-ink-300 bg-white px-4 py-2 text-base font-bold text-ink-950">
           {FULFILLMENT_LABELS[order.fulfillment]}
           {order.fulfillment === "table" && order.table_number !== null ? ` · Mesa ${order.table_number}` : ""}
         </p>
         {order.fulfillment === "delivery" && order.delivery_address && (
-          <p className="mt-2.5 text-sm text-ink-600">Entrega: {order.delivery_address}</p>
+          <p className="mt-2.5 break-words text-base font-medium text-ink-800">Entrega: {order.delivery_address}</p>
         )}
         {order.status === "cancelled" && (
-          <p className="mt-2.5 text-sm text-ink-600">
+          <p className="mt-2.5 text-base text-ink-800">
             {order.cancelled_by === "customer"
               ? "Cancelado por você."
               : order.cancelled_by === "restaurant"
@@ -315,27 +302,27 @@ export function OrderTracking({ token }: { token: string }) {
       </section>
 
       {order.status !== "cancelled" && (
-        <section className="mt-4 rounded-[28px] border border-ink-100/80 bg-white px-4 py-5 shadow-soft" aria-label="Progresso do pedido">
+        <section className="mt-4 rounded-2xl border border-ink-200 bg-white px-3 py-5 shadow-soft" aria-label="Progresso do pedido">
           <ol className="relative flex items-start justify-between" aria-label="Status do pedido">
-            <span className="absolute left-[10%] right-[10%] top-5 h-1 -translate-y-1/2 rounded-full bg-ink-100" aria-hidden="true" />
+            <span className="absolute left-[10%] right-[10%] top-5 h-1 -translate-y-1/2 rounded-full bg-ink-200" aria-hidden="true" />
             <span
-              className="absolute left-[10%] top-5 h-1 -translate-y-1/2 rounded-full bg-gradient-to-r from-brand-500 to-brand-600 transition-all duration-500"
+              className="absolute left-[10%] top-5 h-1 -translate-y-1/2 rounded-full bg-brand-600"
               style={{ width: `${Math.max(0, Math.min(80, (stepIndex / (STATUS_FLOW.length - 1)) * 80))}%` }}
               aria-hidden="true"
             />
             {STATUS_FLOW.map((status, i) => (
               <li key={status} className="relative flex flex-1 flex-col items-center gap-1.5 text-center">
                 <span
-                  className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-extrabold ring-4 transition-colors ${
+                  className={`flex h-11 w-11 items-center justify-center rounded-full text-sm font-extrabold ring-4 transition-colors ${
                     i <= stepIndex
-                      ? "bg-gradient-to-b from-brand-400 to-brand-600 text-white ring-brand-100"
-                      : "bg-white text-ink-400 ring-ink-50"
-                  } ${i === stepIndex && !isFinal ? "shadow-glow" : ""}`}
+                      ? "bg-brand-600 text-white ring-brand-100"
+                      : "border border-ink-300 bg-white text-ink-700 ring-white"
+                  }`}
                   aria-current={i === stepIndex ? "step" : undefined}
                 >
                   {i < stepIndex || order.status === "completed" ? "✓" : i + 1}
                 </span>
-                <span className={`text-[11px] leading-tight ${i <= stepIndex ? "font-bold text-ink-900" : "text-ink-500"}`}>
+                <span className={`break-words px-0.5 text-xs leading-tight ${i <= stepIndex ? "font-bold text-ink-950" : "font-medium text-ink-700"}`}>
                   {ORDER_STATUS_LABELS[status]}
                 </span>
               </li>
@@ -344,35 +331,35 @@ export function OrderTracking({ token }: { token: string }) {
         </section>
       )}
       {!isFinal && (
-        <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-ink-500"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-500" aria-hidden="true" />Esta página atualiza sozinha. Guarde o link para acompanhar.</p>
+        <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-sm text-ink-700"><span className="h-2 w-2 shrink-0 rounded-full bg-brand-700" aria-hidden="true" />Esta página atualiza sozinha. Guarde o link para acompanhar.</p>
       )}
 
-      <section className="mt-4 rounded-[28px] border border-dashed border-ink-200 bg-white p-5 shadow-soft" aria-label="Resumo">
-        <h2 className="flex items-center justify-between font-extrabold tracking-tight">Resumo do pedido{order.short_code && <span className="text-xs font-bold text-ink-400">{order.short_code}</span>}</h2>
-        <ul className="mt-3 flex flex-col gap-2 text-sm">
+      <section className="mt-4 rounded-2xl border border-ink-200 bg-white p-5 shadow-soft" aria-label="Resumo">
+        <h2 className="flex flex-wrap items-center justify-between gap-2 text-lg font-extrabold tracking-tight text-ink-950">Resumo do pedido{order.short_code && <span className="text-sm font-bold text-ink-700">{order.short_code}</span>}</h2>
+        <ul className="mt-3 flex flex-col gap-2 text-base text-ink-950">
           {order.items.map((item) => (
             <li key={item.id}>
               <div className="flex justify-between gap-3">
                 <span>
                   {item.quantity}x {item.product_name ?? "Item"}
                 </span>
-                <span className="font-semibold tabular-nums">
+                <span className="shrink-0 font-bold tabular-nums">
                   {formatBRL(
                     (item.unit_price_cents + item.addons.reduce((n, a) => n + a.price_cents, 0)) * item.quantity,
                   )}
                 </span>
               </div>
               {item.addons.map((a) => (
-                <p key={a.id} className="text-xs text-ink-600">
+                <p key={a.id} className="text-sm text-ink-700">
                   + {a.addon_name ?? "Adicional"}
                   {a.price_cents > 0 ? ` (${formatBRL(a.price_cents)})` : ""}
                 </p>
               ))}
-              {item.note && <p className="text-xs italic text-ink-500">Obs.: {item.note}</p>}
+              {item.note && <p className="text-sm italic text-ink-700">Obs.: {item.note}</p>}
             </li>
           ))}
         </ul>
-        <dl className="mt-4 space-y-1 border-t border-ink-100 pt-3 text-sm">
+        <dl className="mt-4 space-y-1 border-t border-ink-200 pt-3 text-base text-ink-900">
           <div className="flex justify-between">
             <dt>Subtotal</dt>
             <dd>{formatBRL(order.subtotal_cents)}</dd>
@@ -383,12 +370,12 @@ export function OrderTracking({ token }: { token: string }) {
               <dd>{formatBRL(order.delivery_fee_cents)}</dd>
             </div>
           )}
-          <div className="flex justify-between text-base font-bold">
+          <div className="flex justify-between gap-3 text-xl font-extrabold text-ink-950">
             <dt>Total</dt>
             <dd>{formatBRL(order.total_cents)}</dd>
           </div>
           {order.payment_method && (
-            <p className="pt-1 text-xs text-ink-500">
+            <p className="pt-1 text-sm text-ink-700">
               Pagamento: {PAYMENT_LABELS[order.payment_method]} — direto com o restaurante.
             </p>
           )}
@@ -396,22 +383,22 @@ export function OrderTracking({ token }: { token: string }) {
       </section>
 
       {order.status === "completed" && (
-        <section className="mt-4 rounded-[28px] border border-amber-200/80 bg-gradient-to-b from-amber-50 to-white p-5 text-center shadow-soft" aria-label="Avaliação">
+        <section className="mt-4 rounded-2xl border border-amber-300 bg-white p-5 text-center shadow-soft" aria-label="Avaliação">
           {alreadyRated || ratingDone ? (
             <>
-              <h2 className="font-extrabold tracking-tight">Sua avaliação</h2>
+              <h2 className="text-lg font-extrabold tracking-tight text-ink-950">Sua avaliação</h2>
               <div className="mt-2">
                 <Stars value={order.rating ?? rating} disabled />
               </div>
-              <p className="mt-2 text-sm text-ink-600">Obrigado por avaliar!</p>
+              <p className="mt-2 text-base text-ink-800">Obrigado por avaliar!</p>
             </>
           ) : canRateOrder(order.status, order.rating) ? (
             <>
-              <h2 className="font-extrabold tracking-tight">Como foi seu pedido?</h2>
+              <h2 className="text-lg font-extrabold tracking-tight text-ink-950">Como foi seu pedido?</h2>
               <div className="mt-3">
                 <Stars value={rating} onChange={setRating} disabled={ratingSending} />
               </div>
-              <label className="mt-3 block text-left text-sm font-semibold">
+              <label className="mt-3 block text-left text-base font-semibold text-ink-950">
                 Comentário (opcional)
                 <input
                   value={ratingComment}
@@ -425,7 +412,7 @@ export function OrderTracking({ token }: { token: string }) {
                 type="button"
                 onClick={doRate}
                 disabled={ratingSending || rating < 1}
-                className="mt-3 min-h-12 w-full rounded-full bg-gradient-to-b from-accent-400 to-accent-600 px-4 py-3 font-extrabold text-ink-950 transition-transform active:scale-[0.99] disabled:opacity-50"
+                className="mt-3 min-h-12 w-full rounded-full bg-brand-600 px-4 py-3 text-base font-extrabold text-white transition-colors hover:bg-brand-700 active:scale-[0.99] disabled:opacity-60"
               >
                 {ratingSending ? "Enviando avaliação…" : "Enviar avaliação"}
               </button>
@@ -451,14 +438,14 @@ export function OrderTracking({ token }: { token: string }) {
             type="button"
             onClick={doReorder}
             disabled={reordering}
-            className="min-h-14 w-full rounded-full bg-gradient-to-b from-brand-400 to-brand-600 px-4 py-3.5 text-base font-extrabold text-white shadow-glow transition-transform active:scale-[0.99] disabled:opacity-50"
+            className="min-h-14 w-full rounded-full bg-brand-600 px-4 py-3.5 text-base font-extrabold text-white shadow-soft transition-colors hover:bg-brand-700 active:scale-[0.99] disabled:opacity-60"
           >
             {reordering ? "Montando seu carrinho…" : "Pedir de novo"}
           </button>
         )}
         <a
           href={menuHref}
-          className="flex min-h-12 w-full items-center justify-center rounded-full border border-ink-200 bg-white px-4 py-3.5 text-center font-bold text-ink-950 transition-transform active:scale-[0.99]"
+          className="flex min-h-12 w-full items-center justify-center rounded-full border border-ink-300 bg-white px-4 py-3.5 text-center text-base font-bold text-ink-950 transition-transform active:scale-[0.99]"
         >
           Voltar ao cardápio
         </a>
@@ -466,36 +453,36 @@ export function OrderTracking({ token }: { token: string }) {
           <button
             type="button"
             onClick={() => setConfirmCancel(true)}
-            className="w-full rounded-full px-4 py-2.5 text-sm font-semibold text-red-700 underline underline-offset-2"
+            className="min-h-11 w-full rounded-full px-4 py-2.5 text-base font-semibold text-red-800 underline underline-offset-2"
           >
             Cancelar pedido
           </button>
         )}
         {(order.status === "accepted" || order.status === "preparing" || order.status === "ready") && (
-          <p className="text-center text-xs text-ink-500">
+          <p className="text-center text-sm text-ink-700">
             O restaurante já aceitou seu pedido. Para cancelar agora, fale direto com o restaurante.
           </p>
         )}
       </div>
 
-      {error && !isFinal && <p className="mt-3 text-center text-sm text-amber-700">{error}</p>}
+      {error && !isFinal && <p className="mt-3 text-center text-base font-semibold text-amber-900" role="status">{error}</p>}
 
       {confirmCancel && (
         <div
-          className="fixed inset-0 z-40 flex items-end justify-center bg-ink-950/60 backdrop-blur-[2px] sm:items-center"
+          className="fixed inset-0 z-40 flex items-end justify-center bg-ink-950/70 sm:items-center sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="cancel-title"
         >
-          <div className="w-full max-w-md animate-fade-up rounded-t-[28px] bg-white p-5 text-ink-950 shadow-pop sm:rounded-[28px]">
+          <div className="max-h-[92dvh] w-full max-w-md animate-fade-up overflow-y-auto overscroll-contain rounded-t-3xl bg-white p-5 text-ink-950 shadow-soft sm:rounded-3xl">
             <h2 id="cancel-title" className="kg-section-title">
               Cancelar este pedido?
             </h2>
-            <p className="mt-2 text-sm text-ink-600">
+            <p className="mt-2 text-base leading-relaxed text-ink-800">
               O restaurante ainda não aceitou, então o cancelamento é imediato e sem custo. Depois
               de cancelado, não dá para desfazer — seria preciso fazer um novo pedido.
             </p>
-            <label className="mt-4 block text-sm font-semibold">
+            <label className="mt-4 block text-base font-semibold text-ink-950">
               Motivo (opcional)
               <input
                 value={cancelReason}
@@ -511,7 +498,7 @@ export function OrderTracking({ token }: { token: string }) {
                 ref={cancelConfirmRef}
                 onClick={doCancel}
                 disabled={cancelling}
-                className="min-h-12 w-full rounded-full bg-red-600 px-4 py-3 font-extrabold text-white transition-transform active:scale-[0.99] disabled:opacity-50"
+                className="min-h-12 w-full rounded-full bg-red-700 px-4 py-3 text-base font-extrabold text-white transition-colors hover:bg-red-800 active:scale-[0.99] disabled:opacity-60"
               >
                 {cancelling ? "Cancelando…" : "Sim, cancelar pedido"}
               </button>
@@ -519,7 +506,7 @@ export function OrderTracking({ token }: { token: string }) {
                 type="button"
                 onClick={() => setConfirmCancel(false)}
                 disabled={cancelling}
-                className="min-h-12 w-full rounded-full border border-ink-200 px-4 py-3 font-bold"
+                className="min-h-12 w-full rounded-full border border-ink-300 bg-white px-4 py-3 text-base font-bold text-ink-950"
               >
                 Não, manter pedido
               </button>

@@ -47,57 +47,57 @@ export default async function MasterPage() {
         title="Dashboard da plataforma"
         subtitle="Visão consolidada: restaurantes, assinaturas, MRR contratado e eventos recentes — tudo do banco ao vivo."
       >
-        <span className="kg-chip border-brand-200 bg-brand-50 text-brand-900">
+        <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">
           {subsByStatus.ACTIVE ?? 0} assinatura(s) ativa(s)
         </span>
       </IdentityHeader>
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Card className="border-t-4 border-t-brand-800 p-4">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-ink-500">Restaurantes</p>
-          <p className="mt-1 text-[28px] font-extrabold tracking-tight text-ink-950">{tenants.length}</p>
+      <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <p className="text-xs font-bold uppercase tracking-wide text-ink-600">Restaurantes</p>
+          <p className="mt-1 break-words text-3xl font-extrabold tracking-tight text-ink-950">{tenants.length}</p>
         </Card>
-        <Card className="border-t-4 border-t-brand-600 p-4">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-ink-500">Assinaturas</p>
-          <p className="mt-1 text-[28px] font-extrabold tracking-tight text-ink-950">{subscriptions.length}</p>
+        <Card>
+          <p className="text-xs font-bold uppercase tracking-wide text-ink-600">Assinaturas</p>
+          <p className="mt-1 break-words text-3xl font-extrabold tracking-tight text-ink-950">{subscriptions.length}</p>
         </Card>
-        <Card className="border-brand-900 bg-brand-900 p-4 text-white">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-brand-100/80">MRR contratado</p>
-          <p className="mt-1 text-[28px] font-extrabold tracking-tight tabular-nums">{formatBRL(mrrCents)}</p>
-          <p className="mt-1 text-xs text-brand-100/80">Soma dos planos ativos. Não é caixa recebido.</p>
+        <Card className="border-ink-900 bg-ink-900 text-white">
+          <p className="text-xs font-bold uppercase tracking-wide text-ink-100">MRR contratado</p>
+          <p className="mt-1 break-words text-3xl font-extrabold tracking-tight tabular-nums">{formatBRL(mrrCents)}</p>
+          <p className="mt-1 text-sm text-ink-100">Soma dos planos ativos. Não é caixa recebido.</p>
         </Card>
-        <Card className="border-t-4 border-t-brand-500 p-4">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-ink-500">Assinaturas ativas</p>
-          <p className="mt-1 text-[28px] font-extrabold tracking-tight text-ink-950">{subsByStatus.ACTIVE ?? 0}</p>
+        <Card>
+          <p className="text-xs font-bold uppercase tracking-wide text-ink-600">Assinaturas ativas</p>
+          <p className="mt-1 break-words text-3xl font-extrabold tracking-tight text-ink-950">{subsByStatus.ACTIVE ?? 0}</p>
         </Card>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Card className="p-4">
+        <Card>
           <h2 className="kg-section-title">Restaurantes por status</h2>
           {tenants.length === 0 ? (
             <div className="mt-3"><EmptyState>Nenhum restaurante cadastrado ainda.</EmptyState></div>
           ) : (
-            <ul className="mt-3 flex flex-col gap-1.5 text-sm">
+            <ul className="mt-3 flex flex-col gap-1.5 text-base">
               {Object.entries(tenantsByStatus).map(([status, count]) => (
-                <li key={status} className="flex items-center justify-between gap-3 rounded-xl bg-cream-100/70 px-3 py-2">
+                <li key={status} className="flex items-center justify-between gap-3 rounded-xl border border-ink-200 bg-cream-100 px-3 py-2.5">
                   <span className={`kg-badge ${statusBadgeClass(status)}`}>{status}</span>
-                  <span className="font-extrabold tabular-nums">{count}</span>
+                  <span className="text-lg font-extrabold tabular-nums text-ink-950">{count}</span>
                 </li>
               ))}
             </ul>
           )}
         </Card>
-        <Card className="p-4">
+        <Card>
           <h2 className="kg-section-title">Assinaturas por status</h2>
           {subscriptions.length === 0 ? (
             <div className="mt-3"><EmptyState>Nenhuma assinatura registrada ainda.</EmptyState></div>
           ) : (
-            <ul className="mt-3 flex flex-col gap-1.5 text-sm">
+            <ul className="mt-3 flex flex-col gap-1.5 text-base">
               {Object.entries(subsByStatus).map(([status, count]) => (
-                <li key={status} className="flex items-center justify-between gap-3 rounded-xl bg-cream-100/70 px-3 py-2">
+                <li key={status} className="flex items-center justify-between gap-3 rounded-xl border border-ink-200 bg-cream-100 px-3 py-2.5">
                   <span className={`kg-badge ${statusBadgeClass(status)}`}>{status}</span>
-                  <span className="font-extrabold tabular-nums">{count}</span>
+                  <span className="text-lg font-extrabold tabular-nums text-ink-950">{count}</span>
                 </li>
               ))}
             </ul>
@@ -105,16 +105,16 @@ export default async function MasterPage() {
         </Card>
       </div>
 
-      <Card className="p-4">
+      <Card>
         <h2 className="kg-section-title">Eventos recentes</h2>
         {events.length === 0 ? (
           <div className="mt-3"><EmptyState>Nenhum evento interno registrado ainda.</EmptyState></div>
         ) : (
-          <ul className="mt-2 divide-y divide-ink-50 text-sm">
+          <ul className="mt-2 divide-y divide-ink-100 text-base">
             {events.map((event) => (
               <li key={event.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
-                <span className="break-all font-mono text-[13px] font-semibold text-ink-800">{event.type}</span>
-                <span className="tabular-nums text-ink-500">{formatDateTime(event.created_at)}</span>
+                <span className="min-w-0 break-all font-mono text-sm font-semibold text-ink-900">{event.type}</span>
+                <span className="text-sm tabular-nums text-ink-600">{formatDateTime(event.created_at)}</span>
                 <span className={`kg-badge ml-auto ${statusBadgeClass(event.delivery_status)}`}>
                   entrega: {event.delivery_status}
                 </span>

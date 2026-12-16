@@ -102,7 +102,7 @@ export function OrdersAutoRefresh({
 
   return (
     <div className="flex flex-col gap-1">
-      <label className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-2xl border border-ink-100 bg-white px-3.5 py-2 text-sm font-semibold text-ink-800 shadow-soft">
+      <label className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-2xl border border-ink-200 bg-white px-3.5 py-2 text-base font-semibold text-ink-950 shadow-soft">
         <input
           type="checkbox"
           checked={sound}
@@ -110,14 +110,14 @@ export function OrdersAutoRefresh({
           className="h-5 w-5 shrink-0 accent-brand-600"
         />
         Som ao chegar pedido novo
-        <span className="font-normal text-ink-500">(fica ligado mesmo recarregando, com esta tela aberta)</span>
+        <span className="text-sm font-normal text-ink-700">(fica ligado mesmo recarregando, com esta tela aberta)</span>
       </label>
       {sound && !audioReady && (
-        <p className="text-xs font-semibold text-amber-700" role="status">
+        <p className="text-sm font-semibold text-amber-900" role="status">
           Som ligado — toque ou clique uma vez na tela para o navegador liberar o áudio.
         </p>
       )}
-      {sound && audioReady && <p className="flex items-center gap-1.5 text-xs font-semibold text-brand-700" role="status"><span className="h-1.5 w-1.5 rounded-full bg-brand-500" aria-hidden="true" />Som ligado e liberado neste aparelho.</p>}
+      {sound && audioReady && <p className="flex items-center gap-1.5 text-sm font-semibold text-brand-800" role="status"><span className="h-2 w-2 shrink-0 rounded-full bg-brand-700" aria-hidden="true" />Som ligado e liberado neste aparelho.</p>}
     </div>
   );
 }

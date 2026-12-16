@@ -87,7 +87,7 @@ export default async function IdentityPage({
           href={`/menu/${manager.tenant.slug}`}
           target="_blank"
           rel="noreferrer"
-          className="kg-chip border-purple-200 bg-purple-50 font-bold text-purple-800"
+          className="kg-chip border-ink-300 bg-white font-bold text-ink-900"
         >
           Ver cardápio público ↗
         </a>
@@ -103,30 +103,30 @@ export default async function IdentityPage({
             <div
               aria-hidden="true"
               className="h-40 w-full sm:h-48"
-              style={{ background: `linear-gradient(120deg, ${primary}, ${secondary})` }}
+              style={{ backgroundColor: /^#[0-9a-fA-F]{6}$/.test(primary) ? primary : "#292524" }}
             />
           )}
-          <span className="kg-badge absolute left-4 top-4 bg-white/90 text-purple-900 shadow-soft">Prévia da marca</span>
+          <span className="kg-badge absolute left-4 top-4 bg-white text-ink-900 shadow-soft">Prévia da marca</span>
         </div>
         <div className="flex flex-wrap items-end gap-4 px-5 pb-5">
           {logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={logoUrl} alt="Logo atual" className="-mt-10 h-20 w-20 shrink-0 rounded-full border-4 border-white object-cover shadow-soft" />
           ) : (
-            <span aria-hidden="true" className="-mt-10 flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-4 border-white bg-purple-600 text-3xl font-extrabold text-white shadow-soft">
+            <span aria-hidden="true" className="-mt-10 flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-4 border-white bg-ink-900 text-3xl font-extrabold text-white shadow-soft">
               {manager.tenant.name.trim().charAt(0).toUpperCase() || "?"}
             </span>
           )}
           <div className="min-w-0 flex-1 pt-2">
-            <p className="truncate text-xl font-extrabold tracking-tight text-ink-950">{manager.tenant.name}</p>
-            <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-600">
+            <p className="break-words text-xl font-extrabold tracking-tight text-ink-950">{manager.tenant.name}</p>
+            <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-ink-700">
               <Badge tone="neutral">
                 {activeTemplates.find((t) => t.id === currentTemplateId)?.name ?? "Template padrão"}
               </Badge>
               <span>{TYPOGRAPHY_LABELS[typography as keyof typeof TYPOGRAPHY_LABELS] ?? typography}</span>
             </p>
           </div>
-          <div className="flex items-center gap-3 pt-2 text-xs font-medium text-ink-600">
+          <div className="flex flex-wrap items-center gap-3 pt-2 text-sm font-semibold text-ink-700">
             <span className="flex items-center gap-1.5">
               <Swatch color={primary} /> <span className="font-mono uppercase">{primary}</span>
             </span>
@@ -152,7 +152,7 @@ export default async function IdentityPage({
           <div className="flex flex-col gap-6">
             <fieldset>
               <legend className="kg-section-title">Template do cardápio</legend>
-              <p className="mt-1 text-xs text-ink-500">
+              <p className="mt-1 text-sm leading-relaxed text-ink-600">
                 Cada template tem layout, grade e tratamento de foto próprios. O template Minimal vale em qualquer plano.
               </p>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -162,18 +162,19 @@ export default async function IdentityPage({
                   return (
                     <label
                       key={template.id}
-                      className={`flex cursor-pointer flex-col gap-1.5 rounded-3xl border p-4 transition-shadow has-[:checked]:border-purple-400 has-[:checked]:bg-purple-50/70 has-[:checked]:ring-2 has-[:checked]:ring-purple-500/60 ${
-                        !allowed || !canWrite ? "border-ink-100 bg-cream-100 opacity-70" : "border-ink-200 bg-white"
+                      className={`flex flex-col gap-1.5 rounded-2xl border p-4 transition-shadow has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50 has-[:checked]:ring-2 has-[:checked]:ring-brand-600/40 ${
+                        !allowed || !canWrite ? "cursor-not-allowed border-ink-200 bg-cream-100" : "cursor-pointer border-ink-200 bg-white"
                       }`}
                     >
                       <span
                         aria-hidden="true"
                         className="mb-1 h-12 rounded-2xl"
-                        style={{ background: `linear-gradient(120deg, ${primary}, ${secondary})` }}
+                        style={{ backgroundColor: /^#[0-9a-fA-F]{6}$/.test(primary) ? primary : "#292524" }}
                       />
-                      <span className="flex items-center gap-2 font-bold text-ink-950">
+                      <span className="flex min-h-11 items-center gap-2.5 text-base font-bold text-ink-950">
                         <input
                           type="radio"
+                          className="h-5 w-5 shrink-0 accent-brand-600"
                           name="template_id"
                           value={template.id}
                           defaultChecked={template.id === currentTemplateId}
@@ -181,29 +182,29 @@ export default async function IdentityPage({
                         />
                         {template.name}
                       </span>
-                      {description && <span className="text-sm text-ink-600">{description}</span>}
+                      {description && <span className="text-base leading-relaxed text-ink-700">{description}</span>}
                       {!allowed && (
-                        <span className="text-xs text-ink-500">Disponível nos planos Grow e Pro — seu plano atual não inclui todos os templates.</span>
+                        <span className="text-sm font-medium text-ink-700">Disponível nos planos Grow e Pro — seu plano atual não inclui todos os templates.</span>
                       )}
                     </label>
                   );
                 })}
               </div>
               {activeTemplates.length === 0 && (
-                <p className="mt-3 text-sm text-ink-600">Nenhum template ativo cadastrado. Fale com o operador da plataforma.</p>
+                <p className="mt-3 text-base text-ink-700">Nenhum template ativo cadastrado. Fale com o operador da plataforma.</p>
               )}
             </fieldset>
 
             <fieldset>
               <legend className="kg-section-title">Cores da marca</legend>
-              <p className="mt-1 text-xs text-ink-500">Use o formato #rrggbb (ex.: #C2410C). Sem cor válida, o menu usa o padrão neutro.</p>
+              <p className="mt-1 text-sm leading-relaxed text-ink-600">Use o formato #rrggbb (ex.: #C2410C). Sem cor válida, o menu usa o padrão neutro.</p>
               <div className="mt-3 flex flex-col gap-3">
-                <label className="flex items-center gap-2 text-sm font-medium">
+                <label className="flex flex-wrap items-center gap-2.5 text-base font-semibold text-ink-900">
                   Cor primária
                   <Input name="primary_color" defaultValue={primary} disabled={!canWrite} placeholder="#C2410C" className="w-32 font-mono uppercase" />
                   <Swatch color={primary} />
                 </label>
-                <label className="flex items-center gap-2 text-sm font-medium">
+                <label className="flex flex-wrap items-center gap-2.5 text-base font-semibold text-ink-900">
                   Cor secundária
                   <Input name="secondary_color" defaultValue={secondary} disabled={!canWrite} placeholder="#A8A29E" className="w-32 font-mono uppercase" />
                   <Swatch color={secondary} />
@@ -220,7 +221,7 @@ export default async function IdentityPage({
                     name="typography"
                     defaultValue={typography}
                     disabled={!canWrite}
-                    className="kg-input max-w-xs"
+                    className="kg-input w-full max-w-xs"
                   >
                     {TYPOGRAPHY_OPTIONS.map((option) => (
                       <option key={option} value={option}>
@@ -234,13 +235,13 @@ export default async function IdentityPage({
 
             <fieldset>
               <legend className="kg-section-title">Remover imagens atuais</legend>
-              <div className="mt-3 flex flex-col gap-2 text-sm">
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" name="remove_logo" disabled={!canWrite || !branding?.logo_path} />
+              <div className="mt-3 flex flex-col gap-1 text-base">
+                <label className="flex min-h-11 cursor-pointer items-center gap-2.5 font-medium text-ink-900">
+                  <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="remove_logo" disabled={!canWrite || !branding?.logo_path} />
                   Remover a logo atual
                 </label>
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" name="remove_banner" disabled={!canWrite || !branding?.banner_path} />
+                <label className="flex min-h-11 cursor-pointer items-center gap-2.5 font-medium text-ink-900">
+                  <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="remove_banner" disabled={!canWrite || !branding?.banner_path} />
                   Remover o banner atual
                 </label>
               </div>
@@ -251,37 +252,37 @@ export default async function IdentityPage({
         </Card>
       </form>
 
-      <Card className="border-l-4 border-l-purple-600">
+      <Card>
         <h2 className="kg-section-title">Logo e banner</h2>
-        <p className="mt-1 text-xs text-ink-500">
+        <p className="mt-1 text-sm leading-relaxed text-ink-600">
           JPG, PNG ou WebP, até 5 MB cada. A logo e o banner ficam no bucket product-images e aparecem no cardápio público.
         </p>
         <div className="mt-4 grid gap-5 md:grid-cols-2">
-          <div className="rounded-3xl border border-dashed border-purple-200 bg-purple-50/40 p-4">
-            <p className="text-sm font-bold text-purple-900">Logo atual</p>
+          <div className="rounded-2xl border border-dashed border-ink-300 bg-cream-100 p-4">
+            <p className="text-base font-bold text-ink-950">Logo atual</p>
             {logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={logoUrl} alt="Logo atual" className="mt-2 h-20 w-20 rounded-full object-cover" />
             ) : (
-              <p className="mt-2 text-sm text-ink-600">Nenhuma logo enviada.</p>
+              <p className="mt-2 text-base text-ink-700">Nenhuma logo enviada.</p>
             )}
             <form action={uploadLogoAction} encType="multipart/form-data" className="mt-3 flex flex-wrap items-center gap-2">
-              <Input name="file" type="file" accept="image/*" required disabled={!canWrite} className="max-w-xs" />
+              <Input name="file" type="file" accept="image/*" required disabled={!canWrite} className="w-full min-w-0 flex-1 basis-48" />
               <Button type="submit" variant="secondary" disabled={!canWrite}>
                 Enviar logo
               </Button>
             </form>
           </div>
-          <div className="rounded-3xl border border-dashed border-purple-200 bg-purple-50/40 p-4">
-            <p className="text-sm font-bold text-purple-900">Banner atual</p>
+          <div className="rounded-2xl border border-dashed border-ink-300 bg-cream-100 p-4">
+            <p className="text-base font-bold text-ink-950">Banner atual</p>
             {bannerUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={bannerUrl} alt="Banner atual" className="mt-2 h-28 w-full max-w-md rounded-2xl object-cover shadow-soft" />
             ) : (
-              <p className="mt-2 text-sm text-ink-600">Nenhum banner enviado.</p>
+              <p className="mt-2 text-base text-ink-700">Nenhum banner enviado.</p>
             )}
             <form action={uploadBannerAction} encType="multipart/form-data" className="mt-3 flex flex-wrap items-center gap-2">
-              <Input name="file" type="file" accept="image/*" required disabled={!canWrite} className="max-w-xs" />
+              <Input name="file" type="file" accept="image/*" required disabled={!canWrite} className="w-full min-w-0 flex-1 basis-48" />
               <Button type="submit" variant="secondary" disabled={!canWrite}>
                 Enviar banner
               </Button>

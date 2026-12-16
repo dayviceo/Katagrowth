@@ -37,17 +37,9 @@ function MenuStateShell({
   children: React.ReactNode;
 }) {
   return (
-    <main className="relative min-h-screen overflow-hidden bg-cream-50">
-      <div
-        className="pointer-events-none absolute inset-0"
-        aria-hidden="true"
-        style={{
-          background:
-            "radial-gradient(540px 300px at 50% -12%, rgb(34 163 95 / .18), transparent 65%)",
-        }}
-      />
-      <div className="relative mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col items-center justify-center px-5 py-16 text-center">
-        <span className="flex h-20 w-20 items-center justify-center rounded-full bg-white text-ink-400 shadow-soft ring-8 ring-white/60" aria-hidden="true">
+    <main className="min-h-screen bg-cream-50">
+      <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col items-center justify-center px-5 py-16 text-center">
+        <span className="flex h-20 w-20 items-center justify-center rounded-full border border-ink-200 bg-white text-ink-700 shadow-soft" aria-hidden="true">
           <svg viewBox="0 0 24 24" className="h-9 w-9 fill-current">
             <path d={icon} />
           </svg>
@@ -57,7 +49,7 @@ function MenuStateShell({
         <p className="mt-7">
           <a
             href="/"
-            className="inline-flex min-h-12 items-center rounded-full bg-gradient-to-b from-brand-400 to-brand-600 px-6 text-sm font-extrabold text-white shadow-glow transition-transform active:scale-[0.98]"
+            className="inline-flex min-h-12 items-center justify-center rounded-full bg-brand-600 px-6 text-base font-bold text-white transition-colors hover:bg-brand-700 active:scale-[0.98]"
           >
             Voltar para a KataGrowth
           </a>
@@ -73,14 +65,14 @@ function MenuNotFound({ identifier }: { identifier: string }) {
       icon="M11 4a7 7 0 1 0 4.9 12.3l4.4 4.4 1.7-1.7-4.4-4.4A7 7 0 0 0 11 4Zm0 2.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Z"
       title="Restaurante não encontrado"
     >
-      <p className="mt-3 text-sm leading-relaxed text-ink-600">
+      <p className="mt-3 break-words text-base leading-relaxed text-ink-700">
         Não encontramos um restaurante publicado para{" "}
-        <span className="rounded-md bg-cream-100 px-1.5 py-0.5 font-mono text-[13px] font-semibold text-ink-800">
+        <span className="break-all rounded-md bg-cream-100 px-1.5 py-0.5 font-mono text-sm font-semibold text-ink-950">
           {identifier}
         </span>
         .
       </p>
-      <p className="mt-2 text-sm text-ink-500">
+      <p className="mt-2 text-base text-ink-700">
         Confira o endereço digitado — ou o QR Code escaneado — e tente de novo.
       </p>
     </MenuStateShell>
@@ -93,7 +85,7 @@ function MenuUnavailable() {
       icon="M12 2a10 10 0 1 0 10 10h-2.2A7.8 7.8 0 1 1 12 4.2c2 0 3.8.8 5.2 2L15 8.4h7V1.4l-2.6 2.6A10 10 0 0 0 12 2Z"
       title="Cardápio indisponível no momento"
     >
-      <p className="mt-3 text-sm leading-relaxed text-ink-600">
+      <p className="mt-3 break-words text-base leading-relaxed text-ink-700">
         Não foi possível carregar o cardápio agora. Aguarde alguns instantes e recarregue a página.
       </p>
     </MenuStateShell>

@@ -7,14 +7,14 @@ type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
  *  Regra do projeto: nenhum botao sem funcao real ligada. */
 export function Button({ variant = "primary", className = "", ...props }: Props) {
   const base =
-    "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-all active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50";
+    "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-center text-sm font-bold leading-snug transition-colors active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60";
   const style =
     variant === "primary"
-      ? "bg-gradient-to-b from-brand-500 to-brand-600 text-white shadow-glow hover:from-brand-400 hover:to-brand-600"
+      ? "bg-brand-600 text-white hover:bg-brand-700"
       : variant === "danger"
-        ? "bg-red-600 text-white shadow-soft hover:bg-red-500"
+        ? "bg-red-700 text-white hover:bg-red-800"
         : variant === "ghost"
-          ? "text-ink-700 hover:bg-ink-50"
-          : "border border-ink-200 bg-white text-ink-900 shadow-soft hover:border-brand-300 hover:text-brand-700";
+          ? "text-ink-800 hover:bg-cream-100"
+          : "border border-ink-300 bg-white text-ink-900 hover:bg-cream-100";
   return <button className={`${base} ${style} ${className}`} {...props} />;
 }

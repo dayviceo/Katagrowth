@@ -59,11 +59,11 @@ export default async function StatsPage() {
         subtitle={
           <>
             Contagens do catálogo e dos eventos internos. Receita, despesas e resultado ficam no{" "}
-            <Link href="/manager/finance" className="font-bold text-indigo-700 underline underline-offset-4">Financeiro</Link>.
+            <Link href="/manager/finance" className="font-bold text-brand-700 underline underline-offset-4">Financeiro</Link>.
           </>
         }
       >
-        <span className="kg-chip border-indigo-200 bg-indigo-50 text-indigo-900">{products.length} produto(s) no catálogo</span>
+        <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">{products.length} produto(s) no catálogo</span>
       </IdentityHeader>
 
       {warnings.map((w) => (
@@ -71,24 +71,24 @@ export default async function StatsPage() {
       ))}
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <Card className="border-t-4 border-t-indigo-600">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-indigo-900/60">Categorias</p>
-          <p className="mt-1 text-[28px] font-extrabold tracking-tight text-ink-950">{categories.length}</p>
+        <Card>
+          <p className="text-xs font-bold uppercase tracking-wide text-ink-600">Categorias</p>
+          <p className="mt-1 text-3xl font-extrabold tracking-tight text-ink-950">{categories.length}</p>
         </Card>
-        <Card className="border-t-4 border-t-indigo-500">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-indigo-900/60">Produtos</p>
-          <p className="mt-1 text-[28px] font-extrabold tracking-tight text-ink-950">{products.length}</p>
-          <p className="text-xs text-ink-500">
+        <Card>
+          <p className="text-xs font-bold uppercase tracking-wide text-ink-600">Produtos</p>
+          <p className="mt-1 text-3xl font-extrabold tracking-tight text-ink-950">{products.length}</p>
+          <p className="mt-1 text-sm text-ink-600">
             {availableCount} disponíveis · {featuredCount} em destaque
           </p>
         </Card>
-        <Card className="border-t-4 border-t-indigo-400">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-indigo-900/60">Imagens</p>
-          <p className="mt-1 text-[28px] font-extrabold tracking-tight text-ink-950">{imageCount}</p>
+        <Card>
+          <p className="text-xs font-bold uppercase tracking-wide text-ink-600">Imagens</p>
+          <p className="mt-1 text-3xl font-extrabold tracking-tight text-ink-950">{imageCount}</p>
         </Card>
-        <Card className="border-t-4 border-t-indigo-300">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-indigo-900/60">Grupos de adicionais</p>
-          <p className="mt-1 text-[28px] font-extrabold tracking-tight text-ink-950">{addonGroupCount}</p>
+        <Card>
+          <p className="text-xs font-bold uppercase tracking-wide text-ink-600">Grupos de adicionais</p>
+          <p className="mt-1 text-3xl font-extrabold tracking-tight text-ink-950">{addonGroupCount}</p>
         </Card>
       </div>
 
@@ -99,18 +99,18 @@ export default async function StatsPage() {
             <EmptyState>Nenhum produto cadastrado ainda. Cadastre produtos no Cardápio para ver a distribuição por categoria aqui.</EmptyState>
           </div>
         ) : (
-          <ul className="mt-4 flex flex-col gap-3 text-sm">
+          <ul className="mt-4 flex flex-col gap-3 text-base">
             {categories.map((c) => {
               const count = productsByCategory[c.id] ?? 0;
               return (
                 <li key={c.id}>
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="font-semibold text-ink-800">{c.name}</span>
-                    <span className="font-extrabold tabular-nums text-indigo-800">{count}</span>
+                    <span className="min-w-0 break-words font-semibold text-ink-900">{c.name}</span>
+                    <span className="text-lg font-extrabold tabular-nums text-ink-950">{count}</span>
                   </div>
-                  <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-indigo-100" aria-hidden="true">
+                  <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-ink-100" aria-hidden="true">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-indigo-700 to-indigo-400"
+                      className="h-full rounded-full bg-brand-600"
                       style={{ width: `${Math.round((count / maxCategoryCount) * 100)}%` }}
                     />
                   </div>
@@ -128,16 +128,16 @@ export default async function StatsPage() {
             <EmptyState>Nenhum evento interno registrado para este restaurante ainda.</EmptyState>
           </div>
         ) : (
-          <ul className="mt-4 flex flex-col gap-3 text-sm">
+          <ul className="mt-4 flex flex-col gap-3 text-base">
             {Object.entries(eventsByType).map(([type, count]) => (
               <li key={type}>
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="break-all font-mono text-[13px] font-medium text-ink-700">{type}</span>
-                  <span className="font-extrabold tabular-nums text-indigo-800">{count}</span>
+                  <span className="min-w-0 break-all font-mono text-sm font-semibold text-ink-800">{type}</span>
+                  <span className="text-lg font-extrabold tabular-nums text-ink-950">{count}</span>
                 </div>
-                <div className="mt-1 h-2 overflow-hidden rounded-full bg-indigo-100" aria-hidden="true">
+                <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-ink-100" aria-hidden="true">
                   <div
-                    className="h-full rounded-full bg-indigo-400"
+                    className="h-full rounded-full bg-ink-700"
                     style={{ width: `${Math.round((count / maxEventCount) * 100)}%` }}
                   />
                 </div>
@@ -145,9 +145,9 @@ export default async function StatsPage() {
             ))}
           </ul>
         )}
-        <p className="mt-3 text-xs text-ink-500">
+        <p className="mt-3 text-sm text-ink-600">
           Pedidos, ticket médio e produtos mais vendidos:{" "}
-          <Link href="/manager/finance" className="underline underline-offset-4">abrir o Financeiro</Link>.
+          <Link href="/manager/finance" className="font-bold text-brand-700 underline underline-offset-4">abrir o Financeiro</Link>.
         </p>
       </Card>
     </div>

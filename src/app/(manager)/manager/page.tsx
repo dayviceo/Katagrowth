@@ -63,13 +63,13 @@ export default async function ManagerDashboardPage({
         {newOrders !== null && (
           <Link
             href="/manager/orders"
-            className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-2 text-sm font-extrabold ${
+            className={`inline-flex min-h-11 max-w-full items-center gap-2 rounded-full px-4 py-2 text-base font-extrabold ${
               newOrders > 0
-                ? "bg-brand-600 text-white shadow-glow"
-                : "border border-ink-200 bg-white text-ink-600"
+                ? "bg-brand-600 text-white"
+                : "border border-ink-200 bg-white text-ink-800"
             }`}
           >
-            <span className={`h-2.5 w-2.5 rounded-full ${newOrders > 0 ? "animate-pulse bg-white" : "bg-brand-500"}`} aria-hidden="true" />
+            <span className={`h-2.5 w-2.5 rounded-full ${newOrders > 0 ? "animate-pulse bg-white" : "bg-brand-600"}`} aria-hidden="true" />
             {newOrders > 0 ? `${newOrders} pedido(s) novo(s)` : "Nenhum pedido novo"}
           </Link>
         )}
@@ -99,31 +99,31 @@ export default async function ManagerDashboardPage({
         ].map((metric) => {
           const pct = metric.limit > 0 ? Math.min(100, (metric.value / metric.limit) * 100) : 0;
           return (
-            <Card key={metric.label} className="border-l-4 border-l-brand-500">
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-ink-400">{metric.label}</p>
+            <Card key={metric.label}>
+              <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-ink-600">{metric.label}</p>
               <p className="mt-1.5 text-4xl font-extrabold tabular-nums tracking-tight text-ink-950">
                 {metric.value}
-                <span className="ml-1.5 text-base font-semibold text-ink-400">/ {metric.limit}</span>
+                <span className="ml-1.5 text-base font-semibold text-ink-600">/ {metric.limit}</span>
               </p>
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-ink-50" aria-hidden="true">
+              <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-ink-100" aria-hidden="true">
                 <div
-                  className={`h-full rounded-full ${pct >= 90 ? "bg-amber-500" : "bg-gradient-to-r from-brand-400 to-brand-600"}`}
+                  className={`h-full rounded-full ${pct >= 90 ? "bg-amber-600" : "bg-brand-600"}`}
                   style={{ width: `${pct}%` }}
                 />
               </div>
-              <p className="mt-1.5 text-xs font-semibold tabular-nums text-ink-500">{Math.round(pct)}% do limite do plano</p>
+              <p className="mt-1.5 text-sm font-semibold tabular-nums text-ink-600">{Math.round(pct)}% do limite do plano</p>
             </Card>
           );
         })}
       </section>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="border-ink-900 bg-ink-950 text-white">
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand-300">Pedidos aguardando aceite</p>
+        <Card className="border-ink-900 bg-ink-900 text-white">
+          <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-brand-300">Pedidos aguardando aceite</p>
           <p className="mt-2 text-5xl font-extrabold tabular-nums tracking-tight">
             {newOrders === null ? "—" : newOrders}
           </p>
-          <p className="mt-2 text-sm leading-relaxed text-ink-200">
+          <p className="mt-2 text-base leading-relaxed text-ink-100">
             {newOrders === null
               ? "Delivery, retirada e mesa pelo QR Code."
               : newOrders > 0
@@ -132,8 +132,8 @@ export default async function ManagerDashboardPage({
           </p>
           <Link
             href="/manager/orders"
-            className={`mt-4 inline-flex min-h-11 items-center rounded-full px-5 py-2.5 text-sm font-extrabold ${
-              newOrders && newOrders > 0 ? "bg-brand-500 text-white shadow-glow" : "bg-white text-ink-950"
+            className={`mt-4 inline-flex min-h-11 items-center rounded-full px-5 py-2.5 text-base font-extrabold ${
+              newOrders && newOrders > 0 ? "bg-brand-600 text-white hover:bg-brand-700" : "bg-white text-ink-950"
             }`}
           >
             Abrir pedidos
@@ -142,7 +142,7 @@ export default async function ManagerDashboardPage({
         <Card>
           <h2 className="kg-section-title">Assinatura</h2>
           {subscription ? (
-            <div className="mt-2 text-sm leading-relaxed">
+            <div className="mt-2 text-base leading-relaxed text-ink-800">
               <p>
                 Plano: <strong>{plan?.name ?? "—"}</strong>
                 {typeof plan?.price_cents === "number" ? ` · ${formatBRL(plan.price_cents)}/mês` : ""}
@@ -150,13 +150,13 @@ export default async function ManagerDashboardPage({
               <p>Status: <strong>{String(subscription.status)}</strong></p>
               <p>Próximo vencimento: {formatDate(subscription.next_billing_at as string | null)}</p>
               <p className="mt-2">
-                <Link href="/manager/subscription" className="inline-flex min-h-11 items-center rounded-full border border-ink-200 px-4 py-2 text-sm font-bold text-ink-900">
+                <Link href="/manager/subscription" className="inline-flex min-h-11 items-center rounded-full border border-ink-200 px-4 py-2 text-base font-bold text-ink-900">
                   Ver assinatura e histórico
                 </Link>
               </p>
             </div>
           ) : (
-            <p className="mt-2 text-sm text-ink-600">
+            <p className="mt-2 text-base leading-relaxed text-ink-700">
               Nenhuma assinatura registrada para este restaurante. O operador da plataforma cria a assinatura no Master
               (Fase 8: pagamento via Asaas).
             </p>
@@ -164,19 +164,19 @@ export default async function ManagerDashboardPage({
         </Card>
         <Card>
           <h2 className="kg-section-title">Identidade visual</h2>
-          <p className="mt-2 text-sm text-ink-600">
+          <p className="mt-2 text-base leading-relaxed text-ink-700">
             {branding?.template_id
               ? "Template aplicado ao cardápio público."
               : "Nenhum template aplicado ainda. Escolha o visual do cardápio na tela Identidade."}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <Link href="/manager/identity" className="inline-flex min-h-11 items-center rounded-full border border-ink-200 px-4 py-2 text-sm font-bold text-ink-900">
+            <Link href="/manager/identity" className="inline-flex min-h-11 items-center rounded-full border border-ink-200 px-4 py-2 text-base font-bold text-ink-900">
               Editar identidade
             </Link>
-            <Link href="/manager/qr" className="inline-flex min-h-11 items-center rounded-full border border-ink-200 px-4 py-2 text-sm font-bold text-ink-900">
+            <Link href="/manager/qr" className="inline-flex min-h-11 items-center rounded-full border border-ink-200 px-4 py-2 text-base font-bold text-ink-900">
               QR Codes e mesas
             </Link>
-            <Link href="/manager/domains" className="inline-flex min-h-11 items-center rounded-full border border-ink-200 px-4 py-2 text-sm font-bold text-ink-900">
+            <Link href="/manager/domains" className="inline-flex min-h-11 items-center rounded-full border border-ink-200 px-4 py-2 text-base font-bold text-ink-900">
               Domínios
             </Link>
           </div>
@@ -188,14 +188,14 @@ export default async function ManagerDashboardPage({
         <div className="mt-3 grid gap-4 sm:grid-cols-2">
           {COMING_SOON.map((item) => (
             <Card key={item.title} className="border-dashed bg-cream-100/60 shadow-none">
-              <p className="text-sm font-semibold">
-                {item.title} <span className="ml-1 rounded bg-ink-50 px-2 py-0.5 text-xs font-normal text-ink-600">{item.phase}</span>
+              <p className="text-base font-semibold text-ink-950">
+                {item.title} <span className="ml-1 rounded-full bg-ink-100 px-2.5 py-0.5 text-sm font-semibold text-ink-800">{item.phase}</span>
               </p>
-              <p className="mt-1 text-sm text-ink-600">{item.text}</p>
+              <p className="mt-1 text-base leading-relaxed text-ink-700">{item.text}</p>
             </Card>
           ))}
         </div>
-        <p className="mt-3 text-xs text-ink-500">
+        <p className="mt-3 text-sm text-ink-600">
           Esses módulos aparecem aqui como informação, não como botões: não há página quebrada por trás deles.
         </p>
       </div>

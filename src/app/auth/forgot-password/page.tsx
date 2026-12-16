@@ -1,8 +1,8 @@
 "use client";
 
 // Recuperação de senha — passo 1 de 2: pedir o e-mail.
-// Porta de recuperação: acento azul-céu e indicador de progresso,
-// igual no passo 2 (reset-password), para a pessoa saber onde está.
+// Indicador de progresso igual no passo 2 (reset-password),
+// para a pessoa saber onde está. Visual neutro e legível.
 // Cliente usa apenas a anon key (createClient). O link do e-mail volta
 // para /auth/reset-password na MESMA origem (redirectTo), então o
 // Site URL + Redirect URLs do painel do Supabase precisam listar
@@ -41,18 +41,10 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#f2f8fd]">
-      <div
-        className="pointer-events-none absolute inset-0"
-        aria-hidden="true"
-        style={{
-          background:
-            "radial-gradient(520px 280px at 100% -10%, rgb(2 132 199 / .16), transparent 65%), radial-gradient(420px 240px at -10% 105%, rgb(34 163 95 / .10), transparent 60%)",
-        }}
-      />
-      <div className="relative mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-12">
+    <main className="min-h-screen bg-cream-50">
+      <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-12">
         <p className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 to-brand-700 text-white shadow-glow" aria-hidden="true">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white" aria-hidden="true">
             <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] fill-current">
               <path d="M5 3h3.4v7.2L15.6 3h4.1l-7.4 8.2L20 21h-4.3l-5.6-7.4-1.7 1.9V21H5V3Z" />
             </svg>
@@ -60,34 +52,34 @@ export default function ForgotPasswordPage() {
           <span className="text-base font-extrabold tracking-tight text-ink-950">
             Kata<span className="text-brand-600">Growth</span>
           </span>
-          <span className="ml-auto inline-flex rounded-full bg-sky-100 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-sky-800">
+          <span className="ml-auto inline-flex rounded-full border border-ink-300 bg-white px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-ink-800">
             Recuperação
           </span>
         </p>
 
         <div className="mt-9" aria-label="Passo 1 de 2">
           <div className="flex items-center gap-2" aria-hidden="true">
-            <span className="h-2 flex-1 rounded-full bg-sky-600" />
-            <span className="h-2 flex-1 rounded-full bg-sky-100" />
+            <span className="h-2 flex-1 rounded-full bg-brand-600" />
+            <span className="h-2 flex-1 rounded-full bg-ink-200" />
           </div>
-          <p className="mt-2 text-xs font-bold uppercase tracking-wide text-sky-700">
+          <p className="mt-2 text-xs font-bold uppercase tracking-wide text-ink-700">
             Passo 1 de 2 · pedir o link
           </p>
         </div>
 
-        <span className="mt-6 flex h-14 w-14 items-center justify-center rounded-[20px] bg-sky-600 text-white shadow-soft" aria-hidden="true">
+        <span className="mt-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-ink-900 text-white" aria-hidden="true">
           <svg viewBox="0 0 24 24" className="h-7 w-7 fill-current">
             <path d="M3 5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5Zm2 2v.4l7 4.4 7-4.4V7H5Z" />
           </svg>
         </span>
         <h1 className="kg-title mt-4">Esqueci minha senha</h1>
-        <p className="mt-2 text-sm leading-relaxed text-ink-600">
+        <p className="mt-2 text-base leading-relaxed text-ink-700">
           Digite seu e-mail e a gente envia um link seguro para definir uma senha nova.
         </p>
 
         {status === "sent" ? (
-          <Card className="mt-6 border-brand-200 bg-brand-50" >
-            <p className="flex items-start gap-3 text-sm leading-relaxed text-brand-900" role="status">
+          <Card className="mt-6 border-brand-300 bg-brand-50">
+            <p className="flex items-start gap-3 text-base leading-relaxed text-brand-900" role="status">
               <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
                   <path d="m5 13 4 4L19 7" />
@@ -95,12 +87,12 @@ export default function ForgotPasswordPage() {
               </span>
               {message}
             </p>
-            <p className="mt-3 text-xs leading-relaxed text-brand-800">
+            <p className="mt-3 text-sm leading-relaxed text-brand-900">
               Não chegou em alguns minutos? Confira a caixa de spam antes de pedir outro link.
             </p>
           </Card>
         ) : (
-          <Card className="mt-6 border-sky-100">
+          <Card className="mt-6">
             <form onSubmit={onSubmit} className="flex flex-col gap-4">
               <label className="kg-label">
                 E-mail da sua conta
@@ -120,24 +112,24 @@ export default function ForgotPasswordPage() {
               <Button
                 type="submit"
                 disabled={status === "sending" || !email.trim()}
-                className="min-h-12 w-full bg-gradient-to-b from-sky-500 to-sky-700 text-base shadow-soft hover:from-sky-400 hover:to-sky-700"
+                className="min-h-12 w-full bg-brand-600 text-base hover:bg-brand-700"
               >
                 {status === "sending" ? "Enviando…" : "Enviar link de recuperação"}
               </Button>
-              <p className="text-center text-xs leading-relaxed text-ink-500">
+              <p className="text-center text-sm leading-relaxed text-ink-700">
                 O link vale por tempo limitado e só funciona uma vez.
               </p>
             </form>
           </Card>
         )}
 
-        <p className="mt-6 text-center text-sm text-ink-600">
+        <p className="mt-6 text-center text-base text-ink-700">
           Lembrou a senha?{" "}
-          <Link href="/manager/login" className="font-bold text-sky-700 underline-offset-4 hover:underline">
+          <Link href="/manager/login" className="inline-flex min-h-11 items-center font-bold text-brand-800 underline underline-offset-4">
             Voltar para o login do Manager
           </Link>
-          <span className="mx-2 text-ink-300" aria-hidden="true">·</span>
-          <Link href="/master/login" className="font-semibold text-ink-700 underline-offset-4 hover:underline">
+          <span className="mx-2 text-ink-700" aria-hidden="true">·</span>
+          <Link href="/master/login" className="inline-flex min-h-11 items-center font-semibold text-ink-800 underline underline-offset-4">
             Login do Master
           </Link>
         </p>

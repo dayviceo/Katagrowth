@@ -39,25 +39,25 @@ export default async function SubscriptionsPage() {
         title="Assinaturas"
         subtitle="Contratos e assinaturas dos clientes. Somente leitura nesta fase — pagamento só por webhook Asaas validado."
       >
-        <span className="kg-chip border-brand-200 bg-brand-50 text-brand-900">{subscriptions.length} assinatura(s)</span>
+        <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">{subscriptions.length} assinatura(s)</span>
       </IdentityHeader>
 
-      <Card className="p-4">
+      <Card>
         {subscriptions.length === 0 ? (
           <EmptyState>Nenhuma assinatura registrada ainda.</EmptyState>
         ) : (
-          <ul className="divide-y divide-ink-50">
+          <ul className="divide-y divide-ink-100">
             {subscriptions.map((sub) => (
-              <li key={sub.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-3 text-sm">
-                <Link href={`/master/subscriptions/${sub.id}`} className="font-bold text-ink-950 underline-offset-4 hover:underline">
+              <li key={sub.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-3 text-base">
+                <Link href={`/master/subscriptions/${sub.id}`} className="inline-flex min-h-11 items-center break-words font-bold text-ink-950 underline-offset-4 hover:underline">
                   {tenantNameById.get(sub.tenant_id) ?? "Cliente removido"}
                 </Link>
-                <span className="rounded-full border border-ink-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-ink-700">
+                <span className="rounded-full border border-ink-200 bg-white px-3 py-1 text-sm font-semibold text-ink-800">
                   {sub.plan_name ?? "—"}
                 </span>
                 <span className={`kg-badge ${statusBadgeClass(sub.status)}`}>{sub.status}</span>
-                <span className="tabular-nums text-ink-600">próximo vencimento: {formatDate(sub.next_billing_at)}</span>
-                <span className="ml-auto break-all font-mono text-xs text-ink-500">
+                <span className="font-semibold tabular-nums text-ink-900">próximo vencimento: {formatDate(sub.next_billing_at)}</span>
+                <span className="min-w-0 break-all font-mono text-sm text-ink-600 sm:ml-auto">
                   Asaas: {sub.external_id ?? "sem id externo"}
                 </span>
               </li>

@@ -16,7 +16,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { formatBRL } from "@/lib/format";
-import { filterMenuCategories, isValidHexColor, templateVariant, typographyFontStack } from "@/modules/menu/helpers";
+import { filterMenuCategories, isValidHexColor, menuColorVars, templateVariant, typographyFontStack } from "@/modules/menu/helpers";
 import type { MenuData, MenuProduct, TemplateVariant } from "@/modules/menu/types";
 import { MinimalMenu } from "@/modules/menu/components/templates/minimal";
 import { PremiumMenu } from "@/modules/menu/components/templates/premium";
@@ -97,7 +97,10 @@ export function MenuBrowser({
   const secondary = isValidHexColor(branding?.secondary_color) ? branding.secondary_color : "#a8a29e";
   const isTable = tableNumber !== null && !!qrToken;
   const style = {
-    "--menu-primary": primary,
+    // Cor do restaurante + variantes com contraste WCAG AA garantido
+    // (strong/on-dark/on-primary): texto nunca fica ilegível sobre a
+    // cor escolhida, mesmo se ela for clara demais.
+    ...menuColorVars(primary),
     "--menu-secondary": secondary,
     "--menu-font": typographyFontStack(branding?.typography),
     // Altura da faixa fixa de mesa: a barra de categorias gruda abaixo dela.
@@ -142,14 +145,14 @@ export function MenuBrowser({
   const Template = TEMPLATE_COMPONENTS[variant];
 
   return (
-    <div style={style}>
+    <div style={style} className="min-w-0 overflow-x-clip">
       <CustomerAccountBar tenantSlug={data.tenant.slug} tone={variant === "premium" ? "dark" : "light"} />
       {isTable && (
         <div
           className="sticky top-0 z-40 flex h-9 items-center justify-center gap-2 bg-ink-950 px-4 text-sm font-bold text-white"
           role="status"
         >
-          <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[var(--menu-primary)] text-[11px] font-black" aria-hidden="true">
+          <span className="flex h-6 min-w-6 items-center justify-center rounded-md bg-white px-1 text-xs font-black text-ink-950" aria-hidden="true">
             {tableNumber}
           </span>
           Mesa {tableNumber} — pedido para esta mesa
@@ -166,8 +169,8 @@ export function MenuBrowser({
         onViewModeChange={changeViewMode}
       />
       {!orderSettings.accepting && (
-        <p className="fixed inset-x-0 bottom-20 z-20 mx-auto flex w-fit items-center gap-2 rounded-full bg-ink-950 px-4 py-2.5 text-sm font-bold text-white shadow-pop" role="status">
-          <span className="h-2 w-2 rounded-full bg-accent-400" aria-hidden="true" />
+        <p className="fixed inset-x-4 bottom-20 z-20 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center justify-center gap-2 rounded-full bg-ink-950 px-4 py-2.5 text-center text-sm font-bold text-white shadow-soft" role="status">
+          <span className="h-2 w-2 rounded-full bg-amber-300" aria-hidden="true" />
           Pedidos pausados no momento
         </p>
       )}
@@ -175,18 +178,18 @@ export function MenuBrowser({
         <button
           type="button"
           onClick={() => setCartOpen(true)}
-          className="fixed inset-x-4 bottom-24 z-30 mx-auto flex min-h-14 max-w-lg items-center justify-between gap-3 rounded-full bg-[var(--menu-primary)] py-2 pl-5 pr-2 font-extrabold text-white shadow-pop transition-transform active:scale-[0.99]"
+          className="fixed inset-x-4 bottom-24 z-30 mx-auto flex min-h-14 max-w-lg items-center justify-between gap-3 rounded-2xl bg-[var(--menu-primary-strong,#146c3e)] py-2 pl-4 pr-2 text-left font-extrabold text-white shadow-soft transition-transform active:scale-[0.99]"
         >
-          <span className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/25 text-sm font-black" aria-hidden="true">
+          <span className="flex min-w-0 items-center gap-2.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-sm font-black text-ink-950" aria-hidden="true">
               {cart.count}
             </span>
-            <span>
+            <span className="truncate">
               Ver pedido · {cart.count} {cart.count === 1 ? "item" : "itens"}
               {isTable ? ` · Mesa ${tableNumber}` : ""}
             </span>
           </span>
-          <span className="rounded-full bg-ink-950/25 px-3.5 py-2 tabular-nums">{formatBRL(cart.subtotalCents)}</span>
+          <span className="shrink-0 rounded-full bg-ink-950 px-3.5 py-2 tabular-nums text-white">{formatBRL(cart.subtotalCents)}</span>
         </button>
       )}
       {selected && (

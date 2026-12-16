@@ -36,7 +36,7 @@ export function AddonGroupForm({ savedToken }: { savedToken?: string }) {
         if (min > max) {
           e.preventDefault();
           setError(
-            `O minimo (${min}) nao pode ser maior que o maximo (${max}). Para adicionais opcionais use minimo 0; para escolha unica obrigatoria, minimo 1 e maximo 1.`,
+            `O mínimo (${min}) não pode ser maior que o máximo (${max}). Para adicionais opcionais use mínimo 0; para escolha única obrigatória, mínimo 1 e máximo 1.`,
           );
         } else {
           setError(null);
@@ -45,33 +45,33 @@ export function AddonGroupForm({ savedToken }: { savedToken?: string }) {
     >
       <input type="hidden" name="_saved" value={savedToken ?? ""} />
       <div className="flex flex-wrap items-end gap-2">
-        <label className="kg-label">
+        <label className="kg-label min-w-0 flex-1 basis-56">
           Nome do grupo
-          <Input name="name" required maxLength={80} placeholder="Ex.: Adicionais do lanche" className="w-56" />
+          <Input name="name" required maxLength={80} placeholder="Ex.: Adicionais do lanche" className="w-full" />
         </label>
-        <label className="kg-label">
-          Min. escolhas
+        <label className="kg-label w-28">
+          Mín. escolhas
           <Input
-            name="min_choices" type="number" min={0} max={50} className="w-20"
+            name="min_choices" type="number" min={0} max={50} className="w-full"
             value={min} onChange={(e) => setMin(Number(e.target.value) || 0)}
           />
         </label>
-        <label className="kg-label">
-          Max. escolhas
+        <label className="kg-label w-28">
+          Máx. escolhas
           <Input
-            name="max_choices" type="number" min={1} max={50} className="w-20"
+            name="max_choices" type="number" min={1} max={50} className="w-full"
             value={max} onChange={(e) => setMax(Number(e.target.value) || 1)}
           />
         </label>
-        <label className="flex items-center gap-1 text-sm">
-          <input type="checkbox" name="is_required" /> Obrigatorio
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-ink-900">
+          <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="is_required" /> Obrigatório
         </label>
         <Button type="submit">Criar grupo</Button>
       </div>
-      <p className="text-xs text-ink-500">
-        Minimo 0 = cliente pode nao escolher nenhum. Minimo 1 + obrigatorio = precisa escolher para pedir.
+      <p className="text-sm leading-relaxed text-ink-600">
+        Mínimo 0 = cliente pode não escolher nenhum. Mínimo 1 + obrigatório = precisa escolher para pedir.
       </p>
-      {error && <p className="text-sm font-medium text-red-700">{error}</p>}
+      {error && <p className="text-base font-semibold text-red-800" role="alert">{error}</p>}
     </form>
   );
 }

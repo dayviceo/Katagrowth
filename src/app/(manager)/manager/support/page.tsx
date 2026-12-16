@@ -33,7 +33,7 @@ export default async function SupportPage({
         title="Suporte"
         subtitle="Abra um chamado para o operador da plataforma e acompanhe suas conversas aqui."
       >
-        <span className="kg-chip border-cyan-200 bg-cyan-50 text-cyan-900">{tickets.length} chamado(s)</span>
+        <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">{tickets.length} chamado(s)</span>
       </IdentityHeader>
 
       {searchParams.error && (
@@ -41,7 +41,7 @@ export default async function SupportPage({
       )}
 
       <div className="grid items-start gap-5 lg:grid-cols-5">
-      <Card className="border-l-4 border-l-cyan-600 lg:col-span-2">
+      <Card className="lg:col-span-2">
         <h2 className="kg-section-title">Novo chamado</h2>
         <form action={createTicketAction} className="mt-3 flex flex-col gap-3">
           <label className="kg-label">
@@ -76,18 +76,18 @@ export default async function SupportPage({
           <ul className="mt-4 flex flex-col gap-4">
             {tickets.map((t) => (
               <li key={t.id} className="flex items-start gap-3">
-                <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-cyan-500 to-cyan-700 text-sm font-extrabold text-white shadow-soft">
+                <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink-900 text-base font-extrabold text-white shadow-soft">
                   {t.subject.trim().charAt(0).toUpperCase() || "?"}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="flex flex-wrap items-center gap-2 font-bold text-ink-950">
+                  <p className="flex flex-wrap items-center gap-2 break-words text-base font-bold text-ink-950">
                     {t.subject}
-                    <Badge tone="blue">{t.status}</Badge>
+                    <Badge>{t.status}</Badge>
                   </p>
-                  <p className="mt-1.5 whitespace-pre-wrap rounded-3xl rounded-tl-md bg-cyan-50 px-4 py-3 text-sm leading-relaxed text-ink-800">
+                  <p className="mt-1.5 whitespace-pre-wrap break-words rounded-2xl rounded-tl-md border border-ink-200 bg-cream-100 px-4 py-3 text-base leading-relaxed text-ink-900">
                     {t.message}
                   </p>
-                  <p className="mt-1.5 text-xs tabular-nums text-ink-500">{formatDateTime(t.created_at)}</p>
+                  <p className="mt-1.5 text-sm tabular-nums text-ink-600">{formatDateTime(t.created_at)}</p>
                 </div>
               </li>
             ))}

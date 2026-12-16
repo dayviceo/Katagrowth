@@ -59,17 +59,9 @@ export default async function ManagerLoginPage({
     <main className="min-h-screen bg-cream-50 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       {/* Identidade da porta: painel do restaurante */}
       <section className="relative overflow-hidden bg-ink-950 px-5 pb-8 pt-8 text-white lg:flex lg:flex-col lg:justify-between lg:px-12 lg:py-12">
-        <div
-          className="pointer-events-none absolute inset-0"
-          aria-hidden="true"
-          style={{
-            background:
-              "radial-gradient(520px 300px at 90% -10%, rgb(34 163 95 / .38), transparent 65%), radial-gradient(360px 220px at -10% 110%, rgb(245 158 11 / .12), transparent 60%)",
-          }}
-        />
         <div className="relative">
           <p className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 to-brand-700 text-white shadow-glow" aria-hidden="true">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white" aria-hidden="true">
               <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] fill-current">
                 <path d="M5 3h3.4v7.2L15.6 3h4.1l-7.4 8.2L20 21h-4.3l-5.6-7.4-1.7 1.9V21H5V3Z" />
               </svg>
@@ -84,14 +76,14 @@ export default async function ManagerLoginPage({
           <h1 className="mt-3 max-w-md text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-4xl">
             Bem-vindo de volta à operação.
           </h1>
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-ink-100/80">
+          <p className="mt-3 max-w-md text-base leading-relaxed text-ink-100">
             Dono e equipe entram por aqui. Cada pessoa cai direto na tela da sua função.
           </p>
         </div>
         <ul className="relative mt-8 hidden flex-col gap-3 lg:flex" aria-label="O que você encontra no painel">
           {PANEL_POINTS.map((point) => (
-            <li key={point} className="flex items-start gap-2.5 text-sm font-medium text-ink-50">
-              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-500/25 text-brand-300" aria-hidden="true">
+            <li key={point} className="flex items-start gap-2.5 text-base font-medium text-ink-50">
+              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3">
                   <path d="m5 13 4 4L19 7" />
                 </svg>
@@ -105,17 +97,15 @@ export default async function ManagerLoginPage({
       {/* Formulário */}
       <section className="mx-auto flex w-full max-w-md animate-fade-up flex-col justify-center px-5 py-10 lg:py-12">
         <h2 className="kg-title">Entrar</h2>
-        <p className="mt-1.5 text-sm leading-relaxed text-ink-600">
+        <p className="mt-1.5 text-base leading-relaxed text-ink-700">
           Use o e-mail cadastrado no restaurante.
         </p>
 
         {!configured && (
-          <Card className="mt-6 border-amber-200 bg-amber-50">
-            <p className="text-sm text-amber-900">
-              Supabase não configurado neste ambiente. O login só funciona com
-              as variáveis do projeto katagrowth-food definidas.
-            </p>
-          </Card>
+          <div className="kg-alert-warn mt-6" role="alert">
+            Supabase não configurado neste ambiente. O login só funciona com
+            as variáveis do projeto katagrowth-food definidas.
+          </div>
         )}
 
         {errorMessage && (
@@ -124,7 +114,7 @@ export default async function ManagerLoginPage({
 
         <Card className="mt-6">
           <GoogleButton next="/manager" />
-          <p className="my-4 flex items-center gap-3 text-center text-xs text-ink-500" aria-hidden="true">
+          <p className="my-4 flex items-center gap-3 text-center text-sm font-medium text-ink-600" aria-hidden="true">
             <span className="h-px flex-1 bg-ink-100" />
             ou entre com e-mail e senha
             <span className="h-px flex-1 bg-ink-100" />
@@ -141,13 +131,13 @@ export default async function ManagerLoginPage({
             <Button type="submit" disabled={!configured} className="min-h-12 w-full text-base">
               Entrar no painel
             </Button>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-              <Link href="/auth/forgot-password?next=/manager/login" className="font-semibold text-ink-700 underline-offset-4 hover:text-brand-700 hover:underline">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-base">
+              <Link href="/auth/forgot-password?next=/manager/login" className="inline-flex min-h-11 items-center font-semibold text-ink-800 underline-offset-4 hover:text-brand-700 hover:underline">
                 Esqueci minha senha
               </Link>
               <span className="text-ink-600">
                 Funcionário novo?{" "}
-                <Link href="/manager/signup" className="font-bold text-brand-700 underline-offset-4 hover:underline">
+                <Link href="/manager/signup" className="inline-flex min-h-11 items-center font-bold text-brand-700 underline-offset-4 hover:underline">
                   Criar minha conta
                 </Link>
               </span>
@@ -156,8 +146,8 @@ export default async function ManagerLoginPage({
         </Card>
 
         {(searchParams.message === "confirm-email" || searchParams.message === "confirmation-resent") && (
-          <Card className="mt-4 border-amber-200 bg-amber-50">
-            <p className="text-sm text-amber-900">
+          <Card className="mt-4 border-amber-300 bg-amber-50">
+            <p className="text-base leading-relaxed text-amber-950">
               {searchParams.message === "confirmation-resent"
                 ? "Novo e-mail de confirmação enviado. Abra o link dele e depois entre aqui."
                 : "Conta criada, mas falta confirmar o e-mail: abra o link que chegou na sua caixa de entrada (confira spam) e depois entre aqui com a sua senha."}
@@ -169,7 +159,7 @@ export default async function ManagerLoginPage({
                 <Input name="email" type="email" required defaultValue={searchParams.email ?? ""} placeholder="voce@email.com" />
               </label>
               <Button type="submit" variant="secondary">Reenviar e-mail de confirmação</Button>
-              <p className="text-xs text-ink-500">
+              <p className="text-sm leading-relaxed text-ink-700">
                 O envio gratuito tem limite por hora: se aparecer aviso de limite, aguarde alguns minutos
                 em vez de tentar várias vezes seguidas.
               </p>
@@ -180,8 +170,8 @@ export default async function ManagerLoginPage({
           <div className="kg-alert-ok mt-4" role="status">Senha atualizada. Entre com a senha nova.</div>
         )}
 
-        <p className="mt-6 rounded-2xl bg-cream-100/80 px-4 py-3 text-xs leading-relaxed text-ink-600">
-          <strong className="text-ink-800">Primeiro acesso de funcionário:</strong> o dono cadastra
+        <p className="mt-6 rounded-2xl border border-ink-200 bg-cream-100 px-4 py-3 text-sm leading-relaxed text-ink-700">
+          <strong className="text-ink-950">Primeiro acesso de funcionário:</strong> o dono cadastra
           seu nome, e-mail e função em Equipe e te manda o link do convite; você confirma seus
           dados, cria sua senha (ou entra com Google) e a tela da sua função abre sozinha.
         </p>

@@ -29,7 +29,7 @@ export function MinimalMenu({ data, categories, query, onQueryChange, onAddProdu
   const address = getContactAddress(settings?.contacts);
   const hours = todayHours(settings?.opening_hours);
   return (
-    <div className="min-h-screen bg-white pb-32 text-ink-950">
+    <div className="min-h-screen bg-white pb-44 text-ink-950">
       {branding?.banner_url && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={branding.banner_url} alt="" aria-hidden="true" className="h-44 w-full object-cover sm:h-60" />
@@ -38,19 +38,19 @@ export function MinimalMenu({ data, categories, query, onQueryChange, onAddProdu
         <div className="flex items-start gap-5">
           {branding?.logo_url && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={branding.logo_url} alt={`Logo de ${data.tenant.name}`} className="h-16 w-16 shrink-0 rounded-full object-cover ring-1 ring-ink-100" />
+            <img src={branding.logo_url} alt={`Logo de ${data.tenant.name}`} className="h-16 w-16 shrink-0 rounded-full object-cover ring-1 ring-ink-200" />
           )}
           <div className="min-w-0">
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.28em] text-[var(--menu-primary)]">
+            <p className="text-xs font-extrabold uppercase tracking-[0.28em] text-[var(--menu-primary-strong,#146c3e)]">
               Cardápio
             </p>
-            <h1 className="mt-2 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
+            <h1 className="mt-2 break-words text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
               {data.tenant.name}
             </h1>
           </div>
         </div>
         {(address || hours) && (
-          <div className="mt-6 flex flex-wrap gap-x-5 gap-y-1 border-y border-ink-100 py-3 text-sm text-ink-600">
+          <div className="mt-6 flex flex-wrap gap-x-5 gap-y-1 border-y border-ink-200 py-3 text-sm text-ink-700">
             {address && <p>{address}</p>}
             {hours && (
               <p>
@@ -75,21 +75,21 @@ export function MinimalMenu({ data, categories, query, onQueryChange, onAddProdu
               categories.map((category, categoryIndex) => (
                 <section key={category.id} id={categoryAnchorId(category.id)} className="mt-12 scroll-mt-36" aria-label={category.name}>
                   <div className="flex items-baseline gap-3">
-                    <span className="text-sm font-extrabold tabular-nums text-[var(--menu-primary)]" aria-hidden="true">
+                    <span className="text-sm font-extrabold tabular-nums text-[var(--menu-primary-strong,#146c3e)]" aria-hidden="true">
                       {String(categoryIndex + 1).padStart(2, "0")}
                     </span>
                     <h2 className="text-[26px] font-extrabold leading-tight tracking-tight">{category.name}</h2>
                     <span className="h-px flex-1 bg-ink-100" aria-hidden="true" />
                   </div>
-                  <div className={viewMode === "grid" ? "mt-6 grid grid-cols-2 gap-x-5 gap-y-8" : "mt-2 flex flex-col"}>
+                  <div className={viewMode === "grid" ? "mt-6 grid grid-cols-2 gap-x-4 gap-y-8" : "mt-2 flex flex-col"}>
                     {category.products.map((product) => (
                       <article
                         key={product.id}
                         className={`${
                           viewMode === "grid"
-                            ? "flex flex-col gap-3"
+                            ? "flex min-w-0 flex-col gap-3"
                             : "flex gap-3 border-b border-ink-100 py-5 last:border-b-0"
-                        } ${product.is_available ? "" : "opacity-60"}`}
+                        } ${product.is_available ? "" : "[&_img]:grayscale"}`}
                         aria-label={product.is_available ? product.name : `${product.name} (indisponível)`}
                       >
                         <ProductPhoto
@@ -103,10 +103,10 @@ export function MinimalMenu({ data, categories, query, onQueryChange, onAddProdu
                             <ProductBadges product={product} />
                           </div>
                           {product.description && (
-                            <p className="text-sm leading-relaxed text-ink-500">{product.description}</p>
+                            <p className="text-sm leading-relaxed text-ink-600">{product.description}</p>
                           )}
-                          <div className="mt-auto flex items-center justify-between gap-2 pt-2">
-                            <p className="text-lg font-extrabold tabular-nums tracking-tight text-[var(--menu-primary)]">
+                          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
+                            <p className="text-lg font-extrabold tabular-nums tracking-tight text-[var(--menu-primary-strong,#146c3e)]">
                               {formatBRL(product.price_cents)}
                             </p>
                             <AddToCartButton product={product} orderingEnabled={orderingEnabled} onAddProduct={onAddProduct} variant="outline" />

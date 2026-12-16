@@ -66,10 +66,10 @@ export default async function CatalogPage({
         title="Cardápio"
         subtitle="Categorias e produtos que o cliente vê no cardápio público. Foto, preço e adicionais de cada produto ficam em Editar."
       >
-        <div className="flex flex-wrap gap-2">
-          <span className="kg-chip border-orange-200 bg-orange-50 text-orange-800">{categories.length} categoria(s)</span>
-          <span className="kg-chip border-orange-200 bg-orange-50 text-orange-800">{products.length} produto(s)</span>
-          <span className="kg-chip border-ink-200 bg-white text-ink-600">
+        <div className="flex max-w-full flex-wrap gap-2">
+          <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">{categories.length} categoria(s)</span>
+          <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">{products.length} produto(s)</span>
+          <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">
             Limite: {planInfo.limits.max_categories} categorias / {planInfo.limits.max_products} produtos
             {planInfo.planName ? ` (${planInfo.planName})` : " (plano a confirmar)"}
           </span>
@@ -95,38 +95,38 @@ export default async function CatalogPage({
               <Card key={c.id}>
                 <div className="flex flex-wrap items-center gap-3">
                   <div className="min-w-0 flex-1">
-                    <p className="flex flex-wrap items-center gap-2 font-bold text-ink-950">
+                    <p className="flex flex-wrap items-center gap-2 break-words text-base font-bold text-ink-950">
                       {c.name}
                       {c.is_active ? <Badge tone="brand">Ativa</Badge> : <Badge>Inativa</Badge>}
                     </p>
-                    <p className="text-xs text-ink-500">
+                    <p className="mt-0.5 text-sm text-ink-600">
                       Ordem {c.sort_order} · {productsByCategory.get(c.id)?.length ?? 0} produto(s)
                     </p>
                   </div>
                   {canWrite && (
                     <form action={deleteCategoryAction} className="flex items-center gap-2">
                       <input type="hidden" name="id" value={c.id} />
-                      <Button type="submit" variant="secondary" className="px-3 py-1 text-xs">
+                      <Button type="submit" variant="secondary">
                         Remover
                       </Button>
                     </form>
                   )}
                 </div>
                 {canWrite && (
-                  <form action={updateCategoryAction} className="mt-3 flex flex-wrap items-end gap-2 rounded-2xl border border-dashed border-orange-200 bg-orange-50/50 p-3">
+                  <form action={updateCategoryAction} className="mt-3 flex flex-wrap items-end gap-2 rounded-2xl border border-dashed border-ink-300 bg-cream-100 p-3">
                     <input type="hidden" name="id" value={c.id} />
-                    <label className="flex flex-col gap-1 text-xs font-medium">
+                    <label className="kg-label min-w-0 flex-1 basis-40">
                       Nome
-                      <Input name="name" defaultValue={c.name} required className="w-48" />
+                      <Input name="name" defaultValue={c.name} required className="w-full" />
                     </label>
-                    <label className="flex flex-col gap-1 text-xs font-medium">
+                    <label className="kg-label w-24">
                       Ordem
-                      <Input name="sort_order" type="number" min={0} defaultValue={c.sort_order} className="w-20" />
+                      <Input name="sort_order" type="number" min={0} defaultValue={c.sort_order} className="w-full" />
                     </label>
-                    <label className="flex items-center gap-1 text-xs">
-                      <input type="checkbox" name="is_active" defaultChecked={c.is_active} /> Ativa
+                    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-ink-900">
+                      <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="is_active" defaultChecked={c.is_active} /> Ativa
                     </label>
-                    <Button type="submit" variant="secondary" className="px-3 py-1 text-xs">
+                    <Button type="submit" variant="secondary">
                       Salvar
                     </Button>
                   </form>
@@ -137,12 +137,12 @@ export default async function CatalogPage({
         )}
         {deletedCategories.length > 0 && canWrite && (
           <div className="mt-3">
-            <p className="text-xs text-ink-500">Removidas (restauráveis):</p>
+            <p className="text-sm font-semibold text-ink-700">Removidas (restauráveis):</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {deletedCategories.map((c) => (
                 <form key={c.id} action={restoreCategoryAction}>
                   <input type="hidden" name="id" value={c.id} />
-                  <Button type="submit" variant="secondary" className="px-3 py-1 text-xs">
+                  <Button type="submit" variant="secondary">
                     Restaurar {c.name}
                   </Button>
                 </form>
@@ -151,19 +151,19 @@ export default async function CatalogPage({
           </div>
         )}
         {canWrite && (
-          <Card className="mt-4 border-l-4 border-l-orange-500">
+          <Card className="mt-4">
             <h3 className="kg-section-title">Nova categoria</h3>
             <form action={createCategoryAction} className="mt-3 flex flex-wrap items-end gap-2">
-              <label className="kg-label">
+              <label className="kg-label min-w-0 flex-1 basis-56">
                 Nome da categoria
-                <Input name="name" required maxLength={80} placeholder="Ex.: Lanches" className="w-56" />
+                <Input name="name" required maxLength={80} placeholder="Ex.: Lanches" className="w-full" />
               </label>
-              <label className="kg-label">
+              <label className="kg-label w-24">
                 Ordem
-                <Input name="sort_order" type="number" min={0} defaultValue={0} className="w-20" />
+                <Input name="sort_order" type="number" min={0} defaultValue={0} className="w-full" />
               </label>
-              <label className="flex items-center gap-1 text-sm">
-                <input type="checkbox" name="is_active" defaultChecked /> Ativa
+              <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-ink-900">
+                <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="is_active" defaultChecked /> Ativa
               </label>
               <Button type="submit">Criar categoria</Button>
             </form>
@@ -184,32 +184,32 @@ export default async function CatalogPage({
             {products.map((p) => {
               const category = categories.find((c) => c.id === p.category_id);
               return (
-                <Card key={p.id} className={`overflow-hidden p-0 ${p.is_available ? "" : "opacity-70"}`}>
-                  <div aria-hidden="true" className="relative flex h-28 items-center justify-center bg-gradient-to-br from-orange-500 via-orange-400 to-amber-300">
-                    <span className="text-5xl font-extrabold text-white/90">{p.name.trim().charAt(0).toUpperCase() || "?"}</span>
+                <Card key={p.id} className="overflow-hidden p-0">
+                  <div aria-hidden="true" className="relative flex h-28 items-center justify-center border-b border-ink-200 bg-cream-100">
+                    <span className="text-5xl font-extrabold text-ink-600">{p.name.trim().charAt(0).toUpperCase() || "?"}</span>
                     <span className="absolute left-3 top-3 flex gap-1.5">
                       {p.is_featured && <span className="kg-badge bg-amber-100 text-amber-900">Destaque</span>}
-                      {!p.is_available && <span className="kg-badge bg-ink-950/70 text-white">Indisponível</span>}
+                      {!p.is_available && <span className="kg-badge bg-ink-900 text-white">Indisponível</span>}
                     </span>
                   </div>
                   <div className="p-4">
-                    <p className="font-bold text-ink-950">{p.name}</p>
-                    <p className="mt-0.5 text-xs font-semibold uppercase tracking-wide text-orange-700">
+                    <p className="break-words text-lg font-bold text-ink-950">{p.name}</p>
+                    <p className="mt-0.5 text-sm font-semibold text-ink-600">
                       {category?.name ?? "Sem categoria"}
                     </p>
-                    {p.description && <p className="mt-1.5 line-clamp-2 text-sm text-ink-600">{p.description}</p>}
+                    {p.description && <p className="mt-1.5 line-clamp-2 text-base leading-relaxed text-ink-700">{p.description}</p>}
                     <p className="mt-2 text-xl font-extrabold tabular-nums text-ink-950">{formatBRL(p.price_cents)}</p>
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       <Link
                         href={`/manager/catalog/products/${p.id}`}
-                        className="inline-flex min-h-9 items-center rounded-full bg-orange-600 px-3.5 py-1.5 text-sm font-bold text-white shadow-soft transition-colors hover:bg-orange-500"
+                        className="inline-flex min-h-11 items-center rounded-full bg-brand-600 px-4 py-2 text-base font-bold text-white shadow-soft transition-colors hover:bg-brand-700"
                       >
                         Editar / imagens / adicionais
                       </Link>
                       {canWrite && (
                         <form action={deleteProductAction}>
                           <input type="hidden" name="id" value={p.id} />
-                          <Button type="submit" variant="secondary" className="min-h-9 px-3 py-1 text-xs">
+                          <Button type="submit" variant="secondary">
                             Remover
                           </Button>
                         </form>
@@ -222,12 +222,12 @@ export default async function CatalogPage({
           </div>
         )}
         {canWrite && categories.length > 0 && (
-          <Card className="mt-4 border-l-4 border-l-orange-500">
+          <Card className="mt-4">
             <h3 className="kg-section-title">Novo produto</h3>
             <form action={createProductAction} className="mt-3 flex flex-wrap items-end gap-2">
-              <label className="kg-label">
+              <label className="kg-label min-w-0 flex-1 basis-48">
                 Categoria
-                <Select name="category_id" required className="w-48" defaultValue={categories[0].id}>
+                <Select name="category_id" required className="w-full" defaultValue={categories[0].id}>
                   {categories.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
@@ -235,27 +235,27 @@ export default async function CatalogPage({
                   ))}
                 </Select>
               </label>
-              <label className="kg-label">
+              <label className="kg-label min-w-0 flex-1 basis-56">
                 Nome
-                <Input name="name" required maxLength={120} placeholder="Ex.: X-Burger" className="w-56" />
+                <Input name="name" required maxLength={120} placeholder="Ex.: X-Burger" className="w-full" />
               </label>
-              <label className="kg-label">
+              <label className="kg-label w-32">
                 Preço (R$)
-                <Input name="price" required inputMode="decimal" placeholder="12,50" className="w-28" />
+                <Input name="price" required inputMode="decimal" placeholder="12,50" className="w-full" />
               </label>
-              <label className="kg-label">
+              <label className="kg-label min-w-0 flex-1 basis-56">
                 Descrição
-                <Input name="description" maxLength={500} placeholder="Opcional" className="w-56" />
+                <Input name="description" maxLength={500} placeholder="Opcional" className="w-full" />
               </label>
-              <label className="kg-label">
+              <label className="kg-label w-24">
                 Ordem
-                <Input name="sort_order" type="number" min={0} defaultValue={0} className="w-20" />
+                <Input name="sort_order" type="number" min={0} defaultValue={0} className="w-full" />
               </label>
-              <label className="flex items-center gap-1 text-sm">
-                <input type="checkbox" name="is_available" defaultChecked /> Disponível
+              <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-ink-900">
+                <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="is_available" defaultChecked /> Disponível
               </label>
-              <label className="flex items-center gap-1 text-sm">
-                <input type="checkbox" name="is_featured" /> Destaque
+              <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-ink-900">
+                <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="is_featured" /> Destaque
               </label>
               <Button type="submit">Criar produto</Button>
             </form>

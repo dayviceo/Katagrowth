@@ -53,20 +53,20 @@ const BUTTON_ACTIONS: OrderAction[] = [
 /** Cores de status consistentes em todo o sistema (UX/UI 2026-12-16). */
 /** Faixa lateral por status: a fila se lê pela cor antes do texto. */
 const STATUS_STRIPE: Record<OrderStatus, string> = {
-  received: "border-l-amber-500",
-  accepted: "border-l-sky-500",
-  preparing: "border-l-amber-400",
-  ready: "border-l-violet-500",
+  received: "border-l-amber-600",
+  accepted: "border-l-ink-300",
+  preparing: "border-l-amber-600",
+  ready: "border-l-brand-600",
   completed: "border-l-ink-200",
-  cancelled: "border-l-red-400",
+  cancelled: "border-l-red-600",
 };
 
 const STATUS_BADGE: Record<OrderStatus, string> = {
-  received: "bg-amber-600 text-white",
+  received: "bg-amber-700 text-white",
   accepted: "bg-sky-100 text-sky-900",
   preparing: "bg-amber-100 text-amber-900",
   ready: "bg-violet-100 text-violet-900",
-  completed: "bg-ink-50 text-ink-600",
+  completed: "bg-ink-100 text-ink-800",
   cancelled: "bg-red-100 text-red-800",
 };
 
@@ -93,7 +93,7 @@ function OrderCard({
   const isNew = order.status === "received";
   const actions = allowedOrderActions(role, order, memberId);
   return (
-    <Card className={`border-l-4 ${STATUS_STRIPE[order.status]} ${isNew ? "border-amber-500 ring-2 ring-amber-200" : ""} ${order.status === "completed" || order.status === "cancelled" ? "opacity-75" : ""}`}>
+    <Card className={`border-l-4 ${STATUS_STRIPE[order.status]} ${isNew ? "ring-2 ring-amber-300" : ""}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="kg-section-title">
@@ -102,27 +102,19 @@ function OrderCard({
               {ORDER_STATUS_LABELS[order.status]}
             </span>
           </p>
-          <p
-            className={`mt-2 inline-flex rounded-full px-3 py-1 text-sm font-extrabold tracking-wide ${
-              order.fulfillment === "table"
-                ? "bg-blue-600 text-white"
-                : order.fulfillment === "delivery"
-                  ? "bg-sky-600 text-white"
-                  : "bg-orange-500 text-white"
-            }`}
-          >
+          <p className="mt-2 inline-flex max-w-full rounded-2xl bg-ink-900 px-3.5 py-1.5 text-base font-extrabold tracking-wide text-white">
             {order.fulfillment === "table"
               ? `MESA ${order.table_number ?? "?"} — entregar na mesa${order.table_selection === "manual" ? " (mesa escolhida pelo cliente — conferir)" : ""}`
               : order.fulfillment === "delivery"
                 ? "DELIVERY"
                 : "RETIRADA NO BALCÃO"}
           </p>
-          <p className="text-xs text-ink-500">{formatDateTime(order.created_at)}</p>
+          <p className="mt-1.5 text-sm font-medium text-ink-600">{formatDateTime(order.created_at)}</p>
         </div>
         <p className="text-2xl font-extrabold tabular-nums tracking-tight text-ink-950">{formatBRL(order.total_cents)}</p>
       </div>
 
-      <ul className="mt-2.5 flex flex-col gap-1.5 border-t border-ink-50 pt-2.5 text-sm">
+      <ul className="mt-2.5 flex flex-col gap-1.5 border-t border-ink-100 pt-2.5 text-base">
         {order.items.map((item) => (
           <li key={item.id}>
             <span className="font-semibold">
@@ -132,17 +124,17 @@ function OrderCard({
               ({formatBRL((item.unit_price_cents + item.addons.reduce((n, a) => n + a.price_cents, 0)) * item.quantity)})
             </span>
             {item.addons.map((a) => (
-              <p key={a.id} className="pl-4 text-xs text-ink-600">
+              <p key={a.id} className="pl-4 text-sm text-ink-700">
                 + {a.addon_name ?? "Adicional"}
                 {a.price_cents > 0 ? ` (${formatBRL(a.price_cents)})` : ""}
               </p>
             ))}
-            {item.note && <p className="pl-4 text-xs font-medium italic text-amber-800">Obs.: {item.note}</p>}
+            {item.note && <p className="pl-4 text-sm font-semibold italic text-amber-900">Obs.: {item.note}</p>}
           </li>
         ))}
       </ul>
 
-      <dl className="mt-2.5 grid gap-x-6 gap-y-1 border-t border-ink-50 pt-2.5 text-sm text-ink-700 sm:grid-cols-2">
+      <dl className="mt-2.5 grid gap-x-6 gap-y-1.5 break-words border-t border-ink-100 pt-2.5 text-base leading-relaxed text-ink-800 sm:grid-cols-2">
         {order.customer_name && (
           <div>
             Cliente: <strong>{order.customer_name}</strong>
@@ -169,14 +161,14 @@ function OrderCard({
                 {order.delivery_started_at ? " · já saiu para entregar" : " · aguardando sair"}
               </>
             ) : (
-              <strong className="text-amber-700">
+              <strong className="text-amber-900">
                 Aguardando {neededRole === "waiter" ? "garçom" : "entregador"} disponível
               </strong>
             )}
           </div>
         )}
         {order.status === "ready" && order.fulfillment === "pickup" && (
-          <div className="text-orange-800">Cliente avisado: pronto para retirar no balcão.</div>
+          <div className="font-semibold text-ink-900">Cliente avisado: pronto para retirar no balcão.</div>
         )}
         {order.status === "cancelled" && (
           <div className="text-red-700">
@@ -192,9 +184,9 @@ function OrderCard({
         {order.rating !== null && order.rating !== undefined && (
           <div>
             Avaliação do cliente:{" "}
-            <span className="text-amber-500" aria-label={`${order.rating} de 5 estrelas`}>
+            <span className="text-amber-700" aria-label={`${order.rating} de 5 estrelas`}>
               {"★".repeat(order.rating)}
-              <span className="text-ink-200">{"★".repeat(5 - order.rating)}</span>
+              <span className="text-ink-300">{"★".repeat(5 - order.rating)}</span>
             </span>
             {order.rating_comment ? <span className="italic"> — &ldquo;{order.rating_comment}&rdquo;</span> : null}
           </div>
@@ -202,7 +194,7 @@ function OrderCard({
       </dl>
 
       {order.status !== "completed" && order.status !== "cancelled" && (
-        <p className="mt-2.5 rounded-xl bg-amber-50 px-3 py-2 text-sm font-bold text-amber-950">
+        <p className="mt-2.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-base font-bold text-amber-950">
           {nextStepLabel(order, assignee?.display_name ?? assignee?.invited_email ?? null)}
         </p>
       )}
@@ -236,7 +228,7 @@ function OrderCard({
       {order.status === "ready" && neededRole && canReassign && !order.delivery_started_at && (
         <form action={reassignOrderAction} className="mt-3 flex flex-wrap items-end gap-2">
           <input type="hidden" name="order_id" value={order.id} />
-          <label className="kg-label">
+          <label className="kg-label min-w-0 flex-1 basis-56">
             {neededRole === "waiter" ? "Garçom responsável" : "Entregador responsável"}
             <select
               name="member_id"
@@ -297,11 +289,11 @@ export default async function ManagerOrdersPage({
       >
         <div className="flex max-w-sm flex-col items-stretch gap-2">
           {newCount > 0 && (
-            <p className="rounded-full bg-amber-600 px-4 py-2 text-center text-sm font-extrabold text-white" role="status">
+            <p className="rounded-2xl bg-amber-700 px-4 py-2.5 text-center text-base font-extrabold text-white" role="status">
               {newCount} novo(s) nesta lista, aguardando aceite
             </p>
           )}
-          <div className="rounded-2xl bg-ink-50 px-3 py-2">
+          <div className="rounded-2xl border border-ink-200 bg-white px-3 py-2">
             <OrdersAutoRefresh
               tenantId={manager.tenantId}
               orderIds={orders.map((o) => o.id)}
@@ -317,7 +309,7 @@ export default async function ManagerOrdersPage({
             key={filter.label}
             href={filter.value ? `/manager/orders?status=${filter.value}` : "/manager/orders"}
             aria-current={status === filter.value ? "page" : undefined}
-            className={`kg-chip min-h-11 px-4 ${status === filter.value ? "border-amber-600 bg-amber-600 text-white" : "border-ink-200 bg-white text-ink-700"}`}
+            className={`kg-chip min-h-11 px-4 ${status === filter.value ? "border-brand-600 bg-brand-600 text-white" : "border-ink-200 bg-white text-ink-800"}`}
           >
             {filter.label}
           </Link>
@@ -359,7 +351,7 @@ export default async function ManagerOrdersPage({
           ))}
         </div>
       )}
-      <p className="text-xs text-ink-500">
+      <p className="text-sm text-ink-600">
         Tipos: {Object.values(FULFILLMENT_LABELS).join(" · ")}. Pagamento é registrado e cobrado direto com o cliente.
       </p>
     </div>

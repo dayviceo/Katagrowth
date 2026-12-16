@@ -353,3 +353,23 @@ planos de IA para otimizar a operacao e evoluir para operacao 100% automatica.
   vibrante denso, Natural organico folha).
 - Nenhuma regra alterada; sem migration. Versao 0.15.0, local aguardando
   aprovacao visual dele. Relatorio: docs/ux-ui-evolution-pagina-por-pagina.md.
+
+## Simplificacao minimalista + contraste (2026-12-16)
+
+- Feedback do Dayvidson apos ver a v0.15.0 no ar: simples e minimalista,
+  responsivo, cores sem contraste e textos ilegiveis. O redesign pagina
+  por pagina exagerou; a estimativa 8,4 estava errada (leitura dele: 6,9).
+- Base neutra unica: fundo claro limpo, tinta escura, um acento verde
+  contido; cor so onde comunica (status, acao principal, erro/sucesso/
+  alerta). Arco-iris de identidades, degradês, fundos pastel decorativos
+  e sombras pesadas removidos em todas as telas. Diferenciacao entre
+  paginas = layout e conteudo. Cozinha escura TV e alvos grandes de
+  operacao mantidos por funcao.
+- Contraste WCAG AA medido nos tokens (texto principal 15,4:1; apoio
+  8,1:1; secundario 6,3:1; branco sobre brand-600 6,5:1). Cor do
+  restaurante no cardapio escurecida/clareada por calculo ate >=4,7:1
+  (menuColorVars); nenhum texto sobre foto/banner. Zero texto 10-11px;
+  informacao importante text-base+; indisponivel legivel (foto cinza +
+  selo, sem opacity).
+- Nenhuma regra alterada; sem migration. Versao 0.16.0, local aguardando
+  aprovacao visual dele. Relatorio: docs/ux-minimalista-contraste-relatorio.md.

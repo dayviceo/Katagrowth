@@ -30,7 +30,7 @@ export default function NewTenantPage({ searchParams }: { searchParams: { error?
 
       {errorMessage && <p className="kg-alert-error" role="alert">{errorMessage}</p>}
 
-      <Card className="max-w-2xl border-l-4 border-l-brand-800">
+      <Card className="max-w-2xl">
         <form action={createTenantAction} className="flex flex-col gap-4">
           <label className="kg-label">
             Nome do restaurante
@@ -39,9 +39,9 @@ export default function NewTenantPage({ searchParams }: { searchParams: { error?
           <label className="kg-label">
             Slug (subdomínio)
             <Input name="slug" required minLength={2} maxLength={63} pattern="[a-z0-9][a-z0-9-]*" placeholder="ex.: cantina-do-ze" />
-            <span className="text-xs font-normal leading-relaxed text-ink-500">
+            <span className="text-sm font-normal leading-relaxed text-ink-600">
               O cardápio ficará em{" "}
-              <span className="rounded-md bg-ink-950 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-300">
+              <span className="break-all rounded-md bg-ink-100 px-2 py-0.5 font-mono text-sm font-semibold text-ink-900">
                 slug.katagrowth.com.br
               </span>
               . Só letras minúsculas, números e hífen.
@@ -51,9 +51,9 @@ export default function NewTenantPage({ searchParams }: { searchParams: { error?
             <Button type="submit">Criar cliente</Button>
           </div>
         </form>
-        <p className="kg-alert-warn mt-5 text-xs leading-relaxed">
+        <p className="kg-alert-warn mt-5">
           O cliente nasce com status &apos;trial&apos; (default do banco). Isso
-          não e um período gratuito de uso (D3: sem trial): a assinatura e o
+          não é um período gratuito de uso (D3: sem trial): a assinatura e o
           pagamento serão tratados na Fase 8, com confirmação somente por
           webhook Asaas validado.
         </p>
