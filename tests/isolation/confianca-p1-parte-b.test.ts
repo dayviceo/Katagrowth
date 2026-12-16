@@ -178,12 +178,12 @@ describe("Parte B — cozinha legível de longe (contraste medido)", () => {
 
   it("tamanhos de leitura de longe: descrição, colunas e itens grandes", () => {
     // Descrição 18px branca e título 30–36px no cabeçalho TV.
-    expect(globals).toContain(".kg-id-tv .kg-id-subtitle { @apply line-clamp-none max-w-3xl text-lg font-medium leading-relaxed text-white; }");
-    expect(globals).toContain(".kg-id-tv .kg-id-title { @apply text-[30px] text-white sm:text-[36px]; }");
+    expect(globals).toContain(".kg-id-tv .kg-id-subtitle { @apply line-clamp-none max-w-3xl text-lg font-medium leading-relaxed; color: var(--kg-muted); }");
+    expect(globals).toContain(".kg-id-tv .kg-id-title { @apply text-[30px] sm:text-[36px]; color: var(--kg-text); }");
     // Colunas Novos/Preparando/Prontos em 30px, itens em 24px.
-    expect(kitchen).toContain("text-2xl font-extrabold tracking-tight text-white lg:text-3xl");
-    expect(kitchen).toContain("text-xl leading-snug text-white lg:text-2xl");
-    expect(kitchen).toContain("bg-amber-400 px-3.5 py-3 text-lg font-extrabold text-ink-950 lg:text-xl");
+    expect(kitchen).toContain("kg-kitchen-col-title");
+    expect(kitchen).toContain("text-xl leading-snug lg:text-2xl");
+    expect(kitchen).toContain("kg-kitchen-next");
     for (const title of ["Novos", "Preparando", "Prontos"]) {
       expect(kitchen).toContain(`title: "${title}"`);
     }

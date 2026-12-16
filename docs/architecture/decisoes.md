@@ -505,3 +505,17 @@ planos de IA para otimizar a operacao e evoluir para operacao 100% automatica.
 - Varredura do menu Mais: nenhum outro texto branco em fundo
   claro; acentos de dias da semana corrigidos.
 - Relatorio: docs/ux-cozinha-identidade-relatorio.md.
+
+## Rebrand fase 1 (2026-12-16)
+- Design system com tokens semanticos claro/escuro (creme, branco,
+  verde folha, status Novo/Preparando/Pronto/Atrasado), contraste
+  AA medido nos dois temas; tema persistente no aparelho, sistema
+  na primeira vez, aplicado antes da pintura.
+- Cozinha e Dashboard redesenhados sobre os tokens; demais telas
+  (Pedidos/pagamento/Mais/Avisos/cupom) so na fase 2 apos aprovacao
+  dele. Comandas/caixa/estoque/fiados/desconto/impressao termica
+  nao existem no modelo: decisao de produto, sem botao morto.
+- Dashboard por periodo (Hoje/Semana/Mes/Ano) so com dado real;
+  canais Mesa/Delivery/Retirada; lucro so com despesa lancada.
+- Relatorios: docs/design-system-katagrowth.md e
+  docs/rebrand-fase1-relatorio.md.

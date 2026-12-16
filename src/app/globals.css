@@ -2,6 +2,44 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ===== Design system KataGrowth (rebrand fase 1, 2026-12-16) =====
+   Tokens semanticos claro/escuro. Fundo creme suave, superficies
+   brancas arredondadas, verde folha primario, amarelo/laranja so
+   em status e grafico. Contraste WCAG AA medido nos dois temas
+   (tabela em docs/design-system-katagrowth.md). Zero texto branco
+   ou cinza-claro sobre fundo claro: texto sempre --kg-text/muted. */
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --kg-bg: #f7f4ec; --kg-surface: #ffffff; --kg-surface-2: #f3efe4;
+  --kg-text: #17211c; --kg-muted: #43544b; --kg-faint: #52645a;
+  --kg-border: #ddd8c8; --kg-border-strong: #b9b29c;
+  --kg-primary: #146c3e; --kg-primary-hover: #0f5a33; --kg-on-primary: #ffffff;
+  --kg-primary-soft: #e3f2e7; --kg-on-primary-soft: #146c3e;
+  --kg-focus: #146c3e; --kg-shadow: 0 1px 2px rgb(23 33 28 / .06), 0 8px 24px -18px rgb(23 33 28 / .35);
+  --kg-status-new-bg: #fdf0d5; --kg-status-new-fg: #7a4a00; --kg-status-new-dot: #b45309;
+  --kg-status-prep-bg: #ffedd5; --kg-status-prep-fg: #9a3412; --kg-status-prep-dot: #c2410c;
+  --kg-status-ready-bg: #e3f2e7; --kg-status-ready-fg: #146c3e; --kg-status-ready-dot: #1d7f4c;
+  --kg-status-late-bg: #fdecea; --kg-status-late-fg: #b42318; --kg-status-late-dot: #b42318;
+  --kg-danger: #b42318; --kg-on-danger: #ffffff;
+  --kg-chart: #1d7f4c; --kg-chart-alt: #f2a65a;
+  --kg-radius: 1rem; --kg-radius-lg: 1.25rem;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --kg-bg: #101613; --kg-surface: #1a211d; --kg-surface-2: #222b26;
+  --kg-text: #f2f5f0; --kg-muted: #c3cec6; --kg-faint: #a7b8ad;
+  --kg-border: #33413a; --kg-border-strong: #4a5a51;
+  --kg-primary: #7fbc97; --kg-primary-hover: #9fd8b4; --kg-on-primary: #0e1511;
+  --kg-primary-soft: #173626; --kg-on-primary-soft: #9fd8b4;
+  --kg-focus: #9fd8b4; --kg-shadow: 0 1px 2px rgb(0 0 0 / .4), 0 8px 24px -18px rgb(0 0 0 / .8);
+  --kg-status-new-bg: #3a2c10; --kg-status-new-fg: #ffd98a; --kg-status-new-dot: #f5c04e;
+  --kg-status-prep-bg: #3d2115; --kg-status-prep-fg: #ffb59d; --kg-status-prep-dot: #f2a65a;
+  --kg-status-ready-bg: #173626; --kg-status-ready-fg: #9fd8b4; --kg-status-ready-dot: #7fbc97;
+  --kg-status-late-bg: #3d1a16; --kg-status-late-fg: #ffb4ab; --kg-status-late-dot: #ff8a7a;
+  --kg-danger: #ff8a7a; --kg-on-danger: #2b0f0b;
+  --kg-chart: #7fbc97; --kg-chart-alt: #f2a65a;
+}
+
 /* KataGrowth — base minimalista (simplificacao 2026-12-16).
    Uma base neutra, um acento verde, cor so onde comunica.
    Tokens em tailwind.config.ts com contraste WCAG AA medido.
@@ -16,9 +54,9 @@
      do celular continua funcionando. E rede de seguranca — a
      correcao de verdade e min-w-0/break-words nos componentes. */
   html { scroll-behavior: smooth; overflow-x: clip; }
-  body { @apply bg-cream-50 text-base leading-relaxed text-ink-900 antialiased; overflow-x: clip; }
+  body { @apply text-base leading-relaxed antialiased; background: var(--kg-bg); color: var(--kg-text); overflow-x: clip; }
   ::selection { @apply bg-brand-200 text-ink-950; }
-  :focus-visible { @apply outline-none ring-2 ring-brand-600 ring-offset-2 ring-offset-white; }
+  :focus-visible { outline: 2px solid var(--kg-focus); outline-offset: 2px; }
   button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
   input, select, textarea { @apply text-base; } /* evita zoom automatico no iOS */
   /* Midia e incorporacoes nunca passam da largura da tela. */
@@ -43,23 +81,23 @@
 
 @layer components {
   /* Padding menor no celular, presenca mantida no desktop. */
-  .kg-card { @apply min-w-0 break-words rounded-2xl border border-ink-200 bg-white p-4 shadow-soft sm:p-5; }
-  .kg-input { @apply min-h-11 w-full min-w-0 rounded-xl border border-ink-300 bg-white px-3.5 py-2.5 text-base text-ink-900 placeholder:text-ink-500 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30; }
-  .kg-label { @apply flex min-w-0 flex-col gap-1.5 text-sm font-semibold text-ink-900; }
-  .kg-help { @apply text-sm font-normal leading-relaxed text-ink-600; }
-  .kg-title { @apply break-words text-[22px] font-extrabold leading-tight tracking-tight text-ink-950 sm:text-[26px]; }
-  .kg-subtitle { @apply mt-1 text-[15px] leading-relaxed text-ink-600 sm:text-base; }
-  .kg-section-title { @apply break-words text-lg font-bold tracking-tight text-ink-950; }
+  .kg-card { @apply min-w-0 break-words p-4 sm:p-5; background: var(--kg-surface); color: var(--kg-text); border: 1px solid var(--kg-border); border-radius: var(--kg-radius-lg); box-shadow: var(--kg-shadow); }
+  .kg-input { @apply min-h-11 w-full min-w-0 rounded-xl px-3.5 py-2.5 text-base; background: var(--kg-surface); color: var(--kg-text); border: 1px solid var(--kg-border-strong); } .kg-input::placeholder { color: var(--kg-faint); } .kg-input:focus { border-color: var(--kg-primary); }
+  .kg-label { @apply flex min-w-0 flex-col gap-1.5 text-sm font-semibold; color: var(--kg-text); }
+  .kg-help { @apply text-sm font-normal leading-relaxed; color: var(--kg-muted); }
+  .kg-title { @apply break-words text-[22px] font-extrabold leading-tight tracking-tight sm:text-[26px]; color: var(--kg-text); }
+  .kg-subtitle { @apply mt-1 text-[15px] leading-relaxed sm:text-base; color: var(--kg-muted); }
+  .kg-section-title { @apply break-words text-lg font-bold tracking-tight; color: var(--kg-text); }
   .kg-badge { @apply inline-flex max-w-full items-center gap-1 break-words rounded-full px-2.5 py-1 text-xs font-bold; }
   .kg-chip { @apply inline-flex min-h-11 min-w-0 max-w-full items-center break-words rounded-full border px-4 py-2 text-center text-sm font-semibold transition-colors; }
-  .kg-empty { @apply min-w-0 break-words rounded-2xl border border-dashed border-ink-300 bg-white px-4 py-8 text-center text-base leading-relaxed text-ink-600 sm:px-5; }
-  .kg-alert-error { @apply min-w-0 break-words rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-base font-medium text-red-900; }
-  .kg-alert-warn { @apply min-w-0 break-words rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-base font-medium text-amber-900; }
-  .kg-alert-ok { @apply min-w-0 break-words rounded-xl border border-brand-300 bg-brand-50 px-4 py-3 text-base font-medium text-brand-900; }
+  .kg-empty { @apply min-w-0 break-words px-4 py-8 text-center text-base leading-relaxed sm:px-5; background: var(--kg-surface); color: var(--kg-muted); border: 1.5px dashed var(--kg-border-strong); border-radius: var(--kg-radius-lg); }
+  .kg-alert-error { @apply min-w-0 break-words rounded-xl px-4 py-3 text-base font-medium; background: var(--kg-status-late-bg); color: var(--kg-status-late-fg); border: 1px solid var(--kg-status-late-dot); }
+  .kg-alert-warn { @apply min-w-0 break-words rounded-xl px-4 py-3 text-base font-medium; background: var(--kg-status-new-bg); color: var(--kg-status-new-fg); border: 1px solid var(--kg-status-new-dot); }
+  .kg-alert-ok { @apply min-w-0 break-words rounded-xl px-4 py-3 text-base font-medium; background: var(--kg-status-ready-bg); color: var(--kg-status-ready-fg); border: 1px solid var(--kg-status-ready-dot); }
   .kg-nav-link { @apply flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl px-3.5 py-2 text-sm font-semibold text-ink-100 transition-colors hover:bg-white/10 hover:text-white; }
   /* Item da barra inferior: alvo de 56px, rotulo contido (truncate
      no componente) e selo absoluto sempre dentro da borda. */
-  .kg-bottom-link { @apply relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1 text-xs font-semibold text-ink-600; }
+  .kg-bottom-link { @apply relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1 text-xs font-semibold; color: var(--kg-muted); }
 }
 
 /* ===== Cabecalho de pagina (minimalista) =====
@@ -71,12 +109,12 @@
    menor, sem rotulo (eyebrow) e subtitulo curto — a funcao da tela
    aparece sem rolar. No desktop o cartao volta. */
 @layer components {
-  .kg-id-header { @apply min-w-0 break-words px-0 py-1 sm:rounded-2xl sm:border sm:border-ink-200 sm:bg-white sm:px-6 sm:py-5 sm:shadow-soft; }
+  .kg-id-header { @apply min-w-0 break-words px-0 py-1 sm:px-6 sm:py-5; } @media (min-width:640px){ .kg-id-header { background: var(--kg-surface); border: 1px solid var(--kg-border); border-radius: var(--kg-radius-lg); box-shadow: var(--kg-shadow); } }
   .kg-id-icon { @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ink-900 text-white sm:h-11 sm:w-11 sm:rounded-xl; }
-  .kg-id-eyebrow { @apply hidden text-xs font-bold uppercase tracking-[0.12em] text-brand-700 sm:block; }
-  .kg-id-title { @apply mt-0.5 break-words text-[21px] font-extrabold leading-tight tracking-tight text-ink-950 sm:text-[28px]; }
+  .kg-id-eyebrow { @apply hidden text-xs font-bold uppercase tracking-[0.12em] sm:block; color: var(--kg-on-primary-soft); }
+  .kg-id-title { @apply mt-0.5 break-words text-[21px] font-extrabold leading-tight tracking-tight sm:text-[28px]; color: var(--kg-text); }
   /* Ate 3 linhas no celular (paginas encurtam o texto); inteiro no desktop. */
-  .kg-id-subtitle { @apply mt-1 line-clamp-3 max-w-2xl text-[15px] leading-relaxed text-ink-600 sm:line-clamp-none sm:text-base; }
+  .kg-id-subtitle { @apply mt-1 line-clamp-3 max-w-2xl text-[15px] leading-relaxed sm:line-clamp-none sm:text-base; color: var(--kg-muted); }
 
   /* Cozinha (TV): painel escuro inteiro, simples e de alto contraste,
      sem enfeite — celular, notebook e TV no mesmo fundo ink-950, para
@@ -89,17 +127,49 @@
      (sm:bg-white), em qualquer ordem de cascata. As classes so
      sobrevivem a poda do Tailwind porque page-identity.tsx as escreve
      como literais completos — ver comentario la. */
-  .kg-id-header.kg-id-tv { @apply rounded-2xl border border-ink-800 bg-ink-950 px-4 py-4 sm:px-6 sm:py-5; }
-  .kg-id-tv .kg-id-icon { @apply h-11 w-11 rounded-xl bg-white text-ink-950; }
+  .kg-id-header.kg-id-tv { @apply rounded-2xl px-4 py-4 sm:px-6 sm:py-5; background: var(--kg-surface); border: 1px solid var(--kg-border); box-shadow: var(--kg-shadow); }
+  .kg-id-tv .kg-id-icon { @apply h-11 w-11 rounded-xl; background: var(--kg-primary); color: var(--kg-on-primary); }
   .kg-id-tv .kg-id-icon svg { width: 1.75rem; height: 1.75rem; }
-  .kg-id-tv .kg-id-eyebrow { @apply block text-sm font-extrabold text-brand-200; }
-  .kg-id-tv .kg-id-title { @apply text-[30px] text-white sm:text-[36px]; }
-  .kg-id-tv .kg-id-subtitle { @apply line-clamp-none max-w-3xl text-lg font-medium leading-relaxed text-white; }
-  .kg-page.kg-page-tv { @apply rounded-2xl bg-ink-950 p-3 text-white sm:p-4; }
-  .kg-page-tv .kg-card { @apply border-ink-600 bg-ink-900 text-white shadow-none; }
-  .kg-page-tv .kg-section-title { @apply text-white; }
-  .kg-page-tv .kg-help { @apply text-ink-100; }
+  .kg-id-tv .kg-id-eyebrow { @apply block text-sm font-extrabold; color: var(--kg-on-primary-soft); }
+  .kg-id-tv .kg-id-title { @apply text-[30px] sm:text-[36px]; color: var(--kg-text); }
+  .kg-id-tv .kg-id-subtitle { @apply line-clamp-none max-w-3xl text-lg font-medium leading-relaxed; color: var(--kg-muted); }
+  .kg-page.kg-page-tv { @apply rounded-2xl p-3 sm:p-4; background: var(--kg-bg); color: var(--kg-text); }
+  
+  
+  
 
   /* Operacao (garcom/entregador): alvos grandes de verdade */
   .kg-page-action button, .kg-page-route button { min-height: 3.25rem; }
+}
+
+@layer components {
+  /* Componentes base do design system (fase 2 reusa os mesmos). */
+  .kg-theme-toggle { @apply inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold transition-colors; background: var(--kg-surface); color: var(--kg-text); border: 1px solid var(--kg-border); box-shadow: var(--kg-shadow); }
+  .kg-theme-toggle:hover { background: var(--kg-surface-2); }
+  .kg-btn-primary { background: var(--kg-primary); color: var(--kg-on-primary); }
+  .kg-btn-primary:hover { background: var(--kg-primary-hover); }
+  .kg-btn-secondary { background: var(--kg-surface); color: var(--kg-text); border: 1px solid var(--kg-border-strong); }
+  .kg-btn-secondary:hover { background: var(--kg-surface-2); }
+  .kg-status-new { background: var(--kg-status-new-bg); color: var(--kg-status-new-fg); }
+  .kg-status-prep { background: var(--kg-status-prep-bg); color: var(--kg-status-prep-fg); }
+  .kg-status-ready { background: var(--kg-status-ready-bg); color: var(--kg-status-ready-fg); }
+  .kg-status-late { background: var(--kg-status-late-bg); color: var(--kg-status-late-fg); }
+  .kg-counter { @apply inline-flex min-w-8 items-center justify-center rounded-full px-2.5 py-0.5 text-base font-extrabold tabular-nums; background: var(--kg-surface-2); color: var(--kg-text); border: 1px solid var(--kg-border); }
+  .kg-segmented { @apply flex min-w-0 gap-1 overflow-x-auto rounded-full p-1; background: var(--kg-surface-2); border: 1px solid var(--kg-border); scrollbar-width: none; }
+  .kg-segmented::-webkit-scrollbar { display: none; }
+  .kg-segment { @apply inline-flex min-h-11 shrink-0 items-center justify-center rounded-full px-4 py-2 text-sm font-bold transition-colors; color: var(--kg-muted); }
+  .kg-segment:hover { color: var(--kg-text); }
+  .kg-segment[aria-current="page"], .kg-segment[data-active="true"] { background: var(--kg-primary); color: var(--kg-on-primary); }
+  .kg-metric-label { @apply text-xs font-extrabold uppercase tracking-[0.12em]; color: var(--kg-muted); }
+  .kg-metric-value { @apply mt-1.5 break-words text-[26px] font-extrabold tabular-nums tracking-tight sm:text-4xl; color: var(--kg-text); }
+  .kg-metric-note { @apply mt-1.5 text-sm font-semibold; color: var(--kg-muted); }
+  .kg-bar-track { @apply flex h-28 items-end gap-1.5 sm:gap-2; }
+  .kg-bar { @apply min-w-0 flex-1 rounded-t-md; background: var(--kg-chart); min-height: 3px; }
+  .kg-bar-alt { background: var(--kg-chart-alt); }
+  /* Cozinha rebrand: segue o tema (claro creme / escuro), sem bloco
+     preto nem banner saturado; leitura de longe no lg. */
+  .kg-kitchen-col-title { @apply flex flex-wrap items-center gap-2.5 text-xl font-extrabold tracking-tight lg:text-3xl; color: var(--kg-text); }
+  .kg-kitchen-empty { @apply break-words px-4 py-4 text-center text-base font-semibold leading-snug lg:px-5 lg:py-8 lg:text-xl; background: var(--kg-surface); color: var(--kg-muted); border: 1.5px dashed var(--kg-border-strong); border-radius: var(--kg-radius-lg); }
+  .kg-kitchen-next { @apply mt-3 break-words rounded-xl px-3.5 py-3 text-lg font-extrabold lg:text-xl; background: var(--kg-primary-soft); color: var(--kg-on-primary-soft); }
+  .kg-kitchen-assignee { @apply mt-3 break-words rounded-xl px-3.5 py-3 text-lg font-bold lg:text-xl; background: var(--kg-surface-2); color: var(--kg-text); }
 }

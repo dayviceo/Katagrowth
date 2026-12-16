@@ -31,17 +31,15 @@ describe("causa raiz — fundo escuro não some do CSS gerado", () => {
     expect(identity).not.toContain("kg-page-${");
   });
 
-  it("fundo ink-950 com especificidade dupla vence o cabeçalho claro", () => {
-    expect(globals).toMatch(/\.kg-id-header\.kg-id-tv \{[^}]*bg-ink-950/);
-    expect(globals).toMatch(/\.kg-page\.kg-page-tv \{[^}]*bg-ink-950[^}]*text-white/);
+  it("rebrand fase 1: fundo semantico do tema, sem painel preto", () => {
+    expect(globals).toMatch(/\.kg-id-header\.kg-id-tv \{[^}]*var\(--kg-surface\)/);
+    expect(globals).toMatch(/\.kg-page\.kg-page-tv \{[^}]*var\(--kg-bg\)/);
+    expect(kitchen).not.toContain("bg-ink-900");
   });
 
-  it("título e descrição brancos só sobre o painel escuro", () => {
-    expect(globals).toContain(
-      ".kg-id-tv .kg-id-title { @apply text-[30px] text-white sm:text-[36px]; }",
-    );
-    expect(globals).toMatch(/\.kg-id-tv \.kg-id-subtitle \{[^}]*text-white/);
-    expect(kitchen).toContain('pageIdentityClass("tv")');
+  it("titulo e descricao na cor do tema, nunca branco sobre claro", () => {
+    expect(globals).toContain(".kg-id-tv .kg-id-title { @apply text-[30px] sm:text-[36px]; color: var(--kg-text); }");
+    expect(globals).toMatch(/\.kg-id-tv \.kg-id-subtitle \{[^}]*var\(--kg-muted\)/);
     expect(kitchen).toContain('identity="tv"');
   });
 
@@ -53,30 +51,25 @@ describe("causa raiz — fundo escuro não some do CSS gerado", () => {
 
 describe("mobile compacto, TV com leitura de longe", () => {
   it("estado vazio enxuto no celular e presente no lg", () => {
-    expect(kitchen).toContain(
-      "border-dashed border-ink-400 bg-ink-900 px-4 py-3.5 text-center text-base font-bold leading-snug text-white lg:px-5 lg:py-8 lg:text-xl",
-    );
+    expect(kitchen).toContain("kg-kitchen-empty");
+    expect(globals).toMatch(/\.kg-kitchen-empty \{[^}]*var\(--kg-surface\)[^}]*dashed/);
     expect(kitchen).not.toContain("px-5 py-6 text-center text-lg");
   });
 
   it("colunas e contadores legíveis nos dois modos", () => {
-    expect(kitchen).toContain("text-2xl font-extrabold tracking-tight text-white lg:text-3xl");
-    expect(kitchen).toContain("bg-white px-3 py-0.5 text-lg font-extrabold tabular-nums text-ink-950");
-    expect(kitchen).toContain(
-      "bg-amber-400 px-4 py-2.5 text-center text-base font-extrabold tabular-nums text-ink-950 lg:text-lg",
-    );
+    expect(kitchen).toContain("kg-kitchen-col-title");
+    expect(kitchen).toContain("kg-counter");
+    expect(kitchen).toContain("kg-status-new max-w-full");
+    expect(kitchen).not.toContain("bg-amber-400");
     for (const title of ["Novos", "Preparando", "Prontos"]) {
       expect(kitchen).toContain(`title: "${title}"`);
     }
   });
 
-  it("som discreto no painel escuro, sem faixa branca nem marrom", () => {
-    expect(kitchen).toContain('tone="dark"');
-    expect(kitchen).toContain("border border-ink-600 bg-ink-900 px-3");
-    expect(kitchen).not.toContain("rounded-xl bg-white px-3");
-    expect(sound).toContain('dark ? "text-white" : "text-ink-900"');
-    expect(sound).toContain('dark ? "text-amber-300" : "text-amber-900"');
-    expect(sound).toContain('dark ? "text-brand-300" : "text-brand-800"');
+  it("som discreto no tema, sem faixa branca nem marrom", () => {
+    expect(kitchen).not.toContain('tone="dark"');
+    expect(sound).toContain("var(--kg-text)");
+    expect(sound).toContain("var(--kg-status-new-fg)");
     expect(sound).toContain("Toque uma vez na tela para liberar o som.");
     // Polling/alerta preservados; padrão claro de garçom/entregador intacto.
     expect(sound).toContain("useOrdersVersionRefresh(initialSignature, intervalMs)");
@@ -148,13 +141,12 @@ describe("contraste AA medido — celular e TV (mesmo painel escuro)", () => {
     expect(contrast(WHITE, RED_600), "espera crítica branco sobre red-600").toBeGreaterThanOrEqual(4.5);
   });
 
-  it("classes dos pares medidos são as que o código usa", () => {
-    for (const token of ["bg-ink-950", "text-white", "text-brand-200"]) {
+  it("classes dos pares medidos sao os tokens semanticos do rebrand", () => {
+    for (const token of ["--kg-bg", "--kg-surface", "--kg-text", "--kg-status-new-bg"]) {
       expect(globals).toContain(token);
     }
-    for (const token of ["bg-ink-900", "text-ink-100", "text-amber-300", "bg-amber-400", "text-ink-950"]) {
+    for (const token of ["kg-kitchen-empty", "kg-kitchen-next", "kg-status-new"]) {
       expect(kitchen).toContain(token);
     }
-    expect(sound).toContain("text-brand-300");
   });
 });

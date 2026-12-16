@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ServiceWorkerRegister } from "@/modules/pwa/ServiceWorkerRegister";
+import { THEME_INIT_SCRIPT } from "@/lib/theme/theme";
 
 export const metadata: Metadata = {
   title: "KataGrowth",
@@ -22,8 +23,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR">
-      <body className="min-h-screen bg-cream-50 text-base text-ink-950 antialiased">
+    <html lang="pt-BR" suppressHydrationWarning>
+      <body className="min-h-screen text-base antialiased">
+        {/* Tema antes da pintura: escolha salva ou sistema, sem piscar. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         {children}
         <ServiceWorkerRegister />
       </body>

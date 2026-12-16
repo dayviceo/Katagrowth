@@ -9,18 +9,21 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { OPEN_ORDER_STATUSES, OPEN_ORDERS_LIMIT } from "@/modules/orders/polling";
 import { parseOrderSettings } from "@/modules/orders/pricing";
 import {
+  dashboardPeriodRange,
   productsWithoutPhoto,
   startOfAppDayUtc,
   unlinkedAddonGroups,
+  type DashboardFinanceEntry,
   type DashboardOrder,
+  type DashboardPeriod,
   type PendencyFacts,
 } from "./dashboard";
 
 const ORDER_COLS =
-  "id, short_code, status, fulfillment, table_number, customer_name, total_cents, created_at";
+  "id, short_code, status, fulfillment, table_number, customer_name, total_cents, delivery_fee_cents, created_at";
 
 /** Teto da consulta "pedidos de hoje" (dia real cabe folgado). */
-const TODAY_ORDERS_LIMIT = 1000;
+const TODAY_ORDERS_LIMIT = 5000;
 
 export interface DashboardOrders {
   orders: DashboardOrder[];
@@ -38,8 +41,17 @@ export async function listDashboardOrders(
   client: SupabaseClient,
   tenantId: string,
   now: Date,
+  period: DashboardPeriod = "today",
 ): Promise<DashboardOrders> {
-  const dayStart = startOfAppDayUtc(now).toISOString();
+  // Inicio do periodo no fuso do app: meia-noite de hoje deslocada
+  // pelos dias entre hoje e o inicio do periodo.
+  const { start, end } = dashboardPeriodRange(period, now);
+  const todayKey = dashboardPeriodRange("today", now).start;
+  const daysBack = Math.round(
+    (Date.parse(`${todayKey}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86400000,
+  );
+  const dayStart = new Date(startOfAppDayUtc(now).getTime() - daysBack * 86400000).toISOString();
+  void end;
   const [todayRes, openRes, openCountRes] = await Promise.all([
     client
       .from("orders")
@@ -74,7 +86,7 @@ export async function listDashboardOrders(
   }
   const orders = [...byId.values()];
 
-  // Itens apenas dos concluidos criados hoje (mais vendidos do dia).
+  // Itens apenas dos concluidos do periodo (mais vendidos).
   const completedTodayIds = (todayRes.data ?? [])
     .filter((o) => (o as { status: string }).status === "completed")
     .map((o) => (o as { id: string }).id);
@@ -201,4 +213,28 @@ export async function getPendencyFacts(
             ((linksRes.data ?? []) as { group_id: string }[]).map((l) => l.group_id),
           ),
   };
+}
+
+/**
+ * Lancamentos reais do Financeiro no periodo (custo/lucro do
+ * dashboard). Erro vira lista vazia com flag: a tela avisa em vez
+ * de inventar custo zero.
+ */
+export async function listDashboardFinanceEntries(
+  client: SupabaseClient,
+  tenantId: string,
+  period: DashboardPeriod,
+  now: Date,
+): Promise<{ entries: DashboardFinanceEntry[]; failed: boolean }> {
+  const { start, end } = dashboardPeriodRange(period, now);
+  const { data, error } = await client
+    .from("finance_entries")
+    .select("kind, entry_date, amount_cents")
+    .eq("tenant_id", tenantId)
+    .is("deleted_at", null)
+    .gte("entry_date", start)
+    .lte("entry_date", end)
+    .limit(5000);
+  if (error) return { entries: [], failed: true };
+  return { entries: (data ?? []) as DashboardFinanceEntry[], failed: false };
 }

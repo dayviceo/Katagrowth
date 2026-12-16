@@ -125,24 +125,22 @@ export function OperationAutoRefresh({
         </p>
       )}
       <label
-        className={`flex min-h-11 min-w-0 cursor-pointer flex-wrap items-center gap-x-2 gap-y-0.5 text-base leading-snug ${
-          dark ? "text-white" : "text-ink-900"
-        }`}
+className="flex min-h-11 min-w-0 cursor-pointer flex-wrap items-center gap-x-2 gap-y-0.5 text-base leading-snug" style={{ color: "var(--kg-text)" }}
       >
         <input
           type="checkbox"
           checked={sound}
           onChange={(e) => toggleSound(e.target.checked)}
-          className={`h-5 w-5 shrink-0 ${dark ? "accent-amber-400" : "accent-brand-600"}`}
+          className="h-5 w-5 shrink-0" style={{ accentColor: "var(--kg-primary)" }}
         />
         <span className="font-semibold">Som de aviso</span>
         {sound && audioReady && (
-          <span className={`text-sm font-semibold ${dark ? "text-brand-300" : "text-brand-800"}`}>ligado</span>
+          <span className="text-sm font-semibold" style={{ color: "var(--kg-on-primary-soft)" }}>ligado</span>
         )}
       </label>
       {sound && !audioReady && (
         <p
-          className={`break-words text-sm font-semibold leading-relaxed ${dark ? "text-amber-300" : "text-amber-900"}`}
+className="break-words text-sm font-semibold leading-relaxed" style={{ color: "var(--kg-status-new-fg)" }}
           role="status"
         >
           Toque uma vez na tela para liberar o som.

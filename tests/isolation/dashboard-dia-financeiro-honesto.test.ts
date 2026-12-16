@@ -220,7 +220,7 @@ describe("Dashboard do dia - pendencias derivadas de fatos reais", () => {
     expect(page).toContain('href="/manager/qr"');
     expect(page).toContain('href="/manager/catalog"');
     expect(page).toContain('href="/manager/team"');
-    expect(page).toContain("Receita de hoje");
+    expect(page).toContain("Faturamento");
     expect(page).toContain("Pendências");
   });
 });

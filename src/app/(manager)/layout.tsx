@@ -10,6 +10,7 @@ import { shiftState } from "@/modules/team/schedule";
 import { GlobalOrderAlert } from "@/modules/orders/components/GlobalOrderAlert";
 import { InstallPrompt } from "@/modules/pwa/InstallPrompt";
 import { ManagerNav, ManagerNotificationsLink } from "@/components/manager/ManagerNav";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 /** Rotas do Manager nunca sao pre-renderizadas: dependem da sessao do membro. */
 export const dynamic = "force-dynamic";
@@ -49,7 +50,7 @@ export default async function ManagerLayout({ children }: { children: React.Reac
     .join(" · ");
 
   return (
-    <div className="min-h-dvh overflow-x-clip bg-cream-100">
+    <div className="min-h-dvh overflow-x-clip" style={{ background: "var(--kg-bg)", color: "var(--kg-text)" }}>
       {/* Sidebar (desktop) */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col bg-ink-950 text-white lg:flex">
         <div className="min-w-0 px-5 pb-4 pt-6">
@@ -68,6 +69,7 @@ export default async function ManagerLayout({ children }: { children: React.Reac
         </div>
         <ManagerNav items={navItems} variant="sidebar" />
         <div className="space-y-2 border-t border-white/10 p-3">
+          <ThemeToggle className="w-full justify-center" />
           <ManagerNotificationsLink variant="sidebar" unread={unread} />
           <form action={signOutManager}>
             <button type="submit" className="kg-nav-link w-full text-left">
@@ -81,22 +83,23 @@ export default async function ManagerLayout({ children }: { children: React.Reac
       </aside>
 
       {/* Topo (celular): uma linha — restaurante, Avisos e Sair. */}
-      <header className="sticky top-0 z-40 border-b border-ink-100 bg-cream-50/95 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-40 backdrop-blur lg:hidden" style={{ background: "color-mix(in srgb, var(--kg-bg) 92%, transparent)", borderBottom: "1px solid var(--kg-border)" }}>
         <div className="flex min-w-0 items-center gap-2 px-3 py-2 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
           <Link
             href={roleHomePath(manager.role)}
             title={accountLabel}
             aria-label={`${manager.tenant.name} — tela inicial. Conta: ${accountLabel}`}
-            className="flex min-h-11 min-w-0 flex-1 items-center truncate text-base font-extrabold tracking-tight text-ink-950"
+            className="flex min-h-11 min-w-0 flex-1 items-center truncate text-base font-extrabold tracking-tight"
           >
             <span className="min-w-0 truncate">{manager.tenant.name}</span>
           </Link>
+          <ThemeToggle />
           <ManagerNotificationsLink variant="header" unread={unread} />
           <form action={signOutManager} className="shrink-0">
             <button
               type="submit"
               aria-label={`Sair da conta ${accountLabel}`}
-              className="inline-flex min-h-11 items-center rounded-full border border-ink-200 bg-white px-3.5 text-sm font-bold text-ink-900 shadow-soft"
+              className="kg-btn-secondary inline-flex min-h-11 items-center rounded-full px-3.5 text-sm font-bold shadow-soft"
             >
               Sair
             </button>

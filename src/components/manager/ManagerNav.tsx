@@ -193,17 +193,17 @@ function MoreSheet({
         role="dialog"
         aria-modal="true"
         aria-label="Todas as telas do painel"
-        className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto overscroll-contain rounded-t-3xl bg-white px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 shadow-pop"
+        className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto overscroll-contain rounded-t-3xl px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 shadow-pop" style={{ background: "var(--kg-surface)", color: "var(--kg-text)" }}
       >
         <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-ink-200" aria-hidden="true" />
         <div className="mb-3 flex items-center justify-between gap-3">
-          <h2 className="min-w-0 break-words text-lg font-extrabold tracking-tight text-ink-950">Todas as telas</h2>
+          <h2 className="min-w-0 break-words text-lg font-extrabold tracking-tight">Todas as telas</h2>
           <button
             ref={closeRef}
             type="button"
             onClick={onClose}
             aria-label="Fechar menu de telas"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-700 transition-colors hover:bg-cream-100"
+            className="kg-btn-secondary inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors"
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
@@ -226,8 +226,8 @@ function MoreSheet({
                 aria-busy={pending || undefined}
                 className={`flex min-h-14 min-w-0 items-center gap-2.5 rounded-2xl border px-3 py-2 text-[15px] font-semibold ${
                   active
-                    ? "border-brand-600 bg-brand-50 font-extrabold text-brand-700"
-                    : "border-ink-200 bg-white text-ink-900"
+                    ? "kg-status-ready font-extrabold"
+                    : "kg-btn-secondary"
                 }`}
               >
                 <NavIcon href={item.href} className="h-6 w-6" />
@@ -307,7 +307,7 @@ export function ManagerNav({
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-ink-200 bg-white pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] shadow-soft lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] shadow-soft lg:hidden" style={{ background: "var(--kg-surface)", borderTop: "1px solid var(--kg-border)" }}
       aria-label="Ações principais"
     >
       <PendingBar pending={pendingHref !== null} />
@@ -323,7 +323,7 @@ export function ManagerNav({
               onClick={startPending(item.href)}
               aria-current={active ? "page" : undefined}
               aria-busy={pending || undefined}
-              className={`kg-bottom-link ${active ? "bg-brand-50 font-extrabold text-brand-700 shadow-[inset_0_3px_0_0_#146c3e]" : ""}`}
+              className={`kg-bottom-link ${active ? "kg-status-ready font-extrabold shadow-[inset_0_3px_0_0_var(--kg-primary)]" : ""}`}
             >
               <NavIcon href={item.href} className="h-6 w-6" />
               <span className="max-w-full truncate px-0.5">{item.label}</span>
@@ -343,7 +343,7 @@ export function ManagerNav({
             aria-expanded={moreOpen}
             aria-current={moreActive ? "page" : undefined}
             aria-label="Mais telas do painel"
-            className={`kg-bottom-link ${moreActive ? "bg-brand-50 font-extrabold text-brand-700 shadow-[inset_0_3px_0_0_#146c3e]" : ""}`}
+            className={`kg-bottom-link ${moreActive ? "kg-status-ready font-extrabold shadow-[inset_0_3px_0_0_var(--kg-primary)]" : ""}`}
           >
             <MoreIcon />
             <span className="max-w-full truncate px-0.5">Mais</span>
@@ -355,7 +355,7 @@ export function ManagerNav({
           aria-current={notificationsActive ? "page" : undefined}
           aria-busy={notificationsPending || undefined}
           aria-label={`Avisos${unread > 0 ? `, ${unread} não lidos` : ""}`}
-          className={`kg-bottom-link ${notificationsActive ? "bg-brand-50 font-extrabold text-brand-700 shadow-[inset_0_3px_0_0_#146c3e]" : ""}`}
+          className={`kg-bottom-link ${notificationsActive ? "kg-status-ready font-extrabold shadow-[inset_0_3px_0_0_var(--kg-primary)]" : ""}`}
         >
           <BellIcon className="h-6 w-6" />
           <span className="max-w-full truncate px-0.5">Avisos</span>
@@ -417,7 +417,7 @@ export function ManagerNotificationsLink({
       aria-busy={pending || undefined}
       aria-label={label}
       className={`relative inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-bold shadow-soft ${
-        active ? "border-brand-600 bg-brand-50 text-brand-700" : "border-ink-200 bg-white text-ink-900"
+        active ? "kg-status-ready" : "kg-btn-secondary"
       }`}
     >
       <BellIcon className="h-5 w-5" />

@@ -30,6 +30,7 @@ export interface DashboardOrder {
   table_number: number | null;
   customer_name: string | null;
   total_cents: number;
+  delivery_fee_cents?: number;
   created_at: string;
   items: DashboardOrderItem[];
 }
@@ -263,4 +264,161 @@ export function derivePendencies(facts: PendencyFacts): Pendency[] {
   }
 
   return pendencies;
+}
+
+/* ---------------- visao geral por periodo (rebrand fase 1) ---------------- */
+
+export type DashboardPeriod = "today" | "week" | "month" | "year";
+export const DASHBOARD_PERIODS: { value: DashboardPeriod; label: string }[] = [
+  { value: "today", label: "Hoje" },
+  { value: "week", label: "Semana" },
+  { value: "month", label: "Mês" },
+  { value: "year", label: "Ano" },
+];
+
+export function parseDashboardPeriod(value: string | undefined): DashboardPeriod {
+  return value === "week" || value === "month" || value === "year" ? value : "today";
+}
+
+function addDaysKey(key: string, days: number): string {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+/** Intervalo de datas (inclusive, fuso do app) do periodo. */
+export function dashboardPeriodRange(period: DashboardPeriod, now: Date): { start: string; end: string } {
+  const today = dateKeyInAppTimeZone(now);
+  if (period === "today") return { start: today, end: today };
+  if (period === "week") return { start: addDaysKey(today, -6), end: today };
+  if (period === "month") return { start: `${today.slice(0, 8)}01`, end: today };
+  return { start: `${today.slice(0, 5)}01-01`, end: today };
+}
+
+export interface DashboardFinanceEntry {
+  kind: "expense" | "income";
+  entry_date: string;
+  amount_cents: number;
+}
+
+export interface PeriodSummary {
+  period: DashboardPeriod;
+  startKey: string;
+  endKey: string;
+  orders: number;
+  completed: number;
+  cancelled: number;
+  revenueCents: number;
+  ticketMedioCents: number;
+  /** So canais que existem no modelo: mesa, delivery, retirada. */
+  channels: { fulfillment: Fulfillment; label: string; orders: number; revenueCents: number; sharePercent: number }[];
+  deliveryFeesCents: number;
+  deliveryOrders: number;
+  topProducts: { name: string; quantity: number; revenueCents: number }[];
+  /** Barras do grafico: hoje por bloco de 3h, semana/mes por dia, ano por mes. */
+  bars: { label: string; revenueCents: number }[];
+  expensesCents: number;
+  expenseEntriesCount: number;
+  otherIncomeCents: number;
+  /** Receita + outras receitas - despesas lancadas; null sem despesa lancada. */
+  resultCents: number | null;
+  isEmpty: boolean;
+}
+
+const CHANNEL_LABELS: Record<Fulfillment, string> = {
+  table: "Mesa",
+  delivery: "Delivery",
+  pickup: "Retirada",
+};
+
+function hourInAppTimeZone(instant: Date): number {
+  const part = new Intl.DateTimeFormat("en-US", {
+    timeZone: APP_TIME_ZONE, hour: "2-digit", hourCycle: "h23",
+  }).formatToParts(instant).find((p) => p.type === "hour");
+  return Number(part?.value ?? "0") % 24;
+}
+
+export function summarizePeriod(
+  orders: DashboardOrder[],
+  entries: DashboardFinanceEntry[],
+  period: DashboardPeriod,
+  now: Date,
+): PeriodSummary {
+  const { start, end } = dashboardPeriodRange(period, now);
+  const inRange = (key: string) => key >= start && key <= end;
+  const periodOrders = orders.filter((o) => inRange(dateKeyInAppTimeZone(new Date(o.created_at))));
+  const completed = periodOrders.filter((o) => o.status === "completed");
+  const revenueCents = completed.reduce((n, o) => n + o.total_cents, 0);
+
+  const channels = (Object.keys(CHANNEL_LABELS) as Fulfillment[]).map((fulfillment) => {
+    const list = completed.filter((o) => o.fulfillment === fulfillment);
+    const revenue = list.reduce((n, o) => n + o.total_cents, 0);
+    return {
+      fulfillment,
+      label: CHANNEL_LABELS[fulfillment],
+      orders: list.length,
+      revenueCents: revenue,
+      sharePercent: revenueCents > 0 ? Math.round((revenue / revenueCents) * 100) : 0,
+    };
+  });
+
+  const productMap = new Map<string, { name: string; quantity: number; revenueCents: number }>();
+  for (const order of completed) {
+    for (const item of order.items) {
+      const name = item.product_name ?? "Item sem nome";
+      const line = (item.unit_price_cents + item.addons.reduce((n, a) => n + a.price_cents, 0)) * item.quantity;
+      const cur = productMap.get(name) ?? { name, quantity: 0, revenueCents: 0 };
+      cur.quantity += item.quantity;
+      cur.revenueCents += line;
+      productMap.set(name, cur);
+    }
+  }
+
+  let bars: { label: string; revenueCents: number }[];
+  if (period === "today") {
+    bars = Array.from({ length: 8 }, (_, i) => ({ label: `${i * 3}h`, revenueCents: 0 }));
+    for (const o of completed) bars[Math.floor(hourInAppTimeZone(new Date(o.created_at)) / 3)].revenueCents += o.total_cents;
+  } else if (period === "year") {
+    const months = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+    bars = months.map((label) => ({ label, revenueCents: 0 }));
+    for (const o of completed) bars[Number(dateKeyInAppTimeZone(new Date(o.created_at)).slice(5, 7)) - 1].revenueCents += o.total_cents;
+  } else {
+    bars = [];
+    for (let key = start; key <= end; key = addDaysKey(key, 1)) {
+      bars.push({ label: key.slice(8, 10), revenueCents: 0 });
+    }
+    const index = new Map<string, number>();
+    let i = 0;
+    for (let key = start; key <= end; key = addDaysKey(key, 1)) index.set(key, i++);
+    for (const o of completed) {
+      const at = index.get(dateKeyInAppTimeZone(new Date(o.created_at)));
+      if (at !== undefined) bars[at].revenueCents += o.total_cents;
+    }
+  }
+
+  const periodEntries = entries.filter((e) => inRange(e.entry_date));
+  const expenseEntries = periodEntries.filter((e) => e.kind === "expense");
+  const expensesCents = expenseEntries.reduce((n, e) => n + e.amount_cents, 0);
+  const otherIncomeCents = periodEntries.filter((e) => e.kind === "income").reduce((n, e) => n + e.amount_cents, 0);
+  const deliveryCompleted = completed.filter((o) => o.fulfillment === "delivery");
+
+  return {
+    period,
+    startKey: start,
+    endKey: end,
+    orders: periodOrders.length,
+    completed: completed.length,
+    cancelled: periodOrders.filter((o) => o.status === "cancelled").length,
+    revenueCents,
+    ticketMedioCents: completed.length > 0 ? Math.round(revenueCents / completed.length) : 0,
+    channels,
+    deliveryFeesCents: deliveryCompleted.reduce((n, o) => n + (o.delivery_fee_cents ?? 0), 0),
+    deliveryOrders: deliveryCompleted.length,
+    topProducts: [...productMap.values()].sort((a, b) => b.quantity - a.quantity || b.revenueCents - a.revenueCents).slice(0, 5),
+    bars,
+    expensesCents,
+    expenseEntriesCount: expenseEntries.length,
+    otherIncomeCents,
+    resultCents: expenseEntries.length > 0 ? revenueCents + otherIncomeCents - expensesCents : null,
+    isEmpty: periodOrders.length === 0,
+  };
 }
