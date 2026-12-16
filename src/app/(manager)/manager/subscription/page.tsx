@@ -31,8 +31,8 @@ export default async function SubscriptionPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Assinatura</h1>
-        <p className="mt-1 text-sm text-neutral-600">Plano atual e historico de cobranca do restaurante.</p>
+        <h1 className="kg-title">Assinatura</h1>
+        <p className="mt-1 text-sm text-ink-600">Plano atual e historico de cobranca do restaurante.</p>
       </div>
 
       <Card>
@@ -46,14 +46,14 @@ export default async function SubscriptionPage() {
             <p>Status: <strong>{String(subscription.status)}</strong></p>
             <p>Inicio: {formatDate(subscription.starts_at as string | null)}</p>
             <p>Proximo vencimento: {formatDate(subscription.next_billing_at as string | null)}</p>
-            <p className="text-xs text-neutral-500">ID externo (Asaas): {String(subscription.external_id ?? "—")}</p>
+            <p className="text-xs text-ink-500">ID externo (Asaas): {String(subscription.external_id ?? "—")}</p>
           </div>
         ) : (
-          <p className="mt-2 text-sm text-neutral-600">
+          <p className="mt-2 text-sm text-ink-600">
             Nenhuma assinatura registrada. O operador da plataforma cria a assinatura no Master.
           </p>
         )}
-        <p className="mt-3 text-xs text-neutral-500">
+        <p className="mt-3 text-xs text-ink-500">
           Pagamento nunca e confirmado pela tela: so vale o webhook do Asaas validado no backend (Fase 8).
         </p>
       </Card>
@@ -61,14 +61,14 @@ export default async function SubscriptionPage() {
       <Card>
         <h2 className="font-semibold">Historico de eventos de cobranca</h2>
         {events.length === 0 ? (
-          <p className="mt-2 text-sm text-neutral-600">Nenhum evento de cobranca registrado para esta assinatura.</p>
+          <p className="mt-2 text-sm text-ink-600">Nenhum evento de cobranca registrado para esta assinatura.</p>
         ) : (
           <ul className="mt-2 flex flex-col gap-2 text-sm">
             {events.map((e) => (
               <li key={e.id} className="flex flex-wrap gap-x-3">
                 <span className="font-medium">{e.external_event_id}</span>
-                <span className="text-neutral-500">{e.provider}</span>
-                <span className="text-neutral-500">processado em {formatDateTime(e.processed_at)}</span>
+                <span className="text-ink-500">{e.provider}</span>
+                <span className="text-ink-500">processado em {formatDateTime(e.processed_at)}</span>
               </li>
             ))}
           </ul>
@@ -88,7 +88,7 @@ export default async function SubscriptionPage() {
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-xs text-neutral-500">
+        <p className="mt-3 text-xs text-ink-500">
           Para trocar de plano, fale com o operador da plataforma. A troca com cobranca chega na Fase 8.
         </p>
       </Card>

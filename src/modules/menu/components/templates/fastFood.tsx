@@ -28,8 +28,8 @@ export function FastFoodMenu({ data, categories, query, onQueryChange, onAddProd
   const address = getContactAddress(settings?.contacts);
   const hours = todayHours(settings?.opening_hours);
   return (
-    <div className="min-h-screen bg-white pb-28 text-neutral-900">
-      <header className="bg-[var(--menu-primary)] px-4 py-6 text-white">
+    <div className="min-h-screen bg-cream-50 pb-32 text-ink-950">
+      <header className="bg-[var(--menu-primary)] px-4 pb-8 pt-7 text-white">
         <div className="mx-auto flex max-w-2xl items-center gap-4">
           {branding?.logo_url && (
             // eslint-disable-next-line @next/next/no-img-element
@@ -37,7 +37,7 @@ export function FastFoodMenu({ data, categories, query, onQueryChange, onAddProd
           )}
           <div className="min-w-0">
             <h1 className="text-2xl font-extrabold uppercase leading-tight tracking-wide">{data.tenant.name}</h1>
-            <p className="mt-0.5 text-sm text-white/85">Cardapio digital</p>
+            <p className="mt-0.5 text-sm text-white/85">Cardápio digital</p>
           </div>
         </div>
         <div className="mx-auto max-w-2xl">
@@ -70,7 +70,7 @@ export function FastFoodMenu({ data, categories, query, onQueryChange, onAddProd
                     {category.products.map((product) => (
                       <article
                         key={product.id}
-                        className={`overflow-hidden rounded-lg border-2 border-neutral-900 bg-white ${viewMode === "list" ? "flex" : ""} ${product.is_available ? "" : "opacity-60"}`}
+                        className={`overflow-hidden rounded-3xl border-2 border-ink-950 bg-white shadow-soft ${viewMode === "list" ? "flex" : ""} ${product.is_available ? "" : "opacity-60"}`}
                         aria-label={product.is_available ? product.name : `${product.name} (indisponivel)`}
                       >
                         <ProductPhoto
@@ -84,7 +84,7 @@ export function FastFoodMenu({ data, categories, query, onQueryChange, onAddProd
                             <ProductBadges product={product} />
                           </div>
                           {product.description && (
-                            <p className="line-clamp-2 text-xs leading-snug text-neutral-600">{product.description}</p>
+                            <p className="line-clamp-2 text-xs leading-snug text-ink-600">{product.description}</p>
                           )}
                           <div className="mt-1 flex items-center justify-between gap-2">
                             <p className="inline-block rounded-full bg-[var(--menu-primary)] px-2 py-0.5 text-sm font-extrabold text-white">

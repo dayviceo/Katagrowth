@@ -50,12 +50,13 @@ export default async function ManagerLoginPage({
   const configured = isSupabaseConfigured();
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-16">
-      <h1 className="text-2xl font-bold">FOOD MANAGER</h1>
-      <p className="mt-2 text-sm text-neutral-600">Login do restaurante.</p>
+    <main className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-12">
+      <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.22em] text-brand-600">KataGrowth</p>
+      <h1 className="kg-title">FOOD MANAGER</h1>
+      <p className="mt-2 text-sm text-ink-600">Login do restaurante.</p>
 
       {!configured && (
-        <Card className="mt-6 border-amber-300 bg-amber-50">
+        <Card className="mt-6 border-amber-200 bg-amber-50">
           <p className="text-sm text-amber-900">
             Supabase nao configurado neste ambiente. O login so funciona com
             as variaveis do projeto katagrowth-food definidas.
@@ -64,20 +65,20 @@ export default async function ManagerLoginPage({
       )}
 
       {errorMessage && (
-        <Card className="mt-6 border-red-300 bg-red-50">
+        <Card className="mt-6 border-red-200 bg-red-50">
           <p className="text-sm text-red-900">{errorMessage}</p>
         </Card>
       )}
 
       <Card className="mt-6">
         <GoogleButton next="/manager" />
-        <p className="my-4 text-center text-xs text-neutral-500">ou entre com e-mail e senha</p>
+        <p className="my-4 text-center text-xs text-ink-500">ou entre com e-mail e senha</p>
         <form action={signInManager} className="flex flex-col gap-4">
-          <label className="flex flex-col gap-1 text-sm font-medium">
+          <label className="kg-label">
             E-mail
             <Input name="email" type="email" required autoComplete="email" placeholder="voce@restaurante.com.br" defaultValue={searchParams.email ?? ""} />
           </label>
-          <label className="flex flex-col gap-1 text-sm font-medium">
+          <label className="kg-label">
             Senha
             <Input name="password" type="password" required autoComplete="current-password" placeholder="Sua senha" />
           </label>
@@ -85,13 +86,13 @@ export default async function ManagerLoginPage({
             Entrar
           </Button>
           <p className="text-sm">
-            <Link href="/auth/forgot-password?next=/manager/login" className="text-neutral-700 underline underline-offset-4">
+            <Link href="/auth/forgot-password?next=/manager/login" className="text-ink-700 underline underline-offset-4">
               Esqueci minha senha
             </Link>
           </p>
           <p className="text-sm">
             Funcionario novo?{" "}
-            <Link href="/manager/signup" className="font-semibold text-neutral-900 underline underline-offset-4">
+            <Link href="/manager/signup" className="font-semibold text-ink-950 underline underline-offset-4">
               Criar minha conta
             </Link>
           </p>
@@ -99,7 +100,7 @@ export default async function ManagerLoginPage({
       </Card>
 
       {(searchParams.message === "confirm-email" || searchParams.message === "confirmation-resent") && (
-        <Card className="mt-4 border-amber-300 bg-amber-50">
+        <Card className="mt-4 border-amber-200 bg-amber-50">
           <p className="text-sm text-amber-900">
             {searchParams.message === "confirmation-resent"
               ? "Novo e-mail de confirmacao enviado. Abra o link dele e depois entre aqui."
@@ -107,12 +108,12 @@ export default async function ManagerLoginPage({
           </p>
           <form action={resendConfirmation} className="mt-3 flex flex-col gap-2">
             <input type="hidden" name="back" value="/manager/login" />
-            <label className="flex flex-col gap-1 text-sm font-medium">
+            <label className="kg-label">
               Nao chegou? Reenviar para
               <Input name="email" type="email" required defaultValue={searchParams.email ?? ""} placeholder="voce@email.com" />
             </label>
             <Button type="submit" variant="secondary">Reenviar e-mail de confirmacao</Button>
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-ink-500">
               O envio gratuito tem limite por hora: se aparecer aviso de limite, aguarde alguns minutos
               em vez de tentar varias vezes seguidas.
             </p>
@@ -120,12 +121,12 @@ export default async function ManagerLoginPage({
         </Card>
       )}
       {searchParams.message === "password-updated" && (
-        <Card className="mt-4 border-green-300 bg-green-50">
-          <p className="text-sm text-green-900">Senha atualizada. Entra com a senha nova.</p>
+        <Card className="mt-4 border-brand-200 bg-brand-50">
+          <p className="text-sm text-brand-900">Senha atualizada. Entra com a senha nova.</p>
         </Card>
       )}
 
-      <p className="mt-6 text-xs leading-relaxed text-neutral-500">
+      <p className="mt-6 text-xs leading-relaxed text-ink-500">
         Primeiro acesso de funcionario: o dono cadastra seu nome, e-mail e funcao em Equipe e te
         manda o link do convite; voce confirma seus dados, cria sua senha (ou entra com Google) e a
         tela da sua funcao abre sozinha.

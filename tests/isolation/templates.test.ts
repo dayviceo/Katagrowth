@@ -117,7 +117,7 @@ describe("Fase 6 - 4 templates realmente distintos no menu publico", () => {
     const shared = stripComments(read("src/modules/menu/components/templates/shared.tsx"));
     expect(shared).toContain("Sem foto");
     expect(shared).toContain("Destaque");
-    expect(shared).toContain("Indisponivel");
+    expect(shared).toContain("Indisponível");
     expect(shared).toContain("Este restaurante ainda nao publicou itens no cardapio");
     expect(shared).toContain("Nenhum item encontrado para");
     expect(shared).toContain("WhatsApp");
@@ -125,12 +125,12 @@ describe("Fase 6 - 4 templates realmente distintos no menu publico", () => {
     expect(shared).toContain("Delivery");
     // FOOD ORDER: botao Pedir real nos templates; sem login de consumidor.
     expect(shared).toContain("AddToCartButton");
-    expect(shared).toContain("Peca pelo cardapio");
+    expect(shared).toContain("Peça pelo cardápio");
     expect(shared).not.toContain("login");
   });
   it("cada template tem marcadores de layout proprios (nao e so estilo)", () => {
     const minimal = read("src/modules/menu/components/templates/minimal.tsx");
-    expect(minimal).toContain("h-20 w-20");
+    expect(minimal).toContain("h-24 w-24");
     expect(minimal).toContain("flex gap-3");
     const premium = read("src/modules/menu/components/templates/premium.tsx");
     expect(premium).toContain("h-64");
@@ -144,13 +144,15 @@ describe("Fase 6 - 4 templates realmente distintos no menu publico", () => {
     expect(fastFood).toContain("bg-[var(--menu-primary)]");
     const natural = read("src/modules/menu/components/templates/natural.tsx");
     expect(natural).toContain("rounded-3xl");
-    expect(natural).toContain("bg-stone-50");
+    expect(natural).toContain("bg-[#f6f3ea]");
     expect(natural).toContain("h-36 w-full rounded-2xl");
     // Grade e escolha do cliente (lista/grade) em todos os templates;
     // a identidade de cada um continua propria.
     expect(minimal).toContain("grid-cols-2");
-    expect(minimal).not.toContain("rounded-3xl");
-    expect(fastFood).not.toContain("rounded-3xl");
+    // Retrabalho UX/UI 2026-12-16: raio grande virou sistema comum;
+    // a distincao fica no layout/identidade de cada template.
+    expect(minimal).not.toContain("uppercase");
+    expect(fastFood).toContain("border-2 border-ink-950");
   });
   it("MenuBrowser delega por variante e aplica cores e tipografia validas", () => {
     const browser = stripComments(read("src/modules/menu/components/MenuBrowser.tsx"));

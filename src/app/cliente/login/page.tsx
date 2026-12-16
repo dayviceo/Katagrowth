@@ -21,19 +21,20 @@ export default function CustomerLoginPage({
       ? searchParams.next
       : "/";
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-16">
-      <h1 className="text-2xl font-bold">Entrar</h1>
-      <p className="mt-2 text-sm text-neutral-600">
+    <main className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-12">
+      <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.22em] text-brand-600">KataGrowth</p>
+      <h1 className="kg-title">Entrar</h1>
+      <p className="mt-2 text-sm text-ink-600">
         Conta e opcional: ela so pre-preenche seu nome, telefone e endereco no proximo pedido.
         Como convidado, voce pede do mesmo jeito.
       </p>
       {searchParams.error && (
-        <Card className="mt-6 border-red-300 bg-red-50">
+        <Card className="mt-6 border-red-200 bg-red-50">
           <p className="text-sm text-red-900">{decodeURIComponent(searchParams.error)}</p>
         </Card>
       )}
       {(searchParams.message === "confirm-email" || searchParams.message === "confirmation-resent") && (
-        <Card className="mt-6 border-amber-300 bg-amber-50">
+        <Card className="mt-6 border-amber-200 bg-amber-50">
           <p className="text-sm text-amber-900">
             {searchParams.message === "confirmation-resent"
               ? "Novo e-mail de confirmacao enviado. Abra o link dele e depois entre aqui."
@@ -48,14 +49,14 @@ export default function CustomerLoginPage({
       )}
       <Card className="mt-6">
         <GoogleButton next={next} />
-        <p className="my-4 text-center text-xs text-neutral-500">ou entre com e-mail e senha</p>
+        <p className="my-4 text-center text-xs text-ink-500">ou entre com e-mail e senha</p>
         <form action={signInCustomer} className="flex flex-col gap-4">
           <input type="hidden" name="next" value={next} />
-          <label className="flex flex-col gap-1 text-sm font-medium">
+          <label className="kg-label">
             E-mail
             <Input name="email" type="email" required autoComplete="email" defaultValue={searchParams.email ?? ""} placeholder="voce@email.com" />
           </label>
-          <label className="flex flex-col gap-1 text-sm font-medium">
+          <label className="kg-label">
             Senha
             <Input name="password" type="password" required autoComplete="current-password" placeholder="Sua senha" />
           </label>
@@ -67,7 +68,7 @@ export default function CustomerLoginPage({
             </Link>
           </p>
           <p className="text-sm">
-            <Link href={next} className="text-neutral-700 underline underline-offset-4">
+            <Link href={next} className="text-ink-700 underline underline-offset-4">
               Continuar como convidado
             </Link>
           </p>

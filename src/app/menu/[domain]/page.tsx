@@ -30,15 +30,15 @@ export const metadata: Metadata = {
 function MenuNotFound({ identifier }: { identifier: string }) {
   return (
     <main className="mx-auto max-w-2xl px-6 py-16 text-center">
-      <h1 className="text-2xl font-bold">Restaurante nao encontrado</h1>
-      <p className="mt-4 text-neutral-600">
+      <h1 className="kg-title">Restaurante não encontrado</h1>
+      <p className="mt-4 text-ink-600">
         Nao encontramos um restaurante publicado para &ldquo;<span className="font-mono">{identifier}</span>&rdquo;.
       </p>
-      <p className="mt-2 text-sm text-neutral-500">
+      <p className="mt-2 text-sm text-ink-500">
         Confira o endereco ou volte para a plataforma.
       </p>
       <p className="mt-6">
-        <a href="/" className="font-semibold text-neutral-900 underline">
+        <a href="/" className="font-semibold text-ink-950 underline">
           Voltar para KataGrowth
         </a>
       </p>
@@ -49,12 +49,12 @@ function MenuNotFound({ identifier }: { identifier: string }) {
 function MenuUnavailable() {
   return (
     <main className="mx-auto max-w-2xl px-6 py-16 text-center">
-      <h1 className="text-2xl font-bold">Cardapio indisponivel no momento</h1>
-      <p className="mt-4 text-neutral-600">
+      <h1 className="kg-title">Cardápio indisponível no momento</h1>
+      <p className="mt-4 text-ink-600">
         Nao foi possivel carregar o cardapio agora. Tente de novo em alguns instantes.
       </p>
       <p className="mt-6">
-        <a href="/" className="font-semibold text-neutral-900 underline">
+        <a href="/" className="font-semibold text-ink-950 underline">
           Voltar para KataGrowth
         </a>
       </p>

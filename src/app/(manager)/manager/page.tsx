@@ -55,14 +55,14 @@ export default async function ManagerDashboardPage({
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Dashboard</h1>
-        <p className="mt-1 text-sm text-neutral-600">
+        <h1 className="kg-title">Dashboard</h1>
+        <p className="mt-1 text-sm text-ink-600">
           {tenant.name} · {tenant.slug} · {TENANT_STATUS_LABELS[tenant.status]}
         </p>
       </div>
 
       {searchParams.error === "role" && (
-        <Card className="border-red-300 bg-red-50">
+        <Card className="border-red-200 bg-red-50">
           <p className="text-sm text-red-900">
             Seu cargo ({manager.role}) e somente leitura no catalogo e nas configuracoes. Pecao ao dono do restaurante
             para subir seu cargo para gerente.
@@ -71,7 +71,7 @@ export default async function ManagerDashboardPage({
       )}
 
       {planInfo.source === "fallback-start" && (
-        <Card className="border-amber-300 bg-amber-50">
+        <Card className="border-amber-200 bg-amber-50">
           <p className="text-sm text-amber-900">
             Este restaurante ainda nao tem plano associado no Master. Os limites exibidos sao os <strong>propostos do
             Food Start</strong> (max. {planInfo.limits.max_products} produtos, {planInfo.limits.max_categories} categorias,{" "}
@@ -82,35 +82,47 @@ export default async function ManagerDashboardPage({
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Card>
-          <p className="text-xs text-neutral-500">Categorias ativas</p>
-          <p className="mt-1 text-2xl font-bold">
-            {categoryCount} <span className="text-sm font-normal text-neutral-500">/ {planInfo.limits.max_categories}</span>
+          <p className="text-xs font-bold uppercase tracking-wide text-ink-400">Categorias ativas</p>
+          <p className="mt-1 text-[28px] font-extrabold tracking-tight text-ink-950">
+            {categoryCount} <span className="text-sm font-normal text-ink-500">/ {planInfo.limits.max_categories}</span>
           </p>
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-ink-50" aria-hidden="true">
+            <div className="h-full rounded-full bg-gradient-to-r from-brand-400 to-brand-600" style={{ width: `${Math.min(100, planInfo.limits.max_categories > 0 ? (categoryCount / planInfo.limits.max_categories) * 100 : 0)}%` }} />
+          </div>
         </Card>
         <Card>
-          <p className="text-xs text-neutral-500">Produtos ativos</p>
-          <p className="mt-1 text-2xl font-bold">
-            {productCount} <span className="text-sm font-normal text-neutral-500">/ {planInfo.limits.max_products}</span>
+          <p className="text-xs font-bold uppercase tracking-wide text-ink-400">Produtos ativos</p>
+          <p className="mt-1 text-[28px] font-extrabold tracking-tight text-ink-950">
+            {productCount} <span className="text-sm font-normal text-ink-500">/ {planInfo.limits.max_products}</span>
           </p>
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-ink-50" aria-hidden="true">
+            <div className="h-full rounded-full bg-gradient-to-r from-brand-400 to-brand-600" style={{ width: `${Math.min(100, planInfo.limits.max_products > 0 ? (productCount / planInfo.limits.max_products) * 100 : 0)}%` }} />
+          </div>
         </Card>
         <Card>
-          <p className="text-xs text-neutral-500">Imagens de produtos</p>
-          <p className="mt-1 text-2xl font-bold">
-            {imageCount} <span className="text-sm font-normal text-neutral-500">/ {planInfo.limits.max_images}</span>
+          <p className="text-xs font-bold uppercase tracking-wide text-ink-400">Imagens de produtos</p>
+          <p className="mt-1 text-[28px] font-extrabold tracking-tight text-ink-950">
+            {imageCount} <span className="text-sm font-normal text-ink-500">/ {planInfo.limits.max_images}</span>
           </p>
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-ink-50" aria-hidden="true">
+            <div className="h-full rounded-full bg-gradient-to-r from-brand-400 to-brand-600" style={{ width: `${Math.min(100, planInfo.limits.max_images > 0 ? (imageCount / planInfo.limits.max_images) * 100 : 0)}%` }} />
+          </div>
         </Card>
         <Card>
-          <p className="text-xs text-neutral-500">Grupos de adicionais</p>
-          <p className="mt-1 text-2xl font-bold">
-            {addonGroupCount} <span className="text-sm font-normal text-neutral-500">/ {planInfo.limits.max_addon_groups}</span>
+          <p className="text-xs font-bold uppercase tracking-wide text-ink-400">Grupos de adicionais</p>
+          <p className="mt-1 text-[28px] font-extrabold tracking-tight text-ink-950">
+            {addonGroupCount} <span className="text-sm font-normal text-ink-500">/ {planInfo.limits.max_addon_groups}</span>
           </p>
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-ink-50" aria-hidden="true">
+            <div className="h-full rounded-full bg-gradient-to-r from-brand-400 to-brand-600" style={{ width: `${Math.min(100, planInfo.limits.max_addon_groups > 0 ? (addonGroupCount / planInfo.limits.max_addon_groups) * 100 : 0)}%` }} />
+          </div>
         </Card>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Card className={newOrders && newOrders > 0 ? "border-green-500 ring-2 ring-green-200" : ""}>
+        <Card className={newOrders && newOrders > 0 ? "border-brand-400 bg-brand-50 ring-2 ring-brand-200" : ""}>
           <h2 className="font-semibold">Pedidos</h2>
-          <p className="mt-2 text-sm text-neutral-600">
+          <p className="mt-2 text-sm text-ink-600">
             {newOrders === null
               ? "Delivery, retirada e mesa pelo QR Code."
               : newOrders > 0
@@ -140,7 +152,7 @@ export default async function ManagerDashboardPage({
               </p>
             </div>
           ) : (
-            <p className="mt-2 text-sm text-neutral-600">
+            <p className="mt-2 text-sm text-ink-600">
               Nenhuma assinatura registrada para este restaurante. O operador da plataforma cria a assinatura no Master
               (Fase 8: pagamento via Asaas).
             </p>
@@ -148,7 +160,7 @@ export default async function ManagerDashboardPage({
         </Card>
         <Card>
           <h2 className="font-semibold">Identidade visual</h2>
-          <p className="mt-2 text-sm text-neutral-600">
+          <p className="mt-2 text-sm text-ink-600">
             {branding?.template_id
               ? "Template aplicado ao cardapio publico."
               : "Nenhum template aplicado ainda. Escolha o visual do cardapio na tela Identidade."}
@@ -175,13 +187,13 @@ export default async function ManagerDashboardPage({
           {COMING_SOON.map((item) => (
             <Card key={item.title}>
               <p className="text-sm font-semibold">
-                {item.title} <span className="ml-1 rounded bg-neutral-100 px-2 py-0.5 text-xs font-normal text-neutral-600">{item.phase}</span>
+                {item.title} <span className="ml-1 rounded bg-ink-50 px-2 py-0.5 text-xs font-normal text-ink-600">{item.phase}</span>
               </p>
-              <p className="mt-1 text-sm text-neutral-600">{item.text}</p>
+              <p className="mt-1 text-sm text-ink-600">{item.text}</p>
             </Card>
           ))}
         </div>
-        <p className="mt-3 text-xs text-neutral-500">
+        <p className="mt-3 text-xs text-ink-500">
           Esses modulos aparecem aqui como informacao, nao como botoes: nao ha pagina quebrada por tras deles.
         </p>
       </div>

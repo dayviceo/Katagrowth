@@ -34,7 +34,7 @@ export function QrCard({
   }
 
   return (
-    <div className="flex flex-col items-center gap-3 rounded-lg border border-neutral-200 bg-white p-4 text-center">
+    <div className="flex flex-col items-center gap-3 rounded-3xl border border-ink-100 bg-white p-5 text-center shadow-soft">
       <p className="text-sm font-semibold">{title}</p>
       <svg
         viewBox={`0 0 ${size} ${size}`}
@@ -52,19 +52,19 @@ export function QrCard({
           ),
         )}
       </svg>
-      <p className="w-full break-all text-xs text-neutral-500">{url}</p>
+      <p className="w-full break-all text-xs text-ink-500">{url}</p>
       <div className="flex flex-wrap justify-center gap-2">
         <a
           href={qrSvgDataUrl(url)}
           download={downloadName}
-          className="rounded-md border border-neutral-300 px-3 py-1.5 text-xs font-medium hover:bg-neutral-50"
+          className="inline-flex min-h-9 items-center rounded-full border border-ink-200 bg-white px-3.5 py-1.5 text-xs font-bold shadow-soft hover:border-brand-300"
         >
           Baixar SVG
         </a>
         <button
           type="button"
           onClick={copyLink}
-          className="rounded-md border border-neutral-300 px-3 py-1.5 text-xs font-medium hover:bg-neutral-50"
+          className="inline-flex min-h-9 items-center rounded-full border border-ink-200 bg-white px-3.5 py-1.5 text-xs font-bold shadow-soft hover:border-brand-300"
         >
           {copied ? "Link copiado" : "Copiar link"}
         </button>
@@ -72,7 +72,7 @@ export function QrCard({
           href={url}
           target="_blank"
           rel="noreferrer"
-          className="rounded-md border border-neutral-300 px-3 py-1.5 text-xs font-medium hover:bg-neutral-50"
+          className="inline-flex min-h-9 items-center rounded-full border border-ink-200 bg-white px-3.5 py-1.5 text-xs font-bold shadow-soft hover:border-brand-300"
         >
           Abrir
         </a>

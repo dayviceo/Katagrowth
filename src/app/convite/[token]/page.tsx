@@ -46,23 +46,24 @@ export default async function InvitePage({
     valid && currentEmail !== null && member!.invited_email?.toLowerCase() === currentEmail;
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-16">
-      <p className="text-sm font-semibold uppercase tracking-wide text-neutral-500">KataGrowth</p>
-      <h1 className="mt-1 text-2xl font-bold">Convite de trabalho</h1>
+    <main className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-12">
+      <p className="text-sm font-semibold uppercase tracking-wide text-ink-500">KataGrowth</p>
+      <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.22em] text-brand-600">KataGrowth</p>
+      <h1 className="kg-title">Convite de trabalho</h1>
 
       {!configured && (
-        <Card className="mt-6 border-amber-300 bg-amber-50">
+        <Card className="mt-6 border-amber-200 bg-amber-50">
           <p className="text-sm text-amber-900">Supabase nao configurado neste ambiente.</p>
         </Card>
       )}
       {searchParams.error && (
-        <Card className="mt-6 border-red-300 bg-red-50">
+        <Card className="mt-6 border-red-200 bg-red-50">
           <p className="text-sm text-red-900">{decodeURIComponent(searchParams.error)}</p>
         </Card>
       )}
 
       {configured && !valid && (
-        <Card className="mt-6 border-amber-300 bg-amber-50">
+        <Card className="mt-6 border-amber-200 bg-amber-50">
           <p className="text-sm text-amber-900">
             {lookup ? INVITE_STATE_MESSAGES[lookup.state as Exclude<typeof lookup.state, "valid">] : INVITE_STATE_MESSAGES.invalid}
           </p>
@@ -76,7 +77,7 @@ export default async function InvitePage({
 
       {valid && member && (
         <>
-          <p className="mt-2 text-sm text-neutral-600">
+          <p className="mt-2 text-sm text-ink-600">
             Voce foi cadastrado(a) como{" "}
             <strong>{MEMBER_ROLE_LABELS[member.role]}</strong>
             {lookup?.tenantName ? (
@@ -98,28 +99,28 @@ export default async function InvitePage({
             ) : (
               <>
                 <GoogleButton next={`/convite/${params.token}`} label="Confirmar com Google" />
-                <p className="my-4 text-center text-xs text-neutral-500">
+                <p className="my-4 text-center text-xs text-ink-500">
                   use a conta Google do e-mail convidado, ou crie uma senha
                 </p>
                 <form
                   action={acceptInviteWithPassword.bind(null, params.token)}
                   className="flex flex-col gap-4"
                 >
-                  <label className="flex flex-col gap-1 text-sm font-medium">
+                  <label className="kg-label">
                     Seu nome
                     <Input name="name" required defaultValue={member.display_name ?? ""} maxLength={80} />
                   </label>
-                  <label className="flex flex-col gap-1 text-sm font-medium">
+                  <label className="kg-label">
                     E-mail convidado
                     <Input value={member.invited_email ?? ""} readOnly aria-readonly="true" />
                   </label>
                   {member.phone && (
-                    <label className="flex flex-col gap-1 text-sm font-medium">
+                    <label className="kg-label">
                       Telefone/WhatsApp
                       <Input value={member.phone} readOnly aria-readonly="true" />
                     </label>
                   )}
-                  <label className="flex flex-col gap-1 text-sm font-medium">
+                  <label className="kg-label">
                     Crie sua senha (minimo 8 caracteres)
                     <Input name="password" type="password" required autoComplete="new-password" placeholder="Sua senha" />
                   </label>
@@ -135,7 +136,7 @@ export default async function InvitePage({
               </>
             )}
           </Card>
-          <p className="mt-6 text-xs leading-relaxed text-neutral-500">
+          <p className="mt-6 text-xs leading-relaxed text-ink-500">
             O link vale por 7 dias e so funciona com o e-mail convidado. Sua senha e sua: o dono nao
             ve nem define.
           </p>

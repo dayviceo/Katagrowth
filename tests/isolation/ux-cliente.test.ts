@@ -89,7 +89,7 @@ describe("UX cliente - menu organizado (categorias, lista/grade)", () => {
     const premium = read("src/modules/menu/components/templates/premium.tsx");
     expect(premium).not.toContain("absolute inset-x-0 bottom-0");
     expect(premium).not.toContain("drop-shadow");
-    expect(premium).toContain("text-neutral-900");
+    expect(premium).toContain("text-ink-950");
   });
 });
 

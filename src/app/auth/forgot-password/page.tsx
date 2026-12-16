@@ -39,20 +39,21 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-16">
-      <h1 className="text-2xl font-bold">Esqueci minha senha</h1>
-      <p className="mt-2 text-sm text-neutral-600">
+    <main className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-12">
+      <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.22em] text-brand-600">KataGrowth</p>
+      <h1 className="kg-title">Esqueci minha senha</h1>
+      <p className="mt-2 text-sm text-ink-600">
         Digita teu e-mail e a gente envia um link seguro pra definir uma senha nova.
       </p>
 
       {status === "sent" ? (
-        <Card className="mt-6 border-green-300 bg-green-50">
-          <p className="text-sm text-green-900">{message}</p>
+        <Card className="mt-6 border-brand-200 bg-brand-50">
+          <p className="text-sm text-brand-900">{message}</p>
         </Card>
       ) : (
         <Card className="mt-6">
           <form onSubmit={onSubmit} className="flex flex-col gap-4">
-            <label className="flex flex-col gap-1 text-sm font-medium">
+            <label className="kg-label">
               E-mail
               <Input
                 name="email"
@@ -72,7 +73,7 @@ export default function ForgotPasswordPage() {
         </Card>
       )}
 
-      <p className="mt-6 text-xs leading-relaxed text-neutral-500">
+      <p className="mt-6 text-xs leading-relaxed text-ink-500">
         <Link href="/manager/login" className="underline underline-offset-4">Voltar para o login do Manager</Link>
         {" · "}
         <Link href="/master/login" className="underline underline-offset-4">Login do Master</Link>

@@ -57,28 +57,28 @@ export default async function DomainsPage({
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Dominios</h1>
-        <p className="mt-1 text-sm text-neutral-600">
+        <h1 className="kg-title">Dominios</h1>
+        <p className="mt-1 text-sm text-ink-600">
           O endereco do seu cardapio publico e o estado real de cada dominio.
         </p>
-        <p className="mt-1 text-sm text-neutral-600">
+        <p className="mt-1 text-sm text-ink-600">
           Plano atual: {plan.planName ?? "Food Start (padrao)"} · Dominios personalizados: {customDomains.length} de{" "}
           {plan.limits.max_custom_domains}
         </p>
       </div>
 
       {searchParams.saved === "1" && (
-        <Card className="border-green-300 bg-green-50">
-          <p className="text-sm text-green-900">Salvo.</p>
+        <Card className="border-brand-200 bg-brand-50">
+          <p className="text-sm text-brand-900">Salvo.</p>
         </Card>
       )}
       {searchParams.error && (
-        <Card className="border-red-300 bg-red-50">
+        <Card className="border-red-200 bg-red-50">
           <p className="text-sm text-red-900">{ERROR_MESSAGES[searchParams.error] ?? ERROR_MESSAGES.save}</p>
         </Card>
       )}
       {!canWrite && (
-        <Card className="border-amber-300 bg-amber-50">
+        <Card className="border-amber-200 bg-amber-50">
           <p className="text-sm text-amber-900">
             Seu cargo ({manager.role}) e somente leitura. Apenas o dono ou o gerente solicitam dominios.
           </p>
@@ -92,7 +92,7 @@ export default async function DomainsPage({
             {workingUrl}
           </a>
         </p>
-        <p className="mt-2 text-sm text-neutral-600">
+        <p className="mt-2 text-sm text-ink-600">
           E este endereco que os QR Codes usam e que voce pode divulgar agora.
         </p>
       </Card>
@@ -102,14 +102,14 @@ export default async function DomainsPage({
         {subdomain ? (
           <>
             <p className="mt-2 break-all text-sm font-medium">{subdomain.domain}</p>
-            <p className="mt-2 text-sm text-neutral-600">
+            <p className="mt-2 text-sm text-ink-600">
               Status: <strong>registrado, ainda nao ativo</strong>. Esse endereco ainda nao abre: falta a
               configuracao de DNS da plataforma (katagrowth.com.br), que e um passo futuro do operador. Ate la,
               use o link acima — nao divulgue o subdominio ainda.
             </p>
           </>
         ) : (
-          <p className="mt-2 text-sm text-neutral-600">
+          <p className="mt-2 text-sm text-ink-600">
             Nenhum subdominio registrado para este restaurante ainda. O operador da plataforma registra o
             subdominio {"<slug>"}.katagrowth.com.br; a ativacao depende da configuracao de DNS futura.
           </p>
@@ -118,7 +118,7 @@ export default async function DomainsPage({
 
       <Card>
         <h2 className="font-semibold">Dominio personalizado</h2>
-        <p className="mt-2 text-sm text-neutral-600">
+        <p className="mt-2 text-sm text-ink-600">
           Voce pode solicitar o uso de um dominio seu (ex.: cardapio.meu-restaurante.com.br). A solicitacao fica
           registrada; a ativacao nao e automatica — o operador confirma o plano, orienta o DNS no seu provedor e
           so depois o dominio passa a abrir o cardapio.
@@ -129,7 +129,7 @@ export default async function DomainsPage({
             {customDomains.map((d) => (
               <li key={d.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
                 <span className="font-medium">{d.domain}</span>
-                <span className="text-neutral-600">
+                <span className="text-ink-600">
                   {d.verified_at ? "verificado" : "solicitado — aguardando ativacao do operador"}
                 </span>
                 {canWrite && !d.verified_at && (
@@ -147,7 +147,7 @@ export default async function DomainsPage({
 
         {canWrite &&
           (plan.limits.max_custom_domains === 0 ? (
-            <p className="mt-4 text-sm text-neutral-600">
+            <p className="mt-4 text-sm text-ink-600">
               Dominio personalizado nao esta incluido no seu plano atual. Fale com o operador da plataforma
               (DAYVI MASTER) sobre os planos Grow e Pro.
             </p>

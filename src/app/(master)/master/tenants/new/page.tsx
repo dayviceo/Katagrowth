@@ -22,26 +22,26 @@ export default function NewTenantPage({ searchParams }: { searchParams: { error?
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Novo cliente</h1>
-        <p className="mt-1 text-sm text-neutral-600">Cadastra o restaurante na plataforma.</p>
+        <h1 className="kg-title">Novo cliente</h1>
+        <p className="mt-1 text-sm text-ink-600">Cadastra o restaurante na plataforma.</p>
       </div>
 
       {errorMessage && (
-        <Card className="border-red-300 bg-red-50">
+        <Card className="border-red-200 bg-red-50">
           <p className="text-sm text-red-900">{errorMessage}</p>
         </Card>
       )}
 
       <Card>
         <form action={createTenantAction} className="flex flex-col gap-4">
-          <label className="flex flex-col gap-1 text-sm font-medium">
+          <label className="kg-label">
             Nome do restaurante
             <Input name="name" required minLength={2} maxLength={120} placeholder="Ex.: Cantina do Zé" />
           </label>
-          <label className="flex flex-col gap-1 text-sm font-medium">
+          <label className="kg-label">
             Slug (subdominio)
             <Input name="slug" required minLength={2} maxLength={63} pattern="[a-z0-9][a-z0-9-]*" placeholder="ex.: cantina-do-ze" />
-            <span className="text-xs font-normal text-neutral-500">
+            <span className="text-xs font-normal text-ink-500">
               O cardapio ficara em slug.katagrowth.com.br. So letras minusculas, numeros e hifen.
             </span>
           </label>
@@ -49,7 +49,7 @@ export default function NewTenantPage({ searchParams }: { searchParams: { error?
             <Button type="submit">Criar cliente</Button>
           </div>
         </form>
-        <p className="mt-4 text-xs leading-relaxed text-neutral-500">
+        <p className="mt-4 text-xs leading-relaxed text-ink-500">
           O cliente nasce com status &apos;trial&apos; (default do banco). Isso
           nao e um periodo gratuito de uso (D3: sem trial): a assinatura e o
           pagamento serao tratados na Fase 8, com confirmacao somente por

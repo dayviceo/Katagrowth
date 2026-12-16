@@ -235,7 +235,7 @@ describe("PRIORIDADE - fiacao no servidor e nas telas (estatico)", () => {
   it("alerta global montado no layout com badge, polling e dispensa que volta", () => {
     const layout = read("src/app/(manager)/layout.tsx");
     expect(layout).toContain("GlobalOrderAlert");
-    expect(layout).toContain("orders-nav-badge");
+    expect(layout).toContain("data-orders-badge");
     const alert = read("src/modules/orders/components/GlobalOrderAlert.tsx");
     expect(alert).toContain("/api/manager/order-alerts");
     expect(alert).toContain("ALERT_POLL_MS");

@@ -25,9 +25,9 @@ export function InviteLinkActions({
     }
   }
   return (
-    <div className="mt-3 flex flex-col gap-2 rounded-lg border border-green-300 bg-green-50 p-3">
-      <p className="text-sm font-semibold text-green-900">Link do convite (vale 7 dias):</p>
-      <p className="break-all text-xs text-green-900">{url}</p>
+    <div className="mt-3 flex flex-col gap-2 rounded-lg border border-brand-200 bg-brand-50 p-3">
+      <p className="text-sm font-semibold text-brand-900">Link do convite (vale 7 dias):</p>
+      <p className="break-all text-xs text-brand-900">{url}</p>
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
@@ -46,7 +46,7 @@ export function InviteLinkActions({
             Enviar no WhatsApp
           </a>
         ) : (
-          <span className="text-xs text-green-900">
+          <span className="text-xs text-brand-900">
             Cadastre o telefone/WhatsApp do funcionario para enviar direto pelo WhatsApp.
           </span>
         )}

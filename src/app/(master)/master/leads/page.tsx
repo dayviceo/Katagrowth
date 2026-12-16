@@ -31,12 +31,12 @@ export default async function LeadsPage({ searchParams }: { searchParams: { erro
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Leads</h1>
-        <p className="mt-1 text-sm text-neutral-600">CRM comercial da plataforma.</p>
+        <h1 className="kg-title">Leads</h1>
+        <p className="mt-1 text-sm text-ink-600">CRM comercial da plataforma.</p>
       </div>
 
       {errorMessage && (
-        <Card className="border-red-300 bg-red-50">
+        <Card className="border-red-200 bg-red-50">
           <p className="text-sm text-red-900">{errorMessage}</p>
         </Card>
       )}
@@ -44,19 +44,19 @@ export default async function LeadsPage({ searchParams }: { searchParams: { erro
       <Card>
         <h2 className="font-semibold">Novo lead</h2>
         <form action={createLeadAction} className="mt-3 grid gap-3 sm:grid-cols-2">
-          <label className="flex flex-col gap-1 text-sm font-medium">
+          <label className="kg-label">
             Nome
             <Input name="name" required minLength={2} maxLength={120} placeholder="Nome do restaurante ou contato" />
           </label>
-          <label className="flex flex-col gap-1 text-sm font-medium">
+          <label className="kg-label">
             Contato
             <Input name="contact" required minLength={3} maxLength={160} placeholder="Telefone, e-mail ou @instagram" />
           </label>
-          <label className="flex flex-col gap-1 text-sm font-medium">
+          <label className="kg-label">
             Origem
             <Input name="source" maxLength={80} placeholder="Ex.: indicacao, Instagram, visita" />
           </label>
-          <label className="flex flex-col gap-1 text-sm font-medium">
+          <label className="kg-label">
             Proxima acao
             <Input name="next_action" maxLength={200} placeholder="Ex.: ligar na segunda-feira" />
           </label>
@@ -69,16 +69,16 @@ export default async function LeadsPage({ searchParams }: { searchParams: { erro
       <Card>
         <h2 className="font-semibold">Todos os leads ({leads.length})</h2>
         {leads.length === 0 ? (
-          <p className="mt-2 text-sm text-neutral-500">Nenhum lead cadastrado ainda.</p>
+          <p className="mt-2 text-sm text-ink-500">Nenhum lead cadastrado ainda.</p>
         ) : (
           <ul className="mt-3 flex flex-col gap-4">
             {leads.map((lead) => (
-              <li key={lead.id} className="rounded-lg border border-neutral-200 p-3">
+              <li key={lead.id} className="rounded-2xl border border-ink-100 bg-cream-50 p-4">
                 <div className="flex flex-wrap items-baseline gap-x-3">
                   <span className="font-medium">{lead.name}</span>
-                  <span className="text-sm text-neutral-600">{lead.contact}</span>
-                  <span className="text-xs text-neutral-500">origem: {lead.source ?? "—"}</span>
-                  <span className="text-xs text-neutral-500">criado em {formatDateTime(lead.created_at)}</span>
+                  <span className="text-sm text-ink-600">{lead.contact}</span>
+                  <span className="text-xs text-ink-500">origem: {lead.source ?? "—"}</span>
+                  <span className="text-xs text-ink-500">criado em {formatDateTime(lead.created_at)}</span>
                 </div>
                 <form action={updateLeadAction} className="mt-3 flex flex-wrap items-end gap-2">
                   <input type="hidden" name="id" value={lead.id} />

@@ -74,7 +74,7 @@ export function CustomerAccountBar({ tenantSlug }: { tenantSlug: string }) {
 
   if (name) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 bg-neutral-50 px-4 py-2 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink-100 bg-cream-100 px-4 py-2 text-sm">
         <span>
           Ola, <strong>{name}</strong> — seu checkout ja vem preenchido.
         </span>
@@ -89,8 +89,8 @@ export function CustomerAccountBar({ tenantSlug }: { tenantSlug: string }) {
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 bg-neutral-50 px-4 py-2 text-sm">
-      <span className="text-neutral-600">Pedindo como convidado — conta e opcional.</span>
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink-100 bg-cream-100 px-4 py-2 text-sm">
+      <span className="text-ink-600">Pedindo como convidado — conta e opcional.</span>
       <span className="flex gap-3">
         <Link
           href={`/cliente/login?next=${encodeURIComponent(menuPath)}`}

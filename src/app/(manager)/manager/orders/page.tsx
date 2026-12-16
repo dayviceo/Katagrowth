@@ -49,6 +49,16 @@ const BUTTON_ACTIONS: OrderAction[] = [
   "decline_assignment",
 ];
 
+/** Cores de status consistentes em todo o sistema (UX/UI 2026-12-16). */
+const STATUS_BADGE: Record<OrderStatus, string> = {
+  received: "bg-brand-600 text-white",
+  accepted: "bg-sky-100 text-sky-900",
+  preparing: "bg-amber-100 text-amber-900",
+  ready: "bg-violet-100 text-violet-900",
+  completed: "bg-ink-50 text-ink-600",
+  cancelled: "bg-red-100 text-red-800",
+};
+
 function OrderCard({
   order,
   members,
@@ -72,14 +82,12 @@ function OrderCard({
   const isNew = order.status === "received";
   const actions = allowedOrderActions(role, order, memberId);
   return (
-    <Card className={isNew ? "border-green-500 ring-2 ring-green-200" : ""}>
+    <Card className={isNew ? "border-brand-500 ring-2 ring-brand-200" : ""}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-lg font-bold">
+          <p className="kg-section-title">
             {order.short_code ?? "Pedido"}{" "}
-            <span
-              className={`ml-1 rounded-full px-2 py-0.5 text-xs font-semibold ${isNew ? "bg-green-600 text-white" : "bg-neutral-100 text-neutral-700"}`}
-            >
+            <span className={`kg-badge ml-1 align-middle ${STATUS_BADGE[order.status]}`}>
               {ORDER_STATUS_LABELS[order.status]}
             </span>
           </p>
@@ -90,22 +98,22 @@ function OrderCard({
                 ? "DELIVERY"
                 : "RETIRADA NO BALCAO"}
           </p>
-          <p className="text-xs text-neutral-500">{formatDateTime(order.created_at)}</p>
+          <p className="text-xs text-ink-500">{formatDateTime(order.created_at)}</p>
         </div>
-        <p className="text-lg font-bold">{formatBRL(order.total_cents)}</p>
+        <p className="kg-section-title">{formatBRL(order.total_cents)}</p>
       </div>
 
-      <ul className="mt-3 flex flex-col gap-2 border-t border-neutral-100 pt-3 text-sm">
+      <ul className="mt-3 flex flex-col gap-2 border-t border-ink-50 pt-3 text-sm">
         {order.items.map((item) => (
           <li key={item.id}>
             <span className="font-semibold">
               {item.quantity}x {item.product_name ?? "Item"}
             </span>{" "}
-            <span className="text-neutral-600">
+            <span className="text-ink-600">
               ({formatBRL((item.unit_price_cents + item.addons.reduce((n, a) => n + a.price_cents, 0)) * item.quantity)})
             </span>
             {item.addons.map((a) => (
-              <p key={a.id} className="pl-4 text-xs text-neutral-600">
+              <p key={a.id} className="pl-4 text-xs text-ink-600">
                 + {a.addon_name ?? "Adicional"}
                 {a.price_cents > 0 ? ` (${formatBRL(a.price_cents)})` : ""}
               </p>
@@ -115,7 +123,7 @@ function OrderCard({
         ))}
       </ul>
 
-      <dl className="mt-3 space-y-1 border-t border-neutral-100 pt-3 text-sm text-neutral-700">
+      <dl className="mt-3 space-y-1 border-t border-ink-50 pt-3 text-sm text-ink-700">
         {order.customer_name && (
           <div>
             Cliente: <strong>{order.customer_name}</strong>
@@ -167,7 +175,7 @@ function OrderCard({
             Avaliacao do cliente:{" "}
             <span className="text-amber-500" aria-label={`${order.rating} de 5 estrelas`}>
               {"★".repeat(order.rating)}
-              <span className="text-neutral-300">{"★".repeat(5 - order.rating)}</span>
+              <span className="text-ink-200">{"★".repeat(5 - order.rating)}</span>
             </span>
             {order.rating_comment ? <span className="italic"> — &ldquo;{order.rating_comment}&rdquo;</span> : null}
           </div>
@@ -175,7 +183,7 @@ function OrderCard({
       </dl>
 
       {order.status !== "completed" && order.status !== "cancelled" && (
-        <p className="mt-3 rounded-xl bg-neutral-100 px-3 py-2 text-sm font-semibold">
+        <p className="mt-3 rounded-xl bg-ink-50 px-3 py-2 text-sm font-semibold">
           {nextStepLabel(order, assignee?.display_name ?? assignee?.invited_email ?? null)}
         </p>
       )}
@@ -208,12 +216,12 @@ function OrderCard({
       {order.status === "ready" && neededRole && canReassign && !order.delivery_started_at && (
         <form action={reassignOrderAction} className="mt-3 flex flex-wrap items-end gap-2">
           <input type="hidden" name="order_id" value={order.id} />
-          <label className="flex flex-col gap-1 text-sm font-medium">
+          <label className="kg-label">
             {neededRole === "waiter" ? "Garcom responsavel" : "Entregador responsavel"}
             <select
               name="member_id"
               defaultValue={order.assigned_member_id ?? ""}
-              className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm"
+              className="kg-input"
             >
               <option value="">Aguardando (sem responsavel)</option>
               {candidates.map((m) => (
@@ -264,8 +272,8 @@ export default async function ManagerOrdersPage({
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Pedidos</h1>
-          <p className="mt-1 text-sm text-neutral-600">
+          <h1 className="kg-title">Pedidos</h1>
+          <p className="mt-1 text-sm text-ink-600">
             Delivery, retirada e mesa (QR ou escolhida). Cada funcao opera o que e dela: garcom aceita e leva mesa, entregador aceita e entrega delivery, cozinha prepara. Pedido novo apita em qualquer aba. Atualiza sozinho a cada 10 segundos.
             {newCount > 0 ? ` ${newCount} novo(s) aguardando aceite.` : ""}
           </p>
@@ -282,7 +290,7 @@ export default async function ManagerOrdersPage({
           <Link
             key={filter.label}
             href={filter.value ? `/manager/orders?status=${filter.value}` : "/manager/orders"}
-            className={`rounded-full border px-3 py-1.5 text-sm font-medium ${status === filter.value ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300 bg-white"}`}
+            className={`kg-chip ${status === filter.value ? "border-ink-950 bg-ink-950 text-white" : "border-ink-200 bg-white text-ink-700"}`}
           >
             {filter.label}
           </Link>
@@ -290,17 +298,17 @@ export default async function ManagerOrdersPage({
       </nav>
 
       {searchParams.saved === "1" && (
-        <Card className="border-green-300 bg-green-50">
-          <p className="text-sm text-green-900">Pedido atualizado.</p>
+        <Card className="border-brand-200 bg-brand-50">
+          <p className="text-sm text-brand-900">Pedido atualizado.</p>
         </Card>
       )}
       {searchParams.saved === "nudged" && (
-        <Card className="border-green-300 bg-green-50">
-          <p className="text-sm text-green-900">Cozinha e atendimento avisados.</p>
+        <Card className="border-brand-200 bg-brand-50">
+          <p className="text-sm text-brand-900">Cozinha e atendimento avisados.</p>
         </Card>
       )}
       {searchParams.error && (
-        <Card className="border-red-300 bg-red-50">
+        <Card className="border-red-200 bg-red-50">
           <p className="text-sm text-red-900">
             {searchParams.error === "transition"
               ? "Essa mudanca de status nao e permitida a partir do estado atual."
@@ -311,14 +319,14 @@ export default async function ManagerOrdersPage({
         </Card>
       )}
       {loadError && (
-        <Card className="border-amber-300 bg-amber-50">
+        <Card className="border-amber-200 bg-amber-50">
           <p className="text-sm text-amber-900">{loadError}</p>
         </Card>
       )}
 
       {orders.length === 0 && !loadError ? (
         <Card>
-          <p className="text-sm text-neutral-600">
+          <p className="text-sm text-ink-600">
             Nenhum pedido {status ? "neste status" : "ainda"}. Compartilhe o link do cardapio ou o QR Code das mesas
             para receber o primeiro.
           </p>
@@ -335,7 +343,7 @@ export default async function ManagerOrdersPage({
           />
         ))
       )}
-      <p className="text-xs text-neutral-500">
+      <p className="text-xs text-ink-500">
         Tipos: {Object.values(FULFILLMENT_LABELS).join(" · ")}. Pagamento e registrado, cobrado direto com o cliente.
       </p>
     </div>

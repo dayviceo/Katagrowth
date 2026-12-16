@@ -146,7 +146,7 @@ export function MenuBrowser({
       <CustomerAccountBar tenantSlug={data.tenant.slug} />
       {isTable && (
         <div
-          className="sticky top-0 z-40 flex h-9 items-center justify-center bg-neutral-900 px-4 text-sm font-semibold text-white"
+          className="sticky top-0 z-40 flex h-9 items-center justify-center bg-ink-950 px-4 text-sm font-bold text-white"
           role="status"
         >
           Mesa {tableNumber} — pedido para esta mesa
@@ -163,7 +163,7 @@ export function MenuBrowser({
         onViewModeChange={changeViewMode}
       />
       {!orderSettings.accepting && (
-        <p className="fixed inset-x-0 bottom-16 z-20 mx-auto w-fit rounded-full bg-neutral-900 px-4 py-2 text-sm font-medium text-white">
+        <p className="fixed inset-x-0 bottom-20 z-20 mx-auto w-fit rounded-full bg-ink-950 px-4 py-2.5 text-sm font-bold text-white shadow-pop">
           Pedidos pausados no momento
         </p>
       )}
@@ -171,7 +171,7 @@ export function MenuBrowser({
         <button
           type="button"
           onClick={() => setCartOpen(true)}
-          className="fixed inset-x-4 bottom-20 z-30 mx-auto flex max-w-lg items-center justify-between rounded-full bg-[var(--menu-primary)] px-5 py-3.5 font-semibold text-white shadow-lg"
+          className="fixed inset-x-4 bottom-24 z-30 mx-auto flex min-h-14 max-w-lg items-center justify-between rounded-full bg-[var(--menu-primary)] px-6 py-3.5 font-extrabold text-white shadow-pop transition-transform active:scale-[0.99]"
         >
           <span>
             Ver pedido · {cart.count} {cart.count === 1 ? "item" : "itens"}

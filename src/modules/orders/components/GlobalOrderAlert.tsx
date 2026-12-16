@@ -102,11 +102,10 @@ export function GlobalOrderAlert({
 
   // Badge no topo (link Pedidos) + titulo da aba enquanto houver pendente.
   useEffect(() => {
-    const badge = document.getElementById("orders-nav-badge");
-    if (badge) {
+    document.querySelectorAll("[data-orders-badge]").forEach((badge) => {
       badge.textContent = pending > 0 ? String(pending) : "";
       badge.classList.toggle("hidden", pending === 0);
-    }
+    });
     const base = document.title.replace(/^\(\d+\)\s*/, "");
     document.title = pending > 0 ? `(${pending}) ${base}` : base;
   }, [pending]);
@@ -200,17 +199,17 @@ export function GlobalOrderAlert({
       role="alertdialog"
       aria-modal="true"
       aria-label={`${visible.length} pedido(s) aguardando voce`}
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-red-700/95 p-4 text-white sm:items-center"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-gradient-to-b from-red-700 to-red-800 p-4 text-white sm:items-center"
     >
       <div className="w-full max-w-lg py-6">
-        <p className="animate-pulse text-center text-sm font-bold uppercase tracking-widest">
+        <p className="animate-alert-pulse text-center text-sm font-extrabold uppercase tracking-[0.2em]">
           Pedido aguardando — prioridade
         </p>
         <div className="mt-4 flex flex-col gap-3">
           {visible.map((order) => (
-            <section key={order.id} className="rounded-3xl bg-white p-5 text-neutral-900 shadow-xl">
+            <section key={order.id} className="animate-fade-up rounded-[28px] bg-white p-5 text-ink-950 shadow-pop">
               <p className="text-2xl font-black leading-tight">{order.destination}</p>
-              <p className="mt-1 text-sm text-neutral-600">
+              <p className="mt-1 text-sm text-ink-600">
                 {order.shortCode ?? "Pedido"} · {formatBRL(order.totalCents)}
                 {order.customerName ? ` · ${order.customerName}` : ""}
               </p>
@@ -227,8 +226,8 @@ export function GlobalOrderAlert({
                         type="submit"
                         className={
                           action === "decline_assignment"
-                            ? "w-full rounded-2xl border-2 border-neutral-300 px-5 py-3 text-base font-bold"
-                            : "w-full rounded-2xl bg-red-700 px-5 py-4 text-lg font-black text-white"
+                            ? "min-h-12 w-full rounded-full border-2 border-ink-200 px-5 py-3 text-base font-bold"
+                            : "min-h-14 w-full rounded-full bg-gradient-to-b from-brand-500 to-brand-600 px-5 py-4 text-lg font-extrabold text-white shadow-glow active:scale-[0.99]"
                         }
                       >
                         {action === "accept_assignment"
@@ -244,14 +243,14 @@ export function GlobalOrderAlert({
         <div className="mt-4 flex flex-col gap-2">
           <Link
             href="/manager/orders"
-            className="w-full rounded-2xl bg-white px-5 py-3.5 text-center text-base font-black text-red-800"
+            className="flex min-h-12 w-full items-center justify-center rounded-full bg-white px-5 py-3.5 text-center text-base font-extrabold text-red-800 shadow-pop"
           >
             Abrir Pedidos ({pending} pendente{pending === 1 ? "" : "s"})
           </Link>
           <button
             type="button"
             onClick={dismissAll}
-            className="w-full rounded-2xl border-2 border-white/70 px-5 py-3 text-base font-bold text-white"
+            className="min-h-12 w-full rounded-full border-2 border-white/70 px-5 py-3 text-base font-bold text-white"
           >
             Agora nao (volta em 1 min se continuar pendente)
           </button>

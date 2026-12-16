@@ -38,12 +38,13 @@ export default async function MasterLoginPage({
   const configured = isSupabaseConfigured();
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-16">
-      <h1 className="text-2xl font-bold">DAYVI MASTER</h1>
-      <p className="mt-2 text-sm text-neutral-600">Login do operador da plataforma.</p>
+    <main className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-12">
+      <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.22em] text-brand-600">KataGrowth</p>
+      <h1 className="kg-title">DAYVI MASTER</h1>
+      <p className="mt-2 text-sm text-ink-600">Login do operador da plataforma.</p>
 
       {!configured && (
-        <Card className="mt-6 border-amber-300 bg-amber-50">
+        <Card className="mt-6 border-amber-200 bg-amber-50">
           <p className="text-sm text-amber-900">
             Supabase nao configurado neste ambiente. O login so funciona com
             as variaveis do projeto katagrowth-food definidas.
@@ -52,18 +53,18 @@ export default async function MasterLoginPage({
       )}
 
       {errorMessage && (
-        <Card className="mt-6 border-red-300 bg-red-50">
+        <Card className="mt-6 border-red-200 bg-red-50">
           <p className="text-sm text-red-900">{errorMessage}</p>
         </Card>
       )}
 
       <Card className="mt-6">
         <form action={signIn} className="flex flex-col gap-4">
-          <label className="flex flex-col gap-1 text-sm font-medium">
+          <label className="kg-label">
             E-mail
             <Input name="email" type="email" required autoComplete="email" placeholder="operador@katagrowth.com.br" />
           </label>
-          <label className="flex flex-col gap-1 text-sm font-medium">
+          <label className="kg-label">
             Senha
             <Input name="password" type="password" required autoComplete="current-password" placeholder="Sua senha" />
           </label>
@@ -71,7 +72,7 @@ export default async function MasterLoginPage({
             Entrar
           </Button>
           <p className="text-sm">
-            <Link href="/auth/forgot-password?next=/master/login" className="text-neutral-700 underline underline-offset-4">
+            <Link href="/auth/forgot-password?next=/master/login" className="text-ink-700 underline underline-offset-4">
               Esqueci minha senha
             </Link>
           </p>
@@ -79,12 +80,12 @@ export default async function MasterLoginPage({
       </Card>
 
       {searchParams.message === "password-updated" && (
-        <Card className="mt-4 border-green-300 bg-green-50">
-          <p className="text-sm text-green-900">Senha atualizada. Entra com a senha nova.</p>
+        <Card className="mt-4 border-brand-200 bg-brand-50">
+          <p className="text-sm text-brand-900">Senha atualizada. Entra com a senha nova.</p>
         </Card>
       )}
 
-      <p className="mt-6 text-xs leading-relaxed text-neutral-500">
+      <p className="mt-6 text-xs leading-relaxed text-ink-500">
         Primeiro acesso: crie o usuario em Authentication no painel do
         Supabase e depois insira em public.profiles uma linha com o user_id
         dele e global_role = &apos;platform_admin&apos;. Sem esse perfil, o

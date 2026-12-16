@@ -43,22 +43,22 @@ const ERROR_MESSAGES: Record<string, string> = {
 function EntryFields({ entry, today }: { entry?: FinanceEntry; today: string }) {
   return (
     <>
-      <label className="flex flex-col gap-1 text-sm font-medium">
+      <label className="kg-label">
         Tipo
         <Select name="kind" defaultValue={entry?.kind ?? "expense"} className="w-36">
           <option value="expense">Despesa</option>
           <option value="income">Outra receita</option>
         </Select>
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium">
+      <label className="kg-label">
         Data
         <Input name="entry_date" type="date" required defaultValue={entry?.entry_date ?? today} className="w-40" />
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium">
+      <label className="kg-label">
         Descricao
         <Input name="description" required maxLength={160} defaultValue={entry?.description ?? ""} placeholder="Ex.: Compra de insumos" className="w-56" />
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium">
+      <label className="kg-label">
         Categoria
         <Select name="category" defaultValue={entry?.category ?? "insumos"} className="w-44">
           <optgroup label="Despesas">
@@ -73,7 +73,7 @@ function EntryFields({ entry, today }: { entry?: FinanceEntry; today: string }) 
           </optgroup>
         </Select>
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium">
+      <label className="kg-label">
         Valor (R$)
         <Input
           name="amount" required inputMode="decimal" placeholder="0,00" className="w-28"
@@ -130,8 +130,8 @@ export default async function FinancePage({
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Financeiro</h1>
-        <p className="mt-1 text-sm text-neutral-600">
+        <h1 className="kg-title">Financeiro</h1>
+        <p className="mt-1 text-sm text-ink-600">
           Receita dos pedidos concluidos, despesas lancadas a mao e resultado do periodo.
           E uma estimativa a partir dos pedidos registrados e dos lancamentos manuais — nao e contabilidade.
         </p>
@@ -142,7 +142,7 @@ export default async function FinancePage({
           <Link
             key={p.value}
             href={`/manager/finance?period=${p.value}`}
-            className={`rounded-full border px-3 py-1.5 text-sm font-medium ${period === p.value ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300 bg-white"}`}
+            className={`kg-chip ${period === p.value ? "border-ink-950 bg-ink-950 text-white" : "border-ink-200 bg-white text-ink-700"}`}
           >
             {p.label}
           </Link>
@@ -150,40 +150,40 @@ export default async function FinancePage({
       </nav>
 
       {searchParams.saved && !errorMessage && (
-        <Card className="border-green-300 bg-green-50"><p className="text-sm text-green-900">Salvo.</p></Card>
+        <Card className="border-brand-200 bg-brand-50"><p className="text-sm text-brand-900">Salvo.</p></Card>
       )}
       {errorMessage && (
-        <Card className="border-red-300 bg-red-50"><p className="text-sm text-red-900">{errorMessage}</p></Card>
+        <Card className="border-red-200 bg-red-50"><p className="text-sm text-red-900">{errorMessage}</p></Card>
       )}
       {warnings.map((w) => (
-        <Card key={w} className="border-amber-300 bg-amber-50"><p className="text-sm text-amber-900">{w}</p></Card>
+        <Card key={w} className="border-amber-200 bg-amber-50"><p className="text-sm text-amber-900">{w}</p></Card>
       ))}
       {!canWrite && (
-        <Card className="border-amber-300 bg-amber-50">
+        <Card className="border-amber-200 bg-amber-50">
           <p className="text-sm text-amber-900">Seu cargo ({manager.role}) e somente leitura no Financeiro.</p>
         </Card>
       )}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Card>
-          <p className="text-xs text-neutral-500">Receita de pedidos concluidos</p>
-          <p className="mt-1 text-2xl font-bold">{formatBRL(s.orderRevenueCents)}</p>
-          <p className="text-xs text-neutral-500">{s.completedOrders} pedido(s) · ticket medio {formatBRL(s.ticketMedioCents)}</p>
+          <p className="text-xs text-ink-500">Receita de pedidos concluidos</p>
+          <p className="mt-1 text-[28px] font-extrabold tracking-tight text-ink-950">{formatBRL(s.orderRevenueCents)}</p>
+          <p className="text-xs text-ink-500">{s.completedOrders} pedido(s) · ticket medio {formatBRL(s.ticketMedioCents)}</p>
         </Card>
         <Card>
-          <p className="text-xs text-neutral-500">Outras receitas</p>
-          <p className="mt-1 text-2xl font-bold">{formatBRL(s.otherIncomeCents)}</p>
+          <p className="text-xs text-ink-500">Outras receitas</p>
+          <p className="mt-1 text-[28px] font-extrabold tracking-tight text-ink-950">{formatBRL(s.otherIncomeCents)}</p>
         </Card>
         <Card>
-          <p className="text-xs text-neutral-500">Despesas lancadas</p>
-          <p className="mt-1 text-2xl font-bold">{formatBRL(s.expensesCents)}</p>
+          <p className="text-xs text-ink-500">Despesas lancadas</p>
+          <p className="mt-1 text-[28px] font-extrabold tracking-tight text-ink-950">{formatBRL(s.expensesCents)}</p>
         </Card>
         <Card className={s.resultCents >= 0 ? "border-green-300" : "border-red-300"}>
-          <p className="text-xs text-neutral-500">Resultado do periodo</p>
-          <p className={`mt-1 text-2xl font-bold ${s.resultCents >= 0 ? "text-green-700" : "text-red-700"}`}>
+          <p className="text-xs text-ink-500">Resultado do periodo</p>
+          <p className={`mt-1 text-2xl font-bold ${s.resultCents >= 0 ? "text-brand-700" : "text-red-700"}`}>
             {formatBRL(s.resultCents)}
           </p>
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-ink-500">
             {s.marginPercent === null ? "sem receita no periodo" : `margem de ${String(s.marginPercent).replace(".", ",")}% sobre a receita`}
           </p>
         </Card>
@@ -193,26 +193,26 @@ export default async function FinancePage({
         <h2 className="font-semibold">Meta mensal de receita</h2>
         {goal ? (
           <>
-            <p className="mt-1 text-sm text-neutral-600">
+            <p className="mt-1 text-sm text-ink-600">
               {formatBRL(monthRevenue)} de {formatBRL(goal)} neste mes ({String(progress ?? 0).replace(".", ",")}%)
             </p>
-            <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-neutral-200">
-              <div className="h-full rounded-full bg-green-600" style={{ width: `${progress ?? 0}%` }} />
+            <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-ink-100">
+              <div className="h-full rounded-full bg-brand-600" style={{ width: `${progress ?? 0}%` }} />
             </div>
           </>
         ) : (
-          <p className="mt-1 text-sm text-neutral-600">Nenhuma meta definida ainda. Receita do mes ate agora: {formatBRL(monthRevenue)}.</p>
+          <p className="mt-1 text-sm text-ink-600">Nenhuma meta definida ainda. Receita do mes ate agora: {formatBRL(monthRevenue)}.</p>
         )}
         {canWrite && (
           <form action={setMonthlyGoalAction} className="mt-3 flex flex-wrap items-end gap-2">
             <input type="hidden" name="period" value={period} />
-            <label className="flex flex-col gap-1 text-sm font-medium">
+            <label className="kg-label">
               Meta do mes (R$)
               <Input name="monthly_goal" inputMode="decimal" placeholder="Ex.: 20000,00" className="w-40"
                 defaultValue={goal ? (goal / 100).toFixed(2).replace(".", ",") : ""} />
             </label>
             <Button type="submit" variant="secondary">Salvar meta</Button>
-            <span className="text-xs text-neutral-500">Deixe vazio e salve para remover.</span>
+            <span className="text-xs text-ink-500">Deixe vazio e salve para remover.</span>
           </form>
         )}
       </Card>
@@ -221,7 +221,7 @@ export default async function FinancePage({
         <Card>
           <h2 className="font-semibold">Receita de pedidos por dia</h2>
           {s.dailyRevenue.every((d) => d.revenueCents === 0) ? (
-            <p className="mt-2 text-sm text-neutral-600">Nenhum pedido concluido no periodo.</p>
+            <p className="mt-2 text-sm text-ink-600">Nenhum pedido concluido no periodo.</p>
           ) : (
             <div className="mt-3 flex items-end gap-1">
               {s.dailyRevenue.map((d) => {
@@ -230,16 +230,16 @@ export default async function FinancePage({
                   (s.dailyRevenue.length <= 14 || d.revenueCents === maxDaily);
                 return (
                   <div key={d.date} className="flex min-w-0 flex-1 flex-col items-center gap-1" title={`${formatDate(d.date)}: ${formatBRL(d.revenueCents)}`}>
-                    <span className="h-4 text-[10px] font-medium whitespace-nowrap text-neutral-700">
+                    <span className="h-4 text-[10px] font-medium whitespace-nowrap text-ink-700">
                       {showValue ? formatBRL(d.revenueCents) : ""}
                     </span>
-                    <div className="flex h-24 w-full items-end rounded-t bg-neutral-100">
+                    <div className="flex h-24 w-full items-end rounded-t bg-ink-50">
                       <div
-                        className="w-full rounded-t bg-green-600"
+                        className="w-full rounded-t bg-brand-600"
                         style={{ height: `${dailyBarHeightPercent(d.revenueCents, maxDaily)}%` }}
                       />
                     </div>
-                    <span className="text-[10px] text-neutral-500">{d.date.slice(8, 10)}/{d.date.slice(5, 7)}</span>
+                    <span className="text-[10px] text-ink-500">{d.date.slice(8, 10)}/{d.date.slice(5, 7)}</span>
                   </div>
                 );
               })}
@@ -269,12 +269,12 @@ export default async function FinancePage({
           <Card>
             <h2 className="font-semibold">Produtos mais vendidos (concluidos)</h2>
             {s.topProducts.length === 0 ? (
-              <p className="mt-2 text-sm text-neutral-600">Sem vendas concluidas no periodo.</p>
+              <p className="mt-2 text-sm text-ink-600">Sem vendas concluidas no periodo.</p>
             ) : (
               <ul className="mt-2 flex flex-col gap-1 text-sm">
                 {s.topProducts.map((p) => (
                   <li key={p.name} className="flex justify-between gap-3">
-                    <span>{p.name} <span className="text-neutral-500">({p.quantity}x)</span></span>
+                    <span>{p.name} <span className="text-ink-500">({p.quantity}x)</span></span>
                     <span className="font-medium">{formatBRL(p.revenueCents)}</span>
                   </li>
                 ))}
@@ -284,7 +284,7 @@ export default async function FinancePage({
           <Card>
             <h2 className="font-semibold">Despesas por categoria</h2>
             {s.expensesByCategory.length === 0 ? (
-              <p className="mt-2 text-sm text-neutral-600">Nenhuma despesa lancada no periodo.</p>
+              <p className="mt-2 text-sm text-ink-600">Nenhuma despesa lancada no periodo.</p>
             ) : (
               <ul className="mt-2 flex flex-col gap-1 text-sm">
                 {s.expensesByCategory.map((c) => (
@@ -302,7 +302,7 @@ export default async function FinancePage({
       {canWrite && (
         <Card>
           <h2 className="font-semibold">Novo lancamento</h2>
-          <p className="mt-1 text-xs text-neutral-500">
+          <p className="mt-1 text-xs text-ink-500">
             Despesa: insumos, aluguel, equipe, taxas... Outra receita: venda fora do cardapio, por exemplo.
             A categoria precisa combinar com o tipo.
           </p>
@@ -321,23 +321,23 @@ export default async function FinancePage({
       <Card>
         <h2 className="font-semibold">Lancamentos recentes</h2>
         {entries.length === 0 ? (
-          <p className="mt-2 text-sm text-neutral-600">Nenhum lancamento manual ainda.</p>
+          <p className="mt-2 text-sm text-ink-600">Nenhum lancamento manual ainda.</p>
         ) : (
           <ul className="mt-2 flex flex-col gap-3">
             {entries.slice(0, 50).map((e) => (
-              <li key={e.id} className="border-b border-neutral-100 pb-3 text-sm last:border-0">
+              <li key={e.id} className="border-b border-ink-50 pb-3 text-sm last:border-0">
                 <div className="flex flex-wrap justify-between gap-3">
                   <span>
-                    <strong className={e.kind === "expense" ? "text-red-700" : "text-green-700"}>
+                    <strong className={e.kind === "expense" ? "text-red-700" : "text-brand-700"}>
                       {e.kind === "expense" ? "−" : "+"} {formatBRL(e.amount_cents)}
                     </strong>{" "}
                     {e.description}{" "}
-                    <span className="text-neutral-500">· {CATEGORY_LABELS[e.category] ?? e.category} · {formatDate(e.entry_date)}</span>
+                    <span className="text-ink-500">· {CATEGORY_LABELS[e.category] ?? e.category} · {formatDate(e.entry_date)}</span>
                   </span>
                 </div>
                 {canWrite && (
                   <details className="mt-2">
-                    <summary className="cursor-pointer text-xs font-medium text-neutral-600">Editar / excluir</summary>
+                    <summary className="cursor-pointer text-xs font-medium text-ink-600">Editar / excluir</summary>
                     <form action={updateFinanceEntryAction} className="mt-2 flex flex-wrap items-end gap-2">
                       <input type="hidden" name="id" value={e.id} />
                       <input type="hidden" name="period" value={period} />
@@ -347,7 +347,7 @@ export default async function FinancePage({
                     <form action={deleteFinanceEntryAction} className="mt-2 flex items-center gap-2">
                       <input type="hidden" name="id" value={e.id} />
                       <input type="hidden" name="period" value={period} />
-                      <label className="flex items-center gap-1 text-xs text-neutral-600">
+                      <label className="flex items-center gap-1 text-xs text-ink-600">
                         <input type="checkbox" name="confirm_delete" required /> confirmo a exclusao
                       </label>
                       <Button type="submit" variant="secondary" className="px-3 py-1 text-xs text-red-700">Excluir</Button>

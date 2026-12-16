@@ -111,11 +111,11 @@ export function OperationAutoRefresh({
   return (
     <div className="flex flex-col gap-1">
       {flash && (
-        <p className="rounded-xl bg-green-600 px-4 py-2 text-center font-bold text-white" role="alert">
+        <p className="rounded-xl bg-brand-600 px-4 py-2 text-center font-bold text-white" role="alert">
           {label}
         </p>
       )}
-      <label className="flex items-center gap-2 text-sm text-neutral-700">
+      <label className="flex items-center gap-2 text-sm text-ink-700">
         <input type="checkbox" checked={sound} onChange={(e) => toggleSound(e.target.checked)} />
         Som de aviso nesta tela (fica ligado mesmo recarregando, com a tela aberta)
       </label>
@@ -124,7 +124,7 @@ export function OperationAutoRefresh({
           Som ligado — toque ou clique uma vez na tela para o navegador liberar o audio.
         </p>
       )}
-      {sound && audioReady && <p className="text-xs text-green-700">Som ligado e liberado neste aparelho.</p>}
+      {sound && audioReady && <p className="text-xs text-brand-700">Som ligado e liberado neste aparelho.</p>}
     </div>
   );
 }

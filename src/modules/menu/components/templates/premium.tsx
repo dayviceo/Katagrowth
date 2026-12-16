@@ -29,7 +29,7 @@ export function PremiumMenu({ data, categories, query, onQueryChange, onAddProdu
   const address = getContactAddress(settings?.contacts);
   const hours = todayHours(settings?.opening_hours);
   return (
-    <div className="min-h-screen bg-white pb-28 text-neutral-900">
+    <div className="min-h-screen bg-cream-50 pb-32 text-ink-950">
       {branding?.banner_url ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={branding.banner_url} alt="" aria-hidden="true" className="h-64 w-full object-cover" />
@@ -47,11 +47,11 @@ export function PremiumMenu({ data, categories, query, onQueryChange, onAddProdu
           />
         )}
         <div className="mt-3 text-center">
-          <h1 className="text-3xl font-bold leading-tight text-neutral-900 sm:text-4xl">{data.tenant.name}</h1>
-          <p className="mt-1 text-sm text-neutral-500">Cardapio digital</p>
-          {address && <p className="text-sm text-neutral-600">{address}</p>}
+          <h1 className="text-3xl font-bold leading-tight text-ink-950 sm:text-4xl">{data.tenant.name}</h1>
+          <p className="mt-1 text-sm text-ink-500">Cardápio digital</p>
+          {address && <p className="text-sm text-ink-600">{address}</p>}
           {hours && (
-            <p className="mt-1 text-sm text-neutral-600">
+            <p className="mt-1 text-sm text-ink-600">
               Hoje: {hours.open} - {hours.close}
             </p>
           )}
@@ -70,15 +70,15 @@ export function PremiumMenu({ data, categories, query, onQueryChange, onAddProdu
               categories.map((category) => (
                 <section key={category.id} id={categoryAnchorId(category.id)} className="mt-10 scroll-mt-36" aria-label={category.name}>
                   <div className="flex items-center gap-3">
-                    <span className="h-px flex-1 bg-neutral-200" aria-hidden="true" />
+                    <span className="h-px flex-1 bg-ink-100" aria-hidden="true" />
                     <h2 className="text-center text-2xl font-bold tracking-tight text-[var(--menu-primary)]">{category.name}</h2>
-                    <span className="h-px flex-1 bg-neutral-200" aria-hidden="true" />
+                    <span className="h-px flex-1 bg-ink-100" aria-hidden="true" />
                   </div>
                   <div className={viewMode === "grid" ? "mt-5 grid grid-cols-2 gap-3" : "mt-5 flex flex-col gap-5"}>
                     {category.products.map((product) => (
                       <article
                         key={product.id}
-                        className={`overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm ${
+                        className={`overflow-hidden rounded-[28px] border border-ink-100/80 bg-white shadow-soft transition-shadow hover:shadow-pop ${
                           product.is_featured ? "ring-2 ring-[var(--menu-primary)]" : ""
                         } ${product.is_available ? "" : "opacity-60"}`}
                         aria-label={product.is_available ? product.name : `${product.name} (indisponivel)`}
@@ -93,9 +93,9 @@ export function PremiumMenu({ data, categories, query, onQueryChange, onAddProdu
                             <h3 className="text-lg font-semibold leading-snug">{product.name}</h3>
                             <ProductBadges product={product} />
                           </div>
-                          {product.description && <p className="text-sm leading-snug text-neutral-600">{product.description}</p>}
+                          {product.description && <p className="text-sm leading-snug text-ink-600">{product.description}</p>}
                           <div className="mt-2 flex items-center justify-between gap-2">
-                            <p className="text-lg font-bold text-[var(--menu-primary)]">{formatBRL(product.price_cents)}</p>
+                            <p className="text-xl font-extrabold tracking-tight text-[var(--menu-primary)]">{formatBRL(product.price_cents)}</p>
                             <AddToCartButton product={product} orderingEnabled={orderingEnabled} onAddProduct={onAddProduct} />
                           </div>
                         </div>

@@ -38,7 +38,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 function Swatch({ color }: { color: string }) {
   return (
     <span
-      className="inline-block h-6 w-6 shrink-0 rounded border border-neutral-300"
+      className="inline-block h-6 w-6 shrink-0 rounded border border-ink-200"
       style={{ backgroundColor: /^#[0-9a-fA-F]{6}$/.test(color) ? color : "#e5e5e5" }}
       aria-hidden="true"
     />
@@ -70,11 +70,11 @@ export default async function IdentityPage({
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Identidade visual</h1>
-        <p className="mt-1 text-sm text-neutral-600">
+        <h1 className="kg-title">Identidade visual</h1>
+        <p className="mt-1 text-sm text-ink-600">
           Template, cores, tipografia, logo e banner do cardapio publico.
         </p>
-        <p className="mt-1 text-sm text-neutral-600">
+        <p className="mt-1 text-sm text-ink-600">
           Plano atual: {plan.planName ?? "Food Start (padrao)"}
           {plan.source === "fallback-start" ? " — seu restaurante ainda nao tem um plano associado; valem os limites do Food Start." : ""}
           {" "}Veja o resultado em{" "}
@@ -86,17 +86,17 @@ export default async function IdentityPage({
       </div>
 
       {searchParams.saved === "1" && (
-        <Card className="border-green-300 bg-green-50">
-          <p className="text-sm text-green-900">Identidade salva. O menu publico reflete a mudanca em ate 5 minutos.</p>
+        <Card className="border-brand-200 bg-brand-50">
+          <p className="text-sm text-brand-900">Identidade salva. O menu publico reflete a mudanca em ate 5 minutos.</p>
         </Card>
       )}
       {searchParams.error && (
-        <Card className="border-red-300 bg-red-50">
+        <Card className="border-red-200 bg-red-50">
           <p className="text-sm text-red-900">{ERROR_MESSAGES[searchParams.error] ?? "Nao foi possivel salvar. Tente de novo."}</p>
         </Card>
       )}
       {!canWrite && (
-        <Card className="border-amber-300 bg-amber-50">
+        <Card className="border-amber-200 bg-amber-50">
           <p className="text-sm text-amber-900">Seu cargo ({manager.role}) e somente leitura. Apenas o dono ou o gerente editam a identidade.</p>
         </Card>
       )}
@@ -106,7 +106,7 @@ export default async function IdentityPage({
           <div className="flex flex-col gap-6">
             <fieldset>
               <legend className="font-semibold">Template do cardapio</legend>
-              <p className="mt-1 text-xs text-neutral-500">
+              <p className="mt-1 text-xs text-ink-500">
                 Cada template tem layout, grade e tratamento de foto proprios. O template Minimal vale em qualquer plano.
               </p>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -117,7 +117,7 @@ export default async function IdentityPage({
                     <label
                       key={template.id}
                       className={`flex cursor-pointer flex-col gap-1 rounded-lg border p-3 ${
-                        !allowed || !canWrite ? "border-neutral-200 bg-neutral-50 opacity-70" : "border-neutral-300"
+                        !allowed || !canWrite ? "border-ink-100 bg-cream-100 opacity-70" : "border-ink-200"
                       }`}
                     >
                       <span className="flex items-center gap-2 text-sm font-medium">
@@ -130,22 +130,22 @@ export default async function IdentityPage({
                         />
                         {template.name}
                       </span>
-                      {description && <span className="text-sm text-neutral-600">{description}</span>}
+                      {description && <span className="text-sm text-ink-600">{description}</span>}
                       {!allowed && (
-                        <span className="text-xs text-neutral-500">Disponivel nos planos Grow e Pro — seu plano atual nao inclui todos os templates.</span>
+                        <span className="text-xs text-ink-500">Disponivel nos planos Grow e Pro — seu plano atual nao inclui todos os templates.</span>
                       )}
                     </label>
                   );
                 })}
               </div>
               {activeTemplates.length === 0 && (
-                <p className="mt-3 text-sm text-neutral-600">Nenhum template ativo cadastrado. Fale com o operador da plataforma.</p>
+                <p className="mt-3 text-sm text-ink-600">Nenhum template ativo cadastrado. Fale com o operador da plataforma.</p>
               )}
             </fieldset>
 
             <fieldset>
               <legend className="font-semibold">Cores da marca</legend>
-              <p className="mt-1 text-xs text-neutral-500">Use o formato #rrggbb (ex.: #C2410C). Sem cor valida, o menu usa o padrao neutro.</p>
+              <p className="mt-1 text-xs text-ink-500">Use o formato #rrggbb (ex.: #C2410C). Sem cor valida, o menu usa o padrao neutro.</p>
               <div className="mt-3 flex flex-col gap-3">
                 <label className="flex items-center gap-2 text-sm font-medium">
                   Cor primaria
@@ -163,13 +163,13 @@ export default async function IdentityPage({
             <fieldset>
               <legend className="font-semibold">Tipografia</legend>
               <div className="mt-3">
-                <label className="flex flex-col gap-1 text-sm font-medium">
+                <label className="kg-label">
                   Fonte do cardapio
                   <select
                     name="typography"
                     defaultValue={typography}
                     disabled={!canWrite}
-                    className="w-full max-w-xs rounded-md border border-neutral-300 px-3 py-2 text-sm"
+                    className="kg-input max-w-xs"
                   >
                     {TYPOGRAPHY_OPTIONS.map((option) => (
                       <option key={option} value={option}>
@@ -202,7 +202,7 @@ export default async function IdentityPage({
 
       <Card>
         <h2 className="font-semibold">Logo e banner</h2>
-        <p className="mt-1 text-xs text-neutral-500">
+        <p className="mt-1 text-xs text-ink-500">
           JPG, PNG ou WebP, ate 5 MB cada. A logo e o banner ficam no bucket product-images e aparecem no cardapio publico.
         </p>
         <div className="mt-4 flex flex-col gap-6">
@@ -212,7 +212,7 @@ export default async function IdentityPage({
               // eslint-disable-next-line @next/next/no-img-element
               <img src={logoUrl} alt="Logo atual" className="mt-2 h-20 w-20 rounded-full object-cover" />
             ) : (
-              <p className="mt-2 text-sm text-neutral-600">Nenhuma logo enviada.</p>
+              <p className="mt-2 text-sm text-ink-600">Nenhuma logo enviada.</p>
             )}
             <form action={uploadLogoAction} encType="multipart/form-data" className="mt-3 flex flex-wrap items-center gap-2">
               <Input name="file" type="file" accept="image/*" required disabled={!canWrite} className="max-w-xs" />
@@ -225,9 +225,9 @@ export default async function IdentityPage({
             <p className="text-sm font-medium">Banner atual</p>
             {bannerUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={bannerUrl} alt="Banner atual" className="mt-2 h-24 w-full max-w-md rounded-lg object-cover" />
+              <img src={bannerUrl} alt="Banner atual" className="mt-2 h-28 w-full max-w-md rounded-2xl object-cover shadow-soft" />
             ) : (
-              <p className="mt-2 text-sm text-neutral-600">Nenhum banner enviado.</p>
+              <p className="mt-2 text-sm text-ink-600">Nenhum banner enviado.</p>
             )}
             <form action={uploadBannerAction} encType="multipart/form-data" className="mt-3 flex flex-wrap items-center gap-2">
               <Input name="file" type="file" accept="image/*" required disabled={!canWrite} className="max-w-xs" />

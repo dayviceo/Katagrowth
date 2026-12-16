@@ -22,11 +22,12 @@ export default async function ManagerSuspendedPage() {
   const tenantName = manager?.tenant.name ?? null;
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-16">
-      <h1 className="text-2xl font-bold">FOOD MANAGER</h1>
-      <p className="mt-2 text-sm text-neutral-600">Acesso do restaurante temporariamente suspenso.</p>
+    <main className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-12">
+      <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.22em] text-brand-600">KataGrowth</p>
+      <h1 className="kg-title">FOOD MANAGER</h1>
+      <p className="mt-2 text-sm text-ink-600">Acesso do restaurante temporariamente suspenso.</p>
 
-      <Card className="mt-6 border-red-300 bg-red-50">
+      <Card className="mt-6 border-red-200 bg-red-50">
         <p className="text-sm text-red-900">
           {tenantName ? (
             <>
@@ -57,7 +58,7 @@ export default async function ManagerSuspendedPage() {
         )}
         <Link
           href="/manager/login"
-          className="text-center text-sm text-neutral-700 underline-offset-4 hover:underline"
+          className="text-center text-sm text-ink-700 underline-offset-4 hover:underline"
         >
           Voltar para o login
         </Link>

@@ -102,7 +102,7 @@ export function OrdersAutoRefresh({
 
   return (
     <div className="flex flex-col gap-1">
-      <label className="flex items-center gap-2 text-sm text-neutral-700">
+      <label className="flex items-center gap-2 text-sm text-ink-700">
         <input type="checkbox" checked={sound} onChange={(e) => toggleSound(e.target.checked)} />
         Som ao chegar pedido novo (fica ligado mesmo recarregando, com esta tela aberta)
       </label>
@@ -111,7 +111,7 @@ export function OrdersAutoRefresh({
           Som ligado — toque ou clique uma vez na tela para o navegador liberar o audio.
         </p>
       )}
-      {sound && audioReady && <p className="text-xs text-green-700">Som ligado e liberado neste aparelho.</p>}
+      {sound && audioReady && <p className="text-xs text-brand-700">Som ligado e liberado neste aparelho.</p>}
     </div>
   );
 }

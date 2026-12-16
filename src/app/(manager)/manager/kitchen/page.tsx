@@ -62,10 +62,10 @@ function KitchenCard({
             ? { value: "pickup_done", label: "Entregue no balcao" }
             : null;
   return (
-    <Card className={order.status === "received" ? "border-green-500 ring-2 ring-green-200" : ""}>
+    <Card className={order.status === "received" ? "border-brand-500 ring-2 ring-brand-200" : ""}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className={`rounded-full px-3 py-1 text-base font-bold ${type.className}`}>{type.text}</span>
-        <span className="text-sm font-semibold text-neutral-500">
+        <span className="text-sm font-semibold text-ink-500">
           {order.short_code ?? ""} · {ORDER_STATUS_LABELS[order.status]} · {elapsedLabel(order.created_at)}
         </span>
       </div>
@@ -76,7 +76,7 @@ function KitchenCard({
               {item.quantity}x {item.product_name ?? "Item"}
             </span>
             {item.addons.map((a) => (
-              <span key={a.id} className="block pl-5 text-base text-neutral-600">
+              <span key={a.id} className="block pl-5 text-base text-ink-600">
                 + {a.addon_name ?? "Adicional"}
               </span>
             ))}
@@ -85,12 +85,12 @@ function KitchenCard({
         ))}
       </ul>
       {order.notes && <p className="mt-2 text-base italic text-amber-800">Obs. do pedido: {order.notes}</p>}
-      <p className="mt-2 text-sm text-neutral-500">
+      <p className="mt-2 text-sm text-ink-500">
         {order.customer_name ? `${order.customer_name} · ` : ""}
         {formatDateTime(order.created_at)}
       </p>
       {order.status === "ready" && order.fulfillment !== "pickup" && (
-        <p className="mt-3 rounded-xl bg-neutral-100 px-3 py-2 text-base font-semibold">
+        <p className="mt-3 rounded-xl bg-ink-50 px-3 py-2 text-base font-semibold">
           {assigneeName
             ? order.delivery_started_at
               ? `${assigneeName} esta levando.`
@@ -105,7 +105,7 @@ function KitchenCard({
           Cliente avisado: pronto para retirar no balcao.
         </p>
       )}
-      <p className="mt-3 rounded-xl bg-neutral-100 px-3 py-2 text-base font-semibold">
+      <p className="mt-3 rounded-xl bg-ink-50 px-3 py-2 text-base font-semibold">
         {nextStepLabel(order, assigneeName)}
       </p>
       {intent && (
@@ -164,7 +164,7 @@ export default async function KitchenPage({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold">Cozinha</h1>
-          <p className="mt-1 text-sm text-neutral-600">
+          <p className="mt-1 text-sm text-ink-600">
             Fluxo {kitchenFlow === "auto" ? "automatico (aceitar ja prepara)" : "manual (aceitar, preparando, pronto)"}.
             Ao marcar pronto, {settings?.autoAssign === false ? "a atribuicao automatica esta desligada." : "garcom/entregador disponivel e chamado automaticamente."}{" "}
             Atualiza sozinho; ideal para TV ou notebook na cozinha.
@@ -179,12 +179,12 @@ export default async function KitchenPage({
       </div>
 
       {searchParams.saved === "1" && (
-        <Card className="border-green-300 bg-green-50">
-          <p className="text-sm text-green-900">Pedido atualizado.</p>
+        <Card className="border-brand-200 bg-brand-50">
+          <p className="text-sm text-brand-900">Pedido atualizado.</p>
         </Card>
       )}
       {searchParams.error && (
-        <Card className="border-red-300 bg-red-50">
+        <Card className="border-red-200 bg-red-50">
           <p className="text-sm text-red-900">
             {searchParams.error === "transition"
               ? "Esse pedido mudou de estado. O painel ja foi atualizado."
@@ -193,7 +193,7 @@ export default async function KitchenPage({
         </Card>
       )}
       {loadError && (
-        <Card className="border-amber-300 bg-amber-50">
+        <Card className="border-amber-200 bg-amber-50">
           <p className="text-sm text-amber-900">{loadError}</p>
         </Card>
       )}
@@ -202,12 +202,12 @@ export default async function KitchenPage({
         {columns.map((column) => (
           <section key={column.title} aria-label={column.title}>
             <h2 className="text-xl font-bold">
-              {column.title} <span className="text-neutral-400">({column.orders.length})</span>
+              {column.title} <span className="text-ink-400">({column.orders.length})</span>
             </h2>
             <div className="mt-3 flex flex-col gap-4">
               {column.orders.length === 0 ? (
                 <Card>
-                  <p className="text-sm text-neutral-600">{column.empty}</p>
+                  <p className="text-sm text-ink-600">{column.empty}</p>
                 </Card>
               ) : (
                 column.orders.map((order) => (

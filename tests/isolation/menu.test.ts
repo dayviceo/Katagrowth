@@ -127,9 +127,9 @@ describe("FOOD MENU - identificacao do restaurante e dominio desconhecido", () =
   });
   it("pagina de dominio desconhecido existe e nao e erro 500", () => {
     const page = read("src/app/menu/[domain]/page.tsx");
-    expect(page).toContain("Restaurante nao encontrado");
+    expect(page).toContain("Restaurante não encontrado");
     expect(page).toContain("MenuUnavailable");
-    expect(page).toContain("Cardapio indisponivel no momento");
+    expect(page).toContain("Cardápio indisponível no momento");
     expect(page).not.toContain("throw new Error");
   });
 });
@@ -196,7 +196,7 @@ describe("FOOD MENU - fotos, cores e templates", () => {
 describe("FOOD MENU - indisponivel esmaecido, sem botao de pedido", () => {
   it("cada template marca indisponivel e nao tem acao de pedido/carrinho (Fase 6)", () => {
     const shared = stripComments(read("src/modules/menu/components/templates/shared.tsx"));
-    expect(shared).toContain("Indisponivel");
+    expect(shared).toContain("Indisponível");
     expect(shared).toContain("Destaque");
     expect(shared).toContain("Sem foto");
     expect(shared).toContain("Este restaurante ainda nao publicou itens no cardapio");

@@ -40,16 +40,16 @@ export function ManagerCancelOrder({
       </Button>
       {open && (
         <div
-          className="fixed inset-0 z-40 flex items-end justify-center bg-black/50 sm:items-center"
+          className="fixed inset-0 z-40 flex items-end justify-center bg-ink-950/60 backdrop-blur-[2px] sm:items-center"
           role="dialog"
           aria-modal="true"
           aria-labelledby={`cancel-order-${orderId}`}
         >
-          <div className="w-full max-w-md rounded-t-3xl bg-white p-5 text-neutral-900 sm:rounded-3xl">
-            <h2 id={`cancel-order-${orderId}`} className="text-lg font-bold">
+          <div className="w-full max-w-md rounded-t-3xl bg-white p-5 text-ink-950 sm:rounded-3xl">
+            <h2 id={`cancel-order-${orderId}`} className="kg-section-title">
               Cancelar o pedido {shortCode ?? ""}?
             </h2>
-            <p className="mt-2 text-sm text-neutral-600">
+            <p className="mt-2 text-sm text-ink-600">
               O cliente vera o pedido como cancelado na tela de acompanhamento. Essa acao nao pode
               ser desfeita.
             </p>
@@ -62,7 +62,7 @@ export function ManagerCancelOrder({
                   name="cancel_reason"
                   maxLength={200}
                   placeholder="Ex.: item acabou, cozinha fechando..."
-                  className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2.5 text-base font-normal"
+                  className="kg-input mt-1 font-normal"
                 />
               </label>
               <div className="mt-5 flex flex-col gap-2">
@@ -76,7 +76,7 @@ export function ManagerCancelOrder({
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="w-full rounded-full border border-neutral-300 px-4 py-3 font-semibold"
+                  className="w-full rounded-full border border-ink-200 px-4 py-3 font-semibold"
                 >
                   Nao, manter pedido
                 </button>

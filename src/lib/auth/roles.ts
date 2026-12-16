@@ -15,7 +15,7 @@ export const MEMBER_ROLE_LABELS: Record<MemberRole, string> = {
   owner: "Dono",
   manager: "Gerente",
   staff: "Atendente / equipe",
-  waiter: "Garcom",
+  waiter: "Garçom",
   kitchen: "Cozinha",
   courier: "Entregador",
 };
@@ -107,19 +107,19 @@ export const MANAGER_NAV: ManagerNavItem[] = [
   { href: "/manager", label: "Dashboard", roles: BACK_OFFICE },
   { href: "/manager/orders", label: "Pedidos", roles: "all" },
   { href: "/manager/kitchen", label: "Cozinha", roles: ["owner", "manager", "staff", "kitchen"] },
-  { href: "/manager/waiter", label: "Garcom", roles: ["owner", "manager", "waiter"] },
+  { href: "/manager/waiter", label: "Garçom", roles: ["owner", "manager", "waiter"] },
   { href: "/manager/courier", label: "Entregas", roles: ["owner", "manager", "courier"] },
   { href: "/manager/team", label: "Equipe", roles: ["owner", "manager"] },
   { href: "/manager/finance", label: "Financeiro", roles: BACK_OFFICE },
-  { href: "/manager/catalog", label: "Cardapio", roles: BACK_OFFICE },
+  { href: "/manager/catalog", label: "Cardápio", roles: BACK_OFFICE },
   { href: "/manager/addons", label: "Adicionais", roles: BACK_OFFICE },
   { href: "/manager/identity", label: "Identidade", roles: BACK_OFFICE },
   { href: "/manager/qr", label: "QR Codes", roles: BACK_OFFICE },
-  { href: "/manager/domains", label: "Dominios", roles: BACK_OFFICE },
-  { href: "/manager/settings", label: "Configuracoes", roles: BACK_OFFICE },
+  { href: "/manager/domains", label: "Domínios", roles: BACK_OFFICE },
+  { href: "/manager/settings", label: "Configurações", roles: BACK_OFFICE },
   { href: "/manager/subscription", label: "Assinatura", roles: BACK_OFFICE },
   { href: "/manager/support", label: "Suporte", roles: BACK_OFFICE },
-  { href: "/manager/stats", label: "Estatisticas", roles: BACK_OFFICE },
+  { href: "/manager/stats", label: "Estatísticas", roles: BACK_OFFICE },
 ];
 
 export function navForRole(role: MemberRole): ManagerNavItem[] {

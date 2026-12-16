@@ -51,45 +51,45 @@ export default async function StatsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Estatisticas</h1>
-        <p className="mt-1 text-sm text-neutral-600">
+        <h1 className="kg-title">Estatisticas</h1>
+        <p className="mt-1 text-sm text-ink-600">
           Contagens do catalogo e dos eventos internos. Receita, despesas e resultado ficam no{" "}
           <Link href="/manager/finance" className="font-medium underline underline-offset-4">Financeiro</Link>.
         </p>
       </div>
 
       {warnings.map((w) => (
-        <Card key={w} className="border-amber-300 bg-amber-50">
+        <Card key={w} className="border-amber-200 bg-amber-50">
           <p className="text-sm text-amber-900">{w} O restante da pagina continua utilizavel.</p>
         </Card>
       ))}
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Card>
-          <p className="text-xs text-neutral-500">Categorias</p>
-          <p className="mt-1 text-2xl font-bold">{categories.length}</p>
+          <p className="text-xs text-ink-500">Categorias</p>
+          <p className="mt-1 text-[28px] font-extrabold tracking-tight text-ink-950">{categories.length}</p>
         </Card>
         <Card>
-          <p className="text-xs text-neutral-500">Produtos</p>
-          <p className="mt-1 text-2xl font-bold">{products.length}</p>
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-ink-500">Produtos</p>
+          <p className="mt-1 text-[28px] font-extrabold tracking-tight text-ink-950">{products.length}</p>
+          <p className="text-xs text-ink-500">
             {availableCount} disponiveis · {featuredCount} em destaque
           </p>
         </Card>
         <Card>
-          <p className="text-xs text-neutral-500">Imagens</p>
-          <p className="mt-1 text-2xl font-bold">{imageCount}</p>
+          <p className="text-xs text-ink-500">Imagens</p>
+          <p className="mt-1 text-[28px] font-extrabold tracking-tight text-ink-950">{imageCount}</p>
         </Card>
         <Card>
-          <p className="text-xs text-neutral-500">Grupos de adicionais</p>
-          <p className="mt-1 text-2xl font-bold">{addonGroupCount}</p>
+          <p className="text-xs text-ink-500">Grupos de adicionais</p>
+          <p className="mt-1 text-[28px] font-extrabold tracking-tight text-ink-950">{addonGroupCount}</p>
         </Card>
       </div>
 
       <Card>
         <h2 className="font-semibold">Produtos por categoria</h2>
         {products.length === 0 ? (
-          <p className="mt-2 text-sm text-neutral-600">Nenhum produto cadastrado ainda.</p>
+          <p className="mt-2 text-sm text-ink-600">Nenhum produto cadastrado ainda.</p>
         ) : (
           <ul className="mt-2 flex flex-col gap-1 text-sm">
             {categories.map((c) => (
@@ -105,7 +105,7 @@ export default async function StatsPage() {
       <Card>
         <h2 className="font-semibold">Eventos internos recentes (por tipo)</h2>
         {Object.keys(eventsByType).length === 0 ? (
-          <p className="mt-2 text-sm text-neutral-600">Nenhum evento interno registrado para este restaurante ainda.</p>
+          <p className="mt-2 text-sm text-ink-600">Nenhum evento interno registrado para este restaurante ainda.</p>
         ) : (
           <ul className="mt-2 flex flex-col gap-1 text-sm">
             {Object.entries(eventsByType).map(([type, count]) => (
@@ -116,7 +116,7 @@ export default async function StatsPage() {
             ))}
           </ul>
         )}
-        <p className="mt-3 text-xs text-neutral-500">
+        <p className="mt-3 text-xs text-ink-500">
           Pedidos, ticket medio e produtos mais vendidos:{" "}
           <Link href="/manager/finance" className="underline underline-offset-4">abrir o Financeiro</Link>.
         </p>

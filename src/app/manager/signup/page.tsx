@@ -28,37 +28,38 @@ export default async function ManagerSignupPage({
   const configured = isSupabaseConfigured();
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-16">
-      <h1 className="text-2xl font-bold">Criar minha conta</h1>
-      <p className="mt-2 text-sm text-neutral-600">
+    <main className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-12">
+      <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.22em] text-brand-600">KataGrowth</p>
+      <h1 className="kg-title">Criar minha conta</h1>
+      <p className="mt-2 text-sm text-ink-600">
         Para funcionarios do restaurante. Use o mesmo e-mail que o dono cadastrou na Equipe — ao
         entrar, sua tela de trabalho (garcom, cozinha ou entregas) abre sozinha.
       </p>
 
       {!configured && (
-        <Card className="mt-6 border-amber-300 bg-amber-50">
+        <Card className="mt-6 border-amber-200 bg-amber-50">
           <p className="text-sm text-amber-900">Supabase nao configurado neste ambiente.</p>
         </Card>
       )}
       {searchParams.error && (
-        <Card className="mt-6 border-red-300 bg-red-50">
+        <Card className="mt-6 border-red-200 bg-red-50">
           <p className="text-sm text-red-900">{decodeURIComponent(searchParams.error)}</p>
         </Card>
       )}
 
       <Card className="mt-6">
         <GoogleButton next="/manager" label="Criar conta com Google" />
-        <p className="my-4 text-center text-xs text-neutral-500">ou crie com e-mail e senha</p>
+        <p className="my-4 text-center text-xs text-ink-500">ou crie com e-mail e senha</p>
         <form action={signUpManager} className="flex flex-col gap-4">
-          <label className="flex flex-col gap-1 text-sm font-medium">
+          <label className="kg-label">
             Seu nome
             <Input name="name" required autoComplete="name" placeholder="Ex.: Maria" maxLength={80} />
           </label>
-          <label className="flex flex-col gap-1 text-sm font-medium">
+          <label className="kg-label">
             E-mail (o mesmo do cadastro na Equipe)
             <Input name="email" type="email" required autoComplete="email" placeholder="voce@email.com" defaultValue={searchParams.email ?? ""} />
           </label>
-          <label className="flex flex-col gap-1 text-sm font-medium">
+          <label className="kg-label">
             Crie sua senha (minimo 8 caracteres)
             <Input name="password" type="password" required autoComplete="new-password" placeholder="Sua senha" />
           </label>
@@ -67,7 +68,7 @@ export default async function ManagerSignupPage({
           </Button>
           <p className="text-sm">
             Ja tem conta?{" "}
-            <Link href="/manager/login" className="text-neutral-700 underline underline-offset-4">
+            <Link href="/manager/login" className="text-ink-700 underline underline-offset-4">
               Entrar
             </Link>
           </p>
@@ -86,7 +87,7 @@ export default async function ManagerSignupPage({
         )}
       </Card>
 
-      <p className="mt-6 text-xs leading-relaxed text-neutral-500">
+      <p className="mt-6 text-xs leading-relaxed text-ink-500">
         Se o dono ainda nao cadastrou seu e-mail, a conta e criada mas o painel nao abre ate ele
         cadastrar voce em Equipe com este mesmo e-mail. Depois e so entrar de novo.
       </p>

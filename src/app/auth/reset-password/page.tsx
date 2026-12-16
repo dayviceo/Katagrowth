@@ -75,7 +75,7 @@ function ResetPasswordForm() {
   if (!ready) {
     return (
       <Card className="mt-6">
-        <p className="text-sm text-neutral-700">
+        <p className="text-sm text-ink-700">
           {error || "Conferindo o link de recuperacao..."}
         </p>
         {error && (
@@ -90,7 +90,7 @@ function ResetPasswordForm() {
   return (
     <Card className="mt-6">
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <label className="flex flex-col gap-1 text-sm font-medium">
+        <label className="kg-label">
           Senha nova
           <Input
             name="password"
@@ -102,7 +102,7 @@ function ResetPasswordForm() {
             onChange={(e) => setPassword(e.target.value)}
           />
         </label>
-        <label className="flex flex-col gap-1 text-sm font-medium">
+        <label className="kg-label">
           Confirmar senha nova
           <Input
             name="confirmation"
@@ -125,12 +125,13 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-16">
-      <h1 className="text-2xl font-bold">Definir senha nova</h1>
-      <p className="mt-2 text-sm text-neutral-600">
+    <main className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-12">
+      <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.22em] text-brand-600">KataGrowth</p>
+      <h1 className="kg-title">Definir senha nova</h1>
+      <p className="mt-2 text-sm text-ink-600">
         Escolhe uma senha que tu vai lembrar e salva ela no gerenciador do celular.
       </p>
-      <Suspense fallback={<Card className="mt-6"><p className="text-sm text-neutral-700">Carregando...</p></Card>}>
+      <Suspense fallback={<Card className="mt-6"><p className="text-sm text-ink-700">Carregando...</p></Card>}>
         <ResetPasswordForm />
       </Suspense>
     </main>

@@ -152,15 +152,15 @@ export function ProductOrderModal({
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/50 sm:items-center" role="dialog" aria-modal="true" aria-label={product.name}>
-      <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 text-neutral-900 sm:rounded-3xl">
+    <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink-950/60 backdrop-blur-[2px] sm:items-center" role="dialog" aria-modal="true" aria-label={product.name}>
+      <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 text-ink-950 sm:rounded-3xl">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h3 className="text-lg font-bold leading-snug">{product.name}</h3>
-            {product.description && <p className="mt-1 text-sm text-neutral-600">{product.description}</p>}
+            {product.description && <p className="mt-1 text-sm text-ink-600">{product.description}</p>}
             <p className="mt-1 font-bold text-[var(--menu-primary)]">{formatBRL(product.price_cents)}</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Fechar" className="rounded-full border border-neutral-300 px-3 py-1 text-sm">
+          <button type="button" onClick={onClose} aria-label="Fechar" className="rounded-full border border-ink-200 px-3 py-1 text-sm">
             Fechar
           </button>
         </div>
@@ -169,7 +169,7 @@ export function ProductOrderModal({
           <fieldset key={group.id} className="mt-5">
             <legend className="font-semibold">
               {group.name}{" "}
-              <span className="text-xs font-normal text-neutral-500">
+              <span className="text-xs font-normal text-ink-500">
                 {group.is_required || group.min_choices > 0 ? "obrigatorio" : "opcional"}
                 {group.max_choices > 1 ? ` · ate ${group.max_choices}` : ""}
               </span>
@@ -180,7 +180,7 @@ export function ProductOrderModal({
                 return (
                   <label
                     key={option.id}
-                    className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-sm ${active ? "border-[var(--menu-primary)] bg-neutral-50" : "border-neutral-200"}`}
+                    className={`flex cursor-pointer items-center justify-between gap-3 rounded-3xl border px-3 py-2.5 text-sm ${active ? "border-[var(--menu-primary)] bg-cream-100" : "border-ink-100"}`}
                   >
                     <span className="flex items-center gap-2">
                       <input
@@ -206,7 +206,7 @@ export function ProductOrderModal({
             onChange={(e) => setNote(e.target.value)}
             maxLength={200}
             placeholder="Ex.: sem cebola, ponto da carne..."
-            className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2.5 text-base font-normal"
+            className="kg-input mt-1 font-normal"
           />
         </label>
 
@@ -214,11 +214,11 @@ export function ProductOrderModal({
 
         <div className="mt-5 flex items-center gap-3">
           <div className="flex items-center gap-2" aria-label="Quantidade">
-            <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} className="h-10 w-10 rounded-full border border-neutral-300 text-lg" aria-label="Diminuir">
+            <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} className="h-10 w-10 rounded-full border border-ink-200 text-lg" aria-label="Diminuir">
               −
             </button>
             <span className="w-6 text-center font-bold">{quantity}</span>
-            <button type="button" onClick={() => setQuantity((q) => Math.min(50, q + 1))} className="h-10 w-10 rounded-full border border-neutral-300 text-lg" aria-label="Aumentar">
+            <button type="button" onClick={() => setQuantity((q) => Math.min(50, q + 1))} className="h-10 w-10 rounded-full border border-ink-200 text-lg" aria-label="Aumentar">
               +
             </button>
           </div>
@@ -451,8 +451,8 @@ export function CartDrawer({
     }
   }
 
-  const inputClass = "mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2.5 text-base font-normal";
-  const inputErrorClass = "mt-1 w-full rounded-xl border border-red-400 px-3 py-2.5 text-base font-normal";
+  const inputClass = "mt-1 w-full rounded-3xl border border-ink-200 px-3 py-2.5 text-base font-normal";
+  const inputErrorClass = "mt-1 w-full rounded-3xl border border-red-400 px-3 py-2.5 text-base font-normal";
   const manualTable = tables.find((t) => t.id === selectedTableId) ?? null;
   const modeLabel =
     fulfillment === "table"
@@ -466,60 +466,60 @@ export function CartDrawer({
         : "Retirada no balcao";
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/50 sm:items-center" role="dialog" aria-modal="true" aria-label="Seu pedido">
-      <div className="max-h-[94vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 text-neutral-900 sm:rounded-3xl">
+    <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink-950/60 backdrop-blur-[2px] sm:items-center" role="dialog" aria-modal="true" aria-label="Seu pedido">
+      <div className="max-h-[94vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 text-ink-950 sm:rounded-3xl">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="text-lg font-bold">Seu pedido{fulfillment === "table" && (hasQrTable || manualTable) ? ` · Mesa ${hasQrTable ? tableNumber : manualTable?.number}` : ""}</h3>
+          <h3 className="kg-section-title">Seu pedido{fulfillment === "table" && (hasQrTable || manualTable) ? ` · Mesa ${hasQrTable ? tableNumber : manualTable?.number}` : ""}</h3>
           <button
             type="button"
             ref={closeButtonRef}
             onClick={onClose}
             aria-label="Voltar ao cardapio"
-            className="rounded-full border border-neutral-300 px-3 py-1 text-sm"
+            className="rounded-full border border-ink-200 px-3 py-1 text-sm"
           >
             Fechar
           </button>
         </div>
-        <p className="mt-2 rounded-full bg-neutral-900 px-3 py-1.5 text-center text-sm font-semibold text-white" role="status">
+        <p className="mt-2 rounded-full bg-ink-950 px-3 py-1.5 text-center text-sm font-semibold text-white" role="status">
           {modeLabel}
         </p>
         <button
           type="button"
           onClick={onClose}
-          className="mt-3 w-full rounded-full border border-neutral-300 px-4 py-2.5 text-sm font-semibold"
+          className="mt-3 w-full rounded-full border border-ink-200 px-4 py-2.5 text-sm font-semibold"
         >
           Continuar comprando — voltar ao cardapio
         </button>
-        <p className="mt-1.5 text-center text-xs text-neutral-500">
+        <p className="mt-1.5 text-center text-xs text-ink-500">
           Seu carrinho e os dados digitados ficam salvos neste aparelho.
         </p>
 
         {lines.length === 0 ? (
-          <p className="mt-4 text-sm text-neutral-600">Carrinho vazio. Adicione itens do cardapio.</p>
+          <p className="mt-4 text-sm text-ink-600">Carrinho vazio. Adicione itens do cardapio.</p>
         ) : (
           <>
             <ul className="mt-4 flex flex-col gap-3">
               {lines.map((line) => (
-                <li key={line.key} className="rounded-xl border border-neutral-200 p-3">
+                <li key={line.key} className="rounded-3xl border border-ink-100 p-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-semibold leading-snug">{line.name}</p>
                       {line.addons.map((a) => (
-                        <p key={a.id} className="text-xs text-neutral-600">
+                        <p key={a.id} className="text-xs text-ink-600">
                           + {a.name}
                           {a.priceCents > 0 ? ` (${formatBRL(a.priceCents)})` : ""}
                         </p>
                       ))}
-                      {line.note && <p className="text-xs italic text-neutral-500">Obs.: {line.note}</p>}
+                      {line.note && <p className="text-xs italic text-ink-500">Obs.: {line.note}</p>}
                     </div>
                     <p className="font-bold">{formatBRL(lineTotalCents(line))}</p>
                   </div>
                   <div className="mt-2 flex items-center gap-2">
-                    <button type="button" onClick={() => onSetQuantity(line.key, line.quantity - 1)} className="h-8 w-8 rounded-full border border-neutral-300" aria-label="Diminuir">
+                    <button type="button" onClick={() => onSetQuantity(line.key, line.quantity - 1)} className="h-8 w-8 rounded-full border border-ink-200" aria-label="Diminuir">
                       −
                     </button>
                     <span className="w-6 text-center text-sm font-bold">{line.quantity}</span>
-                    <button type="button" onClick={() => onSetQuantity(line.key, Math.min(50, line.quantity + 1))} className="h-8 w-8 rounded-full border border-neutral-300" aria-label="Aumentar">
+                    <button type="button" onClick={() => onSetQuantity(line.key, Math.min(50, line.quantity + 1))} className="h-8 w-8 rounded-full border border-ink-200" aria-label="Aumentar">
                       +
                     </button>
                     <button type="button" onClick={() => onRemove(line.key)} className="ml-auto text-sm text-red-700 underline underline-offset-2">
@@ -549,7 +549,7 @@ export function CartDrawer({
                       setFulfillment(value);
                       refreshFieldErrors({ fulfillment: value });
                     }}
-                    className={`rounded-full border px-3 py-2.5 text-sm font-semibold ${fulfillment === value ? "border-[var(--menu-primary)] bg-[var(--menu-primary)] text-white" : "border-neutral-300"}`}
+                    className={`rounded-full border px-3 py-2.5 text-sm font-semibold ${fulfillment === value ? "border-[var(--menu-primary)] bg-[var(--menu-primary)] text-white" : "border-ink-200"}`}
                   >
                     {label}
                   </button>
@@ -562,7 +562,7 @@ export function CartDrawer({
                     <select
                       value={selectedTableId}
                       onChange={(e) => setSelectedTableId(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2.5 text-base font-normal"
+                      className="kg-input mt-1 font-normal"
                       aria-label="Escolher mesa"
                     >
                       <option value="">Escolher mesa...</option>
@@ -579,14 +579,14 @@ export function CartDrawer({
                       peca por delivery/retirada.
                     </span>
                   )}
-                  <span className="mt-1 block text-xs font-normal text-neutral-500">
+                  <span className="mt-1 block text-xs font-normal text-ink-500">
                     Comecou em casa e veio para o restaurante? Seu carrinho e seus dados continuam aqui; a
                     taxa de entrega sai do total. O restaurante confere a mesa ao receber.
                   </span>
                 </label>
               )}
               {fulfillment === "table" && hasQrTable && (
-                <p className="mt-2 text-xs text-neutral-500">
+                <p className="mt-2 text-xs text-ink-500">
                   Mesa {tableNumber} pelo QR Code. Se mudar de ideia, troque para delivery/retirada sem
                   perder o carrinho.
                 </p>
@@ -672,7 +672,7 @@ export function CartDrawer({
                 </>
               )}
               {(hasSavedProfile || profileNotice) && (
-                <p className="text-xs text-neutral-500">
+                <p className="text-xs text-ink-500">
                   {profileNotice ??
                     "Nome, telefone e endereco ficam salvos so neste aparelho para o proximo pedido."}{" "}
                   {hasSavedProfile && (
@@ -695,19 +695,19 @@ export function CartDrawer({
                       type="button"
                       aria-pressed={payment === method}
                       onClick={() => setPayment(method)}
-                      className={`rounded-full border px-3 py-2 text-sm font-medium ${payment === method ? "border-[var(--menu-primary)] bg-[var(--menu-primary)] text-white" : "border-neutral-300"}`}
+                      className={`rounded-full border px-3 py-2 text-sm font-medium ${payment === method ? "border-[var(--menu-primary)] bg-[var(--menu-primary)] text-white" : "border-ink-200"}`}
                     >
                       {PAYMENT_LABELS[method]}
                     </button>
                   ))}
                 </div>
-                <p className="mt-2 text-xs text-neutral-500">
+                <p className="mt-2 text-xs text-ink-500">
                   Pagamento feito direto com o restaurante (na entrega, na retirada ou na mesa). Nenhuma cobranca online aqui.
                 </p>
               </fieldset>
             </div>
 
-            <dl className="mt-5 space-y-1 border-t border-neutral-200 pt-4 text-sm">
+            <dl className="mt-5 space-y-1 border-t border-ink-100 pt-4 text-sm">
               <div className="flex justify-between">
                 <dt>Subtotal</dt>
                 <dd>{formatBRL(subtotalCents)}</dd>
@@ -719,13 +719,13 @@ export function CartDrawer({
                 </div>
               )}
               {settings.minOrderCents > 0 && (
-                <div className="flex justify-between text-neutral-600">
+                <div className="flex justify-between text-ink-600">
                   <dt>Pedido minimo</dt>
                   <dd>{formatBRL(settings.minOrderCents)}</dd>
                 </div>
               )}
               {settings.etaMinutes && (
-                <div className="flex justify-between text-neutral-600">
+                <div className="flex justify-between text-ink-600">
                   <dt>Tempo estimado</dt>
                   <dd>{settings.etaMinutes} min</dd>
                 </div>
@@ -734,7 +734,7 @@ export function CartDrawer({
                 <dt>Total</dt>
                 <dd>{formatBRL(total)}</dd>
               </div>
-              <p className="text-xs text-neutral-500">Valores confirmados pelo restaurante ao receber o pedido.</p>
+              <p className="text-xs text-ink-500">Valores confirmados pelo restaurante ao receber o pedido.</p>
             </dl>
 
             {belowMinimum && (
@@ -764,7 +764,7 @@ export function CartDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="mt-2 w-full rounded-full border border-neutral-300 px-4 py-3 text-sm font-semibold"
+              className="mt-2 w-full rounded-full border border-ink-200 px-4 py-3 text-sm font-semibold"
             >
               Continuar comprando
             </button>

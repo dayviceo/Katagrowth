@@ -316,3 +316,22 @@ planos de IA para otimizar a operacao e evoluir para operacao 100% automatica.
   migration nova: notifications/audit/status existentes bastam.
 - Texto do proximo passo (nextStepLabel) em Pedidos, Cozinha e
   filas do garcom/entregador. Versao 0.13.0.
+
+## Retrabalho UX/UI completo (2026-12-16, pedido do Dayvidson com 4 referencias)
+
+- Direcao: cliente claro e apetitoso com a cor do restaurante
+  mandando (--menu-primary); Manager/Master com sidebar escura
+  verde-tinta no desktop, barra inferior + chips no celular, fundo
+  creme quente, cards brancos arredondados e verde KataGrowth como
+  acento da plataforma. Referencias adaptadas, nunca copiadas
+  (nenhuma marca/layout de terceiro).
+- Sistema de design em um lugar: tokens em tailwind.config.ts
+  (brand/ink/cream/accent, sombras, animacoes) e componentes em
+  globals.css (kg-card/kg-input/kg-label/kg-title/kg-badge/kg-chip/
+  kg-empty/alertas) + Button/Card/Input/Select/Badge/PageHeader/
+  EmptyState. Alvo de toque >= 44px, foco visivel, contraste,
+  prefers-reduced-motion, fonte >= 16px nos campos (sem zoom iOS).
+- Nenhuma regra de negocio alterada: permissoes, alerta global
+  (badge agora em todos os lugares de navegacao via
+  data-orders-badge), convite, Google, e-mail, operacao por funcao
+  e fluxo de pedido intactos. Sem migration. Versao 0.14.0.

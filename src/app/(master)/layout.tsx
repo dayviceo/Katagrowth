@@ -1,7 +1,7 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { requirePlatformAdmin } from "@/lib/auth/master";
 import { signOut } from "@/app/master/login/actions";
-import { Button } from "@/components/ui/button";
 
 /** Rotas do Master nunca sao pre-renderizadas: dependem da sessao do admin. */
 export const dynamic = "force-dynamic";
@@ -11,41 +11,58 @@ const NAV = [
   { href: "/master/leads", label: "Leads" },
   { href: "/master/tenants", label: "Clientes" },
   { href: "/master/subscriptions", label: "Assinaturas" },
-  { href: "/master/templates", label: "Templates e dominios" },
+  { href: "/master/templates", label: "Templates e domínios" },
 ];
 
-/**
- * Layout do DAYVI MASTER (Fase 3): o portao platform_admin vale para
- * TODAS as paginas deste grupo, exceto /master/login (que fica fora do
- * grupo, em src/app/master/login).
- */
+/** Layout do DAYVI MASTER — mesma casca visual do Manager. */
 export default async function MasterLayout({ children }: { children: React.ReactNode }) {
   const admin = await requirePlatformAdmin();
+  const pathname = headers().get("x-pathname") ?? "/master";
+  const isActive = (href: string) => pathname === href || (href !== "/master" && pathname.startsWith(`${href}/`));
   return (
-    <div className="min-h-screen bg-neutral-50">
-      <header className="border-b border-neutral-200 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <Link href="/master" className="text-lg font-bold">
-            DAYVI MASTER
-          </Link>
-          <nav className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-            {NAV.map((item) => (
-              <Link key={item.href} href={item.href} className="text-neutral-700 underline-offset-4 hover:underline">
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="ml-auto flex items-center gap-3">
-            <span className="hidden text-xs text-neutral-500 sm:inline">{admin.name}</span>
-            <form action={signOut}>
-              <Button type="submit" variant="secondary" className="px-3 py-1 text-xs">
-                Sair
-              </Button>
-            </form>
-          </div>
+    <div className="min-h-screen bg-cream-100">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col bg-ink-950 text-white lg:flex">
+        <div className="px-5 pb-4 pt-6">
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-brand-300">KataGrowth</p>
+          <Link href="/master" className="mt-1 block text-xl font-extrabold tracking-tight">DAYVI MASTER</Link>
+          <p className="mt-0.5 truncate text-xs text-ink-200/70">{admin.name} · Plataforma</p>
         </div>
+        <nav className="flex-1 space-y-1 px-3 pb-4" aria-label="Plataforma">
+          {NAV.map((item) => (
+            <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined}
+              className={`kg-nav-link ${isActive(item.href) ? "bg-brand-600 text-white shadow-glow hover:bg-brand-600" : ""}`}>
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="border-t border-white/10 p-3">
+          <form action={signOut}>
+            <button type="submit" className="kg-nav-link w-full text-left">Sair</button>
+          </form>
+        </div>
+      </aside>
+      <header className="sticky top-0 z-40 border-b border-ink-100 bg-cream-50/95 backdrop-blur lg:hidden">
+        <div className="flex items-center gap-3 px-4 py-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-600">KataGrowth</p>
+            <Link href="/master" className="block text-lg font-extrabold tracking-tight text-ink-950">DAYVI MASTER</Link>
+          </div>
+          <form action={signOut}>
+            <button type="submit" className="inline-flex min-h-11 items-center rounded-full border border-ink-200 bg-white px-4 text-sm font-bold shadow-soft">Sair</button>
+          </form>
+        </div>
+        <nav className="flex gap-1.5 overflow-x-auto px-4 pb-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Plataforma">
+          {NAV.map((item) => (
+            <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined}
+              className={`kg-chip shrink-0 ${isActive(item.href) ? "border-brand-600 bg-brand-600 text-white" : "border-ink-200 bg-white text-ink-700"}`}>
+              {item.label}
+            </Link>
+          ))}
+        </nav>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-6">{children}</main>
+      <div className="lg:pl-64">
+        <main className="mx-auto max-w-6xl animate-fade-up px-4 py-5 lg:py-8">{children}</main>
+      </div>
     </div>
   );
 }

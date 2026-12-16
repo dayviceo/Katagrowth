@@ -66,27 +66,27 @@ export default async function QrPage({
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold">QR Codes e mesas</h1>
-        <p className="mt-1 text-sm text-neutral-600">
+        <h1 className="kg-title">QR Codes e mesas</h1>
+        <p className="mt-1 text-sm text-ink-600">
           QR do cardapio para divulgar e QR por mesa para o salao. Baixe o SVG e imprima, ou copie o link.
         </p>
-        <p className="mt-1 text-sm text-neutral-600">
+        <p className="mt-1 text-sm text-ink-600">
           Plano atual: {plan.planName ?? "Food Start (padrao)"} · Mesas: {tables.length} de {plan.limits.max_tables}
         </p>
       </div>
 
       {searchParams.saved === "1" && (
-        <Card className="border-green-300 bg-green-50">
-          <p className="text-sm text-green-900">Salvo.</p>
+        <Card className="border-brand-200 bg-brand-50">
+          <p className="text-sm text-brand-900">Salvo.</p>
         </Card>
       )}
       {searchParams.error && (
-        <Card className="border-red-300 bg-red-50">
+        <Card className="border-red-200 bg-red-50">
           <p className="text-sm text-red-900">{ERROR_MESSAGES[searchParams.error] ?? ERROR_MESSAGES.save}</p>
         </Card>
       )}
       {!canWrite && (
-        <Card className="border-amber-300 bg-amber-50">
+        <Card className="border-amber-200 bg-amber-50">
           <p className="text-sm text-amber-900">
             Seu cargo ({manager.role}) e somente leitura. Apenas o dono ou o gerente gerenciam mesas e QR Codes.
           </p>
@@ -95,7 +95,7 @@ export default async function QrPage({
 
       <Card>
         <h2 className="font-semibold">QR geral do cardapio</h2>
-        <p className="mt-1 text-sm text-neutral-600">
+        <p className="mt-1 text-sm text-ink-600">
           Aponta para o menu publico do restaurante. Vale em qualquer plano.
           {menuQr ? " Registrado na plataforma." : " Ainda nao registrado na plataforma."}
         </p>
@@ -112,14 +112,14 @@ export default async function QrPage({
       <Card>
         <h2 className="font-semibold">Mesas do salao ({tables.length})</h2>
         {!tablesAllowed && (
-          <p className="mt-2 text-sm text-neutral-600">
+          <p className="mt-2 text-sm text-ink-600">
             QR por mesa nao esta incluido no seu plano atual (limite de mesas: 0). O QR geral do cardapio acima
             continua disponivel. Para mesas, fale com o operador da plataforma (DAYVI MASTER) sobre os planos
             Grow e Pro.
           </p>
         )}
         {tablesAllowed && tables.length === 0 && (
-          <p className="mt-2 text-sm text-neutral-600">
+          <p className="mt-2 text-sm text-ink-600">
             Nenhuma mesa cadastrada ainda. Cadastre a primeira abaixo e o QR dela e gerado na hora.
           </p>
         )}
@@ -167,8 +167,8 @@ export default async function QrPage({
         )}
 
         {canWrite && tablesAllowed && (
-          <form action={createTableAction} className="mt-6 flex flex-wrap items-end gap-3 border-t border-neutral-100 pt-4">
-            <label className="flex flex-col gap-1 text-sm font-medium">
+          <form action={createTableAction} className="mt-6 flex flex-wrap items-end gap-3 border-t border-ink-50 pt-4">
+            <label className="kg-label">
               Numero da mesa
               <Input name="number" type="number" min={1} max={9999} placeholder="1" className="w-28" required />
             </label>

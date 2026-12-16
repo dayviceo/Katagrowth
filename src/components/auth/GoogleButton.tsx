@@ -51,13 +51,13 @@ export function GoogleButton({
         type="button"
         onClick={signIn}
         disabled={loading}
-        className="flex w-full items-center justify-center gap-2 rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm font-semibold text-neutral-900 disabled:opacity-50"
+        className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border border-ink-200 bg-white px-4 py-3 text-sm font-bold text-ink-950 shadow-soft transition-all hover:border-brand-300 active:scale-[0.99] disabled:opacity-50"
       >
-        <span aria-hidden className="font-bold">G</span>
+        <span aria-hidden className="flex h-6 w-6 items-center justify-center rounded-full bg-cream-100 text-base font-extrabold"><span className="text-[#4285F4]">G</span></span>
         {loading ? "Abrindo o Google..." : label}
       </button>
       {error && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-900">
+        <p role="alert" className="kg-alert-error">
           {error}
         </p>
       )}

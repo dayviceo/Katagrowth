@@ -54,39 +54,39 @@ export default async function NotificationsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Avisos</h1>
-        <p className="mt-1 text-sm text-neutral-600">
+        <h1 className="kg-title">Avisos</h1>
+        <p className="mt-1 text-sm text-ink-600">
           Convites aceitos, pedidos atribuidos e sua escala — dentro do aplicativo.
         </p>
       </div>
 
       <Card>
         <h2 className="font-semibold">Minha escala</h2>
-        <p className="mt-1 text-sm text-neutral-700">{describeSchedule(manager.teamMember.schedule)}</p>
+        <p className="mt-1 text-sm text-ink-700">{describeSchedule(manager.teamMember.schedule)}</p>
         {shift.entry && shift.state === "in_shift" && (
-          <p className="mt-2 rounded-lg bg-green-50 px-3 py-2 text-sm font-semibold text-green-900">
+          <p className="mt-2 rounded-2xl bg-brand-50 px-3.5 py-2.5 text-sm font-semibold text-brand-900">
             Seu turno de hoje ({shift.entry.start}-{shift.entry.end}) ja comecou. Fique disponivel na
             sua tela de trabalho.
           </p>
         )}
         {shift.entry && shift.state === "starting_soon" && (
-          <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900">
+          <p className="mt-2 rounded-2xl bg-amber-50 px-3.5 py-2.5 text-sm font-semibold text-amber-900">
             Seu turno comeca em {shift.minutesToStart} min ({shift.entry.start}-{shift.entry.end}).
           </p>
         )}
         {shift.entry && shift.state === "upcoming" && (
-          <p className="mt-2 text-sm text-neutral-600">
+          <p className="mt-2 text-sm text-ink-600">
             Hoje seu turno e {shift.entry.start}-{shift.entry.end}.
           </p>
         )}
-        <div className="mt-4 border-t border-neutral-100 pt-4">
+        <div className="mt-4 border-t border-ink-50 pt-4">
           <PushSubscribe memberId={manager.member.id} tenantId={manager.tenantId} />
         </div>
       </Card>
 
       <section aria-label="Meus avisos" className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-bold">
+          <h2 className="kg-section-title">
             Meus avisos{unread > 0 ? ` (${unread} nao lidos)` : ""}
           </h2>
           {unread > 0 && (
@@ -99,7 +99,7 @@ export default async function NotificationsPage() {
         </div>
         {notifications.length === 0 ? (
           <Card>
-            <p className="text-sm text-neutral-600">
+            <p className="text-sm text-ink-600">
               Nenhum aviso ainda. Quando um convite for aceito, um pedido for atribuido a voce ou sua
               escala mudar, aparece aqui.
             </p>
@@ -108,8 +108,8 @@ export default async function NotificationsPage() {
           notifications.map((n) => (
             <Card key={n.id} className={n.read_at ? "opacity-70" : "border-green-400"}>
               <p className="font-semibold">{n.title}</p>
-              {n.body && <p className="mt-1 text-sm text-neutral-700">{n.body}</p>}
-              <p className="mt-1 text-xs text-neutral-500">{formatDateTime(n.created_at)}</p>
+              {n.body && <p className="mt-1 text-sm text-ink-700">{n.body}</p>}
+              <p className="mt-1 text-xs text-ink-500">{formatDateTime(n.created_at)}</p>
               {n.link && (
                 <Link href={n.link} className="mt-2 inline-block text-sm font-semibold underline underline-offset-4">
                   Abrir

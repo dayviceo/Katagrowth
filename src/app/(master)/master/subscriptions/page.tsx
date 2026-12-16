@@ -21,13 +21,13 @@ export default async function SubscriptionsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Assinaturas</h1>
-        <p className="mt-1 text-sm text-neutral-600">Contratos e assinaturas dos clientes. Somente leitura nesta fase.</p>
+        <h1 className="kg-title">Assinaturas</h1>
+        <p className="mt-1 text-sm text-ink-600">Contratos e assinaturas dos clientes. Somente leitura nesta fase.</p>
       </div>
 
       <Card>
         {subscriptions.length === 0 ? (
-          <p className="text-sm text-neutral-500">Nenhuma assinatura registrada ainda.</p>
+          <p className="text-sm text-ink-500">Nenhuma assinatura registrada ainda.</p>
         ) : (
           <ul className="divide-y divide-neutral-100">
             {subscriptions.map((sub) => (
@@ -37,8 +37,8 @@ export default async function SubscriptionsPage() {
                 </Link>
                 <span>{sub.plan_name ?? "—"}</span>
                 <span>{sub.status}</span>
-                <span className="text-neutral-600">proximo vencimento: {formatDate(sub.next_billing_at)}</span>
-                <span className="text-neutral-600">Asaas: {sub.external_id ?? "sem id externo"}</span>
+                <span className="text-ink-600">proximo vencimento: {formatDate(sub.next_billing_at)}</span>
+                <span className="text-ink-600">Asaas: {sub.external_id ?? "sem id externo"}</span>
               </li>
             ))}
           </ul>

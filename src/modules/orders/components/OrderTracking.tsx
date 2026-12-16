@@ -48,7 +48,7 @@ function Stars({
           role={onChange ? "radio" : undefined}
           aria-checked={onChange ? value === star : undefined}
           aria-label={`${star} estrela${star > 1 ? "s" : ""}`}
-          className={`text-4xl leading-none ${star <= value ? "text-amber-500" : "text-neutral-300"} ${onChange && !disabled ? "cursor-pointer" : "cursor-default"}`}
+          className={`text-4xl leading-none ${star <= value ? "text-amber-500" : "text-ink-200"} ${onChange && !disabled ? "cursor-pointer" : "cursor-default"}`}
         >
           ★
         </button>
@@ -111,8 +111,8 @@ export function OrderTracking({ token }: { token: string }) {
   if (!order) {
     return (
       <main className="mx-auto max-w-lg px-4 py-16 text-center">
-        <h1 className="text-2xl font-bold">Seu pedido</h1>
-        <p className="mt-3 text-neutral-600">{error ?? "Carregando..."}</p>
+        <h1 className="kg-title">Seu pedido</h1>
+        <p className="mt-3 text-ink-600">{error ?? "Carregando..."}</p>
       </main>
     );
   }
@@ -239,13 +239,13 @@ export function OrderTracking({ token }: { token: string }) {
   const alreadyRated = order.rating !== null && order.rating !== undefined;
 
   return (
-    <main className="mx-auto max-w-lg px-4 py-10">
+    <main className="mx-auto max-w-lg animate-fade-up px-4 py-10">
       <div className="text-center">
-        {order.tenant_name && <p className="text-sm font-semibold text-neutral-500">{order.tenant_name}</p>}
-        <p className="mt-1 text-sm font-medium text-neutral-500">Pedido {order.short_code ?? ""}</p>
+        {order.tenant_name && <p className="text-sm font-semibold text-ink-500">{order.tenant_name}</p>}
+        <p className="mt-1 text-sm font-medium text-ink-500">Pedido {order.short_code ?? ""}</p>
         <div aria-live="polite">
           {order.status === "completed" && (
-            <p className="mx-auto mt-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-600 text-3xl font-bold text-white" aria-hidden="true">
+            <p className="mx-auto mt-4 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-b from-brand-400 to-brand-600 text-4xl font-extrabold text-white shadow-glow" aria-hidden="true">
               ✓
             </p>
           )}
@@ -254,18 +254,18 @@ export function OrderTracking({ token }: { token: string }) {
               ✕
             </p>
           )}
-          <h1 className="mt-3 text-3xl font-bold">{message.title}</h1>
-          <p className="mt-2 text-neutral-600">{message.text}</p>
+          <h1 className="mt-4 text-[32px] font-extrabold leading-tight tracking-tight text-ink-950">{message.title}</h1>
+          <p className="mt-2 text-ink-600">{message.text}</p>
         </div>
-        <p className="mt-3 font-medium text-neutral-700">
+        <p className="mt-3 font-medium text-ink-700">
           {FULFILLMENT_LABELS[order.fulfillment]}
           {order.fulfillment === "table" && order.table_number !== null ? ` · Mesa ${order.table_number}` : ""}
         </p>
         {order.fulfillment === "delivery" && order.delivery_address && (
-          <p className="mt-1 text-sm text-neutral-600">Entrega: {order.delivery_address}</p>
+          <p className="mt-1 text-sm text-ink-600">Entrega: {order.delivery_address}</p>
         )}
         {order.status === "cancelled" && (
-          <p className="mt-2 text-sm text-neutral-600">
+          <p className="mt-2 text-sm text-ink-600">
             {order.cancelled_by === "customer"
               ? "Cancelado por voce."
               : order.cancelled_by === "restaurant"
@@ -281,11 +281,11 @@ export function OrderTracking({ token }: { token: string }) {
           {STATUS_FLOW.map((status, i) => (
             <li key={status} className="flex flex-1 flex-col items-center gap-1 text-center">
               <span
-                className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${i <= stepIndex ? "bg-green-600 text-white" : "bg-neutral-200 text-neutral-500"}`}
+                className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-extrabold ring-4 ${i <= stepIndex ? "bg-brand-600 text-white ring-brand-100" : "bg-white text-ink-400 ring-ink-50"}`}
               >
                 {i < stepIndex || order.status === "completed" ? "✓" : i + 1}
               </span>
-              <span className={`text-xs ${i <= stepIndex ? "font-semibold" : "text-neutral-500"}`}>
+              <span className={`text-xs ${i <= stepIndex ? "font-semibold" : "text-ink-500"}`}>
                 {ORDER_STATUS_LABELS[status]}
               </span>
             </li>
@@ -293,10 +293,10 @@ export function OrderTracking({ token }: { token: string }) {
         </ol>
       )}
       {!isFinal && (
-        <p className="mt-3 text-center text-xs text-neutral-500">Esta pagina atualiza sozinha. Guarde o link para acompanhar.</p>
+        <p className="mt-3 text-center text-xs text-ink-500">Esta pagina atualiza sozinha. Guarde o link para acompanhar.</p>
       )}
 
-      <section className="mt-8 rounded-2xl border border-neutral-200 p-4" aria-label="Resumo">
+      <section className="kg-card mt-8" aria-label="Resumo">
         <h2 className="font-semibold">Resumo</h2>
         <ul className="mt-3 flex flex-col gap-2 text-sm">
           {order.items.map((item) => (
@@ -312,16 +312,16 @@ export function OrderTracking({ token }: { token: string }) {
                 </span>
               </div>
               {item.addons.map((a) => (
-                <p key={a.id} className="text-xs text-neutral-600">
+                <p key={a.id} className="text-xs text-ink-600">
                   + {a.addon_name ?? "Adicional"}
                   {a.price_cents > 0 ? ` (${formatBRL(a.price_cents)})` : ""}
                 </p>
               ))}
-              {item.note && <p className="text-xs italic text-neutral-500">Obs.: {item.note}</p>}
+              {item.note && <p className="text-xs italic text-ink-500">Obs.: {item.note}</p>}
             </li>
           ))}
         </ul>
-        <dl className="mt-4 space-y-1 border-t border-neutral-200 pt-3 text-sm">
+        <dl className="mt-4 space-y-1 border-t border-ink-100 pt-3 text-sm">
           <div className="flex justify-between">
             <dt>Subtotal</dt>
             <dd>{formatBRL(order.subtotal_cents)}</dd>
@@ -337,7 +337,7 @@ export function OrderTracking({ token }: { token: string }) {
             <dd>{formatBRL(order.total_cents)}</dd>
           </div>
           {order.payment_method && (
-            <p className="pt-1 text-xs text-neutral-500">
+            <p className="pt-1 text-xs text-ink-500">
               Pagamento: {PAYMENT_LABELS[order.payment_method]} — direto com o restaurante.
             </p>
           )}
@@ -345,14 +345,14 @@ export function OrderTracking({ token }: { token: string }) {
       </section>
 
       {order.status === "completed" && (
-        <section className="mt-6 rounded-2xl border border-neutral-200 p-4 text-center" aria-label="Avaliacao">
+        <section className="mt-6 rounded-2xl border border-ink-100 p-4 text-center" aria-label="Avaliacao">
           {alreadyRated || ratingDone ? (
             <>
               <h2 className="font-semibold">Sua avaliacao</h2>
               <div className="mt-2">
                 <Stars value={order.rating ?? rating} disabled />
               </div>
-              <p className="mt-2 text-sm text-neutral-600">Obrigado por avaliar!</p>
+              <p className="mt-2 text-sm text-ink-600">Obrigado por avaliar!</p>
             </>
           ) : canRateOrder(order.status, order.rating) ? (
             <>
@@ -367,14 +367,14 @@ export function OrderTracking({ token }: { token: string }) {
                   onChange={(e) => setRatingComment(e.target.value)}
                   maxLength={500}
                   placeholder="Conte como foi..."
-                  className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2.5 text-base font-normal"
+                  className="kg-input mt-1 font-normal"
                 />
               </label>
               <button
                 type="button"
                 onClick={doRate}
                 disabled={ratingSending || rating < 1}
-                className="mt-3 w-full rounded-full bg-neutral-900 px-4 py-3 font-semibold text-white disabled:opacity-50"
+                className="mt-3 w-full rounded-full bg-ink-950 px-4 py-3 font-semibold text-white disabled:opacity-50"
               >
                 {ratingSending ? "Enviando avaliacao..." : "Enviar avaliacao"}
               </button>
@@ -400,14 +400,14 @@ export function OrderTracking({ token }: { token: string }) {
             type="button"
             onClick={doReorder}
             disabled={reordering}
-            className="w-full rounded-full bg-neutral-900 px-4 py-3.5 font-semibold text-white disabled:opacity-50"
+            className="w-full rounded-full bg-ink-950 px-4 py-3.5 font-semibold text-white disabled:opacity-50"
           >
             {reordering ? "Montando seu carrinho..." : "Pedir de novo"}
           </button>
         )}
         <a
           href={menuHref}
-          className="w-full rounded-full border border-neutral-300 px-4 py-3.5 text-center font-semibold text-neutral-900"
+          className="w-full rounded-full border border-ink-200 px-4 py-3.5 text-center font-semibold text-ink-950"
         >
           Voltar ao cardapio
         </a>
@@ -421,7 +421,7 @@ export function OrderTracking({ token }: { token: string }) {
           </button>
         )}
         {(order.status === "accepted" || order.status === "preparing" || order.status === "ready") && (
-          <p className="text-center text-xs text-neutral-500">
+          <p className="text-center text-xs text-ink-500">
             O restaurante ja aceitou seu pedido. Para cancelar agora, fale direto com o restaurante.
           </p>
         )}
@@ -431,16 +431,16 @@ export function OrderTracking({ token }: { token: string }) {
 
       {confirmCancel && (
         <div
-          className="fixed inset-0 z-40 flex items-end justify-center bg-black/50 sm:items-center"
+          className="fixed inset-0 z-40 flex items-end justify-center bg-ink-950/60 backdrop-blur-[2px] sm:items-center"
           role="dialog"
           aria-modal="true"
           aria-labelledby="cancel-title"
         >
-          <div className="w-full max-w-md rounded-t-3xl bg-white p-5 text-neutral-900 sm:rounded-3xl">
-            <h2 id="cancel-title" className="text-lg font-bold">
+          <div className="w-full max-w-md rounded-t-3xl bg-white p-5 text-ink-950 sm:rounded-3xl">
+            <h2 id="cancel-title" className="kg-section-title">
               Cancelar este pedido?
             </h2>
-            <p className="mt-2 text-sm text-neutral-600">
+            <p className="mt-2 text-sm text-ink-600">
               O restaurante ainda nao aceitou, entao o cancelamento e imediato e sem custo. Depois
               de cancelado, nao da para desfazer — seria preciso fazer um novo pedido.
             </p>
@@ -451,7 +451,7 @@ export function OrderTracking({ token }: { token: string }) {
                 onChange={(e) => setCancelReason(e.target.value)}
                 maxLength={200}
                 placeholder="Ex.: pedi errado, mudei de ideia..."
-                className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2.5 text-base font-normal"
+                className="kg-input mt-1 font-normal"
               />
             </label>
             <div className="mt-5 flex flex-col gap-2">
@@ -468,7 +468,7 @@ export function OrderTracking({ token }: { token: string }) {
                 type="button"
                 onClick={() => setConfirmCancel(false)}
                 disabled={cancelling}
-                className="w-full rounded-full border border-neutral-300 px-4 py-3 font-semibold"
+                className="w-full rounded-full border border-ink-200 px-4 py-3 font-semibold"
               >
                 Nao, manter pedido
               </button>

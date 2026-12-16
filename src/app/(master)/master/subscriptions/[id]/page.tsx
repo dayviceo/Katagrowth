@@ -25,8 +25,8 @@ export default async function SubscriptionDetailPage({ params }: { params: { id:
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Assinatura — {tenant?.name ?? "Cliente removido"}</h1>
-        <p className="mt-1 text-sm text-neutral-600">
+        <h1 className="kg-title">Assinatura — {tenant?.name ?? "Cliente removido"}</h1>
+        <p className="mt-1 text-sm text-ink-600">
           Plano: {subscription.plan_name ?? "—"} · Status: {subscription.status}
         </p>
       </div>
@@ -35,23 +35,23 @@ export default async function SubscriptionDetailPage({ params }: { params: { id:
         <h2 className="font-semibold">Contrato</h2>
         <dl className="mt-2 space-y-1 text-sm">
           <div className="flex gap-2">
-            <dt className="text-neutral-500">Inicio:</dt>
+            <dt className="text-ink-500">Inicio:</dt>
             <dd>{formatDate(subscription.starts_at)}</dd>
           </div>
           <div className="flex gap-2">
-            <dt className="text-neutral-500">Proximo vencimento:</dt>
+            <dt className="text-ink-500">Proximo vencimento:</dt>
             <dd>{formatDate(subscription.next_billing_at)}</dd>
           </div>
           <div className="flex gap-2">
-            <dt className="text-neutral-500">ID externo (Asaas):</dt>
+            <dt className="text-ink-500">ID externo (Asaas):</dt>
             <dd>{subscription.external_id ?? "sem id externo — assinatura ainda sem cobranca no Asaas"}</dd>
           </div>
           <div className="flex gap-2">
-            <dt className="text-neutral-500">Criada em:</dt>
+            <dt className="text-ink-500">Criada em:</dt>
             <dd>{formatDateTime(subscription.created_at)}</dd>
           </div>
         </dl>
-        <p className="mt-3 text-xs leading-relaxed text-neutral-500">
+        <p className="mt-3 text-xs leading-relaxed text-ink-500">
           Nenhum pagamento e confirmado por esta tela. Pagamento so existe
           apos webhook Asaas validado no backend (Fase 8, regra 17).
         </p>
@@ -60,7 +60,7 @@ export default async function SubscriptionDetailPage({ params }: { params: { id:
       <Card>
         <h2 className="font-semibold">Historico de eventos de billing ({events.length})</h2>
         {events.length === 0 ? (
-          <p className="mt-2 text-sm text-neutral-500">
+          <p className="mt-2 text-sm text-ink-500">
             Nenhum evento de billing registrado para esta assinatura. Os eventos passam a aparecer com a integracao Asaas (Fase 8).
           </p>
         ) : (
@@ -68,9 +68,9 @@ export default async function SubscriptionDetailPage({ params }: { params: { id:
             {events.map((event) => (
               <li key={event.id} className="flex flex-wrap gap-x-4 py-2">
                 <span className="font-medium">{event.provider}</span>
-                <span className="text-neutral-600">{event.external_event_id}</span>
-                <span className="text-neutral-600">processado: {formatDateTime(event.processed_at)}</span>
-                <span className="text-neutral-500">recebido em {formatDateTime(event.created_at)}</span>
+                <span className="text-ink-600">{event.external_event_id}</span>
+                <span className="text-ink-600">processado: {formatDateTime(event.processed_at)}</span>
+                <span className="text-ink-500">recebido em {formatDateTime(event.created_at)}</span>
               </li>
             ))}
           </ul>

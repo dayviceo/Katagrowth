@@ -38,17 +38,17 @@ export default async function SettingsPage({
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Configuracoes</h1>
-        <p className="mt-1 text-sm text-neutral-600">Horarios, contatos e links externos do restaurante.</p>
+        <h1 className="kg-title">Configuracoes</h1>
+        <p className="mt-1 text-sm text-ink-600">Horarios, contatos e links externos do restaurante.</p>
       </div>
 
       {searchParams.saved === "1" && (
-        <Card className="border-green-300 bg-green-50">
-          <p className="text-sm text-green-900">Configuracoes salvas.</p>
+        <Card className="border-brand-200 bg-brand-50">
+          <p className="text-sm text-brand-900">Configuracoes salvas.</p>
         </Card>
       )}
       {searchParams.error && (
-        <Card className="border-red-300 bg-red-50">
+        <Card className="border-red-200 bg-red-50">
           <p className="text-sm text-red-900">
             {searchParams.error === "invalid"
               ? "Horario invalido. Use o formato HH:MM (ex.: 09:00) ou deixe os dois campos vazios para o dia fechado."
@@ -57,7 +57,7 @@ export default async function SettingsPage({
         </Card>
       )}
       {!canWrite && (
-        <Card className="border-amber-300 bg-amber-50">
+        <Card className="border-amber-200 bg-amber-50">
           <p className="text-sm text-amber-900">Seu cargo ({manager.role}) e somente leitura. Apenas o dono ou o gerente editam as configuracoes.</p>
         </Card>
       )}
@@ -66,7 +66,7 @@ export default async function SettingsPage({
         <form action={saveSettingsAction} className="flex flex-col gap-6">
           <fieldset>
             <legend className="font-semibold">Horarios de funcionamento</legend>
-            <p className="mt-1 text-xs text-neutral-500">Deixe abertura e fechamento vazios nos dias em que o restaurante fecha.</p>
+            <p className="mt-1 text-xs text-ink-500">Deixe abertura e fechamento vazios nos dias em que o restaurante fecha.</p>
             <div className="mt-3 flex flex-col gap-2">
               {WEEKDAYS.map((day) => (
                 <div key={day} className="flex flex-wrap items-center gap-2 text-sm">
@@ -99,15 +99,15 @@ export default async function SettingsPage({
           <fieldset>
             <legend className="font-semibold">Contatos</legend>
             <div className="mt-3 flex flex-col gap-3">
-              <label className="flex flex-col gap-1 text-sm font-medium">
+              <label className="kg-label">
                 WhatsApp
                 <Input name="whatsapp" defaultValue={contacts.whatsapp ?? ""} disabled={!canWrite} placeholder="(47) 99999-0000" />
               </label>
-              <label className="flex flex-col gap-1 text-sm font-medium">
+              <label className="kg-label">
                 Instagram
                 <Input name="instagram" defaultValue={contacts.instagram ?? ""} disabled={!canWrite} placeholder="@restaurante" />
               </label>
-              <label className="flex flex-col gap-1 text-sm font-medium">
+              <label className="kg-label">
                 Endereco
                 <Input name="address" defaultValue={contacts.address ?? ""} disabled={!canWrite} placeholder="Rua, numero, bairro, cidade" />
               </label>
@@ -117,7 +117,7 @@ export default async function SettingsPage({
           <fieldset>
             <legend className="font-semibold">Links externos</legend>
             <div className="mt-3 flex flex-col gap-3">
-              <label className="flex flex-col gap-1 text-sm font-medium">
+              <label className="kg-label">
                 Link de delivery
                 <Input name="delivery_url" defaultValue={links.delivery_url ?? ""} disabled={!canWrite} placeholder="https://..." />
               </label>
@@ -132,7 +132,7 @@ export default async function SettingsPage({
         <form action={saveOrderSettingsAction} className="flex flex-col gap-4">
           <fieldset>
             <legend className="font-semibold">Pedidos (delivery, retirada e mesa)</legend>
-            <p className="mt-1 text-xs text-neutral-500">
+            <p className="mt-1 text-xs text-ink-500">
               Vale para o cardapio publico na hora. Pagamento e apenas registrado (Pix, dinheiro ou cartao direto
               com o cliente) — nenhuma cobranca online.
             </p>
@@ -141,15 +141,15 @@ export default async function SettingsPage({
                 <input type="checkbox" name="accepting" defaultChecked={orderSettings.accepting} disabled={!canWrite} />
                 Aceitar pedidos pelo cardapio
               </label>
-              <label className="flex flex-col gap-1 text-sm font-medium">
+              <label className="kg-label">
                 Taxa de entrega (R$)
                 <Input name="delivery_fee" defaultValue={centsToInput(orderSettings.deliveryFeeCents)} disabled={!canWrite} placeholder="0,00" inputMode="decimal" />
               </label>
-              <label className="flex flex-col gap-1 text-sm font-medium">
+              <label className="kg-label">
                 Pedido minimo (R$)
                 <Input name="min_order" defaultValue={centsToInput(orderSettings.minOrderCents)} disabled={!canWrite} placeholder="0,00" inputMode="decimal" />
               </label>
-              <label className="flex flex-col gap-1 text-sm font-medium">
+              <label className="kg-label">
                 Tempo estimado (minutos, opcional)
                 <Input name="eta_minutes" defaultValue={orderSettings.etaMinutes ?? ""} disabled={!canWrite} placeholder="Ex.: 40" inputMode="numeric" />
               </label>
@@ -163,7 +163,7 @@ export default async function SettingsPage({
         <form action={saveOperationSettingsAction} className="flex flex-col gap-4">
           <fieldset>
             <legend className="font-semibold">Operacao da equipe (garcom, cozinha, entregador)</legend>
-            <p className="mt-1 text-xs text-neutral-500">
+            <p className="mt-1 text-xs text-ink-500">
               Quando um pedido fica pronto, o sistema chama automaticamente um garcom (mesa) ou entregador
               (delivery) disponivel, na fila justa: quem tem menos entregas e esta ha mais tempo sem receber.
               Retirada avisa o cliente para pegar no balcao.
@@ -178,31 +178,31 @@ export default async function SettingsPage({
                 />
                 Atribuicao automatica ao ficar pronto
               </label>
-              <label className="flex flex-col gap-1 text-sm font-medium">
+              <label className="kg-label">
                 Fluxo da cozinha
                 <select
                   name="kitchen_flow"
                   defaultValue={operationSettings?.kitchenFlow ?? "manual"}
                   disabled={!canWrite}
-                  className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm"
+                  className="kg-input"
                 >
                   <option value="manual">Manual: aceitar, depois preparando, depois pronto</option>
                   <option value="auto">Automatico: aceitar ja entra preparando</option>
                 </select>
               </label>
-              <label className="flex flex-col gap-1 text-sm font-medium">
+              <label className="kg-label">
                 Entregas simultaneas por pessoa
                 <select
                   name="max_simultaneous"
                   defaultValue={operationSettings?.maxSimultaneous ?? 1}
                   disabled={!canWrite}
-                  className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm"
+                  className="kg-input"
                 >
                   <option value="1">1 por vez (so recebe outra depois de entregar)</option>
                   <option value="2">Ate 2 (pode levar dois pedidos juntos)</option>
                 </select>
               </label>
-              <label className="flex flex-col gap-1 text-sm font-medium">
+              <label className="kg-label">
                 Tempo para aceitar a atribuicao (segundos)
                 <Input
                   name="accept_timeout_seconds"
@@ -212,7 +212,7 @@ export default async function SettingsPage({
                   defaultValue={operationSettings?.acceptTimeoutSeconds ?? 60}
                   disabled={!canWrite}
                 />
-                <span className="text-xs font-normal text-neutral-500">
+                <span className="text-xs font-normal text-ink-500">
                   O alerta apita em tela cheia ate aceitar/recusar; vencendo, o pedido vai para o
                   proximo disponivel.
                 </span>

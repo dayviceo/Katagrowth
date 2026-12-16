@@ -31,7 +31,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
 const AVAILABILITY_STYLES: Record<MemberAvailability, string> = {
-  available: "bg-green-600 text-white border-green-600",
+  available: "bg-brand-600 text-white border-green-600",
   busy: "bg-amber-500 text-white border-amber-500",
   offline: "bg-neutral-700 text-white border-neutral-700",
 };
@@ -103,8 +103,8 @@ export async function DeliveryScreen({
       )}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">{title}</h1>
-          <p className="mt-1 text-sm text-neutral-600">
+          <h1 className="kg-title">{title}</h1>
+          <p className="mt-1 text-sm text-ink-600">
             {isWaiter
               ? "Fila completa das mesas: aceite o pedido novo, acompanhe o preparo e leve quando ficar pronto."
               : "Fila completa do delivery: aceite o pedido novo, acompanhe o preparo, retire no balcao e entregue."}{" "}
@@ -132,7 +132,7 @@ export async function DeliveryScreen({
                 type="submit"
                 aria-pressed={availability === value}
                 className={`rounded-full border px-4 py-2.5 text-sm font-semibold ${
-                  availability === value ? AVAILABILITY_STYLES[value] : "border-neutral-300 bg-white"
+                  availability === value ? AVAILABILITY_STYLES[value] : "border-ink-200 bg-white"
                 }`}
               >
                 {AVAILABILITY_LABELS[value]}
@@ -140,7 +140,7 @@ export async function DeliveryScreen({
             </form>
           ))}
         </div>
-        <p className="mt-2 text-xs text-neutral-500">
+        <p className="mt-2 text-xs text-ink-500">
           Ao clicar &ldquo;{isWaiter ? "Indo levar" : "Indo entregar"}&rdquo; voce fica ocupado automaticamente;
           ao concluir a entrega, volta a disponivel. Pedido atribuido abre alerta em tela cheia com
           som e vibracao ate aceitar ou recusar.
@@ -151,17 +151,17 @@ export async function DeliveryScreen({
       </Card>
 
       {searchParams.saved === "1" && (
-        <Card className="border-green-300 bg-green-50">
-          <p className="text-sm text-green-900">Atualizado.</p>
+        <Card className="border-brand-200 bg-brand-50">
+          <p className="text-sm text-brand-900">Atualizado.</p>
         </Card>
       )}
       {searchParams.saved === "nudged" && (
-        <Card className="border-green-300 bg-green-50">
-          <p className="text-sm text-green-900">Cozinha e atendimento avisados. Aguarde o pedido ficar pronto.</p>
+        <Card className="border-brand-200 bg-brand-50">
+          <p className="text-sm text-brand-900">Cozinha e atendimento avisados. Aguarde o pedido ficar pronto.</p>
         </Card>
       )}
       {searchParams.error && (
-        <Card className="border-red-300 bg-red-50">
+        <Card className="border-red-200 bg-red-50">
           <p className="text-sm text-red-900">
             {searchParams.error === "transition"
               ? "Esse pedido mudou de estado ou nao esta mais com voce. A lista ja foi atualizada."
@@ -174,7 +174,7 @@ export async function DeliveryScreen({
         </Card>
       )}
       {loadError && (
-        <Card className="border-amber-300 bg-amber-50">
+        <Card className="border-amber-200 bg-amber-50">
           <p className="text-sm text-amber-900">{loadError}</p>
         </Card>
       )}
@@ -182,30 +182,30 @@ export async function DeliveryScreen({
 
       {(queueNew.length > 0 || queuePreparing.length > 0) && (
         <section aria-label={isWaiter ? "Fila das mesas" : "Fila do delivery"}>
-          <h2 className="text-lg font-bold">
+          <h2 className="kg-section-title">
             {isWaiter ? "Fila das mesas" : "Fila do delivery"} ({queueNew.length + queuePreparing.length})
           </h2>
           <div className="mt-3 grid gap-4 md:grid-cols-2">
             {[...queueNew, ...queuePreparing].map((order) => {
               const actions = allowedOrderActions(manager.role, order, manager.member.id);
               return (
-                <Card key={order.id} className={order.status === "received" ? "border-green-500 ring-2 ring-green-200" : ""}>
+                <Card key={order.id} className={order.status === "received" ? "border-brand-500 ring-2 ring-brand-200" : ""}>
                   <p className="text-xl font-bold">{destination(order)}</p>
-                  <p className="mt-1 text-sm text-neutral-600">
+                  <p className="mt-1 text-sm text-ink-600">
                     {order.short_code ?? "Pedido"} · {order.status === "received" ? "novo" : order.status === "accepted" ? "aceito" : "preparando"} · {formatDateTime(order.created_at)} · {formatBRL(order.total_cents)}
                   </p>
-                  <ul className="mt-3 flex flex-col gap-1 border-t border-neutral-100 pt-3 text-sm">
+                  <ul className="mt-3 flex flex-col gap-1 border-t border-ink-50 pt-3 text-sm">
                     {order.items.map((item) => (
                       <li key={item.id}>
                         <span className="font-semibold">{item.quantity}x {item.product_name ?? "Item"}</span>
                         {item.addons.map((a) => (
-                          <span key={a.id} className="block pl-4 text-xs text-neutral-600">+ {a.addon_name ?? "Adicional"}</span>
+                          <span key={a.id} className="block pl-4 text-xs text-ink-600">+ {a.addon_name ?? "Adicional"}</span>
                         ))}
                         {item.note && <span className="block pl-4 text-xs italic text-amber-800">Obs.: {item.note}</span>}
                       </li>
                     ))}
                   </ul>
-                  <dl className="mt-3 space-y-1 border-t border-neutral-100 pt-3 text-sm text-neutral-700">
+                  <dl className="mt-3 space-y-1 border-t border-ink-50 pt-3 text-sm text-ink-700">
                     {order.customer_name && (
                       <div>Cliente: <strong>{order.customer_name}</strong>{order.customer_contact ? ` · ${order.customer_contact}` : ""}</div>
                     )}
@@ -213,7 +213,7 @@ export async function DeliveryScreen({
                     <div>Pagamento: <strong>{order.payment_method ? PAYMENT_LABELS[order.payment_method] : "—"}</strong></div>
                     {order.notes && <div className="italic">Obs. do pedido: {order.notes}</div>}
                   </dl>
-                  <p className="mt-3 rounded-xl bg-neutral-100 px-3 py-2 text-sm font-semibold">{nextStepLabel(order)}</p>
+                  <p className="mt-3 rounded-xl bg-ink-50 px-3 py-2 text-sm font-semibold">{nextStepLabel(order)}</p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {actions.includes("accept") && (
                       <form action={operateOrderAction}>
@@ -244,10 +244,10 @@ export async function DeliveryScreen({
       )}
 
       <section aria-label="Minhas entregas">
-        <h2 className="text-lg font-bold">Minhas entregas ({mine.length})</h2>
+        <h2 className="kg-section-title">Minhas entregas ({mine.length})</h2>
         {mine.length === 0 && !loadError ? (
           <Card className="mt-3">
-            <p className="text-sm text-neutral-600">
+            <p className="text-sm text-ink-600">
               Nenhum pedido atribuido a voce agora.{" "}
               {availability !== "available"
                 ? "Fique Disponivel para receber automaticamente quando um pedido ficar pronto."
@@ -257,19 +257,19 @@ export async function DeliveryScreen({
         ) : (
           <div className="mt-3 grid gap-4 md:grid-cols-2">
             {mine.map((order) => (
-              <Card key={order.id} className="border-green-500 ring-2 ring-green-200">
+              <Card key={order.id} className="border-brand-500 ring-2 ring-brand-200">
                 <p className="text-xl font-bold">{destination(order)}</p>
-                <p className="mt-1 text-sm text-neutral-600">
+                <p className="mt-1 text-sm text-ink-600">
                   {order.short_code ?? "Pedido"} · pronto · {formatDateTime(order.created_at)} · {formatBRL(order.total_cents)}
                 </p>
-                <ul className="mt-3 flex flex-col gap-1 border-t border-neutral-100 pt-3 text-sm">
+                <ul className="mt-3 flex flex-col gap-1 border-t border-ink-50 pt-3 text-sm">
                   {order.items.map((item) => (
                     <li key={item.id}>
                       <span className="font-semibold">
                         {item.quantity}x {item.product_name ?? "Item"}
                       </span>
                       {item.addons.map((a) => (
-                        <span key={a.id} className="block pl-4 text-xs text-neutral-600">
+                        <span key={a.id} className="block pl-4 text-xs text-ink-600">
                           + {a.addon_name ?? "Adicional"}
                         </span>
                       ))}
@@ -277,7 +277,7 @@ export async function DeliveryScreen({
                     </li>
                   ))}
                 </ul>
-                <dl className="mt-3 space-y-1 border-t border-neutral-100 pt-3 text-sm text-neutral-700">
+                <dl className="mt-3 space-y-1 border-t border-ink-50 pt-3 text-sm text-ink-700">
                   {order.customer_name && (
                     <div>
                       Cliente: <strong>{order.customer_name}</strong>
@@ -320,10 +320,10 @@ export async function DeliveryScreen({
 
       {waiting.length > 0 && (
         <section aria-label="Aguardando responsavel">
-          <h2 className="text-lg font-bold">
+          <h2 className="kg-section-title">
             Aguardando {isWaiter ? "garcom" : "entregador"} ({waiting.length})
           </h2>
-          <p className="mt-1 text-sm text-neutral-600">
+          <p className="mt-1 text-sm text-ink-600">
             {canTakeMore
               ? maxSimultaneous === 2 && mine.length === 1
                 ? "Voce pode pegar um segundo pedido para levar junto."
@@ -335,8 +335,8 @@ export async function DeliveryScreen({
           <div className="mt-3 grid gap-4 md:grid-cols-2">
             {waiting.map((order) => (
               <Card key={order.id} className="border-amber-400">
-                <p className="text-lg font-bold">{destination(order)}</p>
-                <p className="mt-1 text-sm text-neutral-600">
+                <p className="kg-section-title">{destination(order)}</p>
+                <p className="mt-1 text-sm text-ink-600">
                   {order.short_code ?? "Pedido"} · {order.items.map((i) => `${i.quantity}x ${i.product_name ?? "Item"}`).join(", ")}
                 </p>
                 {canTakeMore && (

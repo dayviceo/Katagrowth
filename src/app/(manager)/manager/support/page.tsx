@@ -28,12 +28,12 @@ export default async function SupportPage({
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Suporte</h1>
-        <p className="mt-1 text-sm text-neutral-600">Abra um chamado para o operador da plataforma.</p>
+        <h1 className="kg-title">Suporte</h1>
+        <p className="mt-1 text-sm text-ink-600">Abra um chamado para o operador da plataforma.</p>
       </div>
 
       {searchParams.error && (
-        <Card className="border-red-300 bg-red-50">
+        <Card className="border-red-200 bg-red-50">
           <p className="text-sm text-red-900">Nao foi possivel abrir o chamado. Confira os campos e tente de novo.</p>
         </Card>
       )}
@@ -41,11 +41,11 @@ export default async function SupportPage({
       <Card>
         <h2 className="font-semibold">Novo chamado</h2>
         <form action={createTicketAction} className="mt-3 flex flex-col gap-3">
-          <label className="flex flex-col gap-1 text-sm font-medium">
+          <label className="kg-label">
             Assunto
             <Input name="subject" required minLength={3} maxLength={160} placeholder="Ex.: Nao consigo subir foto do produto" />
           </label>
-          <label className="flex flex-col gap-1 text-sm font-medium">
+          <label className="kg-label">
             Mensagem
             <textarea
               name="message"
@@ -54,7 +54,7 @@ export default async function SupportPage({
               maxLength={2000}
               rows={4}
               placeholder="Descreva o problema com o maximo de detalhes."
-              className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm"
+              className="w-full kg-input"
             />
           </label>
           <Button type="submit" className="self-start">
@@ -66,16 +66,16 @@ export default async function SupportPage({
       <Card>
         <h2 className="font-semibold">Meus chamados ({tickets.length})</h2>
         {tickets.length === 0 ? (
-          <p className="mt-2 text-sm text-neutral-600">Nenhum chamado aberto ainda.</p>
+          <p className="mt-2 text-sm text-ink-600">Nenhum chamado aberto ainda.</p>
         ) : (
           <ul className="mt-2 flex flex-col gap-3">
             {tickets.map((t) => (
-              <li key={t.id} className="border-b border-neutral-100 pb-3 last:border-0 last:pb-0">
+              <li key={t.id} className="border-b border-ink-50 pb-3 last:border-0 last:pb-0">
                 <p className="text-sm font-medium">
-                  {t.subject} <span className="ml-1 rounded bg-neutral-100 px-2 py-0.5 text-xs font-normal text-neutral-600">{t.status}</span>
+                  {t.subject} <span className="ml-1 rounded bg-ink-50 px-2 py-0.5 text-xs font-normal text-ink-600">{t.status}</span>
                 </p>
-                <p className="mt-1 text-sm text-neutral-600">{t.message}</p>
-                <p className="mt-1 text-xs text-neutral-500">{formatDateTime(t.created_at)}</p>
+                <p className="mt-1 text-sm text-ink-600">{t.message}</p>
+                <p className="mt-1 text-xs text-ink-500">{formatDateTime(t.created_at)}</p>
               </li>
             ))}
           </ul>

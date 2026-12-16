@@ -61,20 +61,20 @@ export default async function CatalogPage({
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Cardapio</h1>
-        <p className="mt-1 text-sm text-neutral-600">
+        <h1 className="kg-title">Cardapio</h1>
+        <p className="mt-1 text-sm text-ink-600">
           {categories.length} categorias · {products.length} produtos · limite do plano: {planInfo.limits.max_categories} categorias /{" "}
           {planInfo.limits.max_products} produtos{planInfo.planName ? ` (${planInfo.planName})` : " (plano a confirmar)"}
         </p>
       </div>
 
       {errorMessage && (
-        <Card className="border-red-300 bg-red-50">
+        <Card className="border-red-200 bg-red-50">
           <p className="text-sm text-red-900">{errorMessage}</p>
         </Card>
       )}
       {!canWrite && (
-        <Card className="border-amber-300 bg-amber-50">
+        <Card className="border-amber-200 bg-amber-50">
           <p className="text-sm text-amber-900">
             Seu cargo ({manager.role}) e somente leitura. Apenas o dono ou o gerente editam o cardapio.
           </p>
@@ -85,7 +85,7 @@ export default async function CatalogPage({
         <h2 className="font-semibold">Categorias</h2>
         {categories.length === 0 ? (
           <Card className="mt-3">
-            <p className="text-sm text-neutral-600">Nenhuma categoria ainda. Crie a primeira abaixo.</p>
+            <p className="text-sm text-ink-600">Nenhuma categoria ainda. Crie a primeira abaixo.</p>
           </Card>
         ) : (
           <div className="mt-3 flex flex-col gap-3">
@@ -94,9 +94,9 @@ export default async function CatalogPage({
                 <div className="flex flex-wrap items-center gap-3">
                   <div className="min-w-0 flex-1">
                     <p className="font-medium">
-                      {c.name} {!c.is_active && <span className="text-xs text-neutral-500">(inativa)</span>}
+                      {c.name} {!c.is_active && <span className="text-xs text-ink-500">(inativa)</span>}
                     </p>
-                    <p className="text-xs text-neutral-500">
+                    <p className="text-xs text-ink-500">
                       Ordem {c.sort_order} · {productsByCategory.get(c.id)?.length ?? 0} produto(s)
                     </p>
                   </div>
@@ -134,7 +134,7 @@ export default async function CatalogPage({
         )}
         {deletedCategories.length > 0 && canWrite && (
           <div className="mt-3">
-            <p className="text-xs text-neutral-500">Removidas (restauraveis):</p>
+            <p className="text-xs text-ink-500">Removidas (restauraveis):</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {deletedCategories.map((c) => (
                 <form key={c.id} action={restoreCategoryAction}>
@@ -150,11 +150,11 @@ export default async function CatalogPage({
         {canWrite && (
           <Card className="mt-4">
             <form action={createCategoryAction} className="flex flex-wrap items-end gap-2">
-              <label className="flex flex-col gap-1 text-sm font-medium">
+              <label className="kg-label">
                 Nova categoria
                 <Input name="name" required maxLength={80} placeholder="Ex.: Lanches" className="w-56" />
               </label>
-              <label className="flex flex-col gap-1 text-sm font-medium">
+              <label className="kg-label">
                 Ordem
                 <Input name="sort_order" type="number" min={0} defaultValue={0} className="w-20" />
               </label>
@@ -171,7 +171,7 @@ export default async function CatalogPage({
         <h2 className="font-semibold">Produtos</h2>
         {products.length === 0 ? (
           <Card className="mt-3">
-            <p className="text-sm text-neutral-600">
+            <p className="text-sm text-ink-600">
               Nenhum produto ainda. {categories.length === 0 ? "Crie uma categoria primeiro." : "Use o formulario abaixo."}
             </p>
           </Card>
@@ -185,9 +185,9 @@ export default async function CatalogPage({
                     <div className="min-w-0 flex-1">
                       <p className="font-medium">
                         {p.name} {p.is_featured && <span className="text-xs text-amber-700">(destaque)</span>}
-                        {!p.is_available && <span className="text-xs text-neutral-500"> (indisponivel)</span>}
+                        {!p.is_available && <span className="text-xs text-ink-500"> (indisponivel)</span>}
                       </p>
-                      <p className="text-xs text-neutral-500">
+                      <p className="text-xs text-ink-500">
                         {category?.name ?? "Sem categoria"} · {formatBRL(p.price_cents)}
                         {p.description ? ` · ${p.description}` : ""}
                       </p>
@@ -212,7 +212,7 @@ export default async function CatalogPage({
         {canWrite && categories.length > 0 && (
           <Card className="mt-4">
             <form action={createProductAction} className="flex flex-wrap items-end gap-2">
-              <label className="flex flex-col gap-1 text-sm font-medium">
+              <label className="kg-label">
                 Categoria
                 <Select name="category_id" required className="w-48" defaultValue={categories[0].id}>
                   {categories.map((c) => (
@@ -222,19 +222,19 @@ export default async function CatalogPage({
                   ))}
                 </Select>
               </label>
-              <label className="flex flex-col gap-1 text-sm font-medium">
+              <label className="kg-label">
                 Nome
                 <Input name="name" required maxLength={120} placeholder="Ex.: X-Burger" className="w-56" />
               </label>
-              <label className="flex flex-col gap-1 text-sm font-medium">
+              <label className="kg-label">
                 Preco (R$)
                 <Input name="price" required inputMode="decimal" placeholder="12,50" className="w-28" />
               </label>
-              <label className="flex flex-col gap-1 text-sm font-medium">
+              <label className="kg-label">
                 Descricao
                 <Input name="description" maxLength={500} placeholder="Opcional" className="w-56" />
               </label>
-              <label className="flex flex-col gap-1 text-sm font-medium">
+              <label className="kg-label">
                 Ordem
                 <Input name="sort_order" type="number" min={0} defaultValue={0} className="w-20" />
               </label>

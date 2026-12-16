@@ -1,3 +1,41 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* KataGrowth — base visual (retrabalho UX/UI 2026-12-16).
+   Tokens em tailwind.config.ts; aqui ficam base acessivel e
+   componentes compartilhados usados em todas as telas. */
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-cream-50 text-ink-900 antialiased; }
+  ::selection { @apply bg-brand-200 text-ink-950; }
+  :focus-visible { @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-cream-50; }
+  button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+  input, select, textarea { @apply text-base; } /* evita zoom automatico no iOS */
+  table { @apply w-full border-collapse text-sm; }
+  thead th { @apply border-b border-ink-100 px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-ink-500; }
+  tbody td { @apply border-b border-ink-50 px-3 py-2.5 align-top; }
+  tbody tr { @apply transition-colors hover:bg-cream-100/70; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
+}
+
+@layer components {
+  .kg-card { @apply rounded-3xl border border-ink-100/80 bg-white p-5 shadow-soft; }
+  .kg-input { @apply min-h-11 w-full rounded-2xl border border-ink-200 bg-white px-3.5 py-2.5 text-base text-ink-900 placeholder:text-ink-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25; }
+  .kg-label { @apply flex flex-col gap-1.5 text-sm font-semibold text-ink-800; }
+  .kg-help { @apply text-xs font-normal leading-relaxed text-ink-500; }
+  .kg-title { @apply text-[28px] font-extrabold leading-tight tracking-tight text-ink-950; }
+  .kg-subtitle { @apply mt-1 text-sm leading-relaxed text-ink-500; }
+  .kg-section-title { @apply text-lg font-bold tracking-tight text-ink-950; }
+  .kg-badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold; }
+  .kg-chip { @apply inline-flex min-h-9 items-center rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors; }
+  .kg-empty { @apply rounded-3xl border border-dashed border-ink-200 bg-cream-100/60 px-5 py-8 text-center text-sm leading-relaxed text-ink-500; }
+  .kg-alert-error { @apply rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-900; }
+  .kg-alert-warn { @apply rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900; }
+  .kg-alert-ok { @apply rounded-2xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm font-medium text-brand-900; }
+  .kg-nav-link { @apply flex min-h-11 items-center gap-2.5 rounded-2xl px-3.5 py-2 text-sm font-semibold text-ink-100/80 transition-colors hover:bg-white/10 hover:text-white; }
+  .kg-bottom-link { @apply relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-semibold text-ink-500; }
+}

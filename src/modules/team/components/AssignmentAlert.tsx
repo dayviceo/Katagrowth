@@ -91,9 +91,9 @@ export function AssignmentAlert({
       role="alertdialog"
       aria-modal="true"
       aria-label={`Novo pedido atribuido: ${order.destination}`}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 bg-red-700 p-6 text-center text-white"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 bg-gradient-to-b from-red-700 to-red-800 p-6 text-center text-white"
     >
-      <p className="animate-pulse text-sm font-bold uppercase tracking-widest">Novo pedido para voce</p>
+      <p className="animate-alert-pulse text-sm font-extrabold uppercase tracking-[0.2em]">Novo pedido para voce</p>
       <p className="text-4xl font-black leading-tight">{order.destination}</p>
       <p className="max-w-md text-lg">{order.summary}</p>
       {secondsLeft !== null && (
@@ -106,7 +106,7 @@ export function AssignmentAlert({
           <input type="hidden" name="order_id" value={order.id} />
           <button
             type="submit"
-            className="w-full rounded-2xl bg-white px-6 py-5 text-2xl font-black text-red-800"
+            className="min-h-16 w-full rounded-full bg-white px-6 py-5 text-2xl font-extrabold text-red-800 shadow-pop active:scale-[0.99]"
           >
             {acceptLabel}
           </button>
@@ -115,7 +115,7 @@ export function AssignmentAlert({
           <input type="hidden" name="order_id" value={order.id} />
           <button
             type="submit"
-            className="w-full rounded-2xl border-2 border-white/70 px-6 py-4 text-lg font-bold text-white"
+            className="min-h-14 w-full rounded-full border-2 border-white/70 px-6 py-4 text-lg font-bold text-white"
           >
             Recusar (vai para outro colega)
           </button>
@@ -148,7 +148,7 @@ export function ShiftScreenLock() {
     <button
       type="button"
       onClick={enable}
-      className="rounded-full border border-neutral-300 px-3 py-1.5 text-xs font-semibold"
+      className="rounded-full border border-ink-200 px-3 py-1.5 text-xs font-semibold"
     >
       {on ? "Tela cheia do turno ativada" : "Manter tela cheia no turno"}
     </button>
