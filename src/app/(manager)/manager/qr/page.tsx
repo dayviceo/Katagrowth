@@ -69,7 +69,7 @@ export default async function QrPage({
       <IdentityHeader
         identity="print"
         title="QR Codes e mesas"
-        subtitle="QR do cardápio para divulgar e QR por mesa para o salão. Baixe o SVG e imprima, ou copie o link."
+        subtitle="QR do cardápio e QR por mesa, prontos para imprimir."
       >
         <div className="flex max-w-full flex-wrap gap-2">
           <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">
@@ -99,12 +99,12 @@ export default async function QrPage({
         <p className="mt-1 text-base leading-relaxed text-ink-700">
           Aponta para o menu público do restaurante. Vale em qualquer plano — imprima para balcão, vitrine e delivery.
         </p>
-        <div className="mt-4 max-w-xs rounded-2xl border-2 border-dashed border-ink-300 bg-white p-3">
+        <div className="mx-auto mt-4 max-w-xs rounded-2xl border-2 border-dashed border-ink-300 bg-white p-3 sm:mx-0">
           <QrCard title={manager.tenant.name} url={generalUrl} downloadName={`qr-menu-${manager.tenant.slug}.svg`} />
         </div>
         {canWrite && !menuQr && (
           <form action={registerMenuQrAction} className="mt-4">
-            <Button type="submit" variant="secondary">Registrar QR do menu</Button>
+            <Button type="submit" variant="secondary" className="w-full sm:w-auto">Registrar QR do menu</Button>
           </form>
         )}
       </Card>
@@ -142,7 +142,7 @@ export default async function QrPage({
                     <div className="flex flex-col gap-2">
                       <form action={updateTableAction} className="flex flex-wrap items-end gap-2">
                         <input type="hidden" name="table_id" value={table.id} />
-                        <label className="kg-label w-28">
+                        <label className="kg-label w-24">
                           Número
                           <Input name="number" type="number" min={1} max={9999} defaultValue={table.number} className="w-full" required />
                         </label>
@@ -150,11 +150,11 @@ export default async function QrPage({
                           Rótulo (opcional)
                           <Input name="label" type="text" maxLength={60} defaultValue={table.label ?? ""} placeholder="Ex.: Varanda" className="w-full" />
                         </label>
-                        <Button type="submit" variant="secondary">Salvar</Button>
+                        <Button type="submit" variant="secondary" className="w-full sm:w-auto">Salvar</Button>
                       </form>
                       <form action={deleteTableAction}>
                         <input type="hidden" name="table_id" value={table.id} />
-                        <Button type="submit" variant="secondary">
+                        <Button type="submit" variant="secondary" className="w-full">
                           Excluir mesa {table.number}
                         </Button>
                       </form>
@@ -167,8 +167,8 @@ export default async function QrPage({
         )}
 
         {canWrite && tablesAllowed && (
-          <form action={createTableAction} className="mt-6 flex flex-wrap items-end gap-3 rounded-2xl border border-dashed border-ink-300 bg-cream-100 p-4">
-            <label className="kg-label w-36">
+          <form action={createTableAction} className="mt-6 flex flex-wrap items-end gap-3 border-t border-ink-100 pt-4">
+            <label className="kg-label min-w-0 flex-1 basis-32 sm:flex-none sm:basis-auto sm:w-36">
               Número da mesa
               <Input name="number" type="number" min={1} max={9999} placeholder="1" className="w-full" required />
             </label>
@@ -176,7 +176,7 @@ export default async function QrPage({
               Rótulo (opcional)
               <Input name="label" type="text" maxLength={60} placeholder="Ex.: Varanda, Balcão" className="w-full" />
             </label>
-            <Button type="submit" disabled={atLimit}>
+            <Button type="submit" disabled={atLimit} className="w-full sm:w-auto">
               {atLimit ? "Limite de mesas atingido" : "Adicionar mesa e gerar QR"}
             </Button>
           </form>

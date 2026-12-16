@@ -59,18 +59,18 @@ function MenuStateShell({
 }) {
   return (
     <main className="min-h-screen bg-cream-50">
-      <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col items-center justify-center px-5 py-16 text-center">
-        <span className="flex h-20 w-20 items-center justify-center rounded-full border border-ink-200 bg-white text-ink-700 shadow-soft" aria-hidden="true">
+      <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col items-center justify-center px-5 py-10 text-center sm:py-16">
+        <span className="flex h-16 w-16 items-center justify-center rounded-full border border-ink-200 bg-white text-ink-700 shadow-soft sm:h-20 sm:w-20" aria-hidden="true">
           <svg viewBox="0 0 24 24" className="h-9 w-9 fill-current">
             <path d={icon} />
           </svg>
         </span>
         <h1 className="kg-title mt-6">{title}</h1>
         {children}
-        <p className="mt-7">
+        <p className="mt-7 w-full sm:w-auto">
           <a
             href="/"
-            className="inline-flex min-h-12 items-center justify-center rounded-full bg-brand-600 px-6 text-base font-bold text-white transition-colors hover:bg-brand-700 active:scale-[0.98]"
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-brand-600 px-6 text-center text-base font-bold text-white transition-colors hover:bg-brand-700 active:scale-[0.98] sm:w-auto"
           >
             Voltar para a KataGrowth
           </a>

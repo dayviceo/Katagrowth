@@ -59,7 +59,7 @@ describe("Parte B — navegação cliente no layout", () => {
 
   it("layout monta sidebar, chips e barra inferior via ManagerNav", () => {
     expect(layout).toContain('variant="sidebar"');
-    expect(layout).toContain('variant="chips"');
+    expect(layout).not.toContain('variant="chips"'); // UX mobile: sem duplicar navegação
     expect(layout).toContain('variant="bottom"');
     expect(layout).toContain("ManagerNotificationsLink");
   });
@@ -99,8 +99,8 @@ describe("Parte B — navegação cliente no layout", () => {
   });
 
   it("chips rolam a tela atual para o centro sem rolar a página", () => {
-    expect(nav).toContain("container.scrollLeft");
-    expect(nav).toContain('[aria-current="page"]');
+    expect(nav).toContain("Mais"); // UX mobile: folha Mais substitui chips
+    expect(nav).toContain('aria-current={active ? "page" : undefined}');
   });
 
   it("main do painel sem fade: operação aparece legível no primeiro quadro", () => {
@@ -178,12 +178,12 @@ describe("Parte B — cozinha legível de longe (contraste medido)", () => {
 
   it("tamanhos de leitura de longe: descrição, colunas e itens grandes", () => {
     // Descrição 18px branca e título 30–36px no cabeçalho TV.
-    expect(globals).toContain(".kg-id-tv .kg-id-subtitle { @apply max-w-3xl text-lg font-medium leading-relaxed text-white; }");
+    expect(globals).toContain(".kg-id-tv .kg-id-subtitle { @apply line-clamp-none max-w-3xl text-lg font-medium leading-relaxed text-white; }");
     expect(globals).toContain(".kg-id-tv .kg-id-title { @apply text-[30px] text-white sm:text-[36px]; }");
     // Colunas Novos/Preparando/Prontos em 30px, itens em 24px.
-    expect(kitchen).toContain("text-3xl font-extrabold tracking-tight text-white");
-    expect(kitchen).toContain("text-2xl leading-snug text-white");
-    expect(kitchen).toContain("bg-amber-400 px-3.5 py-3 text-xl font-extrabold text-ink-950");
+    expect(kitchen).toContain("text-2xl font-extrabold tracking-tight text-white lg:text-3xl");
+    expect(kitchen).toContain("text-xl leading-snug text-white lg:text-2xl");
+    expect(kitchen).toContain("bg-amber-400 px-3.5 py-3 text-lg font-extrabold text-ink-950 lg:text-xl");
     for (const title of ["Novos", "Preparando", "Prontos"]) {
       expect(kitchen).toContain(`title: "${title}"`);
     }

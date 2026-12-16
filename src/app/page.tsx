@@ -62,7 +62,7 @@ export default function HomePage() {
     <main className="min-h-screen bg-cream-50">
       {/* Hero claro e simples da plataforma */}
       <section className="border-b border-ink-200 bg-white text-ink-950">
-        <div className="mx-auto max-w-5xl px-5 pb-14 pt-6 sm:pb-16">
+        <div className="mx-auto max-w-5xl px-5 pb-10 pt-5 sm:pb-16 sm:pt-6">
           <div className="flex items-center justify-between gap-3">
             <p className="flex items-center gap-2.5">
               <BrandMark />
@@ -78,10 +78,10 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <p className="mt-12 text-xs font-extrabold uppercase tracking-[0.2em] text-brand-700">
+          <p className="mt-8 text-xs font-extrabold uppercase tracking-[0.2em] text-brand-700 sm:mt-12">
             Cardápio digital + gestão
           </p>
-          <h1 className="mt-4 max-w-2xl text-4xl font-extrabold leading-[1.06] tracking-tight sm:text-[56px]">
+          <h1 className="mt-3 max-w-2xl text-[34px] font-extrabold leading-[1.08] tracking-tight sm:mt-4 sm:text-[56px]">
             O restaurante inteiro, num lugar só.
           </h1>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-700 sm:text-lg">
@@ -89,11 +89,11 @@ export default function HomePage() {
             equipe e financeiro operando juntos em tempo real.
           </p>
 
-          <ul className="mt-6 flex flex-wrap gap-2" aria-label="Formas de pedir">
+          <ul className="mt-5 flex flex-wrap gap-2" aria-label="Formas de pedir">
             {MODES.map((mode) => (
               <li
                 key={mode}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-ink-300 bg-white px-4 py-2 text-sm font-semibold text-ink-800"
+                className="inline-flex items-center gap-2 rounded-full border border-ink-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-ink-800"
               >
                 <span className="h-2 w-2 shrink-0 rounded-full bg-brand-700" aria-hidden="true" />
                 {mode}
@@ -101,16 +101,16 @@ export default function HomePage() {
             ))}
           </ul>
 
-          <div className="mt-9 flex flex-wrap gap-3">
+          <div className="mt-7 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap">
             <Link
               href="/manager/login"
-              className="inline-flex min-h-12 items-center justify-center rounded-full bg-brand-600 px-6 text-base font-bold text-white transition-colors hover:bg-brand-700 active:scale-[0.98]"
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-brand-600 px-6 text-center text-base font-bold text-white transition-colors hover:bg-brand-700 active:scale-[0.98] sm:w-auto"
             >
               Entrar no painel do restaurante
             </Link>
             <Link
               href="/menu/cantina-teste"
-              className="inline-flex min-h-12 items-center justify-center rounded-full border border-ink-300 bg-white px-6 text-base font-bold text-ink-950 transition-colors hover:bg-cream-100 active:scale-[0.98]"
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-ink-300 bg-white px-6 text-center text-base font-bold text-ink-950 transition-colors hover:bg-cream-100 active:scale-[0.98] sm:w-auto"
             >
               Ver cardápio de demonstração
             </Link>
@@ -119,12 +119,12 @@ export default function HomePage() {
       </section>
 
       {/* Recursos */}
-      <section className="mx-auto max-w-5xl px-5 pt-12" aria-label="Recursos">
+      <section className="mx-auto max-w-5xl px-5 pt-8 sm:pt-12" aria-label="Recursos">
         <div className="grid gap-4 sm:grid-cols-3">
           {FEATURES.map((f) => (
             <article
               key={f.title}
-              className="rounded-2xl border border-ink-200 bg-white p-6 shadow-soft"
+              className="rounded-2xl border border-ink-200 bg-white p-5 shadow-soft sm:p-6"
             >
               <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${f.chip}`} aria-hidden="true">
                 <svg viewBox="0 0 24 24" className="h-6 w-6 fill-current">
@@ -139,14 +139,14 @@ export default function HomePage() {
       </section>
 
       {/* Como funciona */}
-      <section className="mx-auto max-w-5xl px-5 py-14" aria-label="Como funciona">
+      <section className="mx-auto max-w-5xl px-5 py-10 sm:py-14" aria-label="Como funciona">
         <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-brand-700">Como funciona</p>
         <h2 className="mt-2 text-[28px] font-extrabold leading-tight tracking-tight text-ink-950 sm:text-3xl">
           Do cardápio ao caixa, sem trocar de sistema
         </h2>
-        <ol className="mt-8 grid gap-4 sm:grid-cols-3">
+        <ol className="mt-6 grid gap-4 sm:mt-8 sm:grid-cols-3">
           {STEPS.map((step, i) => (
-            <li key={step.title} className="rounded-2xl border border-ink-200 bg-white p-6 shadow-soft">
+            <li key={step.title} className="rounded-2xl border border-ink-200 bg-white p-5 shadow-soft sm:p-6">
               <span
                 className="flex h-11 w-11 items-center justify-center rounded-full bg-ink-950 text-sm font-extrabold text-white"
                 aria-hidden="true"
@@ -159,7 +159,7 @@ export default function HomePage() {
           ))}
         </ol>
 
-        <div className="mt-10 rounded-2xl bg-ink-950 px-6 py-8 text-white sm:px-10">
+        <div className="mt-8 rounded-2xl bg-ink-950 px-5 py-6 text-white sm:mt-10 sm:px-10 sm:py-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="min-w-0">
               <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">
@@ -171,7 +171,7 @@ export default function HomePage() {
             </div>
             <Link
               href="/manager/login"
-              className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-brand-600 px-6 text-base font-bold text-white transition-colors hover:bg-brand-700 active:scale-[0.98]"
+              className="inline-flex min-h-12 w-full shrink-0 items-center justify-center rounded-full bg-brand-600 px-6 text-center text-base font-bold text-white transition-colors hover:bg-brand-700 active:scale-[0.98] sm:w-auto"
             >
               Abrir o painel
             </Link>

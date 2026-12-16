@@ -16,7 +16,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { formatBRL } from "@/lib/format";
-import { filterMenuCategories, isValidHexColor, menuColorVars, templateVariant, typographyFontStack } from "@/modules/menu/helpers";
+import { buildInstagramUrl, buildWhatsAppUrl, filterMenuCategories, isValidHexColor, menuColorVars, normalizeExternalUrl, templateVariant, typographyFontStack } from "@/modules/menu/helpers";
 import type { MenuData, MenuProduct, TemplateVariant } from "@/modules/menu/types";
 import { MinimalMenu } from "@/modules/menu/components/templates/minimal";
 import { PremiumMenu } from "@/modules/menu/components/templates/premium";
@@ -111,6 +111,13 @@ export function MenuBrowser({
     () => parseOrderSettings(data.settings?.menu_options),
     [data.settings?.menu_options],
   );
+  // Sem barra fixa de contatos, o carrinho cola no rodape (com area
+  // segura); com barra, flutua acima dela para nao cobrir os botoes.
+  const hasContactBar = Boolean(
+    buildWhatsAppUrl(data.settings?.contacts?.whatsapp) ||
+      buildInstagramUrl(data.settings?.contacts?.instagram) ||
+      normalizeExternalUrl(data.settings?.external_links?.delivery_url),
+  );
 
   const [viewMode, setViewMode] = useState<MenuViewMode>(DEFAULT_VIEW[variant]);
   useEffect(() => {
@@ -169,7 +176,7 @@ export function MenuBrowser({
         onViewModeChange={changeViewMode}
       />
       {!orderSettings.accepting && (
-        <p className="fixed inset-x-4 bottom-20 z-20 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center justify-center gap-2 rounded-full bg-ink-950 px-4 py-2.5 text-center text-sm font-bold text-white shadow-soft" role="status">
+        <p className={`fixed inset-x-4 z-20 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center justify-center gap-2 rounded-full bg-ink-950 px-4 py-2.5 text-center text-sm font-bold text-white shadow-soft ${hasContactBar ? "bottom-20" : "bottom-[max(1rem,env(safe-area-inset-bottom))]"}`} role="status">
           <span className="h-2 w-2 rounded-full bg-amber-300" aria-hidden="true" />
           Pedidos pausados no momento
         </p>
@@ -178,13 +185,13 @@ export function MenuBrowser({
         <button
           type="button"
           onClick={() => setCartOpen(true)}
-          className="fixed inset-x-4 bottom-24 z-30 mx-auto flex min-h-14 max-w-lg items-center justify-between gap-3 rounded-2xl bg-[var(--menu-primary-strong,#146c3e)] py-2 pl-4 pr-2 text-left font-extrabold text-white shadow-soft transition-transform active:scale-[0.99]"
+          className={`fixed inset-x-4 z-30 mx-auto flex min-h-14 max-w-lg items-center justify-between gap-3 rounded-2xl bg-[var(--menu-primary-strong,#146c3e)] py-2 pl-4 pr-2 text-left font-extrabold text-white shadow-soft transition-transform active:scale-[0.99] ${hasContactBar ? "bottom-24" : "bottom-[max(1rem,env(safe-area-inset-bottom))]"}`}
         >
           <span className="flex min-w-0 items-center gap-2.5">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-sm font-black text-ink-950" aria-hidden="true">
               {cart.count}
             </span>
-            <span className="truncate">
+            <span className="min-w-0 truncate">
               Ver pedido · {cart.count} {cart.count === 1 ? "item" : "itens"}
               {isTable ? ` · Mesa ${tableNumber}` : ""}
             </span>

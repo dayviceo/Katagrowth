@@ -7,7 +7,7 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { countBy, listRecentDomainEvents } from "@/modules/analytics/service";
 import { countTenantRows } from "@/lib/manager/limits";
 import { listCategories, listProducts } from "@/modules/catalog/service";
-import { Card, EmptyState } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
 
 /**
@@ -58,19 +58,19 @@ export default async function StatsPage() {
         title="Estatísticas"
         subtitle={
           <>
-            Contagens do catálogo e dos eventos internos. Receita, despesas e resultado ficam no{" "}
+            Contagens do catálogo. Receita e resultado ficam no{" "}
             <Link href="/manager/finance" className="font-bold text-brand-700 underline underline-offset-4">Financeiro</Link>.
           </>
         }
       >
-        <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">{products.length} produto(s) no catálogo</span>
+        <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">{products.length} produto(s)</span>
       </IdentityHeader>
 
       {warnings.map((w) => (
         <p key={w} className="kg-alert-warn" role="alert">{w} O restante da página continua utilizável.</p>
       ))}
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 [&_.kg-card]:p-4 sm:[&_.kg-card]:p-5">
         <Card>
           <p className="text-xs font-bold uppercase tracking-wide text-ink-600">Categorias</p>
           <p className="mt-1 text-3xl font-extrabold tracking-tight text-ink-950">{categories.length}</p>
@@ -95,9 +95,7 @@ export default async function StatsPage() {
       <Card>
         <h2 className="kg-section-title">Produtos por categoria</h2>
         {products.length === 0 ? (
-          <div className="mt-3">
-            <EmptyState>Nenhum produto cadastrado ainda. Cadastre produtos no Cardápio para ver a distribuição por categoria aqui.</EmptyState>
-          </div>
+          <p className="mt-3 text-base leading-relaxed text-ink-600">Nenhum produto cadastrado ainda. Cadastre produtos no Cardápio para ver a distribuição por categoria aqui.</p>
         ) : (
           <ul className="mt-4 flex flex-col gap-3 text-base">
             {categories.map((c) => {
@@ -124,9 +122,7 @@ export default async function StatsPage() {
       <Card>
         <h2 className="kg-section-title">Eventos internos recentes (por tipo)</h2>
         {Object.keys(eventsByType).length === 0 ? (
-          <div className="mt-3">
-            <EmptyState>Nenhum evento interno registrado para este restaurante ainda.</EmptyState>
-          </div>
+          <p className="mt-3 text-base leading-relaxed text-ink-600">Nenhum evento interno registrado para este restaurante ainda.</p>
         ) : (
           <ul className="mt-4 flex flex-col gap-3 text-base">
             {Object.entries(eventsByType).map(([type, count]) => (

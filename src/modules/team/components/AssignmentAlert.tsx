@@ -90,23 +90,23 @@ export function AssignmentAlert({
     <div
       role="alertdialog"
       aria-modal="true"
-      aria-label={`Novo pedido atribuido: ${order.destination}`}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 overflow-y-auto bg-red-800 p-6 text-center text-white"
+      aria-label={`Novo pedido atribuído: ${order.destination}`}
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 overflow-y-auto bg-red-800 p-4 text-center text-white sm:p-6"
     >
-      <p className="animate-alert-pulse text-base font-extrabold uppercase tracking-[0.2em]">Novo pedido para voce</p>
-      <p className="max-w-full break-words text-4xl font-black leading-tight sm:text-5xl">{order.destination}</p>
-      <p className="max-w-md break-words text-lg leading-relaxed">{order.summary}</p>
+      <p className="animate-alert-pulse max-w-full break-words text-base font-extrabold uppercase tracking-[0.14em]">Novo pedido para você</p>
+      <p className="max-w-full break-words text-3xl font-black leading-tight sm:text-5xl">{order.destination}</p>
+      <p className="w-full min-w-0 max-w-md break-words text-lg leading-relaxed">{order.summary}</p>
       {secondsLeft !== null && (
-        <p className="rounded-full bg-white px-5 py-2 text-lg font-extrabold text-red-900">
+        <p className="max-w-full break-words rounded-full bg-white px-5 py-2 text-center text-lg font-extrabold text-red-900">
           Aceite em {secondsLeft}s ou o pedido vai para outro colega
         </p>
       )}
-      <div className="flex w-full max-w-md flex-col gap-3">
+      <div className="flex w-full min-w-0 max-w-md flex-col gap-3">
         <form action={acceptAction}>
           <input type="hidden" name="order_id" value={order.id} />
           <button
             type="submit"
-            className="min-h-[72px] w-full rounded-full bg-white px-6 py-5 text-2xl font-extrabold text-red-900 transition-colors hover:bg-red-50 active:scale-[0.99]"
+            className="min-h-[72px] w-full whitespace-normal break-words rounded-full bg-white px-4 py-5 text-2xl font-extrabold text-red-900 transition-colors hover:bg-red-50 active:scale-[0.99]"
           >
             {acceptLabel}
           </button>
@@ -115,14 +115,14 @@ export function AssignmentAlert({
           <input type="hidden" name="order_id" value={order.id} />
           <button
             type="submit"
-            className="min-h-16 w-full rounded-full border-2 border-white bg-red-800 px-6 py-4 text-lg font-bold text-white transition-colors hover:bg-red-900 active:scale-[0.99]"
+            className="min-h-16 w-full whitespace-normal break-words rounded-full border-2 border-white bg-red-800 px-4 py-4 text-lg font-bold text-white transition-colors hover:bg-red-900 active:scale-[0.99]"
           >
             Recusar (vai para outro colega)
           </button>
         </form>
       </div>
-      <p className="max-w-md text-sm leading-relaxed text-white">
-        Este alerta domina o KataGrowth aberto/instalado. Ele nao bloqueia outros aplicativos do
+      <p className="w-full min-w-0 max-w-md break-words text-sm leading-relaxed text-white">
+        Este alerta domina o KataGrowth aberto/instalado. Ele não bloqueia outros aplicativos do
         celular — para isso seria preciso um aplicativo nativo.
       </p>
     </div>
@@ -148,9 +148,9 @@ export function ShiftScreenLock() {
     <button
       type="button"
       onClick={enable}
-      className="min-h-11 rounded-full border border-ink-300 bg-white px-4 py-2 text-sm font-bold text-ink-900 transition-colors hover:bg-cream-100"
+      className="min-h-11 shrink-0 whitespace-nowrap rounded-full border border-ink-300 bg-white px-4 py-2 text-sm font-bold text-ink-900 transition-colors hover:bg-cream-100"
     >
-      {on ? "Tela cheia do turno ativada" : "Manter tela cheia no turno"}
+      {on ? "Tela cheia ativada" : "Tela cheia no turno"}
     </button>
   );
 }

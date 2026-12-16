@@ -16,7 +16,7 @@ import {
 } from "@/modules/catalog/service";
 import { formatBRL } from "@/lib/format";
 import { ProductPhotoPlaceholder } from "@/modules/catalog/components/ProductPhotoPlaceholder";
-import { Badge, Card, EmptyState } from "@/components/ui/card";
+import { Badge, Card } from "@/components/ui/card";
 import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -114,7 +114,7 @@ export default async function ProductDetailPage({
           <>
             {categories.find((c) => c.id === product.category_id)?.name ?? "Sem categoria"} ·{" "}
             <strong className="tabular-nums text-ink-950">{formatBRL(product.price_cents)}</strong>
-            {product.description ? ` · ${product.description}` : ""}
+            
           </>
         }
       >
@@ -174,7 +174,7 @@ export default async function ProductDetailPage({
             <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-ink-900">
               <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="is_featured" defaultChecked={product.is_featured} /> Destaque
             </label>
-            <Button type="submit">Salvar produto</Button>
+            <Button type="submit" className="w-full sm:w-auto">Salvar produto</Button>
           </form>
         </Card>
       )}
@@ -183,7 +183,7 @@ export default async function ProductDetailPage({
         <h2 className="kg-section-title">Imagens</h2>
         {images.length === 0 ? (
           <div className="mt-3 overflow-hidden rounded-2xl border border-ink-200">
-            <ProductPhotoPlaceholder name={product.name} className="h-36" initialClassName="h-20 w-20 text-4xl" />
+            <ProductPhotoPlaceholder name={product.name} className="h-28" initialClassName="h-20 w-20 text-4xl" />
             <p className="bg-white px-4 py-3 text-base leading-relaxed text-ink-700">
               Ainda sem foto: no catálogo ele aparece com a inicial acima. Envie a primeira foto abaixo
               quando tiver uma imagem real do produto.
@@ -196,17 +196,17 @@ export default async function ProductDetailPage({
                 <div className="relative">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={publicImageUrl(img.storage_path)} alt={product.name} className="aspect-[4/3] w-full object-cover" />
-                  <span className={`kg-badge absolute left-2.5 top-2.5 ${img.approved ? "bg-brand-100 text-brand-800" : "bg-amber-100 text-amber-900"}`}>
+                  <span className={`kg-badge absolute left-2.5 top-2.5 max-w-[calc(100%-1.25rem)] max-w-[calc(100%-1.25rem)] ${img.approved ? "bg-brand-100 text-brand-800" : "bg-amber-100 text-amber-900"}`}>
                     {img.approved ? "Aprovada" : "Aguardando aprovação"}
                   </span>
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 p-3 [&>form]:w-full sm:[&>form]:w-auto">
                   <span className="text-sm font-medium text-ink-700">{img.approved ? "No cardápio público" : "Aguardando aprovação (Studio)"}</span>
                   {canWrite && (
                     <form action={deleteProductImageAction}>
                       <input type="hidden" name="id" value={img.id} />
                       <input type="hidden" name="product_id" value={product.id} />
-                      <Button type="submit" variant="secondary">
+                      <Button type="submit" variant="secondary" className="w-full sm:w-auto">
                         Remover
                       </Button>
                     </form>
@@ -223,7 +223,7 @@ export default async function ProductDetailPage({
               Nova imagem (JPG, PNG ou WebP, até 5 MB)
               <Input name="file" type="file" accept="image/*" required className="w-full max-w-full" />
             </label>
-            <Button type="submit">Enviar imagem</Button>
+            <Button type="submit" className="w-full sm:w-auto">Enviar imagem</Button>
           </form>
         )}
         <p className="mt-3 text-sm leading-relaxed text-ink-600">
@@ -235,20 +235,20 @@ export default async function ProductDetailPage({
       <Card>
         <h2 className="kg-section-title">Grupos de adicionais vinculados</h2>
         {linked.length === 0 ? (
-          <div className="mt-3"><EmptyState>Nenhum grupo vinculado a este produto. Vincule um grupo abaixo para o cliente escolher extras neste item.</EmptyState></div>
+          <div className="mt-3 text-base leading-relaxed text-ink-600"><p>Nenhum grupo vinculado a este produto. Vincule um grupo abaixo para o cliente escolher extras neste item.</p></div>
         ) : (
           <ul className="mt-2 flex flex-col gap-2">
             {linked.map((l) => {
               const group = addonGroups.find((g) => g.id === l.group_id);
               return (
-                <li key={l.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-ink-200 bg-white px-3.5 py-2.5 text-base">
+                <li key={l.id} className="flex flex-wrap items-center gap-3 border-b border-ink-100 py-2.5 text-base last:border-0">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink-900 text-base font-extrabold text-white" aria-hidden="true">+</span>
                   <span className="min-w-0 flex-1 break-words font-semibold text-ink-950">{group?.name ?? l.group_id}</span>
                   {canWrite && (
                     <form action={unlinkAddonGroupAction}>
                       <input type="hidden" name="product_id" value={product.id} />
                       <input type="hidden" name="group_id" value={l.group_id} />
-                      <Button type="submit" variant="secondary">
+                      <Button type="submit" variant="secondary" className="w-full sm:w-auto">
                         Desvincular
                       </Button>
                     </form>
@@ -271,7 +271,7 @@ export default async function ProductDetailPage({
                 ))}
               </Select>
             </label>
-            <Button type="submit">Vincular</Button>
+            <Button type="submit" className="w-full sm:w-auto">Vincular</Button>
           </form>
         )}
         {addonGroups.length === 0 && (

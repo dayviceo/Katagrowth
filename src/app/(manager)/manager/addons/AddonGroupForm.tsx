@@ -66,7 +66,7 @@ export function AddonGroupForm({ savedToken }: { savedToken?: string }) {
         <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-ink-900">
           <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="is_required" /> Obrigatório
         </label>
-        <Button type="submit">Criar grupo</Button>
+        <Button type="submit" className="w-full sm:w-auto">Criar grupo</Button>
       </div>
       <p className="text-sm leading-relaxed text-ink-600">
         Mínimo 0 = cliente pode não escolher nenhum. Mínimo 1 + obrigatório = precisa escolher para pedir.

@@ -37,7 +37,7 @@ export async function advanceKitchenAction(formData: FormData): Promise<void> {
     const settings = await getOperationSettings(client, manager.tenantId);
     const orders = await listOrders(client, manager.tenantId);
     const order = orders.find((o) => o.id === orderId);
-    if (!order) throw new OrderValidationError("Pedido nao encontrado.");
+    if (!order) throw new OrderValidationError("Pedido não encontrado.");
     if (!allowedOrderActions(manager.role, order, manager.member.id).includes(action)) {
       redirect("/manager/kitchen?error=role");
     }

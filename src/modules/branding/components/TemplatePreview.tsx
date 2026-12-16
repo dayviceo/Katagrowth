@@ -157,7 +157,7 @@ export function TemplatePreview({
     <span
       aria-hidden="true"
       data-template-preview={spec.variant}
-      className={`mb-1 block overflow-hidden rounded-2xl border border-ink-200 text-left ${backgroundClass}`}
+      className={`mb-1 block min-w-0 overflow-hidden rounded-2xl border border-ink-200 text-left ${backgroundClass}`}
       style={style}
     >
       {children}

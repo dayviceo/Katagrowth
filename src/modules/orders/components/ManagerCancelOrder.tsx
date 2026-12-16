@@ -35,7 +35,7 @@ export function ManagerCancelOrder({
 
   return (
     <>
-      <Button type="button" variant="secondary" className="text-red-800" onClick={() => setOpen(true)}>
+      <Button type="button" variant="secondary" className="min-h-12 min-w-0 flex-1 basis-32 whitespace-normal break-words px-4 text-base text-red-800" onClick={() => setOpen(true)}>
         Cancelar
       </Button>
       {open && (
@@ -45,14 +45,14 @@ export function ManagerCancelOrder({
           aria-modal="true"
           aria-labelledby={`cancel-order-${orderId}`}
         >
-          <div className="max-h-[92dvh] w-full max-w-md animate-fade-up overflow-y-auto overscroll-contain rounded-t-3xl bg-white p-5 text-ink-950 shadow-soft sm:rounded-3xl">
+          <div className="max-h-[92dvh] w-full min-w-0 max-w-md animate-fade-up overflow-y-auto overscroll-contain rounded-t-3xl bg-white p-5 text-ink-950 shadow-soft sm:rounded-3xl">
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-xl font-extrabold text-red-800" aria-hidden="true">
               !
             </span>
-            <h2 id={`cancel-order-${orderId}`} className="kg-section-title mt-3">
+            <h2 id={`cancel-order-${orderId}`} className="kg-section-title mt-3 break-words">
               Cancelar o pedido {shortCode ?? ""}?
             </h2>
-            <p className="mt-2 text-base leading-relaxed text-ink-800">
+            <p className="mt-2 break-words text-base leading-relaxed text-ink-800">
               O cliente verá o pedido como cancelado na tela de acompanhamento. Essa ação não pode
               ser desfeita.
             </p>
@@ -72,14 +72,14 @@ export function ManagerCancelOrder({
                 <button
                   type="submit"
                   ref={confirmRef}
-                  className="min-h-12 w-full rounded-full bg-red-700 px-4 py-3 text-base font-extrabold text-white transition-colors hover:bg-red-800 active:scale-[0.99]"
+                  className="min-h-12 w-full whitespace-normal break-words rounded-full bg-red-700 px-4 py-3 text-base font-extrabold text-white transition-colors hover:bg-red-800 active:scale-[0.99]"
                 >
                   Sim, cancelar pedido
                 </button>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="min-h-12 w-full rounded-full border border-ink-300 bg-white px-4 py-3 text-base font-bold text-ink-950"
+                  className="min-h-12 w-full whitespace-normal break-words rounded-full border border-ink-300 bg-white px-4 py-3 text-base font-bold text-ink-950"
                 >
                   Não, manter pedido
                 </button>

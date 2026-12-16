@@ -8,7 +8,7 @@ import { canManageCatalog } from "@/lib/auth/roles";
 import { getTenantPlanLimits } from "@/lib/manager/limits";
 import { listTenantDomains } from "@/modules/qr/service";
 import { menuUrl, resolvePublicOrigin } from "@/modules/qr/url";
-import { Badge, Card, EmptyState } from "@/components/ui/card";
+import { Badge, Card } from "@/components/ui/card";
 import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -60,7 +60,7 @@ export default async function DomainsPage({
       <IdentityHeader
         identity="technical"
         title="Domínios"
-        subtitle="O endereço do seu cardápio público e o estado real de cada domínio — sem promessa: o selo mostra o que já funciona."
+        subtitle="Endereço do cardápio e estado de cada domínio."
       >
         <div className="flex max-w-full flex-wrap gap-2">
           <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">
@@ -89,8 +89,8 @@ export default async function DomainsPage({
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-brand-600" /> Ativo — use este
           </Badge>
         </div>
-        <p className="mt-3 break-all rounded-2xl bg-ink-900 px-4 py-3 font-mono text-base">
-          <a href={workingUrl} target="_blank" rel="noreferrer" className="font-semibold text-white underline underline-offset-4">
+        <p className="mt-3 break-all rounded-2xl bg-ink-900 px-4 py-1 font-mono text-base">
+          <a href={workingUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4">
             {workingUrl}
           </a>
         </p>
@@ -119,12 +119,10 @@ export default async function DomainsPage({
             </p>
           </>
         ) : (
-          <div className="mt-3">
-            <EmptyState>
-              Nenhum subdomínio registrado para este restaurante ainda. O operador da plataforma registra o
-              subdomínio {"<slug>"}.katagrowth.com.br; a ativação depende da configuração de DNS futura.
-            </EmptyState>
-          </div>
+          <p className="mt-3 text-base leading-relaxed text-ink-600">
+            Nenhum subdomínio registrado ainda. O operador registra o subdomínio {"<slug>"}.katagrowth.com.br;
+            a ativação depende da configuração de DNS futura.
+          </p>
         )}
       </Card>
 
@@ -137,13 +135,11 @@ export default async function DomainsPage({
         </p>
 
         {customDomains.length === 0 ? (
-          <div className="mt-4">
-            <EmptyState>Nenhum domínio personalizado solicitado ainda.</EmptyState>
-          </div>
+          <p className="mt-4 text-base leading-relaxed text-ink-600">Nenhum domínio personalizado solicitado ainda.</p>
         ) : (
-          <ul className="mt-4 flex flex-col gap-2 text-base">
+          <ul className="mt-2 flex flex-col text-base">
             {customDomains.map((d) => (
-              <li key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-ink-200 bg-white px-4 py-3">
+              <li key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-ink-100 py-3 last:border-0">
                 <span className="min-w-0 break-all font-mono font-semibold text-ink-950">{d.domain}</span>
                 {d.verified_at ? (
                   <Badge tone="brand">
@@ -155,9 +151,9 @@ export default async function DomainsPage({
                   </Badge>
                 )}
                 {canWrite && !d.verified_at && (
-                  <form action={cancelDomainAction} className="ml-auto">
+                  <form action={cancelDomainAction} className="w-full sm:ml-auto sm:w-auto">
                     <input type="hidden" name="domain_id" value={d.id} />
-                    <Button type="submit" variant="secondary">
+                    <Button type="submit" variant="secondary" className="w-full sm:w-auto">
                       Cancelar solicitação
                     </Button>
                   </form>
@@ -179,7 +175,7 @@ export default async function DomainsPage({
                 Seu domínio
                 <Input name="domain" type="text" placeholder="cardápio.meu-restaurante.com.br" required className="w-full" />
               </label>
-              <Button type="submit" disabled={atLimit}>
+              <Button type="submit" disabled={atLimit} className="w-full sm:w-auto">
                 {atLimit ? "Limite atingido" : "Solicitar domínio"}
               </Button>
             </form>

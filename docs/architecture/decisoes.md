@@ -466,3 +466,22 @@ planos de IA para otimizar a operacao e evoluir para operacao 100% automatica.
 - Equipe: lista antes do formulario recolhivel. Placeholder de
   produto sem foto digno e deterministico na gestao.
 - Relatorio: docs/operacao-que-vende-relatorio.md.
+
+## Sprint UX/UI Mobile — Operacao primeiro (2026-12-16)
+- Pedido do Dayvidson 17:29 -03 com screenshots do garcom; skill
+  UX/UI Evolution Engine. Versao 0.21.0, local aguardando aprovacao
+  para subir. Sem migration.
+- Overflow horizontal eliminado por construcao (overflow-x clip +
+  min-w-0/break-words; selo da barra inferior dentro da borda).
+- Cabecalho mobile de uma linha, sem marca/e-mail truncado e sem
+  chips duplicando a barra inferior; dono usa folha "Mais" com
+  todas as telas da funcao, funcoes enxutas vao direto na barra.
+- IdentityHeader sem cartao-heroi no mobile (titulo compacto,
+  subtitulo curto); cozinha TV mantem leitura de longe.
+- Garcom/entregador: disponibilidade unificada, som discreto, fila
+  na primeira tela. Pedidos: filtros compactos com rolagem contida.
+- Avisos acentuados; aviso de atribuicao vencido rebaixado com selo
+  Expirado, sem urgencia falsa. InstallPrompt discreto com atraso.
+- Varredura nas demais telas e no cardapio/checkout: so classes e
+  textos, nenhuma logica/permissao mudou.
+- Relatorio: docs/ux-mobile-operacao-relatorio.md.

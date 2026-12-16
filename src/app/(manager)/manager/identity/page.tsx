@@ -81,10 +81,10 @@ export default async function IdentityPage({
         title="Identidade visual"
         subtitle={
           <>
-            Template, cores, tipografia, logo e banner do cardápio público. Plano atual:{" "}
+            Template, cores, logo e banner. Plano:{" "}
             {plan.planName ?? "Food Start (padrão)"}
             {plan.source === "fallback-start"
-              ? " — seu restaurante ainda não tem um plano associado; valem os limites do Food Start."
+              ? " (limites do Food Start)"
               : ""}
           </>
         }
@@ -104,11 +104,11 @@ export default async function IdentityPage({
         <div className="relative">
           {bannerUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={bannerUrl} alt="Banner atual da marca" className="h-40 w-full object-cover sm:h-48" />
+            <img src={bannerUrl} alt="Banner atual da marca" className="h-28 w-full object-cover sm:h-48" />
           ) : (
             <div
               aria-hidden="true"
-              className="h-40 w-full sm:h-48"
+              className="h-28 w-full sm:h-48"
               style={{ backgroundColor: /^#[0-9a-fA-F]{6}$/.test(primary) ? primary : "#292524" }}
             />
           )}
@@ -117,9 +117,9 @@ export default async function IdentityPage({
         <div className="flex flex-wrap items-end gap-4 px-5 pb-5">
           {logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={logoUrl} alt="Logo atual" className="-mt-10 h-20 w-20 shrink-0 rounded-full border-4 border-white object-cover shadow-soft" />
+            <img src={logoUrl} alt="Logo atual" className="-mt-8 h-16 w-16 shrink-0 sm:-mt-10 sm:h-20 sm:w-20 rounded-full border-4 border-white object-cover shadow-soft" />
           ) : (
-            <span aria-hidden="true" className="-mt-10 flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-4 border-white bg-ink-900 text-3xl font-extrabold text-white shadow-soft">
+            <span aria-hidden="true" className="-mt-8 flex h-16 w-16 shrink-0 sm:-mt-10 sm:h-20 sm:w-20 items-center justify-center rounded-full border-4 border-white bg-ink-900 text-3xl font-extrabold text-white shadow-soft">
               {manager.tenant.name.trim().charAt(0).toUpperCase() || "?"}
             </span>
           )}
@@ -159,14 +159,13 @@ export default async function IdentityPage({
             <fieldset>
               <legend className="kg-section-title">Template do cardápio</legend>
               <p className="mt-1 text-sm leading-relaxed text-ink-600">
-                Cada template tem layout, grade e tratamento de foto próprios. O template Minimal vale em qualquer plano.
-                A prévia de cada um usa o nome, a logo, o banner e a cor do seu restaurante
+                Minimal vale em qualquer plano. A prévia usa nome, logo, banner e cor do seu restaurante
                 {previewProduct ? (
                   <>
                     {" "}e um produto real seu: <strong className="font-semibold text-ink-800">{previewProduct.name}</strong>.
                   </>
                 ) : (
-                  ". A prévia mostra só a sua marca por enquanto — com um produto cadastrado no catálogo, um item real seu aparece nos templates."
+                  ". Sem produto cadastrado, a prévia mostra só a sua marca."
                 )}
               </p>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -219,14 +218,14 @@ export default async function IdentityPage({
               <legend className="kg-section-title">Cores da marca</legend>
               <p className="mt-1 text-sm leading-relaxed text-ink-600">Use o formato #rrggbb (ex.: #C2410C). Sem cor válida, o menu usa o padrão neutro.</p>
               <div className="mt-3 flex flex-col gap-3">
-                <label className="flex flex-wrap items-center gap-2.5 text-base font-semibold text-ink-900">
+                <label className="flex w-full flex-wrap items-center gap-2.5 text-base font-semibold text-ink-900 sm:w-auto">
                   Cor primária
-                  <Input name="primary_color" defaultValue={primary} disabled={!canWrite} placeholder="#C2410C" className="w-32 font-mono uppercase" />
+                  <Input name="primary_color" defaultValue={primary} disabled={!canWrite} placeholder="#C2410C" className="min-w-0 flex-1 font-mono uppercase sm:w-32 sm:flex-none" />
                   <Swatch color={primary} />
                 </label>
-                <label className="flex flex-wrap items-center gap-2.5 text-base font-semibold text-ink-900">
+                <label className="flex w-full flex-wrap items-center gap-2.5 text-base font-semibold text-ink-900 sm:w-auto">
                   Cor secundária
-                  <Input name="secondary_color" defaultValue={secondary} disabled={!canWrite} placeholder="#A8A29E" className="w-32 font-mono uppercase" />
+                  <Input name="secondary_color" defaultValue={secondary} disabled={!canWrite} placeholder="#A8A29E" className="min-w-0 flex-1 font-mono uppercase sm:w-32 sm:flex-none" />
                   <Swatch color={secondary} />
                 </label>
               </div>
@@ -241,7 +240,7 @@ export default async function IdentityPage({
                     name="typography"
                     defaultValue={typography}
                     disabled={!canWrite}
-                    className="kg-input w-full max-w-xs"
+                    className="kg-input w-full sm:max-w-xs"
                   >
                     {TYPOGRAPHY_OPTIONS.map((option) => (
                       <option key={option} value={option}>
@@ -267,7 +266,7 @@ export default async function IdentityPage({
               </div>
             </fieldset>
 
-            {canWrite && <Button type="submit" className="self-start">Salvar identidade</Button>}
+            {canWrite && <Button type="submit" className="w-full sm:w-auto sm:self-start">Salvar identidade</Button>}
           </div>
         </Card>
       </form>
@@ -277,8 +276,8 @@ export default async function IdentityPage({
         <p className="mt-1 text-sm leading-relaxed text-ink-600">
           JPG, PNG ou WebP, até 5 MB cada. A logo e o banner ficam no bucket product-images e aparecem no cardápio público.
         </p>
-        <div className="mt-4 grid gap-5 md:grid-cols-2">
-          <div className="rounded-2xl border border-dashed border-ink-300 bg-cream-100 p-4">
+        <div className="mt-4 grid gap-5 md:grid-cols-2 md:gap-0">
+          <div className="border-t border-ink-100 pt-4 md:border-t-0 md:pt-0">
             <p className="text-base font-bold text-ink-950">Logo atual</p>
             {logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -288,12 +287,12 @@ export default async function IdentityPage({
             )}
             <form action={uploadLogoAction} encType="multipart/form-data" className="mt-3 flex flex-wrap items-center gap-2">
               <Input name="file" type="file" accept="image/*" required disabled={!canWrite} className="w-full min-w-0 flex-1 basis-48" />
-              <Button type="submit" variant="secondary" disabled={!canWrite}>
+              <Button type="submit" variant="secondary" disabled={!canWrite} className="w-full sm:w-auto">
                 Enviar logo
               </Button>
             </form>
           </div>
-          <div className="rounded-2xl border border-dashed border-ink-300 bg-cream-100 p-4">
+          <div className="border-t border-ink-100 pt-4 md:border-l md:border-t-0 md:pl-5 md:pt-0">
             <p className="text-base font-bold text-ink-950">Banner atual</p>
             {bannerUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -303,7 +302,7 @@ export default async function IdentityPage({
             )}
             <form action={uploadBannerAction} encType="multipart/form-data" className="mt-3 flex flex-wrap items-center gap-2">
               <Input name="file" type="file" accept="image/*" required disabled={!canWrite} className="w-full min-w-0 flex-1 basis-48" />
-              <Button type="submit" variant="secondary" disabled={!canWrite}>
+              <Button type="submit" variant="secondary" disabled={!canWrite} className="w-full sm:w-auto">
                 Enviar banner
               </Button>
             </form>

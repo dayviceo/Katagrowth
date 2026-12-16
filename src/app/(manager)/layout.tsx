@@ -16,8 +16,8 @@ export const dynamic = "force-dynamic";
 
 /**
  * Layout do FOOD MANAGER: portao de membro em TODAS as paginas do
- * grupo. Sidebar escura no desktop, chips + barra inferior no
- * celular, alerta global de pedido preservado.
+ * grupo. Sidebar escura no desktop, cabecalho de uma linha + barra
+ * inferior no celular, alerta global de pedido preservado.
  *
  * Sprint 2 Confianca P1 (Parte B): a navegacao virou Client
  * Component (ManagerNav, usePathname) porque este layout persiste
@@ -27,6 +27,13 @@ export const dynamic = "force-dynamic";
  * visiveis descem para o cliente. O main perdeu o fade de entrada:
  * em tela de operacao (cozinha/pedidos) conteudo nao entra
  * desbotando — aparece direto, legivel no primeiro quadro.
+ *
+ * Sprint UX/UI mobile (Parte A): topo do celular em uma linha
+ * compacta (restaurante + Avisos + Sair, alvos de 44px), sem marca
+ * nem e-mail ocupando tela (e-mail segue na sidebar do desktop e
+ * no title/aria do nome) e sem chips de navegacao duplicando a
+ * barra inferior — telas alem das principais ficam no botao
+ * "Mais" da barra (ManagerNav).
  */
 export default async function ManagerLayout({ children }: { children: React.ReactNode }) {
   const manager = await requireManager();
@@ -37,14 +44,17 @@ export default async function ManagerLayout({ children }: { children: React.Reac
   const navItems = navForRole(manager.role).map((item) => ({ href: item.href, label: item.label }));
   const unread = await countUnreadNotifications(createSessionClient()).catch(() => 0);
   const shift = shiftState(manager.teamMember.schedule);
+  const accountLabel = [manager.name, MEMBER_ROLE_LABELS[manager.role], manager.user.email]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
-    <div className="min-h-screen bg-cream-100">
+    <div className="min-h-dvh overflow-x-clip bg-cream-100">
       {/* Sidebar (desktop) */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col bg-ink-950 text-white lg:flex">
-        <div className="px-5 pb-4 pt-6">
+        <div className="min-w-0 px-5 pb-4 pt-6">
           <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-300">KataGrowth</p>
-          <Link href={roleHomePath(manager.role)} className="mt-1 flex min-h-11 items-center truncate text-xl font-extrabold tracking-tight">
+          <Link href={roleHomePath(manager.role)} className="mt-1 flex min-h-11 min-w-0 items-center truncate text-xl font-extrabold tracking-tight">
             {manager.tenant.name}
           </Link>
           <p className="mt-0.5 truncate text-sm text-ink-100">
@@ -70,45 +80,48 @@ export default async function ManagerLayout({ children }: { children: React.Reac
         </div>
       </aside>
 
-      {/* Topo (celular) */}
+      {/* Topo (celular): uma linha — restaurante, Avisos e Sair. */}
       <header className="sticky top-0 z-40 border-b border-ink-100 bg-cream-50/95 backdrop-blur lg:hidden">
-        <div className="flex items-center gap-3 px-4 py-3">
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-600">KataGrowth</p>
-            <Link href={roleHomePath(manager.role)} className="flex min-h-11 items-center truncate text-lg font-extrabold tracking-tight text-ink-950">
-              {manager.tenant.name}
-            </Link>
-            {manager.user.email && (
-              <p className="truncate text-xs text-ink-600" title={manager.user.email}>
-                {manager.user.email}
-              </p>
-            )}
-          </div>
+        <div className="flex min-w-0 items-center gap-2 px-3 py-2 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
+          <Link
+            href={roleHomePath(manager.role)}
+            title={accountLabel}
+            aria-label={`${manager.tenant.name} — tela inicial. Conta: ${accountLabel}`}
+            className="flex min-h-11 min-w-0 flex-1 items-center truncate text-base font-extrabold tracking-tight text-ink-950"
+          >
+            <span className="min-w-0 truncate">{manager.tenant.name}</span>
+          </Link>
           <ManagerNotificationsLink variant="header" unread={unread} />
-          <form action={signOutManager}>
-            <button type="submit" className="inline-flex min-h-11 items-center rounded-full border border-ink-200 bg-white px-4 text-base font-bold text-ink-900 shadow-soft">
+          <form action={signOutManager} className="shrink-0">
+            <button
+              type="submit"
+              aria-label={`Sair da conta ${accountLabel}`}
+              className="inline-flex min-h-11 items-center rounded-full border border-ink-200 bg-white px-3.5 text-sm font-bold text-ink-900 shadow-soft"
+            >
               Sair
             </button>
           </form>
         </div>
-        {/* Navegacao completa rolavel no celular (barra inferior tem os principais) */}
-        <ManagerNav items={navItems} variant="chips" />
       </header>
 
-      <div className="lg:pl-64">
+      <div className="min-w-0 lg:pl-64">
         {(shift.state === "starting_soon" || shift.state === "in_shift") && shift.entry && (
           <div className="border-b border-amber-200 bg-amber-50">
-            <p className="mx-auto max-w-6xl px-4 py-2.5 text-base font-semibold text-amber-950">
+            <p className="mx-auto max-w-6xl break-words px-3 py-2.5 text-[15px] font-semibold leading-relaxed text-amber-950 sm:px-4 sm:text-base">
               {shift.state === "in_shift"
                 ? `Seu turno (${shift.entry.start}–${shift.entry.end}) já começou — fique disponível na sua tela de trabalho.`
                 : `Seu turno começa em ${shift.minutesToStart} min (${shift.entry.start}–${shift.entry.end}).`}
             </p>
           </div>
         )}
-        <main className="mx-auto max-w-6xl px-4 pb-28 pt-5 lg:pb-10 lg:pt-8">{children}</main>
+        {/* Ritmo mobile: respiro menor e fim da pagina livre da
+            barra inferior + safe-area. */}
+        <main className="mx-auto w-full min-w-0 max-w-6xl px-3 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-3 sm:px-4 sm:pt-5 lg:pb-10 lg:pt-8">
+          {children}
+        </main>
       </div>
 
-      {/* Barra inferior (celular): acoes principais sempre ao alcance do polegar */}
+      {/* Barra inferior (celular): principais + Mais (se houver) + Avisos. */}
       <ManagerNav items={navItems} variant="bottom" unread={unread} />
 
       {/* Convite discreto de instalacao (PWA), abaixo do alerta global. */}

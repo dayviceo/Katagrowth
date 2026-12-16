@@ -65,13 +65,13 @@ export default async function CatalogPage({
       <IdentityHeader
         identity="catalog"
         title="Cardápio"
-        subtitle="Categorias e produtos que o cliente vê no cardápio público. Foto, preço e adicionais de cada produto ficam em Editar."
+        subtitle="Categorias e produtos do cardápio público."
       >
         <div className="flex max-w-full flex-wrap gap-2">
           <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">{categories.length} categoria(s)</span>
           <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">{products.length} produto(s)</span>
           <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">
-            Limite: {planInfo.limits.max_categories} categorias / {planInfo.limits.max_products} produtos
+            Limite: {planInfo.limits.max_categories} cat. / {planInfo.limits.max_products} prod.
             {planInfo.planName ? ` (${planInfo.planName})` : " (plano a confirmar)"}
           </span>
         </div>
@@ -114,7 +114,7 @@ export default async function CatalogPage({
                   )}
                 </div>
                 {canWrite && (
-                  <form action={updateCategoryAction} className="mt-3 flex flex-wrap items-end gap-2 rounded-2xl border border-dashed border-ink-300 bg-cream-100 p-3">
+                  <form action={updateCategoryAction} className="mt-3 flex flex-wrap items-end gap-2 border-t border-ink-100 pt-3">
                     <input type="hidden" name="id" value={c.id} />
                     <label className="kg-label min-w-0 flex-1 basis-40">
                       Nome
@@ -166,7 +166,7 @@ export default async function CatalogPage({
               <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-ink-900">
                 <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="is_active" defaultChecked /> Ativa
               </label>
-              <Button type="submit">Criar categoria</Button>
+              <Button type="submit" className="w-full sm:w-auto">Criar categoria</Button>
             </form>
           </Card>
         )}
@@ -188,14 +188,14 @@ export default async function CatalogPage({
                 <Card key={p.id} className="overflow-hidden p-0">
                   <div className="relative border-b border-ink-200">
                     <ProductPhotoPlaceholder name={p.name} />
-                    <span className="absolute left-3 top-3 flex gap-1.5">
+                    <span className="absolute left-3 top-3 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-1.5">
                       {p.is_featured && <span className="kg-badge bg-amber-100 text-amber-900">Destaque</span>}
                       {!p.is_available && <span className="kg-badge bg-ink-900 text-white">Indisponível</span>}
                     </span>
                   </div>
                   <div className="p-4">
                     <p className="break-words text-lg font-bold text-ink-950">{p.name}</p>
-                    <p className="mt-0.5 text-sm font-semibold text-ink-600">
+                    <p className="mt-0.5 break-words text-sm font-semibold text-ink-600">
                       {category?.name ?? "Sem categoria"}
                     </p>
                     {p.description && <p className="mt-1.5 line-clamp-2 text-base leading-relaxed text-ink-700">{p.description}</p>}
@@ -203,9 +203,9 @@ export default async function CatalogPage({
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       <Link
                         href={`/manager/catalog/products/${p.id}`}
-                        className="inline-flex min-h-11 items-center rounded-full bg-brand-600 px-4 py-2 text-base font-bold text-white shadow-soft transition-colors hover:bg-brand-700"
+                        className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-full bg-brand-600 px-4 py-2 text-center text-base font-bold text-white shadow-soft transition-colors hover:bg-brand-700"
                       >
-                        Editar / imagens / adicionais
+                        Editar produto
                       </Link>
                       {canWrite && (
                         <form action={deleteProductAction}>
@@ -258,7 +258,7 @@ export default async function CatalogPage({
               <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-ink-900">
                 <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="is_featured" /> Destaque
               </label>
-              <Button type="submit">Criar produto</Button>
+              <Button type="submit" className="w-full sm:w-auto">Criar produto</Button>
             </form>
           </Card>
         )}

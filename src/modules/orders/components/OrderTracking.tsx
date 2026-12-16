@@ -259,8 +259,8 @@ export function OrderTracking({ token }: { token: string }) {
         : "bg-white border-ink-200";
   return (
     <main className="relative min-h-screen overflow-hidden bg-cream-50">
-      <div className="relative mx-auto w-full max-w-lg animate-fade-up px-4 py-8 pb-12">
-      <section className={`rounded-2xl border px-5 py-7 text-center shadow-soft ${heroTone}`} aria-label="Status do pedido">
+      <div className="relative mx-auto w-full max-w-lg animate-fade-up px-4 py-5 pb-10 sm:py-8 sm:pb-12">
+      <section className={`rounded-2xl border px-4 py-5 text-center shadow-soft sm:px-5 sm:py-7 ${heroTone}`} aria-label="Status do pedido">
         {order.tenant_name && (
           <p className="break-words text-xs font-extrabold uppercase tracking-[0.2em] text-ink-700">{order.tenant_name}</p>
         )}
@@ -271,21 +271,21 @@ export function OrderTracking({ token }: { token: string }) {
         )}
         <div aria-live="polite">
           {order.status === "completed" && (
-            <p className="mx-auto mt-5 flex h-20 w-20 items-center justify-center rounded-full bg-brand-600 text-4xl font-extrabold text-white ring-8 ring-brand-200" aria-hidden="true">
+            <p className="mx-auto mt-4 flex h-14 w-14 items-center justify-center rounded-full bg-brand-600 text-3xl font-extrabold text-white ring-4 ring-brand-200 sm:mt-5 sm:h-20 sm:w-20 sm:text-4xl sm:ring-8" aria-hidden="true">
               ✓
             </p>
           )}
           {order.status === "cancelled" && (
-            <p className="mx-auto mt-5 flex h-16 w-16 items-center justify-center rounded-full bg-red-100 text-3xl font-bold text-red-800 ring-8 ring-red-200" aria-hidden="true">
+            <p className="mx-auto mt-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-2xl font-bold text-red-800 ring-4 ring-red-200 sm:mt-5 sm:h-16 sm:w-16 sm:text-3xl sm:ring-8" aria-hidden="true">
               ✕
             </p>
           )}
           {!isFinal && (
-            <p className="mx-auto mt-5 flex h-16 w-16 items-center justify-center rounded-full bg-brand-50 ring-8 ring-brand-100" aria-hidden="true">
+            <p className="mx-auto mt-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 ring-4 ring-brand-100 sm:mt-5 sm:h-16 sm:w-16 sm:ring-8" aria-hidden="true">
               <span className="h-4 w-4 rounded-full bg-brand-700" />
             </p>
           )}
-          <h1 className="mt-4 text-[32px] font-extrabold leading-tight tracking-tight text-ink-950">{message.title}</h1>
+          <h1 className="mt-3 break-words text-[26px] font-extrabold leading-tight tracking-tight text-ink-950 sm:mt-4 sm:text-[32px]">{message.title}</h1>
           <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-ink-800">{message.text}</p>
         </div>
         <p className="mt-4 inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-ink-300 bg-white px-4 py-2 text-base font-bold text-ink-950">
@@ -296,7 +296,7 @@ export function OrderTracking({ token }: { token: string }) {
           <p className="mt-2.5 break-words text-base font-medium text-ink-800">Entrega: {order.delivery_address}</p>
         )}
         {order.status === "cancelled" && (
-          <p className="mt-2.5 text-base text-ink-800">
+          <p className="mt-2.5 break-words text-base text-ink-800">
             {order.cancelled_by === "customer"
               ? "Cancelado por você."
               : order.cancelled_by === "restaurant"
@@ -308,7 +308,7 @@ export function OrderTracking({ token }: { token: string }) {
       </section>
 
       {order.status !== "cancelled" && (
-        <section className="mt-4 rounded-2xl border border-ink-200 bg-white px-3 py-5 shadow-soft" aria-label="Progresso do pedido">
+        <section className="mt-4 rounded-2xl border border-ink-200 bg-white px-2 py-4 shadow-soft sm:px-3 sm:py-5" aria-label="Progresso do pedido">
           <ol className="relative flex items-start justify-between" aria-label="Status do pedido">
             <span className="absolute left-[10%] right-[10%] top-5 h-1 -translate-y-1/2 rounded-full bg-ink-200" aria-hidden="true" />
             <span
@@ -340,13 +340,13 @@ export function OrderTracking({ token }: { token: string }) {
         <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-sm text-ink-700"><span className="h-2 w-2 shrink-0 rounded-full bg-brand-700" aria-hidden="true" />Esta página atualiza sozinha. Guarde o link para acompanhar.</p>
       )}
 
-      <section className="mt-4 rounded-2xl border border-ink-200 bg-white p-5 shadow-soft" aria-label="Resumo">
+      <section className="mt-4 rounded-2xl border border-ink-200 bg-white p-4 shadow-soft sm:p-5" aria-label="Resumo">
         <h2 className="flex flex-wrap items-center justify-between gap-2 text-lg font-extrabold tracking-tight text-ink-950">Resumo do pedido{order.short_code && <span className="text-sm font-bold text-ink-700">{order.short_code}</span>}</h2>
         <ul className="mt-3 flex flex-col gap-2 text-base text-ink-950">
           {order.items.map((item) => (
             <li key={item.id}>
               <div className="flex justify-between gap-3">
-                <span>
+                <span className="min-w-0 break-words">
                   {item.quantity}x {item.product_name ?? "Item"}
                 </span>
                 <span className="shrink-0 font-bold tabular-nums">
@@ -356,29 +356,29 @@ export function OrderTracking({ token }: { token: string }) {
                 </span>
               </div>
               {item.addons.map((a) => (
-                <p key={a.id} className="text-sm text-ink-700">
+                <p key={a.id} className="break-words text-sm text-ink-700">
                   + {a.addon_name ?? "Adicional"}
                   {a.price_cents > 0 ? ` (${formatBRL(a.price_cents)})` : ""}
                 </p>
               ))}
-              {item.note && <p className="text-sm italic text-ink-700">Obs.: {item.note}</p>}
+              {item.note && <p className="break-words text-sm italic text-ink-700">Obs.: {item.note}</p>}
             </li>
           ))}
         </ul>
         <dl className="mt-4 space-y-1 border-t border-ink-200 pt-3 text-base text-ink-900">
-          <div className="flex justify-between">
+          <div className="flex justify-between gap-3 [&>dd]:shrink-0 [&>dd]:tabular-nums">
             <dt>Subtotal</dt>
             <dd>{formatBRL(order.subtotal_cents)}</dd>
           </div>
           {order.delivery_fee_cents > 0 && (
-            <div className="flex justify-between">
+            <div className="flex justify-between gap-3 [&>dd]:shrink-0 [&>dd]:tabular-nums">
               <dt>Taxa de entrega</dt>
               <dd>{formatBRL(order.delivery_fee_cents)}</dd>
             </div>
           )}
           <div className="flex justify-between gap-3 text-xl font-extrabold text-ink-950">
             <dt>Total</dt>
-            <dd>{formatBRL(order.total_cents)}</dd>
+            <dd className="shrink-0 tabular-nums">{formatBRL(order.total_cents)}</dd>
           </div>
           {order.payment_method && (
             <p className="pt-1 text-sm text-ink-700">
@@ -389,7 +389,7 @@ export function OrderTracking({ token }: { token: string }) {
       </section>
 
       {order.status === "completed" && (
-        <section className="mt-4 rounded-2xl border border-amber-300 bg-white p-5 text-center shadow-soft" aria-label="Avaliação">
+        <section className="mt-4 rounded-2xl border border-amber-300 bg-white p-4 text-center shadow-soft sm:p-5" aria-label="Avaliação">
           {alreadyRated || ratingDone ? (
             <>
               <h2 className="text-lg font-extrabold tracking-tight text-ink-950">Sua avaliação</h2>
@@ -411,7 +411,7 @@ export function OrderTracking({ token }: { token: string }) {
                   onChange={(e) => setRatingComment(e.target.value)}
                   maxLength={500}
                   placeholder="Conte como foi…"
-                  className="kg-input mt-1 font-normal"
+                  className="kg-input mt-1 min-w-0 font-normal"
                 />
               </label>
               <button
@@ -495,7 +495,7 @@ export function OrderTracking({ token }: { token: string }) {
                 onChange={(e) => setCancelReason(e.target.value)}
                 maxLength={200}
                 placeholder="Ex.: pedi errado, mudei de ideia…"
-                className="kg-input mt-1 font-normal"
+                className="kg-input mt-1 min-w-0 font-normal"
               />
             </label>
             <div className="mt-5 flex flex-col gap-2">

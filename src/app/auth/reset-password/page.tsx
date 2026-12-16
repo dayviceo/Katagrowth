@@ -163,7 +163,7 @@ function ResetPasswordForm() {
 export default function ResetPasswordPage() {
   return (
     <main className="min-h-screen bg-cream-50">
-      <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-12">
+      <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-12">
         <p className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white" aria-hidden="true">
             <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] fill-current">
@@ -178,7 +178,7 @@ export default function ResetPasswordPage() {
           </span>
         </p>
 
-        <div className="mt-9" aria-label="Passo 2 de 2">
+        <div className="mt-6 sm:mt-9" aria-label="Passo 2 de 2">
           <div className="flex items-center gap-2" aria-hidden="true">
             <span className="h-2 flex-1 rounded-full bg-brand-600" />
             <span className="h-2 flex-1 rounded-full bg-brand-600" />
@@ -188,12 +188,12 @@ export default function ResetPasswordPage() {
           </p>
         </div>
 
-        <span className="mt-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-ink-900 text-white" aria-hidden="true">
+        <span className="mt-6 hidden h-14 w-14 items-center justify-center rounded-2xl bg-ink-900 text-white sm:flex" aria-hidden="true">
           <svg viewBox="0 0 24 24" className="h-7 w-7 fill-current">
             <path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z" />
           </svg>
         </span>
-        <h1 className="kg-title mt-4">Definir senha nova</h1>
+        <h1 className="kg-title mt-5 sm:mt-4">Definir senha nova</h1>
         <p className="mt-2 text-base leading-relaxed text-ink-700">
           Escolha uma senha que você vai lembrar e salve ela no gerenciador do celular.
         </p>

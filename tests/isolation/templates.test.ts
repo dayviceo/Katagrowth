@@ -131,10 +131,10 @@ describe("Fase 6 - 4 templates realmente distintos no menu publico", () => {
   });
   it("cada template tem marcadores de layout proprios (nao e so estilo)", () => {
     const minimal = read("src/modules/menu/components/templates/minimal.tsx");
-    expect(minimal).toContain("h-24 w-24");
+    expect(minimal).toContain("sm:h-24 sm:w-24");
     expect(minimal).toContain("flex gap-3");
     const premium = read("src/modules/menu/components/templates/premium.tsx");
-    expect(premium).toContain("h-56"); // Premium escuro simples, nome fora da foto
+    expect(premium).toContain("h-40 w-full sm:h-52"); // Premium compacto no mobile, nome fora da foto
     expect(premium).toContain("text-center");
     expect(premium).toContain("bg-ink-950");
     expect(premium).toContain("ring-2 ring-white");
@@ -146,7 +146,7 @@ describe("Fase 6 - 4 templates realmente distintos no menu publico", () => {
     const natural = read("src/modules/menu/components/templates/natural.tsx");
     expect(natural).toContain("rounded-2xl"); // cantos simples (minimalista)
     expect(natural).toContain("bg-cream-50");
-    expect(natural).toContain("h-44 w-full rounded-xl");
+    expect(natural).toContain("h-36 w-full rounded-xl sm:h-44");
     // Grade e escolha do cliente (lista/grade) em todos os templates;
     // a identidade de cada um continua propria.
     expect(minimal).toContain("grid-cols-2");

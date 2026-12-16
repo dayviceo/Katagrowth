@@ -5,7 +5,7 @@ import { requireManager } from "@/lib/auth/manager";
 import { createSessionClient } from "@/lib/supabase/server";
 import { listOwnTickets } from "@/modules/support/service";
 import { formatDateTime } from "@/lib/format";
-import { Badge, Card, EmptyState } from "@/components/ui/card";
+import { Badge, Card } from "@/components/ui/card";
 import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,7 +31,7 @@ export default async function SupportPage({
       <IdentityHeader
         identity="chat"
         title="Suporte"
-        subtitle="Abra um chamado para o operador da plataforma e acompanhe suas conversas aqui."
+        subtitle="Abra um chamado e acompanhe aqui."
       >
         <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">{tickets.length} chamado(s)</span>
       </IdentityHeader>
@@ -57,10 +57,10 @@ export default async function SupportPage({
               maxLength={2000}
               rows={4}
               placeholder="Descreva o problema com o máximo de detalhes."
-              className="w-full kg-input"
+              className="kg-input w-full min-w-0"
             />
           </label>
-          <Button type="submit" className="self-start">
+          <Button type="submit" className="w-full sm:w-auto sm:self-start">
             Abrir chamado
           </Button>
         </form>
@@ -69,9 +69,7 @@ export default async function SupportPage({
       <Card className="lg:col-span-3">
         <h2 className="kg-section-title">Meus chamados ({tickets.length})</h2>
         {tickets.length === 0 ? (
-          <div className="mt-3">
-            <EmptyState>Nenhum chamado aberto ainda. Precisou de ajuda? Escreva no formulário ao lado e o operador da plataforma responde por aqui.</EmptyState>
-          </div>
+          <p className="mt-3 text-base leading-relaxed text-ink-600">Nenhum chamado aberto ainda. Precisou de ajuda? Escreva no formulário acima e o operador responde por aqui.</p>
         ) : (
           <ul className="mt-4 flex flex-col gap-4">
             {tickets.map((t) => (

@@ -24,7 +24,7 @@ export default async function ManagerSuspendedPage() {
 
   return (
     <main className="relative min-h-screen bg-cream-50">
-      <div className="relative mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-12">
+      <div className="relative mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-12">
         <p className="flex items-center gap-2.5">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white" aria-hidden="true">
             <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] fill-current">
@@ -34,13 +34,13 @@ export default async function ManagerSuspendedPage() {
           <span className="text-base font-extrabold tracking-tight text-ink-950">
             Kata<span className="text-brand-600">Growth</span>
           </span>
-          <span className="ml-auto inline-flex rounded-full bg-amber-100 px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-amber-900">
+          <span className="ml-auto inline-flex shrink-0 whitespace-nowrap rounded-full bg-amber-100 px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-amber-900">
             Acesso pausado
           </span>
         </p>
 
-        <div className="mt-10 flex flex-col items-center text-center">
-          <span className="flex h-20 w-20 items-center justify-center rounded-full bg-amber-100 text-amber-800" aria-hidden="true">
+        <div className="mt-6 flex flex-col items-center text-center sm:mt-10">
+          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 text-amber-800 sm:h-20 sm:w-20" aria-hidden="true">
             <svg viewBox="0 0 24 24" className="h-9 w-9 fill-current">
               <path d="M7 4h3.5v16H7V4Zm6.5 0H17v16h-3.5V4Z" />
             </svg>

@@ -7,7 +7,6 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { formatBRL, formatDateTime } from "@/lib/format";
 import { listOrders } from "@/modules/orders/service";
 import {
-  FULFILLMENT_LABELS,
   ORDER_STATUS_LABELS,
   PAYMENT_LABELS,
   type Fulfillment,
@@ -54,7 +53,7 @@ const STATUS_CHIP_LABELS: Record<OrderStatus, string> = {
 };
 
 const TYPE_FILTERS: { value: Fulfillment | null; label: string }[] = [
-  { value: null, label: "Todos os tipos" },
+  { value: null, label: "Todos" },
   { value: "table", label: "Mesa" },
   { value: "delivery", label: "Delivery" },
   { value: "pickup", label: "Retirada" },
@@ -91,7 +90,7 @@ const STATUS_BADGE: Record<OrderStatus, string> = {
 };
 
 function chipClass(active: boolean): string {
-  return `kg-chip min-h-11 px-4 ${active ? "border-brand-600 bg-brand-600 text-white" : "border-ink-200 bg-white text-ink-800"}`;
+  return `kg-chip min-h-11 shrink-0 whitespace-nowrap px-3.5 ${active ? "border-brand-600 bg-brand-600 text-white" : "border-ink-200 bg-white text-ink-800"}`;
 }
 
 /**
@@ -126,15 +125,15 @@ function OrderCard({
   const phoneDigits = (customerContact ?? "").replace(/\D/g, "");
   return (
     <Card className={`border-l-4 ${STATUS_STRIPE[order.status]} ${isNew ? "ring-2 ring-amber-300" : ""}`}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="kg-section-title">
+      <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-3 gap-y-2">
+        <div className="min-w-0 flex-1">
+          <p className="kg-section-title break-words">
             {order.short_code ?? "Pedido"}{" "}
             <span className={`kg-badge ml-1 align-middle ${STATUS_BADGE[order.status]}`}>
               {ORDER_STATUS_LABELS[order.status]}
             </span>
           </p>
-          <p className="mt-2 inline-flex max-w-full rounded-2xl bg-ink-900 px-3.5 py-1.5 text-base font-extrabold tracking-wide text-white">
+          <p className="mt-2 flex w-fit max-w-full break-words rounded-2xl bg-ink-900 px-3.5 py-1.5 text-base font-extrabold tracking-wide text-white">
             {order.fulfillment === "table"
               ? `MESA ${order.table_number ?? "?"} — entregar na mesa${order.table_selection === "manual" ? " (mesa escolhida pelo cliente — conferir)" : ""}`
               : order.fulfillment === "delivery"
@@ -143,30 +142,30 @@ function OrderCard({
           </p>
           <p className="mt-1.5 text-sm font-medium text-ink-600">{formatDateTime(order.created_at)}</p>
         </div>
-        <p className="text-2xl font-extrabold tabular-nums tracking-tight text-ink-950">{formatBRL(order.total_cents)}</p>
+        <p className="shrink-0 text-xl font-extrabold tabular-nums tracking-tight text-ink-950 sm:text-2xl">{formatBRL(order.total_cents)}</p>
       </div>
 
-      <ul className="mt-2.5 flex flex-col gap-1.5 border-t border-ink-100 pt-2.5 text-base">
+      <ul className="mt-2.5 flex min-w-0 flex-col gap-1.5 border-t border-ink-100 pt-2.5 text-base">
         {order.items.map((item) => (
-          <li key={item.id}>
-            <span className="font-semibold">
+          <li key={item.id} className="min-w-0 break-words">
+            <span className="break-words font-semibold">
               {item.quantity}x {item.product_name ?? "Item"}
             </span>{" "}
             <span className="text-ink-600">
               ({formatBRL((item.unit_price_cents + item.addons.reduce((n, a) => n + a.price_cents, 0)) * item.quantity)})
             </span>
             {item.addons.map((a) => (
-              <p key={a.id} className="pl-4 text-sm text-ink-700">
+              <p key={a.id} className="break-words pl-4 text-sm text-ink-700">
                 + {a.addon_name ?? "Adicional"}
                 {a.price_cents > 0 ? ` (${formatBRL(a.price_cents)})` : ""}
               </p>
             ))}
-            {item.note && <p className="pl-4 text-sm font-semibold italic text-amber-900">Obs.: {item.note}</p>}
+            {item.note && <p className="break-words pl-4 text-sm font-semibold italic text-amber-900">Obs.: {item.note}</p>}
           </li>
         ))}
       </ul>
 
-      <dl className="mt-2.5 grid gap-x-6 gap-y-1.5 break-words border-t border-ink-100 pt-2.5 text-base leading-relaxed text-ink-800 sm:grid-cols-2">
+      <dl className="mt-2.5 grid min-w-0 gap-x-6 gap-y-1.5 break-words border-t border-ink-100 pt-2.5 text-base leading-relaxed text-ink-800 sm:grid-cols-2">
         {order.customer_name && (
           <div>
             Cliente: <strong>{order.customer_name}</strong>
@@ -198,11 +197,11 @@ function OrderCard({
       </dl>
 
       {/* Detalhe: telefone, pagamento, observações e avaliação só aqui. */}
-      <details className="mt-2.5 rounded-xl border border-ink-200 bg-cream-100 px-3.5">
+      <details className="mt-2.5 min-w-0 rounded-xl border border-ink-200 bg-cream-100 px-3.5">
         <summary className="flex min-h-11 cursor-pointer items-center text-base font-bold text-ink-900">
           Detalhes do pedido
         </summary>
-        <dl className="grid gap-x-6 gap-y-1.5 break-words pb-3 text-base leading-relaxed text-ink-800 sm:grid-cols-2">
+        <dl className="grid min-w-0 gap-x-6 gap-y-1.5 break-words pb-3 text-base leading-relaxed text-ink-800 sm:grid-cols-2">
           <div>
             Telefone do cliente:{" "}
             {customerContact ? (
@@ -248,20 +247,20 @@ function OrderCard({
       </details>
 
       {order.status !== "completed" && order.status !== "cancelled" && (
-        <p className="mt-2.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-base font-bold text-amber-950">
+        <p className="mt-2.5 break-words rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-base font-bold text-amber-950">
           {nextStepLabel(order, assignee?.display_name ?? assignee?.invited_email ?? null)}
         </p>
       )}
       {actions.length > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-2.5">
+        <div className="mt-3 flex min-w-0 flex-wrap items-stretch gap-2.5">
           {BUTTON_ACTIONS.filter((a) => actions.includes(a)).map((action) => (
-            <form key={action} action={operateOrderAction}>
+            <form key={action} action={operateOrderAction} className="min-w-0 flex-1 basis-40">
               <input type="hidden" name="order_id" value={order.id} />
               <input type="hidden" name="action" value={action} />
               <input type="hidden" name="back_to" value="/manager/orders" />
               <Button
                 type="submit"
-                className="min-h-12 px-6 text-base"
+                className="min-h-12 w-full whitespace-normal break-words px-4 text-base"
                 variant={action === "decline_assignment" || action === "nudge" ? "secondary" : "primary"}
               >
                 {action === "accept_assignment"
@@ -280,9 +279,9 @@ function OrderCard({
         </div>
       )}
       {order.status === "ready" && neededRole && canReassign && !order.delivery_started_at && (
-        <form action={reassignOrderAction} className="mt-3 flex flex-wrap items-end gap-2">
+        <form action={reassignOrderAction} className="mt-3 flex min-w-0 flex-wrap items-end gap-2">
           <input type="hidden" name="order_id" value={order.id} />
-          <label className="kg-label min-w-0 flex-1 basis-56">
+          <label className="kg-label min-w-0 flex-1 basis-48">
             {neededRole === "waiter" ? "Garçom responsável" : "Entregador responsável"}
             <select
               name="member_id"
@@ -297,7 +296,7 @@ function OrderCard({
               ))}
             </select>
           </label>
-          <Button type="submit" variant="secondary">
+          <Button type="submit" variant="secondary" className="min-h-12 shrink-0 px-5 text-base">
             Reatribuir
           </Button>
         </form>
@@ -347,28 +346,29 @@ export default async function ManagerOrdersPage({
     orderListHref({ group, fulfillment: filter.fulfillment, query: filter.query });
 
   return (
-    <div className={`${pageIdentityClass("queue")} flex flex-col gap-4`}>
+    <div className={`${pageIdentityClass("queue")} flex min-w-0 flex-col gap-3`}>
       <IdentityHeader
         identity="queue"
         title="Pedidos"
-        subtitle="A fila abre nos pedidos abertos; concluídos e cancelados ficam na aba Fechados. Cada função opera o que é dela: garçom aceita e leva à mesa, entregador aceita e entrega o delivery, cozinha prepara. Pedido novo apita em qualquer aba. Atualiza sozinho quando algo muda."
+        subtitle="Abertos primeiro; concluídos e cancelados em Fechados."
       >
-        <div className="flex max-w-sm flex-col items-stretch gap-2">
-          {newCount > 0 && (
-            <p className="rounded-2xl bg-amber-700 px-4 py-2.5 text-center text-base font-extrabold text-white" role="status">
-              {newCount} novo(s) aguardando aceite
-            </p>
-          )}
-          <div className="rounded-2xl border border-ink-200 bg-white px-3 py-2">
-            <OrdersAutoRefresh
-              tenantId={manager.tenantId}
-              orderIds={orders.map((o) => o.id)}
-              newOrderIds={orders.filter((o) => o.status === "received").map((o) => o.id)}
-              initialSignature={filter.status === null ? openOrdersSignature(orders, Date.now()) : null}
-            />
-          </div>
-        </div>
+        {newCount > 0 && (
+          <p
+            className="max-w-full break-words rounded-full bg-amber-700 px-3.5 py-2 text-center text-sm font-extrabold text-white"
+            role="status"
+          >
+            {newCount} {newCount === 1 ? "novo" : "novos"} aguardando aceite
+          </p>
+        )}
       </IdentityHeader>
+
+      {/* Som numa linha discreta, sem cartão dentro de cartão. */}
+      <OrdersAutoRefresh
+        tenantId={manager.tenantId}
+        orderIds={orders.map((o) => o.id)}
+        newOrderIds={orders.filter((o) => o.status === "received").map((o) => o.id)}
+        initialSignature={filter.status === null ? openOrdersSignature(orders, Date.now()) : null}
+      />
 
       {searchParams.saved === "1" && <div className="kg-alert-ok" role="status">Pedido atualizado.</div>}
       {searchParams.saved === "nudged" && <div className="kg-alert-ok" role="status">Cozinha e atendimento avisados.</div>}
@@ -383,13 +383,20 @@ export default async function ManagerOrdersPage({
       )}
       {loadError && <div className="kg-alert-warn" role="alert">{loadError}</div>}
 
-      <nav className="flex flex-wrap gap-2" aria-label="Pedidos abertos ou fechados">
+      <nav
+        className="grid w-full min-w-0 grid-cols-2 gap-1 rounded-2xl border border-ink-200 bg-white p-1"
+        aria-label="Pedidos abertos ou fechados"
+      >
         {ORDER_GROUPS.map((group) => (
           <Link
             key={group.value}
             href={tabHref(group.value)}
             aria-current={filter.group === group.value ? "page" : undefined}
-            className={`kg-chip min-h-12 px-5 text-base font-extrabold ${filter.group === group.value ? "border-brand-600 bg-brand-600 text-white" : "border-ink-200 bg-white text-ink-800"}`}
+            className={`flex min-h-12 min-w-0 items-center justify-center break-words rounded-xl border px-2 py-2 text-center text-base font-extrabold leading-tight ${
+              filter.group === group.value
+                ? "border-brand-600 bg-brand-600 text-white"
+                : "border-transparent bg-white text-ink-800"
+            }`}
           >
             {group.label}
             {filter.status === null ? ` (${grouped[group.value].length})` : ""}
@@ -397,43 +404,48 @@ export default async function ManagerOrdersPage({
         ))}
       </nav>
 
-      <form action="/manager/orders" method="get" className="flex flex-wrap items-end gap-2" role="search">
+      <form action="/manager/orders" method="get" className="flex w-full min-w-0 items-center gap-2" role="search">
         {filter.group === "fechados" && !filter.status && <input type="hidden" name="aba" value="fechados" />}
         {filter.status && <input type="hidden" name="status" value={filter.status} />}
         {filter.fulfillment && <input type="hidden" name="tipo" value={filter.fulfillment} />}
-        <label className="kg-label min-w-0 flex-1 basis-56">
-          Buscar pedido
+        <label className="min-w-0 flex-1">
+          <span className="sr-only">Buscar pedido por código, nome ou telefone</span>
           <Input
             name="q"
             type="search"
             defaultValue={filter.query}
             maxLength={80}
-            placeholder="Código, nome ou telefone do cliente"
-            className="w-full"
+            placeholder="Código, nome ou telefone"
+            className="min-h-12 w-full min-w-0"
           />
         </label>
-        <Button type="submit" className="min-h-12 px-6 text-base">Buscar</Button>
+        <Button type="submit" className="min-h-12 shrink-0 px-5 text-base">Buscar</Button>
         {filter.query && (
           <Link
             href={orderListHref({ group: filter.group, status: filter.status, fulfillment: filter.fulfillment })}
-            className={chipClass(false)}
+            className={`${chipClass(false)} min-h-12`}
           >
-            Limpar busca
+            Limpar
           </Link>
         )}
       </form>
-      <p className="-mt-2 text-sm leading-relaxed text-ink-700">
-        A busca procura nos pedidos carregados nesta lista (abertos e fechados recentes), por código,
-        nome ou telefone. O telefone só aparece dentro de &ldquo;Detalhes do pedido&rdquo;.
+      <p className="-mt-1 break-words text-sm leading-relaxed text-ink-700">
+        Busca nesta lista; o telefone só aparece em &ldquo;Detalhes do pedido&rdquo;.
       </p>
 
-      <nav className="flex flex-wrap gap-2" aria-label="Filtrar por status">
+      {/* Status + tipo numa rolagem horizontal CONTIDA: rola a
+          fileira de chips, nunca a página. */}
+      <nav
+        className="-my-1 flex w-full min-w-0 items-center gap-2 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        aria-label="Filtrar por status e tipo"
+      >
+        <span className="shrink-0 text-sm font-bold text-ink-700" aria-hidden="true">Status</span>
         <Link
           href={orderListHref({ group: filter.group, fulfillment: filter.fulfillment, query: filter.query })}
           aria-current={filter.status === null ? "page" : undefined}
           className={chipClass(filter.status === null)}
         >
-          {filter.group === "abertos" ? "Todos os abertos" : "Todos os fechados"}
+          Todos
         </Link>
         {GROUP_STATUSES[filter.group].map((status) => (
           <Link
@@ -445,9 +457,8 @@ export default async function ManagerOrdersPage({
             {STATUS_CHIP_LABELS[status]}
           </Link>
         ))}
-      </nav>
-
-      <nav className="flex flex-wrap gap-2" aria-label="Filtrar por tipo">
+        <span className="h-6 w-px shrink-0 bg-ink-200" aria-hidden="true" />
+        <span className="shrink-0 text-sm font-bold text-ink-700" aria-hidden="true">Tipo</span>
         {TYPE_FILTERS.map((type) => (
           <Link
             key={type.label}
@@ -505,8 +516,8 @@ export default async function ManagerOrdersPage({
           ))
         )}
       </section>
-      <p className="text-sm text-ink-600">
-        Tipos: {Object.values(FULFILLMENT_LABELS).join(" · ")}. Pagamento é registrado e cobrado direto com o cliente.
+      <p className="break-words text-sm text-ink-600">
+        Pagamento registrado; cobrança direta com o cliente.
       </p>
     </div>
   );

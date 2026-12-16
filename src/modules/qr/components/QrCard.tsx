@@ -34,11 +34,11 @@ export function QrCard({
   }
 
   return (
-    <div className="flex flex-col items-center gap-3 rounded-2xl border border-ink-200 bg-white p-5 text-center shadow-soft">
-      <p className="text-base font-bold text-ink-950">{title}</p>
+    <div className="flex min-w-0 flex-col items-center gap-3 p-2 text-center">
+      <p className="max-w-full break-words text-base font-bold text-ink-950">{title}</p>
       <svg
         viewBox={`0 0 ${size} ${size}`}
-        className="h-44 w-44"
+        className="h-44 w-44 max-w-full"
         role="img"
         aria-label={`QR Code: ${title}`}
         shapeRendering="crispEdges"
@@ -53,18 +53,18 @@ export function QrCard({
         )}
       </svg>
       <p className="w-full break-all text-sm text-ink-700">{url}</p>
-      <div className="flex flex-wrap justify-center gap-2">
+      <div className="flex w-full flex-wrap justify-center gap-2">
         <a
           href={qrSvgDataUrl(url)}
           download={downloadName}
-          className="inline-flex min-h-11 items-center rounded-full border border-ink-300 bg-white px-4 py-2 text-sm font-bold text-ink-900 hover:bg-cream-100"
+          className="inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-full border border-ink-300 bg-white px-3 py-2 text-sm font-bold text-ink-900 hover:bg-cream-100"
         >
           Baixar SVG
         </a>
         <button
           type="button"
           onClick={copyLink}
-          className="inline-flex min-h-11 items-center rounded-full border border-ink-300 bg-white px-4 py-2 text-sm font-bold text-ink-900 hover:bg-cream-100"
+          className="inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-full border border-ink-300 bg-white px-3 py-2 text-sm font-bold text-ink-900 hover:bg-cream-100"
         >
           {copied ? "Link copiado" : "Copiar link"}
         </button>
@@ -72,7 +72,7 @@ export function QrCard({
           href={url}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex min-h-11 items-center rounded-full border border-ink-300 bg-white px-4 py-2 text-sm font-bold text-ink-900 hover:bg-cream-100"
+          className="inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-full border border-ink-300 bg-white px-3 py-2 text-sm font-bold text-ink-900 hover:bg-cream-100"
         >
           Abrir
         </a>

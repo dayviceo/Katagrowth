@@ -37,7 +37,7 @@ export default async function ManagerSignupPage({
 
   return (
     <main className="relative min-h-screen bg-cream-50">
-      <div className="relative mx-auto flex w-full max-w-md animate-fade-up flex-col justify-center px-5 py-12">
+      <div className="relative mx-auto flex w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-12">
         <p className="flex items-center gap-2.5">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white" aria-hidden="true">
             <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] fill-current">
@@ -52,22 +52,11 @@ export default async function ManagerSignupPage({
           </span>
         </p>
 
-        <h1 className="kg-title mt-8">Criar minha conta</h1>
+        <h1 className="kg-title mt-6">Criar minha conta</h1>
         <p className="mt-2 text-base leading-relaxed text-ink-700">
           Para funcionários do restaurante. Use o mesmo e-mail que o dono cadastrou na Equipe — ao
           entrar, sua tela de trabalho (garçom, cozinha ou entregas) abre sozinha.
         </p>
-
-        <ol className="mt-5 flex flex-col gap-2" aria-label="Como funciona o primeiro acesso">
-          {STEPS.map((step, i) => (
-            <li key={step} className="flex items-center gap-3 rounded-2xl border border-ink-200 bg-white px-3.5 py-3 text-base font-medium text-ink-900">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink-900 text-sm font-extrabold text-white" aria-hidden="true">
-                {i + 1}
-              </span>
-              {step}
-            </li>
-          ))}
-        </ol>
 
         {!configured && (
           <div className="kg-alert-warn mt-6" role="alert">Supabase não configurado neste ambiente.</div>
@@ -109,12 +98,23 @@ export default async function ManagerSignupPage({
           </form>
         </Card>
 
+        <ol className="mt-5 flex flex-col" aria-label="Como funciona o primeiro acesso">
+          {STEPS.map((step, i) => (
+            <li key={step} className="flex items-center gap-3 border-b border-ink-100 py-2.5 text-base font-medium text-ink-900 last:border-0">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink-900 text-sm font-extrabold text-white" aria-hidden="true">
+                {i + 1}
+              </span>
+              {step}
+            </li>
+          ))}
+        </ol>
+
         <Card className="mt-4">
           <p className="text-base font-semibold text-ink-950">Já criou a conta e falta confirmar o e-mail?</p>
           <form action={resendConfirmation} className="mt-3 flex flex-col gap-2">
             <input type="hidden" name="back" value="/manager/signup" />
             <Input name="email" type="email" required defaultValue={searchParams.email ?? ""} placeholder="voce@email.com" aria-label="E-mail para reenviar a confirmação" />
-            <Button type="submit" variant="secondary">Reenviar e-mail de confirmação</Button>
+            <Button type="submit" variant="secondary" className="w-full">Reenviar e-mail de confirmação</Button>
           </form>
           {searchParams.message === "confirmation-resent" && (
             <p className="mt-2 text-base font-semibold text-brand-800">Novo e-mail de confirmação enviado.</p>

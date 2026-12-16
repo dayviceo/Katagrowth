@@ -60,10 +60,9 @@ export function PushSubscribe({ memberId, tenantId }: { memberId: string; tenant
 
   if (!vapidKey) {
     return (
-      <p className="text-base leading-relaxed text-ink-700">
-        Avisos com o app fechado (push) estao <strong>pendentes de configuracao</strong> das chaves
-        VAPID pelo dono da plataforma. Com o app aberto, os avisos e o alerta de pedido funcionam
-        normalmente.
+      <p className="break-words text-base leading-relaxed text-ink-700">
+        Push com o app fechado está <strong>pendente de configuração</strong> (chaves VAPID). Com o
+        app aberto, os avisos funcionam normalmente.
       </p>
     );
   }
@@ -73,11 +72,11 @@ export function PushSubscribe({ memberId, tenantId }: { memberId: string; tenant
     setMessage(null);
     try {
       if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
-        throw new Error("Este navegador nao suporta push. Instale o KataGrowth como aplicativo (PWA) e tente de novo.");
+        throw new Error("Este navegador não suporta push. Instale o KataGrowth como aplicativo (PWA) e tente de novo.");
       }
       const permission = await Notification.requestPermission();
       if (permission !== "granted") {
-        throw new Error("Permissao de notificacao negada no aparelho. Libere nas configuracoes do navegador.");
+        throw new Error("Permissão de notificação negada no aparelho. Libere nas configurações do navegador.");
       }
       const registration = await navigator.serviceWorker.ready;
       // Rotacao de chave VAPID: assinatura antiga impede assinar de
@@ -97,7 +96,7 @@ export function PushSubscribe({ memberId, tenantId }: { memberId: string; tenant
         data: { user },
       } = await supabase.auth.getUser();
       if (!user || !json.endpoint || !json.keys?.p256dh || !json.keys?.auth) {
-        throw new Error("Nao foi possivel registrar este aparelho. Entre de novo e tente outra vez.");
+        throw new Error("Não foi possível registrar este aparelho. Entre de novo e tente outra vez.");
       }
       const { error } = await supabase.from("push_subscriptions").upsert(
         {
@@ -115,7 +114,7 @@ export function PushSubscribe({ memberId, tenantId }: { memberId: string; tenant
       setMessage("Push ativado neste aparelho.");
     } catch (e) {
       setState("error");
-      setMessage(e instanceof Error ? e.message : "Nao foi possivel ativar o push.");
+      setMessage(e instanceof Error ? e.message : "Não foi possível ativar o push.");
     } finally {
       setBusy(false);
     }
@@ -142,7 +141,7 @@ export function PushSubscribe({ memberId, tenantId }: { memberId: string; tenant
           // removida pelo servidor no primeiro 404/410. Diz a verdade.
           setState("idle");
           setMessage(
-            "Push desativado neste aparelho. O registro no servidor sera limpo automaticamente.",
+            "Push desativado neste aparelho. O registro no servidor será limpo automaticamente.",
           );
           return;
         }
@@ -152,7 +151,7 @@ export function PushSubscribe({ memberId, tenantId }: { memberId: string; tenant
     } catch (e) {
       setState("on");
       setMessage(
-        e instanceof Error ? e.message : "Nao foi possivel desativar o push neste aparelho.",
+        e instanceof Error ? e.message : "Não foi possível desativar o push neste aparelho.",
       );
     } finally {
       setBusy(false);
@@ -161,45 +160,45 @@ export function PushSubscribe({ memberId, tenantId }: { memberId: string; tenant
 
   const disabled = busy || state === "checking";
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-2">
       {state === "on" ? (
         <button
           type="button"
           onClick={unsubscribe}
           disabled={disabled}
-          className="min-h-11 self-start rounded-full border border-ink-300 bg-white px-5 py-2.5 text-base font-bold text-ink-900 transition-colors hover:bg-ink-50 disabled:opacity-60"
+          className="min-h-11 max-w-full self-start break-words rounded-full border border-ink-300 bg-white px-5 py-2.5 text-base font-bold text-ink-900 transition-colors hover:bg-ink-50 disabled:opacity-60"
         >
-          {busy ? "Desativando..." : "Desativar neste aparelho"}
+          {busy ? "Desativando…" : "Desativar neste aparelho"}
         </button>
       ) : (
         <button
           type="button"
           onClick={subscribe}
           disabled={disabled}
-          className="min-h-11 self-start rounded-full bg-brand-600 px-5 py-2.5 text-base font-bold text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
+          className="min-h-11 max-w-full self-start break-words rounded-full bg-brand-600 px-5 py-2.5 text-base font-bold text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
         >
           {state === "checking"
-            ? "Verificando este aparelho..."
+            ? "Verificando este aparelho…"
             : busy
-              ? "Ativando..."
+              ? "Ativando…"
               : "Ativar avisos neste aparelho"}
         </button>
       )}
       {state === "on" && (
-        <p role="status" className="text-base leading-relaxed text-ink-800">
+        <p role="status" className="break-words text-base leading-relaxed text-ink-800">
           Push ativado neste aparelho.
         </p>
       )}
       {message && state !== "on" && (
         <p
           role={state === "error" ? "alert" : "status"}
-          className={`text-base leading-relaxed ${state === "error" ? "font-semibold text-red-800" : "text-ink-800"}`}
+          className={`break-words text-base leading-relaxed ${state === "error" ? "font-semibold text-red-800" : "text-ink-800"}`}
         >
           {message}
         </p>
       )}
       {message && state === "on" && (
-        <p role="alert" className="text-base font-semibold leading-relaxed text-red-800">
+        <p role="alert" className="break-words text-base font-semibold leading-relaxed text-red-800">
           {message}
         </p>
       )}

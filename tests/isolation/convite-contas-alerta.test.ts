@@ -150,7 +150,7 @@ describe("cliente convidado continua pedindo; conta so pre-preenche", () => {
   });
   it("barra de conta e discreta e nao bloqueia o cardapio", () => {
     const bar = read("src/modules/menu/components/CustomerAccountBar.tsx");
-    expect(bar).toContain("Pedindo como convidado");
+    expect(bar).toContain("Convidado · conta opcional");
     expect(bar).toContain("/cliente/login");
     expect(bar).toContain("/cliente/cadastro");
     const menu = read("src/modules/menu/components/MenuBrowser.tsx");

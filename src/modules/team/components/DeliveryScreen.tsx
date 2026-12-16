@@ -56,7 +56,7 @@ function DestinationBlock({ order, isWaiter }: { order: OrderWithItems; isWaiter
     return (
       <div className="min-w-0 rounded-2xl border border-ink-200 border-l-4 border-l-ink-900 bg-cream-100 px-4 py-3">
         <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-ink-600">Endereço de entrega</p>
-        <p className="mt-1 break-words text-2xl font-extrabold leading-snug tracking-tight text-ink-950 sm:text-3xl">
+        <p className="mt-1 break-words text-xl font-extrabold leading-snug tracking-tight text-ink-950 sm:text-3xl">
           {order.delivery_address ?? "Endereço não informado"}
         </p>
         {order.address_reference && (
@@ -66,7 +66,7 @@ function DestinationBlock({ order, isWaiter }: { order: OrderWithItems; isWaiter
     );
   }
   return (
-    <p className="break-words text-3xl font-extrabold leading-tight tracking-tight text-ink-950 sm:text-4xl">{destination(order)}</p>
+    <p className="break-words text-2xl font-extrabold leading-tight tracking-tight text-ink-950 sm:text-4xl">{destination(order)}</p>
   );
 }
 
@@ -112,8 +112,17 @@ export async function DeliveryScreen({
     (o) => o.assignment_state === "awaiting_accept" && !o.delivery_started_at,
   );
 
+  const availabilityHint =
+    availability === "available"
+      ? mine.length > 0
+        ? `${mine.length} entrega(s) com você. Você recebe novos pedidos automaticamente.`
+        : "Você recebe pedidos automaticamente quando ficarem prontos."
+      : availability === "busy"
+        ? "Sem novos pedidos automáticos agora."
+        : "Você não recebe pedidos automáticos.";
+
   return (
-    <div className={`${pageIdentityClass(identity)} flex flex-col gap-5`}>
+    <div className={`${pageIdentityClass(identity)} flex min-w-0 flex-col gap-4`}>
       {alertOrder && (
         <AssignmentAlert
           order={{
@@ -132,64 +141,46 @@ export async function DeliveryScreen({
       <IdentityHeader
         identity={identity}
         title={title}
-        subtitle={
-          isWaiter
-            ? "Fila completa das mesas: aceite o pedido novo, acompanhe o preparo e leve quando ficar pronto. Pedido novo apita em qualquer aba do Manager. Atualiza sozinho; com a aba fechada não há aviso."
-            : "Fila completa do delivery: aceite o pedido novo, acompanhe o preparo, retire no balcão e entregue. Pedido novo apita em qualquer aba do Manager. Atualiza sozinho; com a aba fechada não há aviso."
-        }
-      >
-        <div className="flex w-full min-w-0 max-w-sm flex-col items-stretch gap-2">
-          <p
-            className={`break-words rounded-full px-4 py-2.5 text-center text-base font-extrabold text-white ${
-              availability === "available" ? "bg-brand-600" : availability === "busy" ? "bg-amber-800" : "bg-ink-800"
-            }`}
-            role="status"
-          >
-            {AVAILABILITY_LABELS[availability]}
-            {mine.length > 0 ? ` · ${mine.length} entrega(s) com você` : ""}
-          </p>
-          <div className="min-w-0 rounded-2xl border border-ink-200 bg-cream-100 px-3 py-2">
-            <OperationAutoRefresh
-              tenantId={manager.tenantId}
-              watchIds={mine.map((o) => o.id)}
-              label={isWaiter ? "Novo pedido para você levar à mesa!" : "Nova entrega para você!"}
-              initialSignature={openOrdersSignature(orders, Date.now())}
-            />
-          </div>
-        </div>
-      </IdentityHeader>
+        subtitle={isWaiter ? "Fila das mesas e suas entregas." : "Fila do delivery e suas entregas."}
+      />
 
-      <Card className="border-l-4 border-l-ink-900">
-        <p className="text-base font-bold text-ink-950">
-          Minha disponibilidade: {AVAILABILITY_LABELS[availability]}
-          {availability === "busy" ? " — o sistema não atribui outro pedido para você agora." : ""}
-          {availability === "offline" ? " — você não recebe pedidos automáticos." : ""}
-        </p>
-        <div className="mt-3 flex flex-wrap gap-2.5" role="group" aria-label="Minha disponibilidade">
+      {/* Disponibilidade UNIFICADA: um controle só, largura total,
+          alvo grande; estado ativo preenchido e marcado. */}
+      <section aria-label="Minha disponibilidade" className="min-w-0">
+        <div
+          className="grid w-full min-w-0 grid-cols-3 gap-1 rounded-2xl border border-ink-200 bg-white p-1"
+          role="group"
+          aria-label="Minha disponibilidade"
+        >
           {(Object.keys(AVAILABILITY_LABELS) as MemberAvailability[]).map((value) => (
-            <form key={value} action={setAvailabilityAction} className="min-w-32 flex-1">
+            <form key={value} action={setAvailabilityAction} className="min-w-0">
               <input type="hidden" name="availability" value={value} />
               <button
                 type="submit"
                 aria-pressed={availability === value}
-                className={`min-h-14 w-full rounded-2xl border px-4 py-3 text-base font-extrabold transition-transform active:scale-[0.98] ${
-                  availability === value ? AVAILABILITY_STYLES[value] : "border-ink-300 bg-white text-ink-900 hover:bg-cream-100"
+                className={`flex min-h-[52px] w-full min-w-0 items-center justify-center gap-1 break-words rounded-xl border px-1 py-2 text-center text-sm font-extrabold leading-tight transition-transform active:scale-[0.98] sm:text-base ${
+                  availability === value ? AVAILABILITY_STYLES[value] : "border-transparent bg-white text-ink-800 hover:bg-cream-100"
                 }`}
               >
+                {availability === value && <span aria-hidden="true">✓</span>}
                 {AVAILABILITY_LABELS[value]}
               </button>
             </form>
           ))}
         </div>
-        <p className="mt-2.5 text-sm leading-relaxed text-ink-600">
-          Ao tocar &ldquo;{isWaiter ? "Indo levar" : "Indo entregar"}&rdquo; você fica ocupado automaticamente;
-          ao concluir a entrega, volta a disponível. Pedido atribuído abre alerta em tela cheia com
-          som e vibração até aceitar ou recusar.
+        <p className="mt-1.5 break-words text-sm leading-relaxed text-ink-700" role="status">
+          {availabilityHint}
         </p>
-        <div className="mt-3">
+        <div className="mt-1 flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <OperationAutoRefresh
+            tenantId={manager.tenantId}
+            watchIds={mine.map((o) => o.id)}
+            label={isWaiter ? "Novo pedido para você levar à mesa!" : "Nova entrega para você!"}
+            initialSignature={openOrdersSignature(orders, Date.now())}
+          />
           <ShiftScreenLock />
         </div>
-      </Card>
+      </section>
 
       {searchParams.saved === "1" && <div className="kg-alert-ok" role="status">Atualizado.</div>}
       {searchParams.saved === "nudged" && (
@@ -211,13 +202,13 @@ export async function DeliveryScreen({
 
       {(queueNew.length > 0 || queuePreparing.length > 0) && (
         <section aria-label={isWaiter ? "Fila das mesas" : "Fila do delivery"}>
-          <h2 className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-ink-950">
+          <h2 className="flex flex-wrap items-center gap-2.5 text-lg font-extrabold tracking-tight text-ink-950 sm:text-xl">
             {isWaiter ? "Fila das mesas" : "Fila do delivery"}
             <span className="rounded-full bg-ink-900 px-2.5 py-0.5 text-sm font-extrabold tabular-nums text-white">
               {queueNew.length + queuePreparing.length}
             </span>
           </h2>
-          <div className="mt-3 grid gap-4 md:grid-cols-2">
+          <div className="mt-3 grid min-w-0 gap-4 md:grid-cols-2">
             {[...queueNew, ...queuePreparing].map((order) => {
               const actions = allowedOrderActions(manager.role, order, manager.member.id);
               return (
@@ -230,10 +221,10 @@ export async function DeliveryScreen({
                     </span>{" "}
                     · {formatDateTime(order.created_at)} · <strong className="tabular-nums text-ink-900">{formatBRL(order.total_cents)}</strong>
                   </p>
-                  <ul className="mt-3 flex flex-col gap-1.5 border-t border-ink-200 pt-3 text-base text-ink-900">
+                  <ul className="mt-3 flex min-w-0 flex-col gap-1.5 border-t border-ink-200 pt-3 text-base text-ink-900">
                     {order.items.map((item) => (
-                      <li key={item.id}>
-                        <span className="font-semibold">{item.quantity}x {item.product_name ?? "Item"}</span>
+                      <li key={item.id} className="min-w-0 break-words">
+                        <span className="break-words font-semibold">{item.quantity}x {item.product_name ?? "Item"}</span>
                         {item.addons.map((a) => (
                           <span key={a.id} className="block break-words pl-4 text-sm text-ink-600">+ {a.addon_name ?? "Adicional"}</span>
                         ))}
@@ -251,21 +242,21 @@ export async function DeliveryScreen({
                   <p className="mt-3 break-words rounded-xl border border-ink-200 bg-cream-100 px-3 py-2.5 text-base font-bold text-ink-950">{nextStepLabel(order)}</p>
                   <div className="mt-4 flex flex-wrap gap-2.5">
                     {actions.includes("accept") && (
-                      <form action={operateOrderAction} className="min-w-48 flex-1">
+                      <form action={operateOrderAction} className="min-w-0 flex-1 basis-40">
                         <input type="hidden" name="order_id" value={order.id} />
                         <input type="hidden" name="action" value="accept" />
                         <input type="hidden" name="back_to" value={isWaiter ? "/manager/waiter" : "/manager/courier"} />
-                        <Button type="submit" className="min-h-14 w-full px-6 py-3.5 text-lg">
+                        <Button type="submit" className="min-h-14 w-full whitespace-normal break-words px-4 py-3.5 text-lg">
                           {isWaiter ? "Aceitar pedido da mesa" : "Aceitar delivery"}
                         </Button>
                       </form>
                     )}
                     {actions.includes("nudge") && (
-                      <form action={operateOrderAction} className="min-w-48 flex-1">
+                      <form action={operateOrderAction} className="min-w-0 flex-1 basis-40">
                         <input type="hidden" name="order_id" value={order.id} />
                         <input type="hidden" name="action" value="nudge" />
                         <input type="hidden" name="back_to" value={isWaiter ? "/manager/waiter" : "/manager/courier"} />
-                        <Button type="submit" variant="secondary" className="min-h-14 w-full px-6 py-3.5 text-lg">
+                        <Button type="submit" variant="secondary" className="min-h-14 w-full whitespace-normal break-words px-4 py-3.5 text-lg">
                           Chamar atenção da cozinha
                         </Button>
                       </form>
@@ -279,7 +270,7 @@ export async function DeliveryScreen({
       )}
 
       <section aria-label="Minhas entregas">
-        <h2 className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-ink-950">
+        <h2 className="flex flex-wrap items-center gap-2.5 text-lg font-extrabold tracking-tight text-ink-950 sm:text-xl">
           Minhas entregas
           <span className="rounded-full bg-ink-900 px-2.5 py-0.5 text-sm font-extrabold tabular-nums text-white">
             {mine.length}
@@ -295,7 +286,7 @@ export async function DeliveryScreen({
             </p>
           </div>
         ) : (
-          <div className="mt-3 grid gap-4 md:grid-cols-2">
+          <div className="mt-3 grid min-w-0 gap-4 md:grid-cols-2">
             {mine.map((order) => (
               <Card key={order.id} className={`ring-2 ${accentRing}`}>
                 <DestinationBlock order={order} isWaiter={isWaiter} />
@@ -303,10 +294,10 @@ export async function DeliveryScreen({
                   {order.short_code ?? "Pedido"} · <span className="kg-badge bg-brand-600 text-white">pronto</span> ·{" "}
                   {formatDateTime(order.created_at)} · <strong className="tabular-nums text-ink-900">{formatBRL(order.total_cents)}</strong>
                 </p>
-                <ul className="mt-3 flex flex-col gap-1.5 border-t border-ink-200 pt-3 text-base text-ink-900">
+                <ul className="mt-3 flex min-w-0 flex-col gap-1.5 border-t border-ink-200 pt-3 text-base text-ink-900">
                   {order.items.map((item) => (
-                    <li key={item.id}>
-                      <span className="font-semibold">
+                    <li key={item.id} className="min-w-0 break-words">
+                      <span className="break-words font-semibold">
                         {item.quantity}x {item.product_name ?? "Item"}
                       </span>
                       {item.addons.map((a) => (
@@ -332,20 +323,20 @@ export async function DeliveryScreen({
                 </dl>
                 <div className="mt-4 flex flex-wrap items-stretch gap-2.5">
                   {!order.delivery_started_at ? (
-                    <form action={startDeliveryAction} className="min-w-40 flex-1">
+                    <form action={startDeliveryAction} className="min-w-0 flex-1 basis-36">
                       <input type="hidden" name="order_id" value={order.id} />
-                      <Button type="submit" className="min-h-16 w-full px-6 py-4 text-xl">
+                      <Button type="submit" className="min-h-16 w-full whitespace-normal break-words px-4 py-4 text-xl">
                         {isWaiter ? "Indo levar" : "Indo entregar"}
                       </Button>
                     </form>
                   ) : (
-                    <p className="flex min-h-16 flex-1 items-center justify-center rounded-2xl border border-amber-300 bg-amber-100 px-4 py-3 text-center text-lg font-extrabold text-amber-900">
+                    <p className="flex min-h-16 min-w-0 flex-1 basis-36 items-center justify-center break-words rounded-2xl border border-amber-300 bg-amber-100 px-4 py-3 text-center text-lg font-extrabold text-amber-900">
                       {isWaiter ? "Levando para a mesa…" : "Saiu para entrega…"}
                     </p>
                   )}
-                  <form action={completeDeliveryAction} className="min-w-40 flex-1">
+                  <form action={completeDeliveryAction} className="min-w-0 flex-1 basis-36">
                     <input type="hidden" name="order_id" value={order.id} />
-                    <Button type="submit" variant={order.delivery_started_at ? "primary" : "secondary"} className="min-h-16 w-full px-6 py-4 text-xl">
+                    <Button type="submit" variant={order.delivery_started_at ? "primary" : "secondary"} className="min-h-16 w-full whitespace-normal break-words px-4 py-4 text-xl">
                       Entregue
                     </Button>
                   </form>
@@ -358,7 +349,7 @@ export async function DeliveryScreen({
 
       {waiting.length > 0 && (
         <section aria-label="Aguardando responsável">
-          <h2 className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-ink-950">
+          <h2 className="flex flex-wrap items-center gap-2.5 text-lg font-extrabold tracking-tight text-ink-950 sm:text-xl">
             Aguardando {isWaiter ? "garçom" : "entregador"}
             <span className="rounded-full bg-amber-800 px-2.5 py-0.5 text-sm font-extrabold tabular-nums text-white">
               {waiting.length}
@@ -373,7 +364,7 @@ export async function DeliveryScreen({
                 ? "Você já está com uma entrega. O dono pode permitir 2 simultâneas em Configurações > Operação."
                 : "Você já está no limite de entregas simultâneas."}
           </p>
-          <div className="mt-3 grid gap-4 md:grid-cols-2">
+          <div className="mt-3 grid min-w-0 gap-4 md:grid-cols-2">
             {waiting.map((order) => (
               <Card key={order.id} className="border-2 border-amber-700">
                 <DestinationBlock order={order} isWaiter={isWaiter} />
@@ -383,7 +374,7 @@ export async function DeliveryScreen({
                 {canTakeMore && (
                   <form action={takeReadyOrderAction} className="mt-3">
                     <input type="hidden" name="order_id" value={order.id} />
-                    <Button type="submit" className="min-h-14 w-full px-6 py-3.5 text-lg">Pegar este pedido</Button>
+                    <Button type="submit" className="min-h-14 w-full whitespace-normal break-words px-4 py-3.5 text-lg">Pegar este pedido</Button>
                   </form>
                 )}
               </Card>

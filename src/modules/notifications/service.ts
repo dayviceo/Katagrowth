@@ -21,6 +21,50 @@ import {
   sendWebPushToMembers,
 } from "@/modules/notifications/push";
 
+/**
+ * Exibição: avisos gravados antes da revisão de pt-BR vieram sem
+ * acentos ("levar a mesa", "Aceite em ate 60 segundos"). A lista
+ * corrige as frases conhecidas na hora de mostrar, sem reescrever o
+ * registro; textos novos já nascem acentuados.
+ */
+const DISPLAY_FIXES: [RegExp, string][] = [
+  [/levar a mesa/g, "levar à mesa"],
+  [/\bAtribuicao\b/g, "Atribuição"],
+  [/\batribuicao\b/g, "atribuição"],
+  [/\batribuido\b/g, "atribuído"],
+  [/\bAtencao\b/g, "Atenção"],
+  [/\batencao\b/g, "atenção"],
+  [/\bFuncionario\b/g, "Funcionário"],
+  [/\bfuncionario\b/g, "funcionário"],
+  [/\bhorarios\b/g, "horários"],
+  [/\besta aguardando\b/g, "está aguardando"],
+  [/\bvoce\b/g, "você"],
+  [/\bate\b/g, "até"],
+  [/\bnao\b/g, "não"],
+];
+
+export function displayNotificationText(text: string): string {
+  return DISPLAY_FIXES.reduce((acc, [pattern, replacement]) => acc.replace(pattern, replacement), text);
+}
+
+/**
+ * Aviso de atribuição cujo prazo de aceite já passou: não é mais
+ * ação atual e a lista o rebaixa visualmente (selo "Expirado", sem
+ * vermelho urgente). O prazo vem do corpo ("Aceite em até N
+ * segundos"); sem ele, vale o padrão de 60s da operação.
+ */
+export function isExpiredAssignment(
+  notification: Pick<AppNotification, "type" | "body" | "created_at">,
+  now: number = Date.now(),
+): boolean {
+  if (notification.type !== "order_assigned") return false;
+  const match = /(\d+)\s*segundos/.exec(notification.body ?? "");
+  const deadlineSeconds = match ? Number(match[1]) : 60;
+  const created = Date.parse(notification.created_at);
+  if (Number.isNaN(created)) return false;
+  return now - created > deadlineSeconds * 1000;
+}
+
 export interface AppNotification {
   id: string;
   tenant_id: string | null;

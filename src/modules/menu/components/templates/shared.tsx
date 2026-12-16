@@ -241,7 +241,7 @@ export function MenuToolbar({
               data-category-chip={category.id}
               onClick={() => goToCategory(category.id)}
               aria-current={activeId === category.id ? "true" : undefined}
-              className={`min-h-11 shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors ${
+              className={`min-h-11 max-w-[75vw] shrink-0 truncate rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors ${
                 activeId === category.id
                   ? "border-[var(--menu-primary-strong,#146c3e)] bg-[var(--menu-primary-strong,#146c3e)] text-white shadow-soft"
                   : dark
@@ -261,7 +261,7 @@ export function MenuToolbar({
 export function EmptyMenuNotice({ tone = "light" }: { tone?: MenuTone }) {
   return (
     <div
-      className={`rounded-2xl border border-dashed px-6 py-10 text-center ${
+      className={`rounded-2xl border border-dashed px-5 py-8 text-center ${
         tone === "dark" ? "border-ink-600 bg-ink-900 text-ink-100" : "border-ink-300 bg-white text-ink-700"
       }`}
     >
@@ -276,7 +276,7 @@ export function EmptyMenuNotice({ tone = "light" }: { tone?: MenuTone }) {
 export function NoResultsNotice({ query, tone = "light" }: { query: string; tone?: MenuTone }) {
   return (
     <div
-      className={`mt-6 rounded-2xl border border-dashed px-6 py-10 text-center ${
+      className={`mt-6 rounded-2xl border border-dashed px-5 py-8 text-center ${
         tone === "dark" ? "border-ink-600 bg-ink-900 text-ink-100" : "border-ink-300 bg-white text-ink-700"
       }`}
       role="status"
@@ -384,13 +384,13 @@ export function ProductBadges({ product, tone = "light" }: { product: MenuProduc
   return (
     <>
       {product.is_featured && (
-        <span className="rounded-full border border-amber-300 bg-amber-100 px-2.5 py-1 text-xs font-extrabold uppercase tracking-wide text-amber-900">
+        <span className="max-w-full break-words rounded-full border border-amber-300 bg-amber-100 px-2.5 py-1 text-center text-xs font-extrabold uppercase tracking-wide text-amber-900">
           Destaque
         </span>
       )}
       {!product.is_available && (
         <span
-          className={`rounded-full px-2.5 py-1 text-xs font-extrabold uppercase tracking-wide ${
+          className={`max-w-full break-words rounded-full px-2.5 py-1 text-center text-xs font-extrabold uppercase tracking-wide ${
             tone === "dark" ? "bg-white text-ink-950" : "bg-ink-950 text-white"
           }`}
         >
@@ -418,7 +418,7 @@ export function ContactBar({ settings, tone = "light" }: { settings: MenuSetting
         dark ? "border-t border-ink-700 bg-ink-950" : "border-t border-ink-200 bg-white"
       }`}
     >
-      <div className="mx-auto flex max-w-2xl gap-2 px-4 py-3">
+      <div className="mx-auto flex max-w-2xl gap-2 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
         {whatsappUrl && (
           <a
             href={whatsappUrl}
@@ -465,7 +465,7 @@ export function ContactBar({ settings, tone = "light" }: { settings: MenuSetting
 export function MenuFooterNote({ tone = "light" }: { tone?: MenuTone }) {
   return (
     <footer
-      className={`mx-auto max-w-2xl px-4 pt-12 text-center text-xs leading-relaxed ${
+      className={`mx-auto max-w-2xl px-4 pt-8 text-center text-xs leading-relaxed ${
         tone === "dark" ? "text-ink-200" : "text-ink-600"
       }`}
     >

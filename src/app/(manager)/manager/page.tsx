@@ -94,7 +94,7 @@ export default async function ManagerDashboardPage({
       <IdentityHeader
         identity="command"
         title="Hoje no restaurante"
-        subtitle={`${tenant.name} · ${tenant.slug} · ${TENANT_STATUS_LABELS[tenant.status]}${day ? ` · ${formatDate(day.todayKey)}` : ""}`}
+        subtitle={`${tenant.name} · ${TENANT_STATUS_LABELS[tenant.status]}${day ? ` · ${formatDate(day.todayKey)}` : ""}`}
       >
         {openCount !== null && (
           <Link
@@ -128,12 +128,12 @@ export default async function ManagerDashboardPage({
       )}
 
       {/* Como esta o dia: receita (so concluidos), pedidos, ticket, abertos. */}
-      <section aria-label="Resumo de hoje" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      <section aria-label="Resumo de hoje" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4 [&_.kg-card]:p-4 sm:[&_.kg-card]:p-5">
         <Card className="border-ink-900 bg-ink-900 text-white">
           <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-brand-300">
             Receita de hoje
           </p>
-          <p className="mt-1.5 break-words text-3xl font-extrabold tabular-nums tracking-tight sm:text-4xl">
+          <p className="mt-1.5 break-words text-[26px] font-extrabold tabular-nums tracking-tight sm:text-4xl">
             {day ? formatBRL(day.revenueCents) : "—"}
           </p>
           <p className="mt-1.5 text-sm font-semibold text-ink-100">
@@ -148,7 +148,7 @@ export default async function ManagerDashboardPage({
           <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-ink-600">
             Pedidos de hoje
           </p>
-          <p className="mt-1.5 text-3xl font-extrabold tabular-nums tracking-tight text-ink-950 sm:text-4xl">
+          <p className="mt-1.5 text-[26px] font-extrabold tabular-nums tracking-tight text-ink-950 sm:text-4xl">
             {day ? day.ordersToday : "—"}
           </p>
           <p className="mt-1.5 text-sm font-semibold text-ink-600">
@@ -161,7 +161,7 @@ export default async function ManagerDashboardPage({
           <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-ink-600">
             Ticket médio do dia
           </p>
-          <p className="mt-1.5 break-words text-3xl font-extrabold tabular-nums tracking-tight text-ink-950 sm:text-4xl">
+          <p className="mt-1.5 break-words text-[26px] font-extrabold tabular-nums tracking-tight text-ink-950 sm:text-4xl">
             {day && day.completedToday > 0 ? formatBRL(day.ticketMedioCents) : "—"}
           </p>
           <p className="mt-1.5 text-sm font-semibold text-ink-600">
@@ -174,7 +174,7 @@ export default async function ManagerDashboardPage({
           <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-ink-600">
             Abertos agora
           </p>
-          <p className="mt-1.5 text-3xl font-extrabold tabular-nums tracking-tight text-ink-950 sm:text-4xl">
+          <p className="mt-1.5 text-[26px] font-extrabold tabular-nums tracking-tight text-ink-950 sm:text-4xl">
             {openCount ?? "—"}
           </p>
           <p className="mt-1.5 text-sm font-semibold text-ink-600">
@@ -245,7 +245,7 @@ export default async function ManagerDashboardPage({
                         : `${formatDate(order.created_at)} ${formatTime(order.created_at)}`}
                     </span>
                   </span>
-                  <span className="flex items-center gap-3">
+                  <span className="flex shrink-0 flex-wrap items-center gap-2 sm:gap-3">
                     <span className="font-semibold tabular-nums text-ink-900">
                       {formatBRL(order.total_cents)}
                     </span>

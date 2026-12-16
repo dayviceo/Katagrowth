@@ -56,6 +56,12 @@ const IDENTITY_META: Record<
 /**
  * Cabecalho limpo da pagina: icone neutro, rotulo, titulo e subtitulo
  * legiveis. `children` = acoes/stats.
+ *
+ * Sprint UX/UI mobile (Parte A): no celular o cabecalho e compacto
+ * (sem cartao-heroi, titulo ~21px, icone menor, rotulo escondido —
+ * regras em globals.css .kg-id-*); acoes/stats descem para a linha
+ * de baixo em largura total contida, sem estourar 360px. Desktop
+ * mantem o cartao com presenca; cozinha (tv) mantem leitura de longe.
  */
 export function IdentityHeader({
   identity,
@@ -71,20 +77,24 @@ export function IdentityHeader({
   const meta = IDENTITY_META[identity];
   return (
     <header className={`kg-id-header kg-id-${identity}`}>
-      <div className="relative z-10 flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 items-start gap-3.5">
+      <div className="relative z-10 flex min-w-0 flex-wrap items-start justify-between gap-x-3 gap-y-3">
+        <div className="flex min-w-0 flex-1 items-start gap-3 sm:gap-3.5">
           <span className="kg-id-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" className="h-6 w-6 fill-current">
+            <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current sm:h-6 sm:w-6">
               <path d={meta.icon} />
             </svg>
           </span>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <p className="kg-id-eyebrow">{meta.eyebrow}</p>
             <h1 className="kg-id-title">{title}</h1>
             {subtitle && <p className="kg-id-subtitle">{subtitle}</p>}
           </div>
         </div>
-        {children && <div className="relative z-10 shrink-0">{children}</div>}
+        {children && (
+          <div className="relative z-10 w-full min-w-0 max-w-full break-words sm:w-auto sm:shrink-0">
+            {children}
+          </div>
+        )}
       </div>
     </header>
   );

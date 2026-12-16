@@ -64,7 +64,7 @@ function MemberCard({
   return (
     <Card>
       <div className="flex flex-wrap items-start gap-3.5">
-        <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-ink-900 text-lg font-extrabold text-white shadow-soft">
+        <span aria-hidden="true" className="flex h-12 w-12 shrink-0 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-ink-900 text-lg font-extrabold text-white shadow-soft">
           {initials || "?"}
         </span>
         <div className="min-w-0 flex-1">
@@ -131,14 +131,14 @@ function MemberCard({
               ))}
             </Select>
           </label>
-          <Button type="submit" variant="secondary">
+          <Button type="submit" variant="secondary" className="w-full sm:w-auto">
             Salvar
           </Button>
         </form>
       )}
 
       {canEdit && member.status !== "inactive" && (
-        <form action={saveMemberScheduleAction} className="mt-4 rounded-2xl border border-ink-200 bg-cream-100 p-4">
+        <form action={saveMemberScheduleAction} className="mt-4 border-t border-ink-100 pt-4">
           <input type="hidden" name="member_id" value={member.id} />
           <p className="text-base font-bold text-ink-950">Escala de trabalho</p>
           <div className="mt-2 flex flex-wrap gap-3 text-sm">
@@ -156,15 +156,15 @@ function MemberCard({
             ))}
           </div>
           <div className="mt-3 flex flex-wrap items-end gap-3">
-            <label className="kg-label w-36">
+            <label className="kg-label min-w-0 flex-1 basis-32 sm:flex-none sm:basis-auto sm:w-36">
               Início
               <Input name="schedule_start" type="time" defaultValue={member.schedule[0]?.start ?? "18:00"} className="w-full" />
             </label>
-            <label className="kg-label w-36">
+            <label className="kg-label min-w-0 flex-1 basis-32 sm:flex-none sm:basis-auto sm:w-36">
               Fim
               <Input name="schedule_end" type="time" defaultValue={member.schedule[0]?.end ?? "23:00"} className="w-full" />
             </label>
-            <Button type="submit" variant="secondary">Salvar escala</Button>
+            <Button type="submit" variant="secondary" className="w-full sm:w-auto">Salvar escala</Button>
           </div>
           <p className="mt-2 text-sm leading-relaxed text-ink-600">
             O funcionário vê a escala e recebe aviso no app quando o turno está próximo (com o app
@@ -173,12 +173,12 @@ function MemberCard({
         </form>
       )}
 
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap [&>form]:w-full sm:[&>form]:w-auto">
         {member.status === "active" && !isSelf && canEdit && (
           <form action={setTeamMemberStatusAction}>
             <input type="hidden" name="member_id" value={member.id} />
             <input type="hidden" name="status" value="inactive" />
-            <button type="submit" className="inline-flex min-h-11 items-center rounded-full border border-red-300 bg-white px-4 py-2 text-base font-bold text-red-800">
+            <button type="submit" className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-red-300 bg-white px-4 py-2 text-center text-base font-bold text-red-800 sm:w-auto">
               Desativar acesso
             </button>
           </form>
@@ -187,7 +187,7 @@ function MemberCard({
           <form action={setTeamMemberStatusAction}>
             <input type="hidden" name="member_id" value={member.id} />
             <input type="hidden" name="status" value="active" />
-            <button type="submit" className="inline-flex min-h-11 items-center rounded-full border border-brand-600 bg-white px-4 py-2 text-base font-bold text-brand-800">
+            <button type="submit" className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-brand-600 bg-white px-4 py-2 text-center text-base font-bold text-brand-800 sm:w-auto">
               Reativar
             </button>
           </form>
@@ -195,7 +195,7 @@ function MemberCard({
         {member.status === "pending" && canEdit && (
           <form action={regenerateInviteLinkAction}>
             <input type="hidden" name="member_id" value={member.id} />
-            <button type="submit" className="inline-flex min-h-11 items-center rounded-full border border-ink-300 bg-white px-4 py-2 text-base font-bold text-ink-900">
+            <button type="submit" className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-ink-300 bg-white px-4 py-2 text-center text-base font-bold text-ink-900 sm:w-auto">
               Gerar novo link do convite
             </button>
           </form>
@@ -203,7 +203,7 @@ function MemberCard({
         {member.status === "pending" && canEdit && (
           <form action={removePendingInviteAction}>
             <input type="hidden" name="member_id" value={member.id} />
-            <button type="submit" className="inline-flex min-h-11 items-center rounded-full border border-red-300 bg-white px-4 py-2 text-base font-bold text-red-800">
+            <button type="submit" className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-red-300 bg-white px-4 py-2 text-center text-base font-bold text-red-800 sm:w-auto">
               Remover convite
             </button>
           </form>
@@ -275,7 +275,7 @@ export default async function TeamPage({
       <IdentityHeader
         identity="people"
         title="Equipe"
-        subtitle="Cadastre cada funcionário com a função dele. Garçom, cozinha e entregador têm telas próprias de operação; você continua vendo tudo. O funcionário cria a própria senha — você nunca vê nem define a senha dele."
+        subtitle="Funcionários e funções. Cada um cria a própria senha."
       >
         <div className="flex max-w-full flex-wrap gap-2">
           <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">
@@ -333,8 +333,8 @@ export default async function TeamPage({
 
       <p className={emailOn ? "kg-alert-ok" : "kg-alert-warn"} role="status">
           {emailOn
-            ? "E-mail automático do convite: LIGADO (Brevo). Ao cadastrar ou gerar novo link, o funcionário recebe o convite por e-mail; o link e o WhatsApp continuam disponíveis."
-            : "E-mail automático do convite: DESLIGADO. Para ligar grátis: crie a conta no Brevo, verifique o remetente e configure BREVO_API_KEY e EMAIL_FROM nas variáveis do Cloudflare Pages (passo a passo no relatório de e-mail automático). Até lá, envie pelo link/WhatsApp."}
+            ? "E-mail automático do convite: LIGADO (Brevo). Link e WhatsApp continuam disponíveis."
+            : "E-mail automático do convite: DESLIGADO. Envie pelo link ou WhatsApp."}
       </p>
 
       <details open={members.length === 0} className="rounded-3xl border border-ink-200 bg-white shadow-soft">
@@ -365,13 +365,14 @@ export default async function TeamPage({
               ))}
             </Select>
           </label>
-          <div className="flex items-end">
-            <Button type="submit">Cadastrar e convidar</Button>
+          <div className="flex items-end sm:col-span-2">
+            <Button type="submit" className="w-full sm:w-auto">Cadastrar e convidar</Button>
           </div>
         </form>
-        <ul className="mt-5 grid gap-2 text-sm leading-relaxed text-ink-700 sm:grid-cols-2 lg:grid-cols-3">
+        <p className="mt-4 text-sm leading-relaxed text-ink-600">O funcionário cria a própria senha — você nunca vê nem define a senha dele.</p>
+        <ul className="mt-3 grid gap-x-4 gap-y-1 text-sm leading-relaxed text-ink-700 sm:grid-cols-2 lg:grid-cols-3">
           {MEMBER_ROLES.map((role) => (
-            <li key={role} className="rounded-2xl border border-ink-200 bg-cream-100 px-3.5 py-3 leading-relaxed">
+            <li key={role} className="border-t border-ink-100 py-3 leading-relaxed">
               <strong className="text-base text-ink-950">{MEMBER_ROLE_LABELS[role]}</strong>
               <br />
               {ROLE_HELP[role]}

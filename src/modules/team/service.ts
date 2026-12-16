@@ -540,7 +540,7 @@ export async function saveMemberSchedule(
       userId: current.user_id,
       type: "schedule_updated",
       title: "Sua escala foi atualizada",
-      body: "Confira seus dias e horarios de trabalho.",
+      body: "Confira seus dias e horários de trabalho.",
       link: "/manager/notifications",
     });
   }
@@ -963,8 +963,8 @@ export async function assignReadyOrders(
       memberId: pick.id,
       userId: loaded.members.find((m) => m.id === pick.id)?.user_id ?? null,
       type: "order_assigned",
-      title: order.fulfillment === "table" ? "Pedido pronto para levar a mesa" : "Entrega pronta para voce",
-      body: `Aceite em ate ${settings.acceptTimeoutSeconds} segundos na sua tela de trabalho.`,
+      title: order.fulfillment === "table" ? "Pedido pronto para levar à mesa" : "Entrega pronta para você",
+      body: `Aceite em até ${settings.acceptTimeoutSeconds} segundos na sua tela de trabalho.`,
       link: order.fulfillment === "table" ? "/manager/waiter" : "/manager/courier",
     });
     // O push da atribuicao aguardando aceite sai do createNotification
@@ -996,7 +996,7 @@ export async function reassignOrder(
   if (error) throw new Error(`Falha ao buscar pedido: ${error.message}`);
   if (!order) throw new OrderValidationError("Pedido nao encontrado neste restaurante.");
   const row = order as { fulfillment: Fulfillment; status: string; delivery_started_at: string | null };
-  if (row.status !== "ready") throw new OrderValidationError("So pedido pronto pode ser (re)atribuido.");
+  if (row.status !== "ready") throw new OrderValidationError("Só pedido pronto pode ser (re)atribuído.");
   if (row.delivery_started_at) {
     throw new OrderValidationError("Este pedido ja saiu para entrega; nao da para trocar o responsavel.");
   }
@@ -1006,7 +1006,7 @@ export async function reassignOrder(
     if (!needed || member.role !== needed || member.status !== "active") {
       throw new OrderValidationError(
         needed === "waiter"
-          ? "Escolha um garcom ativo para levar a mesa."
+          ? "Escolha um garçom ativo para levar à mesa."
           : "Escolha um entregador ativo para o delivery.",
       );
     }
@@ -1043,7 +1043,7 @@ export async function reassignOrder(
       memberId,
       userId: target?.user_id ?? null,
       type: "order_assigned",
-      title: "Pedido atribuido a voce",
+      title: "Pedido atribuído a você",
       body: "Abra sua tela de trabalho para aceitar.",
       link: row.fulfillment === "table" ? "/manager/waiter" : "/manager/courier",
     });
@@ -1105,7 +1105,7 @@ async function loadAssignedOrder(
     delivery_started_at: string | null;
   };
   if (row.assigned_member_id !== member.id) {
-    throw new OrderValidationError("Este pedido nao esta atribuido a voce.");
+    throw new OrderValidationError("Este pedido não está atribuído a você.");
   }
   // Garcom so leva mesa, entregador so leva delivery — mesmo se uma
   // reatribuicao manual antiga tiver cruzado os tipos.
@@ -1395,7 +1395,7 @@ export async function requestOrderAttention(
     ["kitchen", "staff", "manager", "owner"],
     {
       type: "order_attention",
-      title: `Atencao: pedido ${order.short_code ?? ""} esperando`,
+      title: `Atenção: pedido ${order.short_code ?? ""} esperando`,
       body: `${member.display_name ?? MEMBER_ROLE_LABELS[member.role]} esta aguardando este pedido ${order.status === "accepted" ? "entrar em preparo" : "ficar pronto"}.`,
       link: "/manager/kitchen",
       dedupeKey: `attention:${order.id}:${member.id}:${bucket}`,

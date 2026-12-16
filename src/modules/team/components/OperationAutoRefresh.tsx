@@ -110,22 +110,22 @@ export function OperationAutoRefresh({
   }
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex min-w-0 flex-col gap-1">
       {flash && (
-        <p className="break-words rounded-xl bg-brand-600 px-4 py-3 text-center text-base font-bold text-white" role="alert">
+        <p className="w-full break-words rounded-xl bg-brand-600 px-4 py-3 text-center text-base font-bold text-white" role="alert">
           {label}
         </p>
       )}
-      <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-base leading-snug text-ink-900">
+      <label className="flex min-h-11 min-w-0 cursor-pointer flex-wrap items-center gap-x-2 gap-y-0.5 text-base leading-snug text-ink-900">
         <input type="checkbox" checked={sound} onChange={(e) => toggleSound(e.target.checked)} className="h-5 w-5 shrink-0 accent-brand-600" />
-        Som de aviso nesta tela (fica ligado mesmo recarregando, com a tela aberta)
+        <span className="font-semibold">Som de aviso</span>
+        {sound && audioReady && <span className="text-sm font-semibold text-brand-800">ligado</span>}
       </label>
       {sound && !audioReady && (
-        <p className="text-sm font-semibold leading-relaxed text-amber-900">
-          Som ligado — toque ou clique uma vez na tela para o navegador liberar o audio.
+        <p className="break-words text-sm font-semibold leading-relaxed text-amber-900" role="status">
+          Toque uma vez na tela para liberar o som.
         </p>
       )}
-      {sound && audioReady && <p className="text-sm font-semibold text-brand-800">Som ligado e liberado neste aparelho.</p>}
     </div>
   );
 }

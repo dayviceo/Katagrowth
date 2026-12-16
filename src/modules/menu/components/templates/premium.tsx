@@ -35,31 +35,31 @@ export function PremiumMenu({ data, categories, query, onQueryChange, onAddProdu
     <div className="min-h-screen bg-ink-950 pb-44 text-white">
       {branding?.banner_url && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={branding.banner_url} alt="" aria-hidden="true" className="h-56 w-full object-cover sm:h-64" />
+        <img src={branding.banner_url} alt="" aria-hidden="true" className="h-32 w-full object-cover sm:h-64" />
       )}
-      <header className="mx-auto max-w-2xl px-4 pt-8 text-center">
+      <header className="mx-auto max-w-2xl px-4 pt-5 text-center sm:pt-8">
         <RestaurantLogo
           logoUrl={branding?.logo_url}
           restaurantName={data.tenant.name}
-          className="mx-auto h-24 w-24 rounded-full ring-2 ring-white"
+          className="mx-auto h-16 w-16 rounded-full ring-2 ring-white sm:h-24 sm:w-24"
           imgClassName="bg-ink-900"
           textClassName="text-4xl"
         />
-        <p className="mt-5 text-xs font-extrabold uppercase tracking-[0.3em] text-[var(--menu-primary-on-dark,#ffffff)]">
+        <p className="mt-3 text-xs font-extrabold uppercase tracking-[0.3em] sm:mt-5 text-[var(--menu-primary-on-dark,#ffffff)]">
           Cardápio
         </p>
-        <h1 className="mt-2 break-words text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl">
+        <h1 className="mt-1.5 break-words text-3xl font-extrabold leading-[1.1] tracking-tight text-white sm:mt-2 sm:text-5xl">
           {data.tenant.name}
         </h1>
-        {address && <p className="mt-4 text-base text-ink-100">{address}</p>}
+        {address && <p className="mt-2 break-words text-sm text-ink-100 sm:mt-4 sm:text-base">{address}</p>}
         {hours && (
-          <p className="mt-1 text-base text-ink-100">
+          <p className="mt-1 text-sm text-ink-100 sm:text-base">
             Hoje: <strong className="font-semibold text-white">{hours.open} – {hours.close}</strong>
           </p>
         )}
       </header>
 
-      <main className="mx-auto max-w-2xl px-4 pt-6">
+      <main className="mx-auto max-w-2xl px-4 pt-4 sm:pt-6">
         {totalProducts === 0 ? (
           <EmptyMenuNotice tone="dark" />
         ) : (
@@ -69,7 +69,7 @@ export function PremiumMenu({ data, categories, query, onQueryChange, onAddProdu
               <NoResultsNotice query={query} tone="dark" />
             ) : (
               categories.map((category) => (
-                <section key={category.id} id={categoryAnchorId(category.id)} className="mt-12 scroll-mt-36" aria-label={category.name}>
+                <section key={category.id} id={categoryAnchorId(category.id)} className="mt-8 scroll-mt-36 sm:mt-12" aria-label={category.name}>
                   <div className="flex items-center gap-4">
                     <span className="h-px flex-1 bg-ink-700" aria-hidden="true" />
                     <h2 className="min-w-0 break-words text-center text-base font-extrabold uppercase tracking-[0.18em] text-white">
@@ -77,7 +77,7 @@ export function PremiumMenu({ data, categories, query, onQueryChange, onAddProdu
                     </h2>
                     <span className="h-px flex-1 bg-ink-700" aria-hidden="true" />
                   </div>
-                  <div className={viewMode === "grid" ? "mt-7 grid grid-cols-2 gap-4" : "mt-7 flex flex-col gap-6"}>
+                  <div className={viewMode === "grid" ? "mt-5 grid grid-cols-2 gap-3 sm:mt-7 sm:gap-4" : "mt-5 flex flex-col gap-4 sm:mt-7 sm:gap-6"}>
                     {category.products.map((product) => (
                       <article
                         key={product.id}
@@ -91,16 +91,16 @@ export function PremiumMenu({ data, categories, query, onQueryChange, onAddProdu
                         <ProductPhoto
                           product={product}
                           tone="dark"
-                          className={viewMode === "grid" ? "aspect-[4/3] w-full" : "h-52 w-full"}
+                          className={viewMode === "grid" ? "aspect-[4/3] w-full" : "h-40 w-full sm:h-52"}
                           emptyClassName={emptyPhotoClass("premium", viewMode)}
                         />
-                        <div className="flex flex-col gap-1.5 p-5">
+                        <div className="flex flex-col gap-1.5 p-4 sm:p-5">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="text-lg font-bold leading-snug tracking-tight text-white">{product.name}</h3>
+                            <h3 className="min-w-0 break-words text-lg font-bold leading-snug tracking-tight text-white">{product.name}</h3>
                             <ProductBadges product={product} tone="dark" />
                           </div>
                           {product.description && (
-                            <p className="text-sm leading-relaxed text-ink-100">{product.description}</p>
+                            <p className="line-clamp-3 break-words text-sm leading-relaxed text-ink-100">{product.description}</p>
                           )}
                           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-ink-700 pt-3.5">
                             <p className="text-xl font-extrabold tabular-nums tracking-tight text-[var(--menu-primary-on-dark,#ffffff)]">

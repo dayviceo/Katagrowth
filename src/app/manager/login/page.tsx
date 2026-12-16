@@ -78,7 +78,7 @@ export default async function ManagerLoginPage({
   return (
     <main className="min-h-screen bg-cream-50 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       {/* Identidade da porta: painel do restaurante */}
-      <section className="relative overflow-hidden bg-ink-950 px-5 pb-8 pt-8 text-white lg:flex lg:flex-col lg:justify-between lg:px-12 lg:py-12">
+      <section className="relative overflow-hidden bg-ink-950 px-5 pb-5 pt-5 text-white sm:pb-8 sm:pt-8 lg:flex lg:flex-col lg:justify-between lg:px-12 lg:py-12">
         <div className="relative">
           <p className="flex items-center gap-2.5">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white" aria-hidden="true">
@@ -90,14 +90,14 @@ export default async function ManagerLoginPage({
               Kata<span className="text-brand-300">Growth</span>
             </span>
           </p>
-          <p className="mt-8 text-xs font-extrabold uppercase tracking-[0.24em] text-brand-300 lg:mt-16">
+          <p className="mt-5 text-xs font-extrabold uppercase tracking-[0.24em] text-brand-300 sm:mt-8 lg:mt-16">
             Painel do restaurante
           </p>
-          <h1 className="mt-3 max-w-md text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-4xl">
+          <h1 className="mt-2 max-w-md text-2xl font-extrabold leading-[1.12] tracking-tight sm:mt-3 sm:text-4xl">
             Bem-vindo de volta à operação.
           </h1>
-          <p className="mt-3 max-w-md text-base leading-relaxed text-ink-100">
-            Dono e equipe entram por aqui. Cada pessoa cai direto na tela da sua função.
+          <p className="mt-2 max-w-md text-base leading-relaxed text-ink-100 sm:mt-3">
+            Dono e equipe entram por aqui, cada um na tela da sua função.
           </p>
         </div>
         <ul className="relative mt-8 hidden flex-col gap-3 lg:flex" aria-label="O que você encontra no painel">
@@ -115,7 +115,7 @@ export default async function ManagerLoginPage({
       </section>
 
       {/* Formulário */}
-      <section className="mx-auto flex w-full max-w-md animate-fade-up flex-col justify-center px-5 py-10 lg:py-12">
+      <section className="mx-auto flex w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-10 lg:py-12">
         <h2 className="kg-title">Entrar</h2>
         <p className="mt-1.5 text-base leading-relaxed text-ink-700">
           Use o e-mail cadastrado no restaurante.
@@ -205,7 +205,7 @@ export default async function ManagerLoginPage({
                 Não chegou? Reenviar para
                 <Input name="email" type="email" required defaultValue={searchParams.email ?? ""} placeholder="voce@email.com" />
               </label>
-              <Button type="submit" variant="secondary">Reenviar e-mail de confirmação</Button>
+              <Button type="submit" variant="secondary" className="w-full">Reenviar e-mail de confirmação</Button>
               <p className="text-sm leading-relaxed text-ink-700">
                 O envio gratuito tem limite por hora: se aparecer aviso de limite, aguarde alguns minutos
                 em vez de tentar várias vezes seguidas.

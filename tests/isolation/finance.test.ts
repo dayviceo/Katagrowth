@@ -148,6 +148,6 @@ describe("Migration 0018 - grants auditados + financeiro", () => {
     );
     expect(comp).toContain("localStorage");
     expect(comp).toContain("katagrowth:orders-sound:");
-    expect(comp).toContain("toque ou clique uma vez");
+    expect(comp).toContain("Toque uma vez na tela");
   });
 });

@@ -26,7 +26,7 @@ export default function CustomerLoginPage({
       : "/";
   return (
     <main className="min-h-screen bg-cream-50">
-      <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-12">
+      <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-12">
         <p className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white" aria-hidden="true">
             <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] fill-current">
@@ -41,15 +41,14 @@ export default function CustomerLoginPage({
           </span>
         </p>
 
-        <span className="mt-9 flex h-14 w-14 items-center justify-center rounded-2xl bg-ink-900 text-white" aria-hidden="true">
+        <span className="mt-6 hidden h-14 w-14 items-center justify-center rounded-2xl bg-ink-900 text-white sm:mt-9 sm:flex" aria-hidden="true">
           <svg viewBox="0 0 24 24" className="h-7 w-7 fill-current">
             <path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4 0-7.5 2-8.5 5.5a1 1 0 0 0 1 1.5h15a1 1 0 0 0 1-1.5C19.5 16 16 14 12 14Z" />
           </svg>
         </span>
-        <h1 className="kg-title mt-4">Que bom te ver de novo</h1>
+        <h1 className="kg-title mt-6 sm:mt-4">Que bom te ver de novo</h1>
         <p className="mt-2 text-base leading-relaxed text-ink-700">
-          A conta é opcional: ela só pré-preenche seu nome, telefone e endereço no próximo pedido.
-          Como convidado, você pede do mesmo jeito.
+          Conta opcional: pré-preenche seus dados no próximo pedido. Convidado pede igual.
         </p>
 
         {searchParams.error && (
@@ -65,7 +64,7 @@ export default function CustomerLoginPage({
             <form action={resendConfirmation} className="mt-3 flex flex-col gap-2">
               <input type="hidden" name="back" value="/cliente/login" />
               <Input name="email" type="email" required defaultValue={searchParams.email ?? ""} placeholder="voce@email.com" aria-label="E-mail para reenviar a confirmação" />
-              <Button type="submit" variant="secondary">Reenviar e-mail de confirmação</Button>
+              <Button type="submit" variant="secondary" className="w-full">Reenviar e-mail de confirmação</Button>
             </form>
           </Card>
         )}

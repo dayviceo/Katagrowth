@@ -30,27 +30,27 @@ export function FastFoodMenu({ data, categories, query, onQueryChange, onAddProd
   const hours = todayHours(settings?.opening_hours);
   return (
     <div className="min-h-screen bg-cream-50 pb-44 text-ink-950">
-      <header className="bg-[var(--menu-primary-strong,#146c3e)] px-4 pb-7 pt-7 text-white">
+      <header className="bg-[var(--menu-primary-strong,#146c3e)] px-4 pb-5 pt-5 text-white sm:pb-7 sm:pt-7">
         <div className="mx-auto flex max-w-2xl items-center gap-4">
           <RestaurantLogo
             logoUrl={branding?.logo_url}
             restaurantName={data.tenant.name}
-            className="h-16 w-16 shrink-0 rounded-2xl bg-white p-0.5"
+            className="h-14 w-14 shrink-0 rounded-2xl bg-white p-0.5 sm:h-16 sm:w-16"
             onPrimary
           />
           <div className="min-w-0">
             <p className="inline-block rounded-md bg-ink-950 px-2 py-1 text-xs font-extrabold uppercase tracking-[0.18em] text-white">
               Cardápio
             </p>
-            <h1 className="mt-2 break-words text-3xl font-black uppercase leading-[1.05] tracking-tight sm:text-4xl">
+            <h1 className="mt-1.5 break-words text-[26px] font-black uppercase leading-[1.08] tracking-tight sm:mt-2 sm:text-4xl">
               {data.tenant.name}
             </h1>
           </div>
         </div>
         <div className="mx-auto max-w-2xl">
-          {address && <p className="mt-3 text-base font-semibold text-white">{address}</p>}
+          {address && <p className="mt-2 break-words text-sm font-semibold text-white sm:mt-3 sm:text-base">{address}</p>}
           {hours && (
-            <p className="mt-0.5 text-base font-semibold text-white">
+            <p className="mt-0.5 text-sm font-semibold text-white sm:text-base">
               Hoje: {hours.open} – {hours.close}
             </p>
           )}
@@ -58,10 +58,10 @@ export function FastFoodMenu({ data, categories, query, onQueryChange, onAddProd
       </header>
       {branding?.banner_url && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={branding.banner_url} alt="" aria-hidden="true" className="h-32 w-full object-cover" />
+        <img src={branding.banner_url} alt="" aria-hidden="true" className="h-24 w-full object-cover sm:h-32" />
       )}
 
-      <main className="mx-auto max-w-2xl px-4 pt-5">
+      <main className="mx-auto max-w-2xl px-4 pt-4 sm:pt-5">
         {totalProducts === 0 ? (
           <EmptyMenuNotice />
         ) : (
@@ -71,7 +71,7 @@ export function FastFoodMenu({ data, categories, query, onQueryChange, onAddProd
               <NoResultsNotice query={query} />
             ) : (
               categories.map((category) => (
-                <section key={category.id} id={categoryAnchorId(category.id)} className="mt-9 scroll-mt-36" aria-label={category.name}>
+                <section key={category.id} id={categoryAnchorId(category.id)} className="mt-6 scroll-mt-36 sm:mt-9" aria-label={category.name}>
                   <h2 className="inline-block max-w-full break-words rounded-xl bg-ink-950 px-3.5 py-2 text-lg font-black uppercase tracking-wide text-white">
                     {category.name}
                   </h2>
@@ -87,11 +87,11 @@ export function FastFoodMenu({ data, categories, query, onQueryChange, onAddProd
                         <div className={`relative ${viewMode === "list" ? "shrink-0" : ""}`}>
                           <ProductPhoto
                             product={product}
-                            className={viewMode === "grid" ? "aspect-[4/3] w-full" : "h-full min-h-28 w-28"}
+                            className={viewMode === "grid" ? "aspect-[4/3] w-full" : "h-full min-h-24 w-24 sm:min-h-28 sm:w-28"}
                             emptyClassName={emptyPhotoClass("fast_food", viewMode)}
                           />
                           {product.is_featured && (
-                            <span className="absolute left-2 top-2 rounded-full border border-amber-300 bg-amber-100 px-2.5 py-1 text-xs font-extrabold uppercase tracking-wide text-amber-900">
+                            <span className="absolute left-2 top-2 max-w-[calc(100%-1rem)] break-words rounded-full border border-amber-300 bg-amber-100 px-2.5 py-1 text-center text-xs font-extrabold uppercase tracking-wide text-amber-900">
                               Destaque
                             </span>
                           )}

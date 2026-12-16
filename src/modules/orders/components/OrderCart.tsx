@@ -170,7 +170,7 @@ export function ProductOrderModal({
           <div className="relative">
             {/* Foto real aprovada do produto — nunca imagem gerada. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={product.image_url} alt={product.name} className="h-52 w-full object-cover" />
+            <img src={product.image_url} alt={product.name} className="h-40 w-full object-cover sm:h-52" />
             <button
               type="button"
               onClick={onClose}
@@ -185,11 +185,11 @@ export function ProductOrderModal({
             <span className="h-1.5 w-12 rounded-full bg-ink-100" />
           </div>
         )}
-        <div className="p-5">
+        <div className="px-4 pt-4 sm:p-5 sm:pb-0">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h3 className="break-words text-xl font-extrabold leading-snug tracking-tight">{product.name}</h3>
-            {product.description && <p className="mt-1 text-base leading-relaxed text-ink-700">{product.description}</p>}
+            {product.description && <p className="mt-1 break-words text-base leading-relaxed text-ink-700">{product.description}</p>}
             <p className="mt-2.5 inline-block rounded-full border border-ink-200 bg-cream-50 px-3 py-1 text-lg font-extrabold tabular-nums text-ink-950">
               {formatBRL(product.price_cents)}
             </p>
@@ -202,8 +202,8 @@ export function ProductOrderModal({
         </div>
 
         {groups.map((group) => (
-          <fieldset key={group.id} className="mt-6">
-            <legend className="flex flex-wrap items-center gap-2 font-extrabold tracking-tight">
+          <fieldset key={group.id} className="mt-5">
+            <legend className="flex flex-wrap items-center gap-2 break-words font-extrabold tracking-tight">
               {group.name}
               <span
                 className={`rounded-full px-2.5 py-1 text-xs font-extrabold uppercase tracking-wide ${
@@ -232,9 +232,9 @@ export function ProductOrderModal({
                         checked={active}
                         onChange={() => toggle(group, option.id)}
                       />
-                      {option.name}
+                      <span className="min-w-0 break-words">{option.name}</span>
                     </span>
-                    <span className={`tabular-nums ${option.extra_price_cents > 0 ? "font-bold text-[var(--menu-primary-strong,#146c3e)]" : "font-semibold text-brand-700"}`}>{option.extra_price_cents > 0 ? `+ ${formatBRL(option.extra_price_cents)}` : "Grátis"}</span>
+                    <span className={`shrink-0 whitespace-nowrap tabular-nums ${option.extra_price_cents > 0 ? "font-bold text-[var(--menu-primary-strong,#146c3e)]" : "font-semibold text-brand-700"}`}>{option.extra_price_cents > 0 ? `+ ${formatBRL(option.extra_price_cents)}` : "Grátis"}</span>
                   </label>
                 );
               })}
@@ -249,13 +249,13 @@ export function ProductOrderModal({
             onChange={(e) => setNote(e.target.value)}
             maxLength={200}
             placeholder="Ex.: sem cebola, ponto da carne..."
-            className="kg-input mt-1 font-normal"
+            className="kg-input mt-1 min-w-0 font-normal"
           />
         </label>
 
         {error && <p className="kg-alert-error mt-4" role="alert">{error}</p>}
 
-        <div className="mt-5 flex items-center gap-3">
+        <div className="sticky bottom-0 -mx-4 mt-5 flex items-center gap-3 border-t border-ink-100 bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_20px_rgba(0,0,0,0.06)] sm:-mx-5 sm:px-5">
           <div className="flex items-center gap-2" aria-label="Quantidade">
             <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-ink-300 bg-white text-xl font-bold text-ink-950 transition-transform active:scale-95" aria-label="Diminuir">
               −
@@ -635,8 +635,8 @@ export function CartDrawer({
     }
   }
 
-  const inputClass = "kg-input mt-1 font-normal";
-  const inputErrorClass = "kg-input mt-1 border-red-700 font-normal focus:border-red-800 focus:ring-red-800/25";
+  const inputClass = "kg-input mt-1 min-w-0 font-normal";
+  const inputErrorClass = "kg-input mt-1 min-w-0 border-red-700 font-normal focus:border-red-800 focus:ring-red-800/25";
   const manualTable = tables.find((t) => t.id === selectedTableId) ?? null;
   const modeLabel =
     fulfillment === "table"
@@ -649,16 +649,16 @@ export function CartDrawer({
         ? "Delivery — entrega no seu endereço"
         : "Retirada no balcão";
 
-  const checkoutSteps = ["Seus itens", "Como receber", "Pagamento"];
+  const checkoutSteps = ["Itens", "Receber", "Pagamento"];
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink-950/70 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Seu pedido">
-      <div className="max-h-[94dvh] w-full max-w-lg animate-fade-up overflow-y-auto overscroll-contain rounded-t-3xl bg-cream-50 px-5 pt-5 text-ink-950 shadow-soft sm:rounded-3xl">
+      <div className="max-h-[94dvh] w-full max-w-lg animate-fade-up overflow-y-auto overscroll-contain rounded-t-3xl bg-cream-50 px-4 pt-4 text-ink-950 shadow-soft sm:rounded-3xl sm:px-5 sm:pt-5">
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--menu-primary-strong,#146c3e)]">
               Finalizar pedido
             </p>
-            <h3 className="mt-1 text-[26px] font-extrabold leading-tight tracking-tight">Seu pedido{fulfillment === "table" && (hasQrTable || manualTable) ? ` · Mesa ${hasQrTable ? tableNumber : manualTable?.number}` : ""}</h3>
+            <h3 className="mt-0.5 break-words text-2xl font-extrabold leading-tight tracking-tight sm:mt-1 sm:text-[26px]">Seu pedido{fulfillment === "table" && (hasQrTable || manualTable) ? ` · Mesa ${hasQrTable ? tableNumber : manualTable?.number}` : ""}</h3>
           </div>
           <button
             type="button"
@@ -672,33 +672,35 @@ export function CartDrawer({
         </div>
 
         {/* Progresso do checkout (indicador visual das seções abaixo) */}
-        <ol className="mt-4 flex items-center gap-1.5" aria-label="Etapas do pedido">
+        <ol className="mt-3 flex items-center gap-1.5" aria-label="Etapas do pedido">
           {checkoutSteps.map((step, i) => (
             <li key={step} className="flex flex-1 items-center gap-1.5">
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--menu-primary-strong,#146c3e)] text-xs font-black text-white" aria-hidden="true">
                 {i + 1}
               </span>
-              <span className="truncate text-xs font-bold text-ink-800 sm:text-sm">{step}</span>
+              <span className="whitespace-nowrap text-sm font-bold text-ink-800">{step}</span>
               {i < checkoutSteps.length - 1 && <span className="h-px min-w-2 flex-1 bg-ink-200" aria-hidden="true" />}
             </li>
           ))}
         </ol>
 
-        <p className="mt-4 rounded-2xl bg-ink-950 px-4 py-2.5 text-center text-base font-bold text-white" role="status">
+        <p className="mt-3 break-words rounded-2xl bg-ink-950 px-4 py-2.5 text-center text-base font-bold text-white" role="status">
           {modeLabel}
         </p>
-        <button
-          type="button"
-          onClick={onClose}
-          className="mt-3 min-h-11 w-full rounded-full border border-ink-300 bg-white px-4 py-2.5 text-base font-bold text-ink-950 transition-transform active:scale-[0.99]"
-        >
-          ← Continuar comprando — voltar ao cardápio
-        </button>
+        {lines.length === 0 && (
+          <button
+            type="button"
+            onClick={onClose}
+            className="mt-3 min-h-11 w-full rounded-full border border-ink-300 bg-white px-4 py-2.5 text-base font-bold text-ink-950 transition-transform active:scale-[0.99]"
+          >
+            ← Continuar comprando — voltar ao cardápio
+          </button>
+        )}
         <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-sm text-ink-700">
           <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 fill-current text-brand-700" aria-hidden="true">
             <path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z" />
           </svg>
-          Seu carrinho e os dados digitados ficam salvos neste aparelho.
+          Carrinho e dados ficam salvos neste aparelho.
         </p>
 
         {lines.length === 0 ? (
@@ -708,23 +710,23 @@ export function CartDrawer({
           </div>
         ) : (
           <>
-            <p className="mt-5 flex items-center gap-2 text-base font-extrabold tracking-tight text-ink-950">
+            <p className="mt-4 flex items-center gap-2 text-base font-extrabold tracking-tight text-ink-950">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--menu-primary-strong,#146c3e)] text-xs font-black text-white" aria-hidden="true">1</span>
               Seus itens
             </p>
             <ul className="mt-3 flex flex-col gap-3">
               {lines.map((line) => (
-                <li key={line.key} className="rounded-2xl border border-ink-200 bg-white p-3.5 shadow-soft">
+                <li key={line.key} className="rounded-2xl border border-ink-200 bg-white p-3.5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="break-words text-base font-semibold leading-snug text-ink-950">{line.name}</p>
                       {line.addons.map((a) => (
-                        <p key={a.id} className="text-sm text-ink-700">
+                        <p key={a.id} className="break-words text-sm text-ink-700">
                           + {a.name}
                           {a.priceCents > 0 ? ` (${formatBRL(a.priceCents)})` : ""}
                         </p>
                       ))}
-                      {line.note && <p className="text-sm italic text-ink-700">Obs.: {line.note}</p>}
+                      {line.note && <p className="break-words text-sm italic text-ink-700">Obs.: {line.note}</p>}
                     </div>
                     <p className="shrink-0 text-base font-extrabold tabular-nums text-ink-950">{formatBRL(lineTotalCents(line))}</p>
                   </div>
@@ -744,7 +746,7 @@ export function CartDrawer({
               ))}
             </ul>
 
-            <div ref={modeSectionRef} tabIndex={-1} className="mt-5 rounded-2xl border border-ink-200 bg-white p-4 shadow-soft focus:outline-none">
+            <div ref={modeSectionRef} tabIndex={-1} className="mt-4 rounded-2xl border border-ink-200 bg-white p-4 focus:outline-none">
               <p className="flex items-center gap-2 text-base font-extrabold tracking-tight text-ink-950">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--menu-primary-strong,#146c3e)] text-xs font-black text-white" aria-hidden="true">2</span>
                 Como quer receber?
@@ -767,7 +769,7 @@ export function CartDrawer({
                       setFulfillment(value);
                       setError(null);
                     }}
-                    className={`min-h-12 rounded-2xl border px-2 py-2.5 text-base font-bold transition-colors ${fulfillment === value ? "border-[var(--menu-primary-strong,#146c3e)] bg-[var(--menu-primary-strong,#146c3e)] text-white shadow-soft" : "border-ink-300 bg-white text-ink-800 hover:border-ink-600"}`}
+                    className={`min-h-12 min-w-0 break-words rounded-2xl border px-1 py-2.5 text-base font-bold transition-colors ${fulfillment === value ? "border-[var(--menu-primary-strong,#146c3e)] bg-[var(--menu-primary-strong,#146c3e)] text-white shadow-soft" : "border-ink-300 bg-white text-ink-800 hover:border-ink-600"}`}
                   >
                     {label}
                   </button>
@@ -823,7 +825,7 @@ export function CartDrawer({
               )}
             </div>
 
-            <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-ink-200 bg-white p-4 shadow-soft">
+            <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-ink-200 bg-white p-4">
               <p className="flex items-center gap-2 text-base font-extrabold tracking-tight text-ink-950">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--menu-primary-strong,#146c3e)] text-xs font-black text-white" aria-hidden="true">3</span>
                 Seus dados e pagamento
@@ -941,7 +943,7 @@ export function CartDrawer({
                   {profileNotice ??
                     "Nome, telefone, CEP e endereço ficam salvos só neste aparelho para o próximo pedido."}{" "}
                   {hasSavedProfile && (
-                    <button type="button" onClick={clearSavedProfile} className="font-semibold text-red-800 underline underline-offset-2">
+                    <button type="button" onClick={clearSavedProfile} className="inline-flex min-h-11 items-center font-semibold text-red-800 underline underline-offset-2">
                       Apagar meus dados salvos
                     </button>
                   )}
@@ -960,7 +962,7 @@ export function CartDrawer({
                       type="button"
                       aria-pressed={payment === method}
                       onClick={() => setPayment(method)}
-                      className={`min-h-11 rounded-full border px-4 py-2 text-base font-bold transition-colors ${payment === method ? "border-[var(--menu-primary-strong,#146c3e)] bg-[var(--menu-primary-strong,#146c3e)] text-white shadow-soft" : "border-ink-300 bg-white text-ink-800 hover:border-ink-600"}`}
+                      className={`min-h-11 min-w-0 flex-1 basis-24 rounded-full border px-3 py-2 text-base font-bold transition-colors ${payment === method ? "border-[var(--menu-primary-strong,#146c3e)] bg-[var(--menu-primary-strong,#146c3e)] text-white shadow-soft" : "border-ink-300 bg-white text-ink-800 hover:border-ink-600"}`}
                     >
                       {PAYMENT_LABELS[method]}
                     </button>
@@ -972,25 +974,25 @@ export function CartDrawer({
               </fieldset>
             </div>
 
-            <dl className="mt-4 space-y-1.5 rounded-2xl border border-ink-200 bg-white p-4 text-base text-ink-900 shadow-soft">
-              <div className="flex justify-between">
+            <dl className="mt-4 space-y-1.5 rounded-2xl border border-ink-200 bg-white p-4 text-base text-ink-900">
+              <div className="flex justify-between gap-3 [&>dd]:shrink-0 [&>dd]:tabular-nums">
                 <dt>Subtotal</dt>
                 <dd>{formatBRL(subtotalCents)}</dd>
               </div>
               {fulfillment === "delivery" && (
-                <div className="flex justify-between">
+                <div className="flex justify-between gap-3 [&>dd]:shrink-0 [&>dd]:tabular-nums">
                   <dt>Taxa de entrega</dt>
                   <dd>{fee > 0 ? formatBRL(fee) : "Grátis"}</dd>
                 </div>
               )}
               {settings.minOrderCents > 0 && (
-                <div className="flex justify-between text-ink-700">
+                <div className="flex justify-between gap-3 text-ink-700 [&>dd]:shrink-0 [&>dd]:tabular-nums">
                   <dt>Pedido mínimo</dt>
                   <dd>{formatBRL(settings.minOrderCents)}</dd>
                 </div>
               )}
               {settings.etaMinutes && (
-                <div className="flex justify-between text-ink-700">
+                <div className="flex justify-between gap-3 text-ink-700 [&>dd]:shrink-0 [&>dd]:tabular-nums">
                   <dt>Tempo estimado</dt>
                   <dd>{settings.etaMinutes} min</dd>
                 </div>
@@ -1014,7 +1016,7 @@ export function CartDrawer({
               </p>
             )}
 
-            <div className="sticky bottom-0 -mx-5 mt-5 border-t border-ink-200 bg-cream-50 px-5 pb-5 pt-3">
+            <div className="sticky bottom-0 -mx-4 mt-5 border-t border-ink-200 bg-cream-50 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_20px_rgba(0,0,0,0.06)] sm:-mx-5 sm:px-5">
               <button
                 type="button"
                 disabled={sending || !settings.accepting}

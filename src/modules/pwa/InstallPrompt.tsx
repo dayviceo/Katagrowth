@@ -5,18 +5,24 @@ import { useEffect, useState } from "react";
 /**
  * Convite discreto para instalar o KataGrowth como aplicativo.
  * - Android/Chrome: captura o beforeinstallprompt e oferece o botão
- *   "Instalar aplicativo" (o navegador só dispara o evento quando o
- *   PWA está instalável de verdade).
+ *   "Instalar" (o navegador só dispara o evento quando o PWA está
+ *   instalável de verdade).
  * - iOS/Safari (sem beforeinstallprompt): mostra a instrução manual
  *   "Compartilhar → Adicionar à Tela de Início".
  * - Some se já estiver instalado (display-mode: standalone) e lembra
  *   a dispensa por ~30 dias no localStorage.
- * Fica abaixo do alerta global de pedido (z-30 < z-50) e acima da
- * barra inferior do celular.
+ *
+ * Sprint UX/UI mobile (Parte A): faixa compacta logo acima da barra
+ * inferior (respeitando a safe-area), que só aparece alguns segundos
+ * depois de abrir — nunca cobre a função principal na chegada.
+ * Dispensável no X (alvo de 44px). Fica abaixo do alerta global de
+ * pedido (z-30 < z-50) e da folha "Mais" (z-40).
  */
 
 export const INSTALL_DISMISS_KEY = "katagrowth:pwa-install-dismissed-at";
 export const INSTALL_DISMISS_DAYS = 30;
+/** Espera antes de aparecer: a tela de trabalho vem primeiro. */
+export const INSTALL_SHOW_DELAY_MS = 3500;
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -48,7 +54,8 @@ function isIos(): boolean {
 export function InstallPrompt() {
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const [showIosHelp, setShowIosHelp] = useState(false);
-  const [visible, setVisible] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
     if (isInstalled() || recentlyDismissed()) return;
@@ -56,25 +63,24 @@ export function InstallPrompt() {
     const onBeforeInstallPrompt = (event: Event) => {
       event.preventDefault();
       setDeferred(event as BeforeInstallPromptEvent);
-      setVisible(true);
     };
     const onAppInstalled = () => {
-      setVisible(false);
+      setDismissed(true);
       setDeferred(null);
     };
     window.addEventListener("beforeinstallprompt", onBeforeInstallPrompt);
     window.addEventListener("appinstalled", onAppInstalled);
 
-    if (isIos()) {
-      setShowIosHelp(true);
-      setVisible(true);
-    }
+    if (isIos()) setShowIosHelp(true);
+    const timer = window.setTimeout(() => setReady(true), INSTALL_SHOW_DELAY_MS);
     return () => {
+      window.clearTimeout(timer);
       window.removeEventListener("beforeinstallprompt", onBeforeInstallPrompt);
       window.removeEventListener("appinstalled", onAppInstalled);
     };
   }, []);
 
+  const visible = ready && !dismissed && (deferred !== null || showIosHelp);
   if (!visible) return null;
 
   const dismiss = () => {
@@ -83,7 +89,7 @@ export function InstallPrompt() {
     } catch {
       /* sem localStorage: só fecha nesta sessão */
     }
-    setVisible(false);
+    setDismissed(true);
   };
 
   const install = async () => {
@@ -91,7 +97,7 @@ export function InstallPrompt() {
     await deferred.prompt();
     const choice = await deferred.userChoice.catch(() => null);
     setDeferred(null);
-    setVisible(false);
+    setDismissed(true);
     if (choice?.outcome === "dismissed") dismiss();
   };
 
@@ -99,42 +105,33 @@ export function InstallPrompt() {
     <div
       role="region"
       aria-label="Instalar aplicativo KataGrowth"
-      className="fixed inset-x-4 bottom-24 z-30 mx-auto max-w-md rounded-2xl border border-ink-200 bg-white p-4 shadow-pop lg:inset-x-auto lg:bottom-6 lg:right-6 lg:mx-0"
+      className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-md rounded-2xl border border-ink-200 bg-white p-3 shadow-pop lg:inset-x-auto lg:bottom-6 lg:right-6 lg:mx-0 lg:w-[22rem]"
     >
-      <div className="flex items-start gap-3">
+      <div className="flex min-w-0 items-center gap-2.5">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icons/icon-192.png" alt="" className="h-11 w-11 shrink-0 rounded-xl" />
+        <img src="/icons/icon-192.png" alt="" className="h-10 w-10 shrink-0 rounded-xl" />
         <div className="min-w-0 flex-1">
-          <p className="text-base font-bold text-ink-950">Instalar o KataGrowth</p>
+          <p className="truncate text-sm font-bold text-ink-950">Instalar o KataGrowth</p>
           {showIosHelp && !deferred ? (
-            <p className="mt-0.5 text-sm leading-relaxed text-ink-600">
+            <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-ink-600">
               Toque em <strong>Compartilhar</strong> e depois em{" "}
-              <strong>Adicionar à Tela de Início</strong> para abrir o painel como aplicativo.
+              <strong>Adicionar à Tela de Início</strong>.
             </p>
           ) : (
-            <p className="mt-0.5 text-sm leading-relaxed text-ink-600">
-              Abra o painel direto da tela inicial, sem procurar no navegador.
+            <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-ink-600">
+              Abra o painel direto da tela inicial.
             </p>
           )}
-          <div className="mt-3 flex flex-wrap gap-2">
-            {deferred && (
-              <button
-                type="button"
-                onClick={install}
-                className="inline-flex min-h-11 items-center rounded-full bg-brand-600 px-5 text-base font-bold text-white transition-colors hover:bg-brand-700"
-              >
-                Instalar aplicativo
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={dismiss}
-              className="inline-flex min-h-11 items-center rounded-full border border-ink-200 bg-white px-5 text-base font-semibold text-ink-700 transition-colors hover:bg-cream-100"
-            >
-              Agora não
-            </button>
-          </div>
         </div>
+        {deferred && (
+          <button
+            type="button"
+            onClick={install}
+            className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-brand-600 px-4 text-sm font-bold text-white transition-colors hover:bg-brand-700"
+          >
+            Instalar
+          </button>
+        )}
         <button
           type="button"
           onClick={dismiss}

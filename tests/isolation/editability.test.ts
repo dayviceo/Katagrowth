@@ -156,6 +156,6 @@ describe("Som persistente (verificacao de codigo, nao ao vivo)", () => {
 
   it("aviso de toque aparece quando ligado mas audio nao liberado", () => {
     expect(sound).toContain("sound && !audioReady");
-    expect(sound).toContain("toque ou clique uma vez na tela");
+    expect(sound).toContain("Toque uma vez na tela para liberar o som");
   });
 });

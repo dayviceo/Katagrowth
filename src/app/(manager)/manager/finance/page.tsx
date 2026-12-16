@@ -47,14 +47,14 @@ const ERROR_MESSAGES: Record<string, string> = {
 function EntryFields({ entry, today }: { entry?: FinanceEntry; today: string }) {
   return (
     <>
-      <label className="kg-label w-40">
+      <label className="kg-label w-full min-[480px]:w-40">
         Tipo
         <Select name="kind" defaultValue={entry?.kind ?? "expense"} className="w-full">
           <option value="expense">Despesa</option>
           <option value="income">Outra receita</option>
         </Select>
       </label>
-      <label className="kg-label w-44">
+      <label className="kg-label w-full min-[480px]:w-44">
         Data
         <Input name="entry_date" type="date" required defaultValue={entry?.entry_date ?? today} className="w-full" />
       </label>
@@ -77,7 +77,7 @@ function EntryFields({ entry, today }: { entry?: FinanceEntry; today: string }) 
           </optgroup>
         </Select>
       </label>
-      <label className="kg-label w-36">
+      <label className="kg-label w-full min-[480px]:w-36">
         Valor (R$)
         <Input
           name="amount" required inputMode="decimal" placeholder="0,00" className="w-full"
@@ -138,11 +138,11 @@ export default async function FinancePage({
       <IdentityHeader
         identity="bank"
         title="Financeiro"
-        subtitle="Receita dos pedidos concluídos, despesas lançadas à mão e resultado do período. É uma estimativa a partir dos pedidos registrados e dos lançamentos manuais — não é contabilidade."
+        subtitle="Receita, despesas e resultado do período."
       >
-        <div className={`rounded-2xl px-4 py-3 text-right text-white shadow-soft ${s.resultCents >= 0 ? "bg-ink-900" : "bg-red-800"}`}>
+        <div className={`max-w-full rounded-2xl px-4 py-3 text-left text-white shadow-soft sm:text-right ${s.resultCents >= 0 ? "bg-ink-900" : "bg-red-800"}`}>
           <p className="text-xs font-bold uppercase tracking-wide text-ink-100">Resultado do período</p>
-          <p className="text-2xl font-extrabold tabular-nums">{formatBRL(s.resultCents)}</p>
+          <p className="break-words text-2xl font-extrabold tabular-nums">{formatBRL(s.resultCents)}</p>
         </div>
       </IdentityHeader>
 
@@ -159,8 +159,8 @@ export default async function FinancePage({
         ))}
       </nav>
       <p className="-mt-2 text-base font-semibold text-ink-800">
-        Mostrando: {periodRangeLabel(period, now)}. Receita só de pedidos concluídos, mais os
-        lançamentos manuais do período.
+        Mostrando: {periodRangeLabel(period, now)}. Estimativa dos pedidos concluídos e lançamentos
+        manuais — não é contabilidade.
       </p>
 
       {searchParams.saved && !errorMessage && <p className="kg-alert-ok" role="status">Salvo.</p>}
@@ -172,19 +172,19 @@ export default async function FinancePage({
         <p className="kg-alert-warn" role="alert">Seu cargo ({manager.role}) é somente leitura no Financeiro.</p>
       )}
 
-      <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 [&_.kg-card]:p-4 sm:[&_.kg-card]:p-5">
         <Card>
           <p className="text-xs font-bold uppercase tracking-wide text-ink-600">Receita de pedidos concluídos</p>
-          <p className="mt-1 break-words text-3xl font-extrabold tracking-tight text-ink-950">{formatBRL(s.orderRevenueCents)}</p>
+          <p className="mt-1 break-words text-2xl font-extrabold tracking-tight sm:text-3xl text-ink-950">{formatBRL(s.orderRevenueCents)}</p>
           <p className="mt-1 text-sm text-ink-600">{s.completedOrders} pedido(s) · ticket médio {formatBRL(s.ticketMedioCents)}</p>
         </Card>
         <Card>
           <p className="text-xs font-bold uppercase tracking-wide text-ink-600">Outras receitas</p>
-          <p className="mt-1 break-words text-3xl font-extrabold tracking-tight text-ink-950">{formatBRL(s.otherIncomeCents)}</p>
+          <p className="mt-1 break-words text-2xl font-extrabold tracking-tight sm:text-3xl text-ink-950">{formatBRL(s.otherIncomeCents)}</p>
         </Card>
         <Card>
           <p className="text-xs font-bold uppercase tracking-wide text-red-800">Despesas lançadas</p>
-          <p className="mt-1 break-words text-3xl font-extrabold tracking-tight text-ink-950">{formatBRL(s.expensesCents)}</p>
+          <p className="mt-1 break-words text-2xl font-extrabold tracking-tight sm:text-3xl text-ink-950">{formatBRL(s.expensesCents)}</p>
           <p className="mt-1 text-sm text-ink-600">
             {s.expenseEntriesCount > 0
               ? `${s.expenseEntriesCount} lançamento(s) no período`
@@ -193,7 +193,7 @@ export default async function FinancePage({
         </Card>
         <Card className={s.resultCents >= 0 ? "border-ink-900 bg-ink-900 text-white" : "border-red-800 bg-red-800 text-white"}>
           <p className="text-xs font-bold uppercase tracking-wide text-ink-100">Resultado do período</p>
-          <p className="mt-1 break-words text-3xl font-extrabold tracking-tight tabular-nums">
+          <p className="mt-1 break-words text-2xl font-extrabold tracking-tight sm:text-3xl tabular-nums">
             {formatBRL(s.resultCents)}
           </p>
           <p className="mt-1 text-sm font-semibold leading-relaxed text-ink-100">
@@ -245,7 +245,7 @@ export default async function FinancePage({
               <Input name="monthly_goal" inputMode="decimal" placeholder="Ex.: 20000,00" className="w-full sm:w-48"
                 defaultValue={goal ? (goal / 100).toFixed(2).replace(".", ",") : ""} />
             </label>
-            <Button type="submit" variant="secondary">Salvar meta</Button>
+            <Button type="submit" variant="secondary" className="w-full sm:w-auto">Salvar meta</Button>
             <span className="text-sm text-ink-600">Deixe vazio e salve para remover.</span>
           </form>
         )}
@@ -255,7 +255,7 @@ export default async function FinancePage({
         <Card>
           <h2 className="kg-section-title">Receita de pedidos por dia</h2>
           {s.dailyRevenue.every((d) => d.revenueCents === 0) ? (
-            <p className="kg-empty mt-3">Nenhum pedido concluído no período.</p>
+            <p className="mt-3 text-base leading-relaxed text-ink-600">Nenhum pedido concluído no período.</p>
           ) : (
             <>
               <p className="mt-1 text-sm leading-relaxed text-ink-600">
@@ -273,7 +273,7 @@ export default async function FinancePage({
                     chartBars.length <= 14 || dayIndex % 5 === 0 || d.isToday || dayIndex === chartBars.length - 1;
                   return (
                     <div key={d.date} className="flex min-w-0 flex-1 flex-col items-center gap-1" title={`${formatDate(d.date)}: ${formatBRL(d.revenueCents)}`}>
-                      <span className={`flex h-6 items-end whitespace-nowrap text-xs font-bold tabular-nums text-ink-950 sm:text-sm ${chartBars.length > 7 ? "hidden sm:flex" : ""}`}>
+                      <span className={`flex h-6 items-end whitespace-nowrap text-xs font-bold tabular-nums text-ink-950 sm:text-sm ${chartBars.length > 4 ? "hidden sm:flex" : ""}`}>
                         {showValue ? formatBRL(d.revenueCents) : ""}
                       </span>
                       <div className="flex h-40 w-full items-end border-b-2 border-ink-400 bg-ink-50 sm:h-48">
@@ -283,7 +283,7 @@ export default async function FinancePage({
                         />
                       </div>
                       <span className={`whitespace-nowrap text-xs tabular-nums ${d.isToday ? "font-extrabold text-ink-950" : "font-semibold text-ink-700"}`}>
-                        {showDayLabel ? (d.isToday ? `${d.dayLabel} hoje` : d.dayLabel) : ""}
+                        {showDayLabel ? d.dayLabel : ""}
                       </span>
                     </div>
                   );
@@ -321,7 +321,7 @@ export default async function FinancePage({
             {(Object.keys(FULFILLMENT_LABELS) as (keyof typeof FULFILLMENT_LABELS)[]).map((f) => (
               <li key={f} className="flex justify-between gap-3">
                 <span>{FULFILLMENT_LABELS[f]}</span>
-                <span className="font-semibold tabular-nums">{formatBRL(s.revenueByFulfillment[f])}</span>
+                <span className="shrink-0 font-semibold tabular-nums">{formatBRL(s.revenueByFulfillment[f])}</span>
               </li>
             ))}
           </ul>
@@ -344,7 +344,7 @@ export default async function FinancePage({
           <Card>
             <h2 className="kg-section-title">Produtos mais vendidos (concluídos)</h2>
             {s.topProducts.length === 0 ? (
-              <p className="kg-empty mt-3">Sem vendas concluídas no período.</p>
+              <p className="mt-3 text-base leading-relaxed text-ink-600">Sem vendas concluídas no período.</p>
             ) : (
               <ul className="mt-2 flex flex-col gap-1 text-base">
                 {s.topProducts.map((p, i) => (
@@ -362,13 +362,13 @@ export default async function FinancePage({
           <Card>
             <h2 className="kg-section-title">Despesas por categoria</h2>
             {s.expensesByCategory.length === 0 ? (
-              <p className="kg-empty mt-3">Nenhuma despesa lançada no período.</p>
+              <p className="mt-3 text-base leading-relaxed text-ink-600">Nenhuma despesa lançada no período.</p>
             ) : (
               <ul className="mt-2 flex flex-col gap-1.5 text-base text-ink-800">
                 {s.expensesByCategory.map((c) => (
                   <li key={c.category} className="flex justify-between gap-3">
                     <span>{CATEGORY_LABELS[c.category] ?? c.category}</span>
-                    <span className="font-semibold tabular-nums">{formatBRL(c.totalCents)}</span>
+                    <span className="shrink-0 font-semibold tabular-nums">{formatBRL(c.totalCents)}</span>
                   </li>
                 ))}
               </ul>
@@ -391,7 +391,7 @@ export default async function FinancePage({
           >
             <input type="hidden" name="period" value={period} />
             <EntryFields today={today} />
-            <Button type="submit">Lançar</Button>
+            <Button type="submit" className="w-full sm:w-auto">Lançar</Button>
           </ResettableForm>
         </Card>
       )}
@@ -399,7 +399,7 @@ export default async function FinancePage({
       <Card>
         <h2 className="kg-section-title">Lançamentos recentes</h2>
         {entries.length === 0 ? (
-          <p className="kg-empty mt-3">Nenhum lançamento manual ainda. Use o formulário acima para lançar a primeira despesa ou receita.</p>
+          <p className="mt-3 text-base leading-relaxed text-ink-600">Nenhum lançamento manual ainda. Use o formulário acima para lançar a primeira despesa ou receita.</p>
         ) : (
           <ul className="mt-2 flex flex-col gap-3">
             {entries.slice(0, 50).map((e) => (
@@ -420,7 +420,7 @@ export default async function FinancePage({
                       <input type="hidden" name="id" value={e.id} />
                       <input type="hidden" name="period" value={period} />
                       <EntryFields entry={e} today={today} />
-                      <Button type="submit" variant="secondary">Salvar edição</Button>
+                      <Button type="submit" variant="secondary" className="w-full sm:w-auto">Salvar edição</Button>
                     </form>
                     <form action={deleteFinanceEntryAction} className="mt-2 flex flex-wrap items-center gap-2">
                       <input type="hidden" name="id" value={e.id} />
@@ -428,7 +428,7 @@ export default async function FinancePage({
                       <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-ink-800">
                         <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="confirm_delete" required /> confirmo a exclusão
                       </label>
-                      <Button type="submit" variant="secondary" className="text-red-800">Excluir</Button>
+                      <Button type="submit" variant="secondary" className="w-full text-red-800 sm:w-auto">Excluir</Button>
                     </form>
                   </details>
                 )}

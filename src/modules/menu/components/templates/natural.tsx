@@ -45,27 +45,27 @@ export function NaturalMenu({ data, categories, query, onQueryChange, onAddProdu
             src={branding.banner_url}
             alt=""
             aria-hidden="true"
-            className="mx-4 mt-4 h-44 w-[calc(100%-2rem)] rounded-2xl object-cover"
+            className="mx-4 mt-3 h-28 w-[calc(100%-2rem)] rounded-2xl object-cover sm:mt-4 sm:h-44"
           />
         )}
-        <header className="mx-auto max-w-2xl px-4 pt-8 text-center">
+        <header className="mx-auto max-w-2xl px-4 pt-5 text-center sm:pt-8">
           <RestaurantLogo
             logoUrl={branding?.logo_url}
             restaurantName={data.tenant.name}
-            className="mx-auto h-24 w-24 rounded-full p-1 shadow-soft ring-2 ring-[var(--menu-primary-strong,#146c3e)]"
+            className="mx-auto h-16 w-16 rounded-full p-1 shadow-soft ring-2 ring-[var(--menu-primary-strong,#146c3e)] sm:h-24 sm:w-24"
             imgClassName="bg-white"
             textClassName="text-4xl"
           />
-          <p className="mt-5 inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.26em] text-[var(--menu-primary-strong,#146c3e)]">
+          <p className="mt-3 inline-flex items-center gap-1.5 sm:mt-5 text-xs font-extrabold uppercase tracking-[0.26em] text-[var(--menu-primary-strong,#146c3e)]">
             <Leaf className="h-3.5 w-3.5" />
             Cardápio
             <Leaf className="h-3.5 w-3.5 -scale-x-100" />
           </p>
-          <h1 className="mt-2 break-words text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-[44px]">
+          <h1 className="mt-1.5 break-words text-3xl font-extrabold leading-[1.1] tracking-tight sm:mt-2 sm:text-[44px]">
             {data.tenant.name}
           </h1>
           {(address || hours) && (
-            <div className="mt-4 inline-flex flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-2xl border border-ink-200 bg-white px-5 py-2 text-sm text-ink-700">
+            <div className="mt-3 inline-flex max-w-full flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-2xl border border-ink-200 bg-white px-4 py-2 text-sm text-ink-700 sm:mt-4 sm:px-5">
               {address && <p>{address}</p>}
               {hours && (
                 <p>
@@ -76,7 +76,7 @@ export function NaturalMenu({ data, categories, query, onQueryChange, onAddProdu
           )}
         </header>
 
-        <main className="mx-auto max-w-2xl px-4 pt-6">
+        <main className="mx-auto max-w-2xl px-4 pt-4 sm:pt-6">
           {totalProducts === 0 ? (
             <EmptyMenuNotice />
           ) : (
@@ -86,15 +86,15 @@ export function NaturalMenu({ data, categories, query, onQueryChange, onAddProdu
                 <NoResultsNotice query={query} />
               ) : (
                 categories.map((category) => (
-                  <section key={category.id} id={categoryAnchorId(category.id)} className="mt-10 scroll-mt-36" aria-label={category.name}>
+                  <section key={category.id} id={categoryAnchorId(category.id)} className="mt-7 scroll-mt-36 sm:mt-10" aria-label={category.name}>
                     <div className="flex items-center gap-2.5">
                       <span className="flex h-9 w-9 items-center justify-center rounded-full rounded-br-2xl bg-[color-mix(in_srgb,var(--menu-primary)_12%,transparent)] text-[var(--menu-primary-strong,#146c3e)]" aria-hidden="true">
                         <Leaf className="h-[18px] w-[18px]" />
                       </span>
-                      <h2 className="text-[24px] font-extrabold tracking-tight">{category.name}</h2>
+                      <h2 className="min-w-0 break-words text-[22px] font-extrabold tracking-tight sm:text-[24px]">{category.name}</h2>
                       <span className="h-px flex-1 bg-ink-200" aria-hidden="true" />
                     </div>
-                    <div className={viewMode === "grid" ? "mt-5 grid grid-cols-2 gap-4" : "mt-5 flex flex-col gap-5"}>
+                    <div className={viewMode === "grid" ? "mt-4 grid grid-cols-2 gap-3 sm:mt-5 sm:gap-4" : "mt-4 flex flex-col gap-4 sm:mt-5 sm:gap-5"}>
                       {category.products.map((product) => (
                         <article
                           key={product.id}
@@ -105,16 +105,16 @@ export function NaturalMenu({ data, categories, query, onQueryChange, onAddProdu
                         >
                           <ProductPhoto
                             product={product}
-                            className={viewMode === "grid" ? "aspect-[4/3] w-full rounded-xl" : "h-44 w-full rounded-xl"}
+                            className={viewMode === "grid" ? "aspect-[4/3] w-full rounded-xl" : "h-36 w-full rounded-xl sm:h-44"}
                             emptyClassName={emptyPhotoClass("natural", viewMode)}
                           />
                           <div className="flex flex-col gap-1 px-1.5 pb-1.5 pt-3.5">
                             <div className="flex flex-wrap items-center gap-2">
-                              <h3 className="text-[17px] font-bold leading-snug tracking-tight">{product.name}</h3>
+                              <h3 className="min-w-0 break-words text-[17px] font-bold leading-snug tracking-tight">{product.name}</h3>
                               <ProductBadges product={product} />
                             </div>
                             {product.description && (
-                              <p className="text-sm leading-relaxed text-ink-600">{product.description}</p>
+                              <p className="line-clamp-3 break-words text-sm leading-relaxed text-ink-600">{product.description}</p>
                             )}
                             <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                               <p className="text-lg font-extrabold tabular-nums tracking-tight text-[var(--menu-primary-strong,#146c3e)]">

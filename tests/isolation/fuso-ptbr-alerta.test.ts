@@ -99,7 +99,7 @@ describe("rotulos pt-BR de disponibilidade", () => {
 describe("alerta global legivel", () => {
   it("texto explicativo nao e miudo: base, semibold, cartao de alto contraste", () => {
     const alert = read("src/modules/orders/components/GlobalOrderAlert.tsx");
-    const note = alert.slice(alert.indexOf("O badge em Pedidos continua") - 220);
+    const note = alert.slice(alert.indexOf("O selo em Pedidos continua") - 220);
     expect(note).toContain("text-base");
     expect(note).toContain("font-semibold");
     expect(note).not.toContain("text-sm");

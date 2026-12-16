@@ -42,7 +42,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <main className="min-h-screen bg-cream-50">
-      <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-12">
+      <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-12">
         <p className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white" aria-hidden="true">
             <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] fill-current">
@@ -57,7 +57,7 @@ export default function ForgotPasswordPage() {
           </span>
         </p>
 
-        <div className="mt-9" aria-label="Passo 1 de 2">
+        <div className="mt-6 sm:mt-9" aria-label="Passo 1 de 2">
           <div className="flex items-center gap-2" aria-hidden="true">
             <span className="h-2 flex-1 rounded-full bg-brand-600" />
             <span className="h-2 flex-1 rounded-full bg-ink-200" />
@@ -67,12 +67,12 @@ export default function ForgotPasswordPage() {
           </p>
         </div>
 
-        <span className="mt-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-ink-900 text-white" aria-hidden="true">
+        <span className="mt-6 hidden h-14 w-14 items-center justify-center rounded-2xl bg-ink-900 text-white sm:flex" aria-hidden="true">
           <svg viewBox="0 0 24 24" className="h-7 w-7 fill-current">
             <path d="M3 5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5Zm2 2v.4l7 4.4 7-4.4V7H5Z" />
           </svg>
         </span>
-        <h1 className="kg-title mt-4">Esqueci minha senha</h1>
+        <h1 className="kg-title mt-5 sm:mt-4">Esqueci minha senha</h1>
         <p className="mt-2 text-base leading-relaxed text-ink-700">
           Digite seu e-mail e a gente envia um link seguro para definir uma senha nova.
         </p>

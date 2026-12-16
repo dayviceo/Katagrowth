@@ -43,7 +43,7 @@ interface AlertOrder {
 
 const ACTION_LABEL: Partial<Record<OrderAction, string>> = {
   accept: "Aceitar pedido",
-  prepare: "Comecar preparo",
+  prepare: "Começar preparo",
   take_ready: "Pegar e levar",
   decline_assignment: "Recusar",
 };
@@ -191,22 +191,22 @@ export function GlobalOrderAlert({
     <div
       role="alertdialog"
       aria-modal="true"
-      aria-label={`${visible.length} pedido(s) aguardando voce`}
+      aria-label={`${visible.length} ${visible.length === 1 ? "pedido aguardando" : "pedidos aguardando"} você`}
       className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-red-800 p-4 text-white sm:items-center"
     >
-      <div className="w-full max-w-lg py-6">
-        <p className="animate-alert-pulse text-center text-base font-extrabold uppercase tracking-[0.14em] text-white">
+      <div className="w-full min-w-0 max-w-lg py-6">
+        <p className="animate-alert-pulse break-words text-center text-base font-extrabold uppercase tracking-[0.14em] text-white">
           Pedido aguardando — prioridade
         </p>
         <div className="mt-4 flex flex-col gap-3">
           {visible.map((order) => (
-            <section key={order.id} className="animate-fade-up rounded-2xl bg-white p-5 text-ink-950 shadow-soft">
+            <section key={order.id} className="animate-fade-up min-w-0 rounded-2xl bg-white p-5 text-ink-950 shadow-soft">
               <p className="break-words text-2xl font-black leading-tight">{order.destination}</p>
-              <p className="mt-1 text-base font-semibold text-ink-800">
+              <p className="mt-1 break-words text-base font-semibold text-ink-800">
                 {order.shortCode ?? "Pedido"} · {formatBRL(order.totalCents)}
                 {order.customerName ? ` · ${order.customerName}` : ""}
               </p>
-              <p className="mt-2 text-base font-medium text-ink-950">{order.nextStep}</p>
+              <p className="mt-2 break-words text-base font-medium text-ink-950">{order.nextStep}</p>
               <div className="mt-4 flex flex-col gap-2">
                 {order.actions
                   .filter((a) => a !== "cancel" && a !== "nudge" && a !== "complete" && a !== "ready")
@@ -219,8 +219,8 @@ export function GlobalOrderAlert({
                         type="submit"
                         className={
                           action === "decline_assignment"
-                            ? "min-h-12 w-full rounded-full border-2 border-ink-300 bg-white px-5 py-3 text-base font-bold text-ink-950"
-                            : "min-h-14 w-full rounded-full bg-brand-600 px-5 py-4 text-lg font-extrabold text-white shadow-soft transition-colors hover:bg-brand-700 active:scale-[0.99]"
+                            ? "min-h-12 w-full whitespace-normal break-words rounded-full border-2 border-ink-300 bg-white px-4 py-3 text-base font-bold text-ink-950"
+                            : "min-h-14 w-full whitespace-normal break-words rounded-full bg-brand-600 px-4 py-4 text-lg font-extrabold text-white shadow-soft transition-colors hover:bg-brand-700 active:scale-[0.99]"
                         }
                       >
                         {action === "accept_assignment"
@@ -236,29 +236,29 @@ export function GlobalOrderAlert({
         <div className="mt-4 flex flex-col gap-2">
           <Link
             href="/manager/orders"
-            className="flex min-h-12 w-full items-center justify-center rounded-full bg-white px-5 py-3.5 text-center text-base font-extrabold text-red-800"
+            className="flex min-h-12 w-full items-center justify-center break-words rounded-full bg-white px-4 py-3.5 text-center text-base font-extrabold text-red-800"
           >
             Abrir Pedidos ({pending} pendente{pending === 1 ? "" : "s"})
           </Link>
           <button
             type="button"
             onClick={dismissAll}
-            className="min-h-12 w-full rounded-full border-2 border-white px-5 py-3 text-base font-bold text-white"
+            className="min-h-12 w-full whitespace-normal break-words rounded-full border-2 border-white px-4 py-3 text-base font-bold text-white"
           >
-            Agora nao (volta em 1 min se continuar pendente)
+            Agora não (volta em 1 min se continuar pendente)
           </button>
           {!sound && (
             <button
               type="button"
               onClick={enableSound}
-              className="min-h-11 w-full px-5 py-2 text-base font-semibold text-white underline underline-offset-2"
+              className="min-h-11 w-full break-words px-4 py-2 text-base font-semibold text-white underline underline-offset-2"
             >
               Ativar som de aviso neste aparelho
             </button>
           )}
         </div>
-        <p className="mt-4 rounded-2xl bg-white px-4 py-3.5 text-center text-base font-semibold leading-relaxed text-red-900">
-          O badge em Pedidos continua enquanto houver pendencia. Com a aba fechada nao ha som —
+        <p className="mt-4 break-words rounded-2xl bg-white px-4 py-3.5 text-center text-base font-semibold leading-relaxed text-red-900">
+          O selo em Pedidos continua enquanto houver pendência. Com a aba fechada não há som —
           mantenha o KataGrowth aberto ou instalado durante o turno.
         </p>
       </div>

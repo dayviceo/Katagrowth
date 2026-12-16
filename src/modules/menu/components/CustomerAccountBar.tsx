@@ -83,13 +83,13 @@ export function CustomerAccountBar({ tenantSlug, tone = "light" }: { tenantSlug:
 
   if (name) {
     return (
-      <div className={`flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm ${shell}`}>
+      <div className={`flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-1.5 text-sm ${shell}`}>
         <span className="flex min-w-0 items-center gap-2">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--menu-primary-strong,#146c3e)] text-sm font-extrabold text-white" aria-hidden="true">
             {name.trim().charAt(0).toUpperCase() || "C"}
           </span>
-          <span>
-            Olá, <strong>{name}</strong> — seu checkout já vem preenchido.
+          <span className="min-w-0 break-words">
+            Olá, <strong className="break-all">{name}</strong>
           </span>
         </span>
         <form action={signOutCustomer}>
@@ -103,11 +103,11 @@ export function CustomerAccountBar({ tenantSlug, tone = "light" }: { tenantSlug:
   }
 
   return (
-    <div className={`flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm ${shell}`}>
+    <div className={`flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-1.5 text-sm ${shell}`}>
       <span className={dark ? "text-ink-100" : "text-ink-700"}>
-        Pedindo como convidado — conta é opcional.
+        Convidado · conta opcional
       </span>
-      <span className="flex gap-2">
+      <span className="flex shrink-0 gap-2">
         <Link href={`/cliente/login?next=${encodeURIComponent(menuPath)}`} className={linkClass}>
           Entrar
         </Link>

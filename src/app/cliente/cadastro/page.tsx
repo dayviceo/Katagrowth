@@ -30,7 +30,7 @@ export default function CustomerSignupPage({
       : "/";
   return (
     <main className="min-h-screen bg-cream-50">
-      <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-12">
+      <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-12">
         <p className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white" aria-hidden="true">
             <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] fill-current">
@@ -45,29 +45,15 @@ export default function CustomerSignupPage({
           </span>
         </p>
 
-        <span className="mt-9 flex h-14 w-14 items-center justify-center rounded-2xl bg-ink-900 text-white" aria-hidden="true">
+        <span className="mt-6 hidden h-14 w-14 items-center justify-center rounded-2xl bg-ink-900 text-white sm:mt-9 sm:flex" aria-hidden="true">
           <svg viewBox="0 0 24 24" className="h-7 w-7 fill-current">
             <path d="M12 21s-7.5-4.6-9.7-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.7 12C19.5 16.4 12 21 12 21Z" />
           </svg>
         </span>
-        <h1 className="kg-title mt-4">Criar sua conta</h1>
+        <h1 className="kg-title mt-6 sm:mt-4">Criar sua conta</h1>
         <p className="mt-2 text-base leading-relaxed text-ink-700">
-          Opcional: a conta pré-preenche o checkout nos próximos pedidos. Como convidado, você pede
-          do mesmo jeito, sem conta.
+          Opcional: pré-preenche o checkout. Convidado pede igual, sem conta.
         </p>
-
-        <ul className="mt-4 flex flex-col gap-2" aria-label="Benefícios da conta">
-          {PERKS.map((perk) => (
-            <li key={perk} className="flex items-start gap-2.5 text-base font-medium text-ink-900">
-              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-800" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3">
-                  <path d="m5 13 4 4L19 7" />
-                </svg>
-              </span>
-              {perk}
-            </li>
-          ))}
-        </ul>
 
         {searchParams.error && (
           <div className="kg-alert-error mt-6" role="alert">{decodeURIComponent(searchParams.error)}</div>
@@ -108,6 +94,19 @@ export default function CustomerSignupPage({
             </p>
           </form>
         </Card>
+
+        <ul className="mt-5 flex flex-col gap-2" aria-label="Benefícios da conta">
+          {PERKS.map((perk) => (
+            <li key={perk} className="flex items-start gap-2.5 text-base font-medium text-ink-900">
+              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-800" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3">
+                  <path d="m5 13 4 4L19 7" />
+                </svg>
+              </span>
+              {perk}
+            </li>
+          ))}
+        </ul>
 
         <Link
           href={next}

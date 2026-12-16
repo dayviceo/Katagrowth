@@ -49,7 +49,7 @@ export default async function InvitePage({
 
   return (
     <main className="min-h-screen bg-cream-50">
-      <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-12">
+      <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-12">
         <p className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white" aria-hidden="true">
             <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] fill-current">
@@ -59,12 +59,12 @@ export default async function InvitePage({
           <span className="text-base font-extrabold tracking-tight text-ink-950">
             Kata<span className="text-brand-600">Growth</span>
           </span>
-          <span className="ml-auto inline-flex rounded-full border border-brand-300 bg-brand-50 px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-brand-900">
+          <span className="ml-auto inline-flex shrink-0 whitespace-nowrap rounded-full border border-brand-300 bg-brand-50 px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-brand-900">
             Convite de trabalho
           </span>
         </p>
 
-        <h1 className="kg-title mt-8">Você foi convidado(a) para a equipe</h1>
+        <h1 className="kg-title mt-6">Você foi convidado(a) para a equipe</h1>
 
         {!configured && (
           <Card className="mt-6 border-amber-300 bg-amber-50">
@@ -98,7 +98,7 @@ export default async function InvitePage({
           <>
             {/* Crachá: onde e em qual função */}
             <section
-              className="mt-6 rounded-2xl bg-ink-950 p-6 text-white shadow-soft"
+              className="mt-5 rounded-2xl bg-ink-950 p-5 text-white shadow-soft"
               aria-label="Detalhes do convite"
             >
               <div>
@@ -112,16 +112,9 @@ export default async function InvitePage({
                   ) : null}
                 </p>
                 <p className="mt-2 text-base leading-relaxed text-ink-100">
-                  Você foi cadastrado(a) como{" "}
-                  <strong className="text-white">{MEMBER_ROLE_LABELS[member.role]}</strong>
-                  {lookup?.tenantName ? (
-                    <>
-                      {" "}no <strong className="text-white">{lookup.tenantName}</strong>
-                    </>
-                  ) : null}
-                  . Confirme seus dados para liberar sua tela de trabalho.
+                  Confirme seus dados para liberar sua tela de trabalho.
                 </p>
-                <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-ink-600 bg-ink-900 px-3.5 py-1.5 text-sm font-bold text-white">
+                <p className="mt-4 inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-ink-600 bg-ink-900 px-3.5 py-1.5 text-sm font-bold text-white">
                   <span className="h-2 w-2 shrink-0 rounded-full bg-brand-300" aria-hidden="true" />
                   Link válido por 7 dias · só com o e-mail convidado
                 </p>
@@ -132,7 +125,7 @@ export default async function InvitePage({
               {loggedInAsInvited ? (
                 <form action={acceptInviteLoggedIn.bind(null, params.token)} className="flex flex-col gap-4">
                   <p className="break-words text-base leading-relaxed text-ink-900">
-                    Você já entrou como <strong>{currentEmail}</strong>. É só confirmar para ativar o
+                    Você já entrou como <strong className="break-all">{currentEmail}</strong>. É só confirmar para ativar o
                     acesso de {MEMBER_ROLE_LABELS[member.role]}.
                   </p>
                   <Button type="submit" className="min-h-12 w-full bg-brand-600 text-base hover:bg-brand-700">
@@ -184,9 +177,6 @@ export default async function InvitePage({
                 </>
               )}
             </Card>
-            <p className="mt-5 text-center text-sm leading-relaxed text-ink-700">
-              O link vale por 7 dias e só funciona com o e-mail convidado.
-            </p>
           </>
         )}
       </div>
