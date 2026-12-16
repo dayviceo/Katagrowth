@@ -23,7 +23,7 @@ export default async function ManagerSuspendedPage() {
   const tenantName = manager?.tenant.name ?? null;
 
   return (
-    <main className="relative min-h-screen bg-cream-50">
+    <main className="relative min-h-screen bg-[var(--kg-surface-2)]">
       <div className="relative mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-12">
         <p className="flex items-center gap-2.5">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white" aria-hidden="true">
@@ -31,28 +31,28 @@ export default async function ManagerSuspendedPage() {
               <path d="M5 3h3.4v7.2L15.6 3h4.1l-7.4 8.2L20 21h-4.3l-5.6-7.4-1.7 1.9V21H5V3Z" />
             </svg>
           </span>
-          <span className="text-base font-extrabold tracking-tight text-ink-950">
-            Kata<span className="text-brand-600">Growth</span>
+          <span className="text-base font-extrabold tracking-tight text-[var(--kg-text)]">
+            Kata<span className="text-[var(--kg-on-primary-soft)]">Growth</span>
           </span>
-          <span className="ml-auto inline-flex shrink-0 whitespace-nowrap rounded-full bg-amber-100 px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-amber-900">
+          <span className="ml-auto inline-flex shrink-0 whitespace-nowrap rounded-full bg-[var(--kg-status-new-bg)] px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-[var(--kg-status-new-fg)]">
             Acesso pausado
           </span>
         </p>
 
         <div className="mt-6 flex flex-col items-center text-center sm:mt-10">
-          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 text-amber-800 sm:h-20 sm:w-20" aria-hidden="true">
+          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--kg-status-new-bg)] text-[var(--kg-status-new-fg)] sm:h-20 sm:w-20" aria-hidden="true">
             <svg viewBox="0 0 24 24" className="h-9 w-9 fill-current">
               <path d="M7 4h3.5v16H7V4Zm6.5 0H17v16h-3.5V4Z" />
             </svg>
           </span>
           <h1 className="kg-title mt-5">Acesso temporariamente suspenso</h1>
-          <p className="mt-2 text-base leading-relaxed text-ink-700">
+          <p className="mt-2 text-base leading-relaxed text-[var(--kg-muted)]">
             O painel está pausado por enquanto — seus dados continuam guardados.
           </p>
         </div>
 
-        <Card className="mt-7 border-amber-300">
-          <p className="break-words text-base leading-relaxed text-ink-900">
+        <Card className="mt-7 border-[var(--kg-status-new-dot)]">
+          <p className="break-words text-base leading-relaxed text-[var(--kg-text)]">
             {tenantName ? (
               <>
                 O acesso de <strong>{tenantName}</strong> ao painel está suspenso ou cancelado no
@@ -65,7 +65,7 @@ export default async function ManagerSuspendedPage() {
               </>
             )}
           </p>
-          <p className="mt-3 text-base leading-relaxed text-ink-900">
+          <p className="mt-3 text-base leading-relaxed text-[var(--kg-text)]">
             Se você acredita que isso é um engano, fale com o suporte da plataforma (KataGrowth)
             informando o nome do restaurante. Assim que a situação for regularizada, o acesso volta
             automaticamente — nenhum dado é apagado.
@@ -82,7 +82,7 @@ export default async function ManagerSuspendedPage() {
           )}
           <Link
             href="/manager/login"
-            className="inline-flex min-h-11 items-center justify-center text-center text-base font-semibold text-ink-800 underline-offset-4 hover:text-brand-700 hover:underline"
+            className="inline-flex min-h-11 items-center justify-center text-center text-base font-semibold text-[var(--kg-text)] underline-offset-4 hover:text-[var(--kg-on-primary-soft)] hover:underline"
           >
             Voltar para o login
           </Link>

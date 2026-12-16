@@ -39,9 +39,9 @@ export default function NewTenantPage({ searchParams }: { searchParams: { error?
           <label className="kg-label">
             Slug (subdomínio)
             <Input name="slug" required minLength={2} maxLength={63} pattern="[a-z0-9][a-z0-9-]*" placeholder="ex.: cantina-do-ze" />
-            <span className="text-sm font-normal leading-relaxed text-ink-600">
+            <span className="text-sm font-normal leading-relaxed text-[var(--kg-muted)]">
               O cardápio ficará em{" "}
-              <span className="break-all rounded-md bg-ink-100 px-2 py-0.5 font-mono text-sm font-semibold text-ink-900">
+              <span className="break-all rounded-md bg-[var(--kg-surface-2)] px-2 py-0.5 font-mono text-sm font-semibold text-[var(--kg-text)]">
                 slug.katagrowth.com.br
               </span>
               . Só letras minúsculas, números e hífen.

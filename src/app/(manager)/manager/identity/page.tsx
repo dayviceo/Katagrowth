@@ -42,7 +42,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 function Swatch({ color, compact = false }: { color: string; compact?: boolean }) {
   return (
     <span
-      className={`inline-block shrink-0 rounded-full border border-ink-200 shadow-soft ring-2 ring-white ${
+      className={`inline-block shrink-0 rounded-full border border-[var(--kg-border)] shadow-soft ring-2 ring-white ${
         compact ? "h-6 w-6 sm:h-9 sm:w-9" : "h-9 w-9"
       }`}
       style={{ backgroundColor: /^#[0-9a-fA-F]{6}$/.test(color) ? color : "#e5e5e5" }}
@@ -97,7 +97,7 @@ export default async function IdentityPage({
           href={`/menu/${manager.tenant.slug}`}
           target="_blank"
           rel="noreferrer"
-          className="kg-chip border-ink-300 bg-white font-bold text-ink-900"
+          className="kg-chip border-[var(--kg-border)] bg-[var(--kg-surface)] font-bold text-[var(--kg-text)]"
         >
           Ver cardápio público ↗
         </a>
@@ -116,7 +116,7 @@ export default async function IdentityPage({
               style={{ backgroundColor: /^#[0-9a-fA-F]{6}$/.test(primary) ? primary : "#292524" }}
             />
           )}
-          <span className="kg-badge absolute left-4 top-4 bg-white text-ink-900 shadow-soft">Prévia da marca</span>
+          <span className="kg-badge absolute left-4 top-4 bg-[var(--kg-surface)] text-[var(--kg-text)] shadow-soft">Prévia da marca</span>
         </div>
         {/* Linhas próprias no celular: nome nunca divide a linha com as
             cores (era espremido e quebrava por sílaba); selo, tipografia
@@ -133,18 +133,18 @@ export default async function IdentityPage({
             )}
             <p
               data-brand-preview-name
-              className="min-w-0 flex-1 pb-0.5 text-xl font-extrabold leading-tight tracking-tight text-ink-950 [overflow-wrap:normal] [word-break:normal]"
+              className="min-w-0 flex-1 pb-0.5 text-xl font-extrabold leading-tight tracking-tight text-[var(--kg-text)] [overflow-wrap:normal] [word-break:normal]"
             >
               {manager.tenant.name}
             </p>
           </div>
-          <p className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-sm text-ink-700">
+          <p className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-sm text-[var(--kg-muted)]">
             <Badge tone="neutral" className="shrink-0 whitespace-nowrap [overflow-wrap:normal]">
               {activeTemplates.find((t) => t.id === currentTemplateId)?.name ?? "Template padrão"}
             </Badge>
             <span className="min-w-0">{TYPOGRAPHY_LABELS[typography as keyof typeof TYPOGRAPHY_LABELS] ?? typography}</span>
           </p>
-          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-ink-700">
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-[var(--kg-muted)]">
             <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
               <Swatch color={primary} compact /> <span className="font-mono uppercase">{primary}</span>
             </span>
@@ -170,11 +170,11 @@ export default async function IdentityPage({
           <div className="flex flex-col gap-6">
             <fieldset>
               <legend className="kg-section-title">Template do cardápio</legend>
-              <p className="mt-1 text-sm leading-relaxed text-ink-600">
+              <p className="mt-1 text-sm leading-relaxed text-[var(--kg-muted)]">
                 Minimal vale em qualquer plano. A prévia usa nome, logo, banner e cor do seu restaurante
                 {previewProduct ? (
                   <>
-                    {" "}e um produto real seu: <strong className="font-semibold text-ink-800">{previewProduct.name}</strong>.
+                    {" "}e um produto real seu: <strong className="font-semibold text-[var(--kg-text)]">{previewProduct.name}</strong>.
                   </>
                 ) : (
                   ". Sem produto cadastrado, a prévia mostra só a sua marca."
@@ -190,17 +190,17 @@ export default async function IdentityPage({
                   return (
                     <label
                       key={template.id}
-                      className={`flex flex-col gap-2 rounded-2xl border p-3 transition-shadow has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50 has-[:checked]:ring-2 has-[:checked]:ring-brand-600/40 sm:gap-2.5 sm:p-4 ${
-                        !allowed || !canWrite ? "cursor-not-allowed border-ink-200 bg-cream-100" : "cursor-pointer border-ink-200 bg-white"
+                      className={`flex flex-col gap-2 rounded-2xl border p-3 transition-shadow has-[:checked]:border-brand-600 has-[:checked]:bg-[var(--kg-primary-soft)] has-[:checked]:ring-2 has-[:checked]:ring-brand-600/40 sm:gap-2.5 sm:p-4 ${
+                        !allowed || !canWrite ? "cursor-not-allowed border-[var(--kg-border)] bg-[var(--kg-surface-2)]" : "cursor-pointer border-[var(--kg-border)] bg-[var(--kg-surface)]"
                       }`}
                     >
                       {/* Radio, nome, selo Atual e descrição juntos no topo;
                           a miniatura compacta vem logo abaixo. */}
                       <span className="block">
-                        <span className="flex min-h-11 flex-wrap items-center gap-2.5 text-base font-bold text-ink-950">
+                        <span className="flex min-h-11 flex-wrap items-center gap-2.5 text-base font-bold text-[var(--kg-text)]">
                           <input
                             type="radio"
-                            className="h-5 w-5 shrink-0 accent-brand-600"
+                            className="h-5 w-5 shrink-0 accent-[var(--kg-primary)]"
                             name="template_id"
                             value={template.id}
                             defaultChecked={isCurrent}
@@ -210,10 +210,10 @@ export default async function IdentityPage({
                           {isCurrent && <Badge tone="brand">Atual</Badge>}
                         </span>
                         {description && (
-                          <span className="block pl-[30px] text-sm leading-snug text-ink-700 sm:text-base sm:leading-relaxed">{description}</span>
+                          <span className="block pl-[30px] text-sm leading-snug text-[var(--kg-muted)] sm:text-base sm:leading-relaxed">{description}</span>
                         )}
                         {!allowed && (
-                          <span className="mt-1 block pl-[30px] text-sm font-medium leading-snug text-ink-700">Disponível nos planos Grow e Pro — seu plano atual não inclui todos os templates.</span>
+                          <span className="mt-1 block pl-[30px] text-sm font-medium leading-snug text-[var(--kg-muted)]">Disponível nos planos Grow e Pro — seu plano atual não inclui todos os templates.</span>
                         )}
                       </span>
                       <TemplatePreview
@@ -230,22 +230,22 @@ export default async function IdentityPage({
                 })}
               </div>
               {activeTemplates.length === 0 && (
-                <p className="mt-3 text-base text-ink-700">Nenhum template ativo cadastrado. Fale com o operador da plataforma.</p>
+                <p className="mt-3 text-base text-[var(--kg-muted)]">Nenhum template ativo cadastrado. Fale com o operador da plataforma.</p>
               )}
             </fieldset>
 
             <fieldset>
               <legend className="kg-section-title">Cores da marca</legend>
-              <p className="mt-1 text-sm leading-relaxed text-ink-600">Use o formato #rrggbb (ex.: #C2410C). Sem cor válida, o menu usa o padrão neutro.</p>
+              <p className="mt-1 text-sm leading-relaxed text-[var(--kg-muted)]">Use o formato #rrggbb (ex.: #C2410C). Sem cor válida, o menu usa o padrão neutro.</p>
               <div className="mt-3 flex flex-col gap-4">
-                <label className="flex w-full min-w-0 flex-col gap-1.5 text-base font-semibold text-ink-900 sm:max-w-sm">
+                <label className="flex w-full min-w-0 flex-col gap-1.5 text-base font-semibold text-[var(--kg-text)] sm:max-w-sm">
                   Cor primária
                   <span className="flex min-w-0 items-center gap-2.5">
                     <Input name="primary_color" defaultValue={primary} disabled={!canWrite} placeholder="#C2410C" className="min-w-0 flex-1 font-mono uppercase" />
                     <Swatch color={primary} />
                   </span>
                 </label>
-                <label className="flex w-full min-w-0 flex-col gap-1.5 text-base font-semibold text-ink-900 sm:max-w-sm">
+                <label className="flex w-full min-w-0 flex-col gap-1.5 text-base font-semibold text-[var(--kg-text)] sm:max-w-sm">
                   Cor secundária
                   <span className="flex min-w-0 items-center gap-2.5">
                     <Input name="secondary_color" defaultValue={secondary} disabled={!canWrite} placeholder="#A8A29E" className="min-w-0 flex-1 font-mono uppercase" />
@@ -279,12 +279,12 @@ export default async function IdentityPage({
             <fieldset>
               <legend className="kg-section-title">Remover imagens atuais</legend>
               <div className="mt-3 flex flex-col gap-1 text-base">
-                <label className="flex min-h-11 cursor-pointer items-center gap-2.5 font-medium text-ink-900">
-                  <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="remove_logo" disabled={!canWrite || !branding?.logo_path} />
+                <label className="flex min-h-11 cursor-pointer items-center gap-2.5 font-medium text-[var(--kg-text)]">
+                  <input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--kg-primary)]" name="remove_logo" disabled={!canWrite || !branding?.logo_path} />
                   Remover a logo atual
                 </label>
-                <label className="flex min-h-11 cursor-pointer items-center gap-2.5 font-medium text-ink-900">
-                  <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="remove_banner" disabled={!canWrite || !branding?.banner_path} />
+                <label className="flex min-h-11 cursor-pointer items-center gap-2.5 font-medium text-[var(--kg-text)]">
+                  <input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--kg-primary)]" name="remove_banner" disabled={!canWrite || !branding?.banner_path} />
                   Remover o banner atual
                 </label>
               </div>
@@ -301,17 +301,17 @@ export default async function IdentityPage({
 
       <Card>
         <h2 className="kg-section-title">Logo e banner</h2>
-        <p className="mt-1 text-sm leading-relaxed text-ink-600">
+        <p className="mt-1 text-sm leading-relaxed text-[var(--kg-muted)]">
           A logo e o banner aparecem no topo do seu cardápio público. Envie imagens em JPG, PNG ou WebP, até 5 MB cada.
         </p>
         <div className="mt-4 grid gap-5 md:grid-cols-2 md:gap-0">
-          <div className="border-t border-ink-100 pt-4 md:border-t-0 md:pt-0">
-            <p className="text-base font-bold text-ink-950">Logo atual</p>
+          <div className="border-t border-[var(--kg-border)] pt-4 md:border-t-0 md:pt-0">
+            <p className="text-base font-bold text-[var(--kg-text)]">Logo atual</p>
             {logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={logoUrl} alt="Logo atual" className="mt-2 h-16 w-16 rounded-full border border-ink-200 object-cover sm:h-20 sm:w-20" />
+              <img src={logoUrl} alt="Logo atual" className="mt-2 h-16 w-16 rounded-full border border-[var(--kg-border)] object-cover sm:h-20 sm:w-20" />
             ) : (
-              <p className="mt-2 text-base text-ink-700">Nenhuma logo enviada.</p>
+              <p className="mt-2 text-base text-[var(--kg-muted)]">Nenhuma logo enviada.</p>
             )}
             <form action={uploadLogoAction} encType="multipart/form-data" className="mt-3 flex flex-col gap-3">
               <ImageUploadField id="logo-file" ariaLabel="Escolher imagem da logo" disabled={!canWrite} />
@@ -320,13 +320,13 @@ export default async function IdentityPage({
               </Button>
             </form>
           </div>
-          <div className="border-t border-ink-100 pt-4 md:border-l md:border-t-0 md:pl-5 md:pt-0">
-            <p className="text-base font-bold text-ink-950">Banner atual</p>
+          <div className="border-t border-[var(--kg-border)] pt-4 md:border-l md:border-t-0 md:pl-5 md:pt-0">
+            <p className="text-base font-bold text-[var(--kg-text)]">Banner atual</p>
             {bannerUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={bannerUrl} alt="Banner atual" className="mt-2 h-24 w-full max-w-md rounded-2xl object-cover shadow-soft sm:h-28" />
             ) : (
-              <p className="mt-2 text-base text-ink-700">Nenhum banner enviado.</p>
+              <p className="mt-2 text-base text-[var(--kg-muted)]">Nenhum banner enviado.</p>
             )}
             <form action={uploadBannerAction} encType="multipart/form-data" className="mt-3 flex flex-col gap-3">
               <ImageUploadField id="banner-file" ariaLabel="Escolher imagem do banner" disabled={!canWrite} />

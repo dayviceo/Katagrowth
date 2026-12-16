@@ -14,12 +14,12 @@ import { formatBRL, formatDateTime } from "@/lib/format";
 function statusBadgeClass(status: string): string {
   const s = status.toLowerCase();
   if (s.includes("activ") || s.includes("ativ") || s === "paid" || s === "delivered")
-    return "bg-brand-100 text-brand-800";
+    return "bg-[var(--kg-primary-soft)] text-[var(--kg-on-primary-soft)]";
   if (s.includes("trial") || s.includes("pend") || s.includes("past_due") || s.includes("grace"))
-    return "bg-amber-100 text-amber-900";
+    return "bg-[var(--kg-status-new-bg)] text-[var(--kg-status-new-fg)]";
   if (s.includes("suspend") || s.includes("cancel") || s.includes("fail") || s.includes("overdue"))
-    return "bg-red-100 text-red-800";
-  return "bg-ink-50 text-ink-700";
+    return "bg-[var(--kg-status-late-bg)] text-[var(--kg-status-late-fg)]";
+  return "bg-[var(--kg-surface-2)] text-[var(--kg-muted)]";
 }
 
 /**
@@ -47,19 +47,19 @@ export default async function MasterPage() {
         title="Dashboard da plataforma"
         subtitle="Visão consolidada: restaurantes, assinaturas, MRR contratado e eventos recentes — tudo do banco ao vivo."
       >
-        <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">
+        <span className="kg-chip max-w-full border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">
           {subsByStatus.ACTIVE ?? 0} assinatura(s) ativa(s)
         </span>
       </IdentityHeader>
 
       <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-4">
         <Card>
-          <p className="text-xs font-bold uppercase tracking-wide text-ink-600">Restaurantes</p>
-          <p className="mt-1 break-words text-3xl font-extrabold tracking-tight text-ink-950">{tenants.length}</p>
+          <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Restaurantes</p>
+          <p className="mt-1 break-words text-3xl font-extrabold tracking-tight text-[var(--kg-text)]">{tenants.length}</p>
         </Card>
         <Card>
-          <p className="text-xs font-bold uppercase tracking-wide text-ink-600">Assinaturas</p>
-          <p className="mt-1 break-words text-3xl font-extrabold tracking-tight text-ink-950">{subscriptions.length}</p>
+          <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Assinaturas</p>
+          <p className="mt-1 break-words text-3xl font-extrabold tracking-tight text-[var(--kg-text)]">{subscriptions.length}</p>
         </Card>
         <Card className="border-ink-900 bg-ink-900 text-white">
           <p className="text-xs font-bold uppercase tracking-wide text-ink-100">MRR contratado</p>
@@ -67,8 +67,8 @@ export default async function MasterPage() {
           <p className="mt-1 text-sm text-ink-100">Soma dos planos ativos. Não é caixa recebido.</p>
         </Card>
         <Card>
-          <p className="text-xs font-bold uppercase tracking-wide text-ink-600">Assinaturas ativas</p>
-          <p className="mt-1 break-words text-3xl font-extrabold tracking-tight text-ink-950">{subsByStatus.ACTIVE ?? 0}</p>
+          <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Assinaturas ativas</p>
+          <p className="mt-1 break-words text-3xl font-extrabold tracking-tight text-[var(--kg-text)]">{subsByStatus.ACTIVE ?? 0}</p>
         </Card>
       </div>
 
@@ -80,9 +80,9 @@ export default async function MasterPage() {
           ) : (
             <ul className="mt-3 flex flex-col gap-1.5 text-base">
               {Object.entries(tenantsByStatus).map(([status, count]) => (
-                <li key={status} className="flex items-center justify-between gap-3 rounded-xl border border-ink-200 bg-cream-100 px-3 py-2.5">
+                <li key={status} className="flex items-center justify-between gap-3 rounded-xl border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-3 py-2.5">
                   <span className={`kg-badge ${statusBadgeClass(status)}`}>{status}</span>
-                  <span className="text-lg font-extrabold tabular-nums text-ink-950">{count}</span>
+                  <span className="text-lg font-extrabold tabular-nums text-[var(--kg-text)]">{count}</span>
                 </li>
               ))}
             </ul>
@@ -95,9 +95,9 @@ export default async function MasterPage() {
           ) : (
             <ul className="mt-3 flex flex-col gap-1.5 text-base">
               {Object.entries(subsByStatus).map(([status, count]) => (
-                <li key={status} className="flex items-center justify-between gap-3 rounded-xl border border-ink-200 bg-cream-100 px-3 py-2.5">
+                <li key={status} className="flex items-center justify-between gap-3 rounded-xl border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-3 py-2.5">
                   <span className={`kg-badge ${statusBadgeClass(status)}`}>{status}</span>
-                  <span className="text-lg font-extrabold tabular-nums text-ink-950">{count}</span>
+                  <span className="text-lg font-extrabold tabular-nums text-[var(--kg-text)]">{count}</span>
                 </li>
               ))}
             </ul>
@@ -110,11 +110,11 @@ export default async function MasterPage() {
         {events.length === 0 ? (
           <div className="mt-3"><EmptyState>Nenhum evento interno registrado ainda.</EmptyState></div>
         ) : (
-          <ul className="mt-2 divide-y divide-ink-100 text-base">
+          <ul className="mt-2 divide-y divide-[var(--kg-border)] text-base">
             {events.map((event) => (
               <li key={event.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
-                <span className="min-w-0 break-all font-mono text-sm font-semibold text-ink-900">{event.type}</span>
-                <span className="text-sm tabular-nums text-ink-600">{formatDateTime(event.created_at)}</span>
+                <span className="min-w-0 break-all font-mono text-sm font-semibold text-[var(--kg-text)]">{event.type}</span>
+                <span className="text-sm tabular-nums text-[var(--kg-muted)]">{formatDateTime(event.created_at)}</span>
                 <span className={`kg-badge ml-auto ${statusBadgeClass(event.delivery_status)}`}>
                   entrega: {event.delivery_status}
                 </span>

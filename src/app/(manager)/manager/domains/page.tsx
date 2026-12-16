@@ -63,10 +63,10 @@ export default async function DomainsPage({
         subtitle="Endereço do cardápio e estado de cada domínio."
       >
         <div className="flex max-w-full flex-wrap gap-2">
-          <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">
+          <span className="kg-chip max-w-full border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">
             Personalizados: {customDomains.length} de {plan.limits.max_custom_domains}
           </span>
-          <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">
+          <span className="kg-chip max-w-full border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">
             Plano: {plan.planName ?? "Food Start (padrão)"}
           </span>
         </div>
@@ -94,7 +94,7 @@ export default async function DomainsPage({
             {workingUrl}
           </a>
         </p>
-        <p className="mt-2 text-base leading-relaxed text-ink-700">
+        <p className="mt-2 text-base leading-relaxed text-[var(--kg-muted)]">
           É este endereço que os QR Codes usam e que você pode divulgar agora.
         </p>
       </Card>
@@ -112,14 +112,14 @@ export default async function DomainsPage({
         </div>
         {subdomain ? (
           <>
-            <p className="mt-3 break-all rounded-2xl border border-dashed border-ink-300 bg-cream-100 px-4 py-3 font-mono text-base font-semibold text-ink-950">{subdomain.domain}</p>
-            <p className="mt-2 text-base leading-relaxed text-ink-700">
+            <p className="mt-3 break-all rounded-2xl border border-dashed border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-4 py-3 font-mono text-base font-semibold text-[var(--kg-text)]">{subdomain.domain}</p>
+            <p className="mt-2 text-base leading-relaxed text-[var(--kg-muted)]">
               Esse endereço ainda não abre: falta a configuração de DNS da plataforma (katagrowth.com.br), que é um
               passo futuro do operador. Até lá, use o link acima — não divulgue o subdomínio ainda.
             </p>
           </>
         ) : (
-          <p className="mt-3 text-base leading-relaxed text-ink-600">
+          <p className="mt-3 text-base leading-relaxed text-[var(--kg-muted)]">
             Nenhum subdomínio registrado ainda. O operador registra o subdomínio {"<slug>"}.katagrowth.com.br;
             a ativação depende da configuração de DNS futura.
           </p>
@@ -128,19 +128,19 @@ export default async function DomainsPage({
 
       <Card>
         <h2 className="kg-section-title">Domínio personalizado</h2>
-        <p className="mt-2 text-base leading-relaxed text-ink-700">
+        <p className="mt-2 text-base leading-relaxed text-[var(--kg-muted)]">
           Você pode solicitar o uso de um domínio seu (ex.: cardápio.meu-restaurante.com.br). A solicitação fica
           registrada; a ativação não é automática — o operador confirma o plano, orienta o DNS no seu provedor e
           só depois o domínio passa a abrir o cardápio.
         </p>
 
         {customDomains.length === 0 ? (
-          <p className="mt-4 text-base leading-relaxed text-ink-600">Nenhum domínio personalizado solicitado ainda.</p>
+          <p className="mt-4 text-base leading-relaxed text-[var(--kg-muted)]">Nenhum domínio personalizado solicitado ainda.</p>
         ) : (
           <ul className="mt-2 flex flex-col text-base">
             {customDomains.map((d) => (
-              <li key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-ink-100 py-3 last:border-0">
-                <span className="min-w-0 break-all font-mono font-semibold text-ink-950">{d.domain}</span>
+              <li key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[var(--kg-border)] py-3 last:border-0">
+                <span className="min-w-0 break-all font-mono font-semibold text-[var(--kg-text)]">{d.domain}</span>
                 {d.verified_at ? (
                   <Badge tone="brand">
                     <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-brand-600" /> Verificado
@@ -165,7 +165,7 @@ export default async function DomainsPage({
 
         {canWrite &&
           (plan.limits.max_custom_domains === 0 ? (
-            <p className="mt-4 text-base leading-relaxed text-ink-700">
+            <p className="mt-4 text-base leading-relaxed text-[var(--kg-muted)]">
               Domínio personalizado não está incluído no seu plano atual. Fale com o operador da plataforma
               (DAYVI MASTER) sobre os planos Grow e Pro.
             </p>

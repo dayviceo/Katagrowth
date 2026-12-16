@@ -36,7 +36,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: { erro
         title="Leads"
         subtitle="CRM comercial da plataforma: contato, estágio e próxima ação de cada restaurante em negociação."
       >
-        <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">{leads.length} lead(s)</span>
+        <span className="kg-chip max-w-full border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">{leads.length} lead(s)</span>
       </IdentityHeader>
 
       {errorMessage && <p className="kg-alert-error" role="alert">{errorMessage}</p>}
@@ -73,19 +73,19 @@ export default async function LeadsPage({ searchParams }: { searchParams: { erro
         ) : (
           <ul className="mt-3 flex flex-col gap-3">
             {leads.map((lead) => (
-              <li key={lead.id} className="rounded-2xl border border-ink-200 bg-white p-4">
+              <li key={lead.id} className="rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] p-4">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                   <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink-900 text-base font-extrabold text-white">
                     {lead.name.trim().charAt(0).toUpperCase() || "?"}
                   </span>
-                  <span className="break-words text-base font-bold text-ink-950">{lead.name}</span>
+                  <span className="break-words text-base font-bold text-[var(--kg-text)]">{lead.name}</span>
                   <Badge>{LEAD_STAGE_LABELS[lead.stage as keyof typeof LEAD_STAGE_LABELS] ?? lead.stage}</Badge>
-                  <span className="break-all text-base text-ink-700">{lead.contact}</span>
-                  <span className="text-sm text-ink-600">origem: {lead.source ?? "—"}</span>
-                  <span className="text-sm tabular-nums text-ink-600 sm:ml-auto">criado em {formatDateTime(lead.created_at)}</span>
+                  <span className="break-all text-base text-[var(--kg-muted)]">{lead.contact}</span>
+                  <span className="text-sm text-[var(--kg-muted)]">origem: {lead.source ?? "—"}</span>
+                  <span className="text-sm tabular-nums text-[var(--kg-muted)] sm:ml-auto">criado em {formatDateTime(lead.created_at)}</span>
                 </div>
                 {lead.next_action && (
-                  <p className="mt-2.5 break-words rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-base font-semibold text-amber-950">
+                  <p className="mt-2.5 break-words rounded-xl border border-[var(--kg-status-new-dot)] bg-[var(--kg-status-new-bg)] px-3.5 py-2.5 text-base font-semibold text-[var(--kg-status-new-fg)]">
                     Próxima ação: {lead.next_action}
                   </p>
                 )}

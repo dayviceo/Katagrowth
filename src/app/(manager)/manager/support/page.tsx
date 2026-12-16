@@ -33,7 +33,7 @@ export default async function SupportPage({
         title="Suporte"
         subtitle="Abra um chamado e acompanhe aqui."
       >
-        <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">{tickets.length} chamado(s)</span>
+        <span className="kg-chip max-w-full border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">{tickets.length} chamado(s)</span>
       </IdentityHeader>
 
       {searchParams.error && (
@@ -69,7 +69,7 @@ export default async function SupportPage({
       <Card className="lg:col-span-3">
         <h2 className="kg-section-title">Meus chamados ({tickets.length})</h2>
         {tickets.length === 0 ? (
-          <p className="mt-3 text-base leading-relaxed text-ink-600">Nenhum chamado aberto ainda. Precisou de ajuda? Escreva no formulário acima e o operador responde por aqui.</p>
+          <p className="mt-3 text-base leading-relaxed text-[var(--kg-muted)]">Nenhum chamado aberto ainda. Precisou de ajuda? Escreva no formulário acima e o operador responde por aqui.</p>
         ) : (
           <ul className="mt-4 flex flex-col gap-4">
             {tickets.map((t) => (
@@ -78,14 +78,14 @@ export default async function SupportPage({
                   {t.subject.trim().charAt(0).toUpperCase() || "?"}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="flex flex-wrap items-center gap-2 break-words text-base font-bold text-ink-950">
+                  <p className="flex flex-wrap items-center gap-2 break-words text-base font-bold text-[var(--kg-text)]">
                     {t.subject}
                     <Badge>{t.status}</Badge>
                   </p>
-                  <p className="mt-1.5 whitespace-pre-wrap break-words rounded-2xl rounded-tl-md border border-ink-200 bg-cream-100 px-4 py-3 text-base leading-relaxed text-ink-900">
+                  <p className="mt-1.5 whitespace-pre-wrap break-words rounded-2xl rounded-tl-md border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-4 py-3 text-base leading-relaxed text-[var(--kg-text)]">
                     {t.message}
                   </p>
-                  <p className="mt-1.5 text-sm tabular-nums text-ink-600">{formatDateTime(t.created_at)}</p>
+                  <p className="mt-1.5 text-sm tabular-nums text-[var(--kg-muted)]">{formatDateTime(t.created_at)}</p>
                 </div>
               </li>
             ))}

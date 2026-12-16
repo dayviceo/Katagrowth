@@ -43,7 +43,7 @@ export default async function SettingsPage({
         title="Configurações"
         subtitle="Horários, contatos e regras. Cada grupo salva separado."
       >
-        <span className="kg-chip max-w-full break-words border-ink-200 bg-white text-ink-800">{manager.tenant.name}</span>
+        <span className="kg-chip max-w-full break-words border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">{manager.tenant.name}</span>
       </IdentityHeader>
 
       {searchParams.saved === "1" && <p className="kg-alert-ok" role="status">Configurações salvas.</p>}
@@ -60,14 +60,14 @@ export default async function SettingsPage({
 
       <Card>
         <form action={saveSettingsAction} className="flex flex-col gap-5">
-          <fieldset className="border-t border-ink-100 pt-4 first:border-t-0 first:pt-0">
+          <fieldset className="border-t border-[var(--kg-border)] pt-4 first:border-t-0 first:pt-0">
             <legend className="kg-section-title">Horários de funcionamento</legend>
-            <p className="mt-1 text-sm leading-relaxed text-ink-600">Deixe abertura e fechamento vazios nos dias em que o restaurante fecha.</p>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--kg-muted)]">Deixe abertura e fechamento vazios nos dias em que o restaurante fecha.</p>
             <div className="mt-2 flex flex-col">
               {WEEKDAYS.map((day) => (
-                <div key={day} className="flex flex-wrap items-center gap-2 border-b border-ink-100 py-2.5 text-base last:border-0">
-                  <span className="w-full font-bold text-ink-950 min-[480px]:w-28">{WEEKDAY_LABELS[day]}</span>
-                  <label className="flex min-w-0 flex-1 basis-32 items-center gap-2 text-sm font-semibold text-ink-900">
+                <div key={day} className="flex flex-wrap items-center gap-2 border-b border-[var(--kg-border)] py-2.5 text-base last:border-0">
+                  <span className="w-full font-bold text-[var(--kg-text)] min-[480px]:w-28">{WEEKDAY_LABELS[day]}</span>
+                  <label className="flex min-w-0 flex-1 basis-32 items-center gap-2 text-sm font-semibold text-[var(--kg-text)]">
                     Abre
                     <Input
                       name={`hours_${day}_open`}
@@ -77,7 +77,7 @@ export default async function SettingsPage({
                       className="w-full min-w-0"
                     />
                   </label>
-                  <label className="flex min-w-0 flex-1 basis-32 items-center gap-2 text-sm font-semibold text-ink-900">
+                  <label className="flex min-w-0 flex-1 basis-32 items-center gap-2 text-sm font-semibold text-[var(--kg-text)]">
                     Fecha
                     <Input
                       name={`hours_${day}_close`}
@@ -92,7 +92,7 @@ export default async function SettingsPage({
             </div>
           </fieldset>
 
-          <fieldset className="border-t border-ink-100 pt-4 first:border-t-0 first:pt-0">
+          <fieldset className="border-t border-[var(--kg-border)] pt-4 first:border-t-0 first:pt-0">
             <legend className="kg-section-title">Contatos</legend>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <label className="kg-label">
@@ -110,7 +110,7 @@ export default async function SettingsPage({
             </div>
           </fieldset>
 
-          <fieldset className="border-t border-ink-100 pt-4 first:border-t-0 first:pt-0">
+          <fieldset className="border-t border-[var(--kg-border)] pt-4 first:border-t-0 first:pt-0">
             <legend className="kg-section-title">Links externos</legend>
             <div className="mt-3 flex flex-col gap-3">
               <label className="kg-label">
@@ -128,13 +128,13 @@ export default async function SettingsPage({
         <form action={saveOrderSettingsAction} className="flex flex-col gap-4">
           <fieldset>
             <legend className="kg-section-title">Pedidos (delivery, retirada e mesa)</legend>
-            <p className="mt-1 text-sm leading-relaxed text-ink-600">
+            <p className="mt-1 text-sm leading-relaxed text-[var(--kg-muted)]">
               Vale para o cardápio público na hora. Pagamento é apenas registrado (Pix, dinheiro ou cartão direto
               com o cliente) — nenhuma cobrança online.
             </p>
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
-              <label className="flex min-h-14 cursor-pointer items-center gap-2.5 rounded-2xl border border-ink-200 bg-white px-4 py-3 text-base font-bold text-ink-900 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50 sm:col-span-3">
-                <input type="checkbox" name="accepting" defaultChecked={orderSettings.accepting} disabled={!canWrite} className="h-5 w-5 accent-brand-600" />
+              <label className="flex min-h-14 cursor-pointer items-center gap-2.5 rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] px-4 py-3 text-base font-bold text-[var(--kg-text)] has-[:checked]:border-brand-600 has-[:checked]:bg-[var(--kg-primary-soft)] sm:col-span-3">
+                <input type="checkbox" name="accepting" defaultChecked={orderSettings.accepting} disabled={!canWrite} className="h-5 w-5 accent-[var(--kg-primary)]" />
                 Aceitar pedidos pelo cardápio
               </label>
               <label className="kg-label">
@@ -159,18 +159,18 @@ export default async function SettingsPage({
         <form action={saveOperationSettingsAction} className="flex flex-col gap-4">
           <fieldset>
             <legend className="kg-section-title">Operação da equipe (garçom, cozinha, entregador)</legend>
-            <p className="mt-1 text-sm leading-relaxed text-ink-600">
+            <p className="mt-1 text-sm leading-relaxed text-[var(--kg-muted)]">
               Pedido pronto chama garçom (mesa) ou entregador (delivery) disponível, na fila justa.
               Retirada avisa o cliente no balcão.
             </p>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <label className="flex min-h-14 cursor-pointer items-center gap-2.5 rounded-2xl border border-ink-200 bg-white px-4 py-3 text-base font-bold text-ink-900 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50 sm:col-span-2">
+              <label className="flex min-h-14 cursor-pointer items-center gap-2.5 rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] px-4 py-3 text-base font-bold text-[var(--kg-text)] has-[:checked]:border-brand-600 has-[:checked]:bg-[var(--kg-primary-soft)] sm:col-span-2">
                 <input
                   type="checkbox"
                   name="auto_assign"
                   defaultChecked={operationSettings?.autoAssign ?? true}
                   disabled={!canWrite}
-                  className="h-5 w-5 accent-brand-600"
+                  className="h-5 w-5 accent-[var(--kg-primary)]"
                 />
                 Atribuição automática ao ficar pronto
               </label>
@@ -208,7 +208,7 @@ export default async function SettingsPage({
                   defaultValue={operationSettings?.acceptTimeoutSeconds ?? 60}
                   disabled={!canWrite}
                 />
-                <span className="text-sm font-normal leading-relaxed text-ink-600">
+                <span className="text-sm font-normal leading-relaxed text-[var(--kg-muted)]">
                   O alerta apita em tela cheia até aceitar/recusar; vencendo, o pedido vai para o
                   próximo disponível.
                 </span>

@@ -73,24 +73,24 @@ const BUTTON_ACTIONS: OrderAction[] = [
 /** Faixa lateral por status: a fila se lê pela cor antes do texto. */
 const STATUS_STRIPE: Record<OrderStatus, string> = {
   received: "border-l-amber-600",
-  accepted: "border-l-ink-300",
+  accepted: "border-l-[var(--kg-border-strong)]",
   preparing: "border-l-amber-600",
   ready: "border-l-brand-600",
-  completed: "border-l-ink-200",
+  completed: "border-l-[var(--kg-border-strong)]",
   cancelled: "border-l-red-600",
 };
 
 const STATUS_BADGE: Record<OrderStatus, string> = {
   received: "bg-amber-700 text-white",
-  accepted: "bg-sky-100 text-sky-900",
-  preparing: "bg-amber-100 text-amber-900",
-  ready: "bg-violet-100 text-violet-900",
-  completed: "bg-ink-100 text-ink-800",
-  cancelled: "bg-red-100 text-red-800",
+  accepted: "bg-[var(--kg-status-info-bg)] text-[var(--kg-status-info-fg)]",
+  preparing: "bg-[var(--kg-status-new-bg)] text-[var(--kg-status-new-fg)]",
+  ready: "bg-[var(--kg-status-ready-bg)] text-[var(--kg-status-ready-fg)]",
+  completed: "bg-[var(--kg-surface-2)] text-[var(--kg-text)]",
+  cancelled: "bg-[var(--kg-status-late-bg)] text-[var(--kg-status-late-fg)]",
 };
 
 function chipClass(active: boolean): string {
-  return `kg-chip min-h-11 shrink-0 whitespace-nowrap px-3.5 ${active ? "border-brand-600 bg-brand-600 text-white" : "border-ink-200 bg-white text-ink-800"}`;
+  return `kg-chip min-h-11 shrink-0 whitespace-nowrap px-3.5 ${active ? "border-brand-600 bg-brand-600 text-white" : "border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]"}`;
 }
 
 /**
@@ -124,7 +124,7 @@ function OrderCard({
   const actions = allowedOrderActions(role, order, memberId);
   const phoneDigits = (customerContact ?? "").replace(/\D/g, "");
   return (
-    <Card className={`border-l-4 ${STATUS_STRIPE[order.status]} ${isNew ? "ring-2 ring-amber-300" : ""}`}>
+    <Card className={`border-l-4 ${STATUS_STRIPE[order.status]} ${isNew ? "ring-2 ring-[var(--kg-status-new-dot)]" : ""}`}>
       <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-3 gap-y-2">
         <div className="min-w-0 flex-1">
           <p className="kg-section-title break-words">
@@ -140,32 +140,32 @@ function OrderCard({
                 ? "DELIVERY"
                 : "RETIRADA NO BALCÃO"}
           </p>
-          <p className="mt-1.5 text-sm font-medium text-ink-600">{formatDateTime(order.created_at)}</p>
+          <p className="mt-1.5 text-sm font-medium text-[var(--kg-muted)]">{formatDateTime(order.created_at)}</p>
         </div>
-        <p className="shrink-0 text-xl font-extrabold tabular-nums tracking-tight text-ink-950 sm:text-2xl">{formatBRL(order.total_cents)}</p>
+        <p className="shrink-0 text-xl font-extrabold tabular-nums tracking-tight text-[var(--kg-text)] sm:text-2xl">{formatBRL(order.total_cents)}</p>
       </div>
 
-      <ul className="mt-2.5 flex min-w-0 flex-col gap-1.5 border-t border-ink-100 pt-2.5 text-base">
+      <ul className="mt-2.5 flex min-w-0 flex-col gap-1.5 border-t border-[var(--kg-border)] pt-2.5 text-base">
         {order.items.map((item) => (
           <li key={item.id} className="min-w-0 break-words">
             <span className="break-words font-semibold">
               {item.quantity}x {item.product_name ?? "Item"}
             </span>{" "}
-            <span className="text-ink-600">
+            <span className="text-[var(--kg-muted)]">
               ({formatBRL((item.unit_price_cents + item.addons.reduce((n, a) => n + a.price_cents, 0)) * item.quantity)})
             </span>
             {item.addons.map((a) => (
-              <p key={a.id} className="break-words pl-4 text-sm text-ink-700">
+              <p key={a.id} className="break-words pl-4 text-sm text-[var(--kg-muted)]">
                 + {a.addon_name ?? "Adicional"}
                 {a.price_cents > 0 ? ` (${formatBRL(a.price_cents)})` : ""}
               </p>
             ))}
-            {item.note && <p className="break-words pl-4 text-sm font-semibold italic text-amber-900">Obs.: {item.note}</p>}
+            {item.note && <p className="break-words pl-4 text-sm font-semibold italic text-[var(--kg-status-new-fg)]">Obs.: {item.note}</p>}
           </li>
         ))}
       </ul>
 
-      <dl className="mt-2.5 grid min-w-0 gap-x-6 gap-y-1.5 break-words border-t border-ink-100 pt-2.5 text-base leading-relaxed text-ink-800 sm:grid-cols-2">
+      <dl className="mt-2.5 grid min-w-0 gap-x-6 gap-y-1.5 break-words border-t border-[var(--kg-border)] pt-2.5 text-base leading-relaxed text-[var(--kg-text)] sm:grid-cols-2">
         {order.customer_name && (
           <div>
             Cliente: <strong>{order.customer_name}</strong>
@@ -185,35 +185,35 @@ function OrderCard({
                 {order.delivery_started_at ? " · já saiu para entregar" : " · aguardando sair"}
               </>
             ) : (
-              <strong className="text-amber-900">
+              <strong className="text-[var(--kg-status-new-fg)]">
                 Aguardando {neededRole === "waiter" ? "garçom" : "entregador"} disponível
               </strong>
             )}
           </div>
         )}
         {order.status === "ready" && order.fulfillment === "pickup" && (
-          <div className="font-semibold text-ink-900">Cliente avisado: pronto para retirar no balcão.</div>
+          <div className="font-semibold text-[var(--kg-text)]">Cliente avisado: pronto para retirar no balcão.</div>
         )}
       </dl>
 
       {/* Detalhe: telefone, pagamento, observações e avaliação só aqui. */}
-      <details className="mt-2.5 min-w-0 rounded-xl border border-ink-200 bg-cream-100 px-3.5">
-        <summary className="flex min-h-11 cursor-pointer items-center text-base font-bold text-ink-900">
+      <details className="mt-2.5 min-w-0 rounded-xl border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-3.5">
+        <summary className="flex min-h-11 cursor-pointer items-center text-base font-bold text-[var(--kg-text)]">
           Detalhes do pedido
         </summary>
-        <dl className="grid min-w-0 gap-x-6 gap-y-1.5 break-words pb-3 text-base leading-relaxed text-ink-800 sm:grid-cols-2">
+        <dl className="grid min-w-0 gap-x-6 gap-y-1.5 break-words pb-3 text-base leading-relaxed text-[var(--kg-text)] sm:grid-cols-2">
           <div>
             Telefone do cliente:{" "}
             {customerContact ? (
               phoneDigits.length >= 8 ? (
-                <a href={`tel:${phoneDigits}`} className="font-bold text-brand-800 underline underline-offset-2">
+                <a href={`tel:${phoneDigits}`} className="font-bold text-[var(--kg-on-primary-soft)] underline underline-offset-2">
                   {customerContact}
                 </a>
               ) : (
                 <strong>{customerContact}</strong>
               )
             ) : (
-              <span className="text-ink-600">não informado</span>
+              <span className="text-[var(--kg-muted)]">não informado</span>
             )}
           </div>
           <div>
@@ -223,7 +223,7 @@ function OrderCard({
           </div>
           {order.notes && <div className="italic">Obs. do pedido: {order.notes}</div>}
           {order.status === "cancelled" && (
-            <div className="text-red-700">
+            <div className="text-[var(--kg-status-late-fg)]">
               Cancelado{" "}
               {order.cancelled_by === "customer"
                 ? "pelo cliente"
@@ -236,9 +236,9 @@ function OrderCard({
           {order.rating !== null && order.rating !== undefined && (
             <div>
               Avaliação do cliente:{" "}
-              <span className="text-amber-700" aria-label={`${order.rating} de 5 estrelas`}>
+              <span className="text-[var(--kg-status-new-fg)]" aria-label={`${order.rating} de 5 estrelas`}>
                 {"★".repeat(order.rating)}
-                <span className="text-ink-300">{"★".repeat(5 - order.rating)}</span>
+                <span className="text-[var(--kg-faint)]">{"★".repeat(5 - order.rating)}</span>
               </span>
               {order.rating_comment ? <span className="italic"> — &ldquo;{order.rating_comment}&rdquo;</span> : null}
             </div>
@@ -247,7 +247,7 @@ function OrderCard({
       </details>
 
       {order.status !== "completed" && order.status !== "cancelled" && (
-        <p className="mt-2.5 break-words rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-base font-bold text-amber-950">
+        <p className="mt-2.5 break-words rounded-xl border border-[var(--kg-status-new-dot)] bg-[var(--kg-status-new-bg)] px-3.5 py-2.5 text-base font-bold text-[var(--kg-status-new-fg)]">
           {nextStepLabel(order, assignee?.display_name ?? assignee?.invited_email ?? null)}
         </p>
       )}
@@ -384,7 +384,7 @@ export default async function ManagerOrdersPage({
       {loadError && <div className="kg-alert-warn" role="alert">{loadError}</div>}
 
       <nav
-        className="grid w-full min-w-0 grid-cols-2 gap-1 rounded-2xl border border-ink-200 bg-white p-1"
+        className="grid w-full min-w-0 grid-cols-2 gap-1 rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] p-1"
         aria-label="Pedidos abertos ou fechados"
       >
         {ORDER_GROUPS.map((group) => (
@@ -395,7 +395,7 @@ export default async function ManagerOrdersPage({
             className={`flex min-h-12 min-w-0 items-center justify-center break-words rounded-xl border px-2 py-2 text-center text-base font-extrabold leading-tight ${
               filter.group === group.value
                 ? "border-brand-600 bg-brand-600 text-white"
-                : "border-transparent bg-white text-ink-800"
+                : "border-transparent bg-[var(--kg-surface)] text-[var(--kg-text)]"
             }`}
           >
             {group.label}
@@ -429,7 +429,7 @@ export default async function ManagerOrdersPage({
           </Link>
         )}
       </form>
-      <p className="-mt-1 break-words text-sm leading-relaxed text-ink-700">
+      <p className="-mt-1 break-words text-sm leading-relaxed text-[var(--kg-muted)]">
         Busca nesta lista; o telefone só aparece em &ldquo;Detalhes do pedido&rdquo;.
       </p>
 
@@ -439,7 +439,7 @@ export default async function ManagerOrdersPage({
         className="-my-1 flex w-full min-w-0 items-center gap-2 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         aria-label="Filtrar por status e tipo"
       >
-        <span className="shrink-0 text-sm font-bold text-ink-700" aria-hidden="true">Status</span>
+        <span className="shrink-0 text-sm font-bold text-[var(--kg-muted)]" aria-hidden="true">Status</span>
         <Link
           href={orderListHref({ group: filter.group, fulfillment: filter.fulfillment, query: filter.query })}
           aria-current={filter.status === null ? "page" : undefined}
@@ -457,8 +457,8 @@ export default async function ManagerOrdersPage({
             {STATUS_CHIP_LABELS[status]}
           </Link>
         ))}
-        <span className="h-6 w-px shrink-0 bg-ink-200" aria-hidden="true" />
-        <span className="shrink-0 text-sm font-bold text-ink-700" aria-hidden="true">Tipo</span>
+        <span className="h-6 w-px shrink-0 bg-[var(--kg-surface-2)]" aria-hidden="true" />
+        <span className="shrink-0 text-sm font-bold text-[var(--kg-muted)]" aria-hidden="true">Tipo</span>
         {TYPE_FILTERS.map((type) => (
           <Link
             key={type.label}
@@ -479,7 +479,7 @@ export default async function ManagerOrdersPage({
           <div className="kg-empty">
             {hasSearchOrFilter ? (
               <>
-                <p className="text-base font-bold text-ink-800">Nenhum pedido encontrado com essa busca ou filtro.</p>
+                <p className="text-base font-bold text-[var(--kg-text)]">Nenhum pedido encontrado com essa busca ou filtro.</p>
                 <p className="mt-1">Confira o código, nome ou telefone, ou limpe a busca para ver a fila inteira.</p>
                 <p className="mt-3">
                   <Link href={orderListHref({ group: filter.group })} className={chipClass(false)}>
@@ -489,7 +489,7 @@ export default async function ManagerOrdersPage({
               </>
             ) : filter.group === "abertos" ? (
               <>
-                <p className="text-base font-bold text-ink-800">Nenhum pedido aberto agora.</p>
+                <p className="text-base font-bold text-[var(--kg-text)]">Nenhum pedido aberto agora.</p>
                 <p className="mt-1">
                   Compartilhe o link do cardápio ou o QR Code das mesas para receber o primeiro. Quando
                   chegar, ele aparece aqui no topo da fila e apita.
@@ -497,7 +497,7 @@ export default async function ManagerOrdersPage({
               </>
             ) : (
               <>
-                <p className="text-base font-bold text-ink-800">Nenhum pedido fechado recente.</p>
+                <p className="text-base font-bold text-[var(--kg-text)]">Nenhum pedido fechado recente.</p>
                 <p className="mt-1">Pedidos concluídos e cancelados aparecem aqui, fora da fila de operação.</p>
               </>
             )}
@@ -516,7 +516,7 @@ export default async function ManagerOrdersPage({
           ))
         )}
       </section>
-      <p className="break-words text-sm text-ink-600">
+      <p className="break-words text-sm text-[var(--kg-muted)]">
         Pagamento registrado; cobrança direta com o cliente.
       </p>
     </div>

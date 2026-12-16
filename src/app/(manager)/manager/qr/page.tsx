@@ -72,10 +72,10 @@ export default async function QrPage({
         subtitle="QR do cardápio e QR por mesa, prontos para imprimir."
       >
         <div className="flex max-w-full flex-wrap gap-2">
-          <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">
+          <span className="kg-chip max-w-full border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">
             Mesas: {tables.length} de {plan.limits.max_tables}
           </span>
-          <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">
+          <span className="kg-chip max-w-full border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">
             Plano: {plan.planName ?? "Food Start (padrão)"}
           </span>
         </div>
@@ -96,10 +96,10 @@ export default async function QrPage({
           <h2 className="kg-section-title">QR geral do cardápio</h2>
           {menuQr ? <Badge tone="brand">Registrado na plataforma</Badge> : <Badge tone="amber">Ainda não registrado</Badge>}
         </div>
-        <p className="mt-1 text-base leading-relaxed text-ink-700">
+        <p className="mt-1 text-base leading-relaxed text-[var(--kg-muted)]">
           Aponta para o menu público do restaurante. Vale em qualquer plano — imprima para balcão, vitrine e delivery.
         </p>
-        <div className="mx-auto mt-4 max-w-xs rounded-2xl border-2 border-dashed border-ink-300 bg-white p-3 sm:mx-0">
+        <div className="mx-auto mt-4 max-w-xs rounded-2xl border-2 border-dashed border-[var(--kg-border-strong)] bg-[var(--kg-surface)] p-3 sm:mx-0">
           <QrCard title={manager.tenant.name} url={generalUrl} downloadName={`qr-menu-${manager.tenant.slug}.svg`} />
         </div>
         {canWrite && !menuQr && (
@@ -132,7 +132,7 @@ export default async function QrPage({
                 ? tableMenuUrl(origin, manager.tenant.slug, table.number, qr.token)
                 : generalUrl;
               return (
-                <div key={table.id} className="flex min-w-0 flex-col gap-3 rounded-2xl border-2 border-dashed border-ink-300 bg-white p-3">
+                <div key={table.id} className="flex min-w-0 flex-col gap-3 rounded-2xl border-2 border-dashed border-[var(--kg-border-strong)] bg-[var(--kg-surface)] p-3">
                   <QrCard
                     title={`Mesa ${table.number}${table.label ? ` · ${table.label}` : ""}`}
                     url={url}
@@ -167,7 +167,7 @@ export default async function QrPage({
         )}
 
         {canWrite && tablesAllowed && (
-          <form action={createTableAction} className="mt-6 flex flex-wrap items-end gap-3 border-t border-ink-100 pt-4">
+          <form action={createTableAction} className="mt-6 flex flex-wrap items-end gap-3 border-t border-[var(--kg-border)] pt-4">
             <label className="kg-label min-w-0 flex-1 basis-32 sm:flex-none sm:basis-auto sm:w-36">
               Número da mesa
               <Input name="number" type="number" min={1} max={9999} placeholder="1" className="w-full" required />

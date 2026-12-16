@@ -200,13 +200,13 @@ export function GlobalOrderAlert({
         </p>
         <div className="mt-4 flex flex-col gap-3">
           {visible.map((order) => (
-            <section key={order.id} className="animate-fade-up min-w-0 rounded-2xl bg-white p-5 text-ink-950 shadow-soft">
+            <section key={order.id} className="animate-fade-up min-w-0 rounded-2xl bg-[var(--kg-surface)] p-5 text-[var(--kg-text)] shadow-soft">
               <p className="break-words text-2xl font-black leading-tight">{order.destination}</p>
-              <p className="mt-1 break-words text-base font-semibold text-ink-800">
+              <p className="mt-1 break-words text-base font-semibold text-[var(--kg-text)]">
                 {order.shortCode ?? "Pedido"} · {formatBRL(order.totalCents)}
                 {order.customerName ? ` · ${order.customerName}` : ""}
               </p>
-              <p className="mt-2 break-words text-base font-medium text-ink-950">{order.nextStep}</p>
+              <p className="mt-2 break-words text-base font-medium text-[var(--kg-text)]">{order.nextStep}</p>
               <div className="mt-4 flex flex-col gap-2">
                 {order.actions
                   .filter((a) => a !== "cancel" && a !== "nudge" && a !== "complete" && a !== "ready")
@@ -219,7 +219,7 @@ export function GlobalOrderAlert({
                         type="submit"
                         className={
                           action === "decline_assignment"
-                            ? "min-h-12 w-full whitespace-normal break-words rounded-full border-2 border-ink-300 bg-white px-4 py-3 text-base font-bold text-ink-950"
+                            ? "min-h-12 w-full whitespace-normal break-words rounded-full border-2 border-[var(--kg-border)] bg-[var(--kg-surface)] px-4 py-3 text-base font-bold text-[var(--kg-text)]"
                             : "min-h-14 w-full whitespace-normal break-words rounded-full bg-brand-600 px-4 py-4 text-lg font-extrabold text-white shadow-soft transition-colors hover:bg-brand-700 active:scale-[0.99]"
                         }
                       >
@@ -236,7 +236,7 @@ export function GlobalOrderAlert({
         <div className="mt-4 flex flex-col gap-2">
           <Link
             href="/manager/orders"
-            className="flex min-h-12 w-full items-center justify-center break-words rounded-full bg-white px-4 py-3.5 text-center text-base font-extrabold text-red-800"
+            className="flex min-h-12 w-full items-center justify-center break-words rounded-full bg-[var(--kg-surface)] px-4 py-3.5 text-center text-base font-extrabold text-[var(--kg-status-late-fg)]"
           >
             Abrir Pedidos ({pending} pendente{pending === 1 ? "" : "s"})
           </Link>
@@ -257,7 +257,7 @@ export function GlobalOrderAlert({
             </button>
           )}
         </div>
-        <p className="mt-4 break-words rounded-2xl bg-white px-4 py-3.5 text-center text-base font-semibold leading-relaxed text-red-900">
+        <p className="mt-4 break-words rounded-2xl bg-[var(--kg-surface)] px-4 py-3.5 text-center text-base font-semibold leading-relaxed text-[var(--kg-status-late-fg)]">
           O selo em Pedidos continua enquanto houver pendência. Com a aba fechada não há som —
           mantenha o KataGrowth aberto ou instalado durante o turno.
         </p>

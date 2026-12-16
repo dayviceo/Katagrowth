@@ -109,8 +109,8 @@ export default async function ManagerLayout({ children }: { children: React.Reac
 
       <div className="min-w-0 lg:pl-64">
         {(shift.state === "starting_soon" || shift.state === "in_shift") && shift.entry && (
-          <div className="border-b border-amber-200 bg-amber-50">
-            <p className="mx-auto max-w-6xl break-words px-3 py-2.5 text-[15px] font-semibold leading-relaxed text-amber-950 sm:px-4 sm:text-base">
+          <div className="border-b border-[var(--kg-status-new-dot)] bg-[var(--kg-status-new-bg)]">
+            <p className="mx-auto max-w-6xl break-words px-3 py-2.5 text-[15px] font-semibold leading-relaxed text-[var(--kg-status-new-fg)] sm:px-4 sm:text-base">
               {shift.state === "in_shift"
                 ? `Seu turno (${shift.entry.start}–${shift.entry.end}) já começou — fique disponível na sua tela de trabalho.`
                 : `Seu turno começa em ${shift.minutesToStart} min (${shift.entry.start}–${shift.entry.end}).`}

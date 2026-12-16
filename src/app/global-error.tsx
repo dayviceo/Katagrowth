@@ -17,7 +17,7 @@ export default function GlobalError({
 }) {
   return (
     <html lang="pt-BR">
-      <body className="min-h-screen bg-cream-50 text-base text-ink-950 antialiased">
+      <body className="min-h-screen bg-[var(--kg-bg)] text-base text-[var(--kg-text)] antialiased">
         <ErrorScreen
           error={error}
           reset={reset}

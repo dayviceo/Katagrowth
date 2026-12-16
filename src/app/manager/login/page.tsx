@@ -76,7 +76,7 @@ export default async function ManagerLoginPage({
   const configured = isSupabaseConfigured();
 
   return (
-    <main className="min-h-screen bg-cream-50 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    <main className="min-h-screen bg-[var(--kg-surface-2)] lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       {/* Identidade da porta: painel do restaurante */}
       <section className="relative overflow-hidden bg-ink-950 px-5 pb-5 pt-5 text-white sm:pb-8 sm:pt-8 lg:flex lg:flex-col lg:justify-between lg:px-12 lg:py-12">
         <div className="relative">
@@ -117,7 +117,7 @@ export default async function ManagerLoginPage({
       {/* Formulário */}
       <section className="mx-auto flex w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-10 lg:py-12">
         <h2 className="kg-title">Entrar</h2>
-        <p className="mt-1.5 text-base leading-relaxed text-ink-700">
+        <p className="mt-1.5 text-base leading-relaxed text-[var(--kg-muted)]">
           Use o e-mail cadastrado no restaurante.
         </p>
 
@@ -160,10 +160,10 @@ export default async function ManagerLoginPage({
 
         <Card className="mt-6">
           <GoogleButton next={returnTo ?? "/manager"} />
-          <p className="my-4 flex items-center gap-3 text-center text-sm font-medium text-ink-600" aria-hidden="true">
-            <span className="h-px flex-1 bg-ink-100" />
+          <p className="my-4 flex items-center gap-3 text-center text-sm font-medium text-[var(--kg-muted)]" aria-hidden="true">
+            <span className="h-px flex-1 bg-[var(--kg-surface-2)]" />
             ou entre com e-mail e senha
-            <span className="h-px flex-1 bg-ink-100" />
+            <span className="h-px flex-1 bg-[var(--kg-surface-2)]" />
           </p>
           <form action={signInManager} className="flex flex-col gap-4">
             {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
@@ -179,12 +179,12 @@ export default async function ManagerLoginPage({
               Entrar no painel
             </Button>
             <div className="flex flex-wrap items-center justify-between gap-2 text-base">
-              <Link href="/auth/forgot-password?next=/manager/login" className="inline-flex min-h-11 items-center font-semibold text-ink-800 underline-offset-4 hover:text-brand-700 hover:underline">
+              <Link href="/auth/forgot-password?next=/manager/login" className="inline-flex min-h-11 items-center font-semibold text-[var(--kg-text)] underline-offset-4 hover:text-[var(--kg-on-primary-soft)] hover:underline">
                 Esqueci minha senha
               </Link>
-              <span className="text-ink-600">
+              <span className="text-[var(--kg-muted)]">
                 Funcionário novo?{" "}
-                <Link href="/manager/signup" className="inline-flex min-h-11 items-center font-bold text-brand-700 underline-offset-4 hover:underline">
+                <Link href="/manager/signup" className="inline-flex min-h-11 items-center font-bold text-[var(--kg-on-primary-soft)] underline-offset-4 hover:underline">
                   Criar minha conta
                 </Link>
               </span>
@@ -193,8 +193,8 @@ export default async function ManagerLoginPage({
         </Card>
 
         {(searchParams.message === "confirm-email" || searchParams.message === "confirmation-resent") && (
-          <Card className="mt-4 border-amber-300 bg-amber-50">
-            <p className="text-base leading-relaxed text-amber-950">
+          <Card className="mt-4 border-[var(--kg-status-new-dot)] bg-[var(--kg-status-new-bg)]">
+            <p className="text-base leading-relaxed text-[var(--kg-status-new-fg)]">
               {searchParams.message === "confirmation-resent"
                 ? "Novo e-mail de confirmação enviado. Abra o link dele e depois entre aqui."
                 : "Conta criada, mas falta confirmar o e-mail: abra o link que chegou na sua caixa de entrada (confira spam) e depois entre aqui com a sua senha."}
@@ -206,7 +206,7 @@ export default async function ManagerLoginPage({
                 <Input name="email" type="email" required defaultValue={searchParams.email ?? ""} placeholder="voce@email.com" />
               </label>
               <Button type="submit" variant="secondary" className="w-full">Reenviar e-mail de confirmação</Button>
-              <p className="text-sm leading-relaxed text-ink-700">
+              <p className="text-sm leading-relaxed text-[var(--kg-muted)]">
                 O envio gratuito tem limite por hora: se aparecer aviso de limite, aguarde alguns minutos
                 em vez de tentar várias vezes seguidas.
               </p>
@@ -217,8 +217,8 @@ export default async function ManagerLoginPage({
           <div className="kg-alert-ok mt-4" role="status">Senha atualizada. Entre com a senha nova.</div>
         )}
 
-        <p className="mt-6 rounded-2xl border border-ink-200 bg-cream-100 px-4 py-3 text-sm leading-relaxed text-ink-700">
-          <strong className="text-ink-950">Primeiro acesso de funcionário:</strong> o dono cadastra
+        <p className="mt-6 rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-4 py-3 text-sm leading-relaxed text-[var(--kg-muted)]">
+          <strong className="text-[var(--kg-text)]">Primeiro acesso de funcionário:</strong> o dono cadastra
           seu nome, e-mail e função em Equipe e te manda o link do convite; você confirma seus
           dados, cria sua senha (ou entra com Google) e a tela da sua função abre sozinha.
         </p>

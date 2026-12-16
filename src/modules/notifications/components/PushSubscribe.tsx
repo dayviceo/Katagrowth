@@ -60,7 +60,7 @@ export function PushSubscribe({ memberId, tenantId }: { memberId: string; tenant
 
   if (!vapidKey) {
     return (
-      <p className="break-words text-base leading-relaxed text-ink-700">
+      <p className="break-words text-base leading-relaxed text-[var(--kg-muted)]">
         Push com o app fechado está <strong>pendente de configuração</strong> (chaves VAPID). Com o
         app aberto, os avisos funcionam normalmente.
       </p>
@@ -166,7 +166,7 @@ export function PushSubscribe({ memberId, tenantId }: { memberId: string; tenant
           type="button"
           onClick={unsubscribe}
           disabled={disabled}
-          className="min-h-11 max-w-full self-start break-words rounded-full border border-ink-300 bg-white px-5 py-2.5 text-base font-bold text-ink-900 transition-colors hover:bg-ink-50 disabled:opacity-60"
+          className="min-h-11 max-w-full self-start break-words rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-5 py-2.5 text-base font-bold text-[var(--kg-text)] transition-colors hover:bg-[var(--kg-surface-2)] disabled:opacity-60"
         >
           {busy ? "Desativando…" : "Desativar neste aparelho"}
         </button>
@@ -185,20 +185,20 @@ export function PushSubscribe({ memberId, tenantId }: { memberId: string; tenant
         </button>
       )}
       {state === "on" && (
-        <p role="status" className="break-words text-base leading-relaxed text-ink-800">
+        <p role="status" className="break-words text-base leading-relaxed text-[var(--kg-text)]">
           Push ativado neste aparelho.
         </p>
       )}
       {message && state !== "on" && (
         <p
           role={state === "error" ? "alert" : "status"}
-          className={`break-words text-base leading-relaxed ${state === "error" ? "font-semibold text-red-800" : "text-ink-800"}`}
+          className={`break-words text-base leading-relaxed ${state === "error" ? "font-semibold text-[var(--kg-status-late-fg)]" : "text-[var(--kg-text)]"}`}
         >
           {message}
         </p>
       )}
       {message && state === "on" && (
-        <p role="alert" className="break-words text-base font-semibold leading-relaxed text-red-800">
+        <p role="alert" className="break-words text-base font-semibold leading-relaxed text-[var(--kg-status-late-fg)]">
           {message}
         </p>
       )}

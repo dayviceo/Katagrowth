@@ -25,9 +25,9 @@ export function InviteLinkActions({
     }
   }
   return (
-    <div className="mt-3 flex min-w-0 flex-col gap-2.5 border-t border-ink-100 pt-3">
-      <p className="text-base font-bold text-ink-950">Link do convite (vale 7 dias):</p>
-      <p className="break-all rounded-lg bg-cream-100 px-3 py-2.5 text-sm leading-relaxed text-ink-900">{url}</p>
+    <div className="mt-3 flex min-w-0 flex-col gap-2.5 border-t border-[var(--kg-border)] pt-3">
+      <p className="text-base font-bold text-[var(--kg-text)]">Link do convite (vale 7 dias):</p>
+      <p className="break-all rounded-lg bg-[var(--kg-surface-2)] px-3 py-2.5 text-sm leading-relaxed text-[var(--kg-text)]">{url}</p>
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
@@ -41,17 +41,17 @@ export function InviteLinkActions({
             href={whatsAppUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-ink-300 bg-white px-5 py-2.5 sm:flex-none text-base font-bold text-ink-900 transition-colors hover:bg-cream-100"
+            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-5 py-2.5 sm:flex-none text-base font-bold text-[var(--kg-text)] transition-colors hover:bg-[var(--kg-surface-2)]"
           >
             Enviar no WhatsApp
           </a>
         ) : (
-          <span className="self-center text-sm leading-relaxed text-ink-700">
+          <span className="self-center text-sm leading-relaxed text-[var(--kg-muted)]">
             Cadastre o telefone/WhatsApp do funcionário para enviar direto pelo WhatsApp.
           </span>
         )}
       </div>
-      <p className="text-sm leading-relaxed text-ink-600">
+      <p className="text-sm leading-relaxed text-[var(--kg-muted)]">
         Se o e-mail automático estiver ligado, o convite já foi enviado por e-mail; copiar link e WhatsApp continuam como alternativa.
       </p>
     </div>

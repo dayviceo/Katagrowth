@@ -14,12 +14,12 @@ import { formatDate, formatDateTime } from "@/lib/format";
 function statusBadgeClass(status: string): string {
   const s = status.toLowerCase();
   if (s.includes("activ") || s.includes("ativ") || s === "paid" || s === "delivered")
-    return "bg-brand-100 text-brand-800";
+    return "bg-[var(--kg-primary-soft)] text-[var(--kg-on-primary-soft)]";
   if (s.includes("trial") || s.includes("pend") || s.includes("past_due") || s.includes("grace"))
-    return "bg-amber-100 text-amber-900";
+    return "bg-[var(--kg-status-new-bg)] text-[var(--kg-status-new-fg)]";
   if (s.includes("suspend") || s.includes("cancel") || s.includes("fail") || s.includes("overdue"))
-    return "bg-red-100 text-red-800";
-  return "bg-ink-50 text-ink-700";
+    return "bg-[var(--kg-status-late-bg)] text-[var(--kg-status-late-fg)]";
+  return "bg-[var(--kg-surface-2)] text-[var(--kg-muted)]";
 }
 
 /**
@@ -51,26 +51,26 @@ export default async function SubscriptionDetailPage({ params }: { params: { id:
       <Card>
         <h2 className="kg-section-title">Contrato</h2>
         <dl className="mt-3 grid gap-3 text-base sm:grid-cols-2">
-          <div className="rounded-2xl border border-ink-200 bg-cream-100 px-4 py-3">
-            <dt className="text-xs font-bold uppercase tracking-wide text-ink-600">Início</dt>
-            <dd className="mt-0.5 text-lg font-bold tabular-nums text-ink-950">{formatDate(subscription.starts_at)}</dd>
+          <div className="rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-4 py-3">
+            <dt className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Início</dt>
+            <dd className="mt-0.5 text-lg font-bold tabular-nums text-[var(--kg-text)]">{formatDate(subscription.starts_at)}</dd>
           </div>
-          <div className="rounded-2xl border border-ink-200 bg-cream-100 px-4 py-3">
-            <dt className="text-xs font-bold uppercase tracking-wide text-ink-600">Próximo vencimento</dt>
-            <dd className="mt-0.5 text-lg font-bold tabular-nums text-ink-950">{formatDate(subscription.next_billing_at)}</dd>
+          <div className="rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-4 py-3">
+            <dt className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Próximo vencimento</dt>
+            <dd className="mt-0.5 text-lg font-bold tabular-nums text-[var(--kg-text)]">{formatDate(subscription.next_billing_at)}</dd>
           </div>
-          <div className="rounded-2xl border border-ink-200 bg-cream-100 px-4 py-3">
-            <dt className="text-xs font-bold uppercase tracking-wide text-ink-600">ID externo (Asaas)</dt>
-            <dd className="mt-0.5 break-all font-mono text-sm font-semibold text-ink-950">
+          <div className="rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-4 py-3">
+            <dt className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">ID externo (Asaas)</dt>
+            <dd className="mt-0.5 break-all font-mono text-sm font-semibold text-[var(--kg-text)]">
               {subscription.external_id ?? "sem id externo — assinatura ainda sem cobrança no Asaas"}
             </dd>
           </div>
-          <div className="rounded-2xl border border-ink-200 bg-cream-100 px-4 py-3">
-            <dt className="text-xs font-bold uppercase tracking-wide text-ink-600">Criada em</dt>
-            <dd className="mt-0.5 text-lg font-bold tabular-nums text-ink-950">{formatDateTime(subscription.created_at)}</dd>
+          <div className="rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-4 py-3">
+            <dt className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Criada em</dt>
+            <dd className="mt-0.5 text-lg font-bold tabular-nums text-[var(--kg-text)]">{formatDateTime(subscription.created_at)}</dd>
           </div>
         </dl>
-        <p className="mt-3 text-sm leading-relaxed text-ink-600">
+        <p className="mt-3 text-sm leading-relaxed text-[var(--kg-muted)]">
           Nenhum pagamento é confirmado por esta tela. Pagamento só existe
           após webhook Asaas validado no backend (Fase 8, regra 17).
         </p>
@@ -85,13 +85,13 @@ export default async function SubscriptionDetailPage({ params }: { params: { id:
             </EmptyState>
           </div>
         ) : (
-          <ul className="mt-2 divide-y divide-ink-100 text-base">
+          <ul className="mt-2 divide-y divide-[var(--kg-border)] text-base">
             {events.map((event) => (
               <li key={event.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
                 <Badge>{event.provider}</Badge>
-                <span className="min-w-0 break-all font-mono text-sm font-semibold text-ink-900">{event.external_event_id}</span>
-                <span className="text-sm tabular-nums text-ink-700">processado: {formatDateTime(event.processed_at)}</span>
-                <span className="text-sm tabular-nums text-ink-600 sm:ml-auto">recebido em {formatDateTime(event.created_at)}</span>
+                <span className="min-w-0 break-all font-mono text-sm font-semibold text-[var(--kg-text)]">{event.external_event_id}</span>
+                <span className="text-sm tabular-nums text-[var(--kg-muted)]">processado: {formatDateTime(event.processed_at)}</span>
+                <span className="text-sm tabular-nums text-[var(--kg-muted)] sm:ml-auto">recebido em {formatDateTime(event.created_at)}</span>
               </li>
             ))}
           </ul>

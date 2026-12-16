@@ -63,15 +63,15 @@ export function AddonGroupForm({ savedToken }: { savedToken?: string }) {
             value={max} onChange={(e) => setMax(Number(e.target.value) || 1)}
           />
         </label>
-        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-ink-900">
-          <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="is_required" /> Obrigatório
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-[var(--kg-text)]">
+          <input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--kg-primary)]" name="is_required" /> Obrigatório
         </label>
         <Button type="submit" className="w-full sm:w-auto">Criar grupo</Button>
       </div>
-      <p className="text-sm leading-relaxed text-ink-600">
+      <p className="text-sm leading-relaxed text-[var(--kg-muted)]">
         Mínimo 0 = cliente pode não escolher nenhum. Mínimo 1 + obrigatório = precisa escolher para pedir.
       </p>
-      {error && <p className="text-base font-semibold text-red-800" role="alert">{error}</p>}
+      {error && <p className="text-base font-semibold text-[var(--kg-status-late-fg)]" role="alert">{error}</p>}
     </form>
   );
 }

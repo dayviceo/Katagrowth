@@ -41,7 +41,7 @@ export function ImageUploadField({
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-ink-300 bg-white px-5 py-2.5 text-center text-sm font-bold leading-snug text-ink-900 transition-colors peer-hover:bg-cream-100 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-600 peer-focus-visible:ring-offset-2 peer-disabled:opacity-60"
+          className="pointer-events-none flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-5 py-2.5 text-center text-sm font-bold leading-snug text-[var(--kg-text)] transition-colors peer-hover:bg-[var(--kg-surface-2)] peer-focus-visible:ring-2 peer-focus-visible:ring-brand-600 peer-focus-visible:ring-offset-2 peer-disabled:opacity-60"
         >
           <svg
             viewBox="0 0 24 24"
@@ -59,10 +59,10 @@ export function ImageUploadField({
           Escolher imagem
         </span>
       </div>
-      <p aria-live="polite" className="min-w-0 break-all text-sm leading-relaxed text-ink-600">
+      <p aria-live="polite" className="min-w-0 break-all text-sm leading-relaxed text-[var(--kg-muted)]">
         {fileName ? (
           <>
-            Imagem escolhida: <strong className="font-semibold text-ink-900">{fileName}</strong>
+            Imagem escolhida: <strong className="font-semibold text-[var(--kg-text)]">{fileName}</strong>
           </>
         ) : (
           "Nenhuma imagem escolhida ainda."

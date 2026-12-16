@@ -68,9 +68,9 @@ export default async function CatalogPage({
         subtitle="Categorias e produtos do cardápio público."
       >
         <div className="flex max-w-full flex-wrap gap-2">
-          <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">{categories.length} categoria(s)</span>
-          <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">{products.length} produto(s)</span>
-          <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">
+          <span className="kg-chip max-w-full border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">{categories.length} categoria(s)</span>
+          <span className="kg-chip max-w-full border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">{products.length} produto(s)</span>
+          <span className="kg-chip max-w-full border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">
             Limite: {planInfo.limits.max_categories} cat. / {planInfo.limits.max_products} prod.
             {planInfo.planName ? ` (${planInfo.planName})` : " (plano a confirmar)"}
           </span>
@@ -96,11 +96,11 @@ export default async function CatalogPage({
               <Card key={c.id}>
                 <div className="flex flex-wrap items-center gap-3">
                   <div className="min-w-0 flex-1">
-                    <p className="flex flex-wrap items-center gap-2 break-words text-base font-bold text-ink-950">
+                    <p className="flex flex-wrap items-center gap-2 break-words text-base font-bold text-[var(--kg-text)]">
                       {c.name}
                       {c.is_active ? <Badge tone="brand">Ativa</Badge> : <Badge>Inativa</Badge>}
                     </p>
-                    <p className="mt-0.5 text-sm text-ink-600">
+                    <p className="mt-0.5 text-sm text-[var(--kg-muted)]">
                       Ordem {c.sort_order} · {productsByCategory.get(c.id)?.length ?? 0} produto(s)
                     </p>
                   </div>
@@ -114,7 +114,7 @@ export default async function CatalogPage({
                   )}
                 </div>
                 {canWrite && (
-                  <form action={updateCategoryAction} className="mt-3 flex flex-wrap items-end gap-2 border-t border-ink-100 pt-3">
+                  <form action={updateCategoryAction} className="mt-3 flex flex-wrap items-end gap-2 border-t border-[var(--kg-border)] pt-3">
                     <input type="hidden" name="id" value={c.id} />
                     <label className="kg-label min-w-0 flex-1 basis-40">
                       Nome
@@ -124,8 +124,8 @@ export default async function CatalogPage({
                       Ordem
                       <Input name="sort_order" type="number" min={0} defaultValue={c.sort_order} className="w-full" />
                     </label>
-                    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-ink-900">
-                      <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="is_active" defaultChecked={c.is_active} /> Ativa
+                    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-[var(--kg-text)]">
+                      <input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--kg-primary)]" name="is_active" defaultChecked={c.is_active} /> Ativa
                     </label>
                     <Button type="submit" variant="secondary">
                       Salvar
@@ -138,7 +138,7 @@ export default async function CatalogPage({
         )}
         {deletedCategories.length > 0 && canWrite && (
           <div className="mt-3">
-            <p className="text-sm font-semibold text-ink-700">Removidas (restauráveis):</p>
+            <p className="text-sm font-semibold text-[var(--kg-muted)]">Removidas (restauráveis):</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {deletedCategories.map((c) => (
                 <form key={c.id} action={restoreCategoryAction}>
@@ -163,8 +163,8 @@ export default async function CatalogPage({
                 Ordem
                 <Input name="sort_order" type="number" min={0} defaultValue={0} className="w-full" />
               </label>
-              <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-ink-900">
-                <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="is_active" defaultChecked /> Ativa
+              <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-[var(--kg-text)]">
+                <input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--kg-primary)]" name="is_active" defaultChecked /> Ativa
               </label>
               <Button type="submit" className="w-full sm:w-auto">Criar categoria</Button>
             </form>
@@ -186,20 +186,20 @@ export default async function CatalogPage({
               const category = categories.find((c) => c.id === p.category_id);
               return (
                 <Card key={p.id} className="overflow-hidden p-0">
-                  <div className="relative border-b border-ink-200">
+                  <div className="relative border-b border-[var(--kg-border)]">
                     <ProductPhotoPlaceholder name={p.name} />
                     <span className="absolute left-3 top-3 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-1.5">
-                      {p.is_featured && <span className="kg-badge bg-amber-100 text-amber-900">Destaque</span>}
+                      {p.is_featured && <span className="kg-badge bg-[var(--kg-status-new-bg)] text-[var(--kg-status-new-fg)]">Destaque</span>}
                       {!p.is_available && <span className="kg-badge bg-ink-900 text-white">Indisponível</span>}
                     </span>
                   </div>
                   <div className="p-4">
-                    <p className="break-words text-lg font-bold text-ink-950">{p.name}</p>
-                    <p className="mt-0.5 break-words text-sm font-semibold text-ink-600">
+                    <p className="break-words text-lg font-bold text-[var(--kg-text)]">{p.name}</p>
+                    <p className="mt-0.5 break-words text-sm font-semibold text-[var(--kg-muted)]">
                       {category?.name ?? "Sem categoria"}
                     </p>
-                    {p.description && <p className="mt-1.5 line-clamp-2 text-base leading-relaxed text-ink-700">{p.description}</p>}
-                    <p className="mt-2 text-xl font-extrabold tabular-nums text-ink-950">{formatBRL(p.price_cents)}</p>
+                    {p.description && <p className="mt-1.5 line-clamp-2 text-base leading-relaxed text-[var(--kg-muted)]">{p.description}</p>}
+                    <p className="mt-2 text-xl font-extrabold tabular-nums text-[var(--kg-text)]">{formatBRL(p.price_cents)}</p>
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       <Link
                         href={`/manager/catalog/products/${p.id}`}
@@ -252,11 +252,11 @@ export default async function CatalogPage({
                 Ordem
                 <Input name="sort_order" type="number" min={0} defaultValue={0} className="w-full" />
               </label>
-              <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-ink-900">
-                <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="is_available" defaultChecked /> Disponível
+              <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-[var(--kg-text)]">
+                <input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--kg-primary)]" name="is_available" defaultChecked /> Disponível
               </label>
-              <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-ink-900">
-                <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="is_featured" /> Destaque
+              <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-[var(--kg-text)]">
+                <input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--kg-primary)]" name="is_featured" /> Destaque
               </label>
               <Button type="submit" className="w-full sm:w-auto">Criar produto</Button>
             </form>

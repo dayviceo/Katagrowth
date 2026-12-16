@@ -19,6 +19,7 @@
   --kg-status-new-bg: #fdf0d5; --kg-status-new-fg: #7a4a00; --kg-status-new-dot: #b45309;
   --kg-status-prep-bg: #ffedd5; --kg-status-prep-fg: #9a3412; --kg-status-prep-dot: #c2410c;
   --kg-status-ready-bg: #e3f2e7; --kg-status-ready-fg: #146c3e; --kg-status-ready-dot: #1d7f4c;
+  --kg-status-info-bg: #e0eefb; --kg-status-info-fg: #0b4a7a; --kg-status-info-dot: #0369a1;
   --kg-status-late-bg: #fdecea; --kg-status-late-fg: #b42318; --kg-status-late-dot: #b42318;
   --kg-danger: #b42318; --kg-on-danger: #ffffff;
   --kg-chart: #1d7f4c; --kg-chart-alt: #f2a65a;
@@ -35,6 +36,7 @@
   --kg-status-new-bg: #3a2c10; --kg-status-new-fg: #ffd98a; --kg-status-new-dot: #f5c04e;
   --kg-status-prep-bg: #3d2115; --kg-status-prep-fg: #ffb59d; --kg-status-prep-dot: #f2a65a;
   --kg-status-ready-bg: #173626; --kg-status-ready-fg: #9fd8b4; --kg-status-ready-dot: #7fbc97;
+  --kg-status-info-bg: #12283d; --kg-status-info-fg: #a8d4f5; --kg-status-info-dot: #7cc0f0;
   --kg-status-late-bg: #3d1a16; --kg-status-late-fg: #ffb4ab; --kg-status-late-dot: #ff8a7a;
   --kg-danger: #ff8a7a; --kg-on-danger: #2b0f0b;
   --kg-chart: #7fbc97; --kg-chart-alt: #f2a65a;
@@ -55,7 +57,7 @@
      correcao de verdade e min-w-0/break-words nos componentes. */
   html { scroll-behavior: smooth; overflow-x: clip; }
   body { @apply text-base leading-relaxed antialiased; background: var(--kg-bg); color: var(--kg-text); overflow-x: clip; }
-  ::selection { @apply bg-brand-200 text-ink-950; }
+  ::selection { background: var(--kg-primary-soft); color: var(--kg-text); }
   :focus-visible { outline: 2px solid var(--kg-focus); outline-offset: 2px; }
   button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
   input, select, textarea { @apply text-base; } /* evita zoom automatico no iOS */
@@ -66,9 +68,9 @@
   /* Texto longo (e-mail, URL, nome) quebra em vez de empurrar a tela. */
   main { min-width: 0; overflow-wrap: break-word; }
   table { @apply w-full max-w-full border-collapse text-sm; }
-  thead th { @apply border-b border-ink-200 px-3 py-2.5 text-left text-xs font-bold uppercase tracking-wide text-ink-600; }
-  tbody td { @apply border-b border-ink-100 px-3 py-2.5 align-top text-ink-900; }
-  tbody tr { @apply transition-colors hover:bg-cream-100; }
+  thead th { @apply border-b px-3 py-2.5 text-left text-xs font-bold uppercase tracking-wide; border-color: var(--kg-border); color: var(--kg-muted); }
+  tbody td { @apply border-b px-3 py-2.5 align-top; border-color: var(--kg-border); color: var(--kg-text); }
+  tbody tr { @apply transition-colors; } tbody tr:hover { background: var(--kg-surface-2); }
   @media (max-width: 767px) {
     /* Tabela contida no celular: celulas mais estreitas e palavra
        longa quebra dentro da celula, sem rolagem lateral da pagina. */

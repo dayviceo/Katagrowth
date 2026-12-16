@@ -68,12 +68,12 @@ function MemberCard({
           {initials || "?"}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="break-words text-lg font-extrabold tracking-tight text-ink-950">
+          <p className="break-words text-lg font-extrabold tracking-tight text-[var(--kg-text)]">
             {personName}
             {isSelf ? " (você)" : ""}
           </p>
           <p className="mt-1.5 flex flex-wrap items-center gap-1.5">
-            <span className="kg-badge bg-ink-100 text-ink-800">{MEMBER_ROLE_LABELS[member.role]}</span>
+            <span className="kg-badge bg-[var(--kg-surface-2)] text-[var(--kg-text)]">{MEMBER_ROLE_LABELS[member.role]}</span>
             <Badge tone={member.status === "active" ? "brand" : member.status === "pending" ? "amber" : "neutral"}>
               {MEMBER_STATUS_LABELS[member.status]}
             </Badge>
@@ -83,17 +83,17 @@ function MemberCard({
               </Badge>
             )}
           </p>
-          {member.invited_email && <p className="mt-1 break-all text-base text-ink-700">{member.invited_email}</p>}
-          {member.phone && <p className="break-words text-base text-ink-700">WhatsApp: {member.phone}</p>}
-          <p className="mt-1 text-sm font-medium text-ink-700">Escala: {describeSchedule(member.schedule)}</p>
+          {member.invited_email && <p className="mt-1 break-all text-base text-[var(--kg-muted)]">{member.invited_email}</p>}
+          {member.phone && <p className="break-words text-base text-[var(--kg-muted)]">WhatsApp: {member.phone}</p>}
+          <p className="mt-1 text-sm font-medium text-[var(--kg-muted)]">Escala: {describeSchedule(member.schedule)}</p>
           {member.status === "pending" && (
-            <p className="mt-1 text-sm font-medium leading-relaxed text-amber-900">
+            <p className="mt-1 text-sm font-medium leading-relaxed text-[var(--kg-status-new-fg)]">
               Aguardando a pessoa abrir o link do convite, confirmar os dados e criar a senha (ou
               entrar com Google). Sem o link, ela também pode criar a conta com este e-mail.
             </p>
           )}
           {member.status === "pending" && emailNote && (
-            <p className="mt-1 text-sm leading-relaxed text-ink-700">{emailNote}</p>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--kg-muted)]">{emailNote}</p>
           )}
           {member.status === "pending" && inviteLink && (
             <InviteLinkActions
@@ -138,18 +138,18 @@ function MemberCard({
       )}
 
       {canEdit && member.status !== "inactive" && (
-        <form action={saveMemberScheduleAction} className="mt-4 border-t border-ink-100 pt-4">
+        <form action={saveMemberScheduleAction} className="mt-4 border-t border-[var(--kg-border)] pt-4">
           <input type="hidden" name="member_id" value={member.id} />
-          <p className="text-base font-bold text-ink-950">Escala de trabalho</p>
+          <p className="text-base font-bold text-[var(--kg-text)]">Escala de trabalho</p>
           <div className="mt-2 flex flex-wrap gap-3 text-sm">
             {WEEKDAY_LABELS.map((label, weekday) => (
-              <label key={label} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-ink-300 bg-white px-3.5 py-2 font-semibold text-ink-900 transition-colors has-[:checked]:border-brand-600 has-[:checked]:bg-brand-600 has-[:checked]:text-white">
+              <label key={label} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-3.5 py-2 font-semibold text-[var(--kg-text)] transition-colors has-[:checked]:border-brand-600 has-[:checked]:bg-brand-600 has-[:checked]:text-white">
                 <input
                   type="checkbox"
                   name="schedule_day"
                   value={weekday}
                   defaultChecked={member.schedule.some((e) => e.weekday === weekday)}
-                  className="h-5 w-5 shrink-0 accent-brand-600"
+                  className="h-5 w-5 shrink-0 accent-[var(--kg-primary)]"
                 />
                 {label}
               </label>
@@ -166,7 +166,7 @@ function MemberCard({
             </label>
             <Button type="submit" variant="secondary" className="w-full sm:w-auto">Salvar escala</Button>
           </div>
-          <p className="mt-2 text-sm leading-relaxed text-ink-600">
+          <p className="mt-2 text-sm leading-relaxed text-[var(--kg-muted)]">
             O funcionário vê a escala e recebe aviso no app quando o turno está próximo (com o app
             aberto). Desmarque todos os dias para limpar.
           </p>
@@ -178,7 +178,7 @@ function MemberCard({
           <form action={setTeamMemberStatusAction}>
             <input type="hidden" name="member_id" value={member.id} />
             <input type="hidden" name="status" value="inactive" />
-            <button type="submit" className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-red-300 bg-white px-4 py-2 text-center text-base font-bold text-red-800 sm:w-auto">
+            <button type="submit" className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-[var(--kg-status-late-dot)] bg-[var(--kg-surface)] px-4 py-2 text-center text-base font-bold text-[var(--kg-status-late-fg)] sm:w-auto">
               Desativar acesso
             </button>
           </form>
@@ -187,7 +187,7 @@ function MemberCard({
           <form action={setTeamMemberStatusAction}>
             <input type="hidden" name="member_id" value={member.id} />
             <input type="hidden" name="status" value="active" />
-            <button type="submit" className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-brand-600 bg-white px-4 py-2 text-center text-base font-bold text-brand-800 sm:w-auto">
+            <button type="submit" className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-brand-600 bg-[var(--kg-surface)] px-4 py-2 text-center text-base font-bold text-[var(--kg-on-primary-soft)] sm:w-auto">
               Reativar
             </button>
           </form>
@@ -195,7 +195,7 @@ function MemberCard({
         {member.status === "pending" && canEdit && (
           <form action={regenerateInviteLinkAction}>
             <input type="hidden" name="member_id" value={member.id} />
-            <button type="submit" className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-ink-300 bg-white px-4 py-2 text-center text-base font-bold text-ink-900 sm:w-auto">
+            <button type="submit" className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-4 py-2 text-center text-base font-bold text-[var(--kg-text)] sm:w-auto">
               Gerar novo link do convite
             </button>
           </form>
@@ -203,7 +203,7 @@ function MemberCard({
         {member.status === "pending" && canEdit && (
           <form action={removePendingInviteAction}>
             <input type="hidden" name="member_id" value={member.id} />
-            <button type="submit" className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-red-300 bg-white px-4 py-2 text-center text-base font-bold text-red-800 sm:w-auto">
+            <button type="submit" className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-[var(--kg-status-late-dot)] bg-[var(--kg-surface)] px-4 py-2 text-center text-base font-bold text-[var(--kg-status-late-fg)] sm:w-auto">
               Remover convite
             </button>
           </form>
@@ -278,10 +278,10 @@ export default async function TeamPage({
         subtitle="Funcionários e funções. Cada um cria a própria senha."
       >
         <div className="flex max-w-full flex-wrap gap-2">
-          <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">
+          <span className="kg-chip max-w-full border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">
             {members.filter((m) => m.status === "active").length} ativo(s)
           </span>
-          <span className="kg-chip max-w-full border-amber-300 bg-amber-50 text-amber-900">
+          <span className="kg-chip max-w-full border-[var(--kg-status-new-dot)] bg-[var(--kg-status-new-bg)] text-[var(--kg-status-new-fg)]">
             {members.filter((m) => m.status === "pending").length} convite(s) pendente(s)
           </span>
         </div>
@@ -337,8 +337,8 @@ export default async function TeamPage({
             : "E-mail automático do convite: DESLIGADO. Envie pelo link ou WhatsApp."}
       </p>
 
-      <details open={members.length === 0} className="rounded-3xl border border-ink-200 bg-white shadow-soft">
-        <summary className="flex min-h-12 cursor-pointer items-center px-5 py-3 text-base font-extrabold text-ink-950">
+      <details open={members.length === 0} className="rounded-3xl border border-[var(--kg-border)] bg-[var(--kg-surface)] shadow-soft">
+        <summary className="flex min-h-12 cursor-pointer items-center px-5 py-3 text-base font-extrabold text-[var(--kg-text)]">
           + Cadastrar funcionário
         </summary>
         <div className="px-5 pb-5">
@@ -369,11 +369,11 @@ export default async function TeamPage({
             <Button type="submit" className="w-full sm:w-auto">Cadastrar e convidar</Button>
           </div>
         </form>
-        <p className="mt-4 text-sm leading-relaxed text-ink-600">O funcionário cria a própria senha — você nunca vê nem define a senha dele.</p>
-        <ul className="mt-3 grid gap-x-4 gap-y-1 text-sm leading-relaxed text-ink-700 sm:grid-cols-2 lg:grid-cols-3">
+        <p className="mt-4 text-sm leading-relaxed text-[var(--kg-muted)]">O funcionário cria a própria senha — você nunca vê nem define a senha dele.</p>
+        <ul className="mt-3 grid gap-x-4 gap-y-1 text-sm leading-relaxed text-[var(--kg-muted)] sm:grid-cols-2 lg:grid-cols-3">
           {MEMBER_ROLES.map((role) => (
-            <li key={role} className="border-t border-ink-100 py-3 leading-relaxed">
-              <strong className="text-base text-ink-950">{MEMBER_ROLE_LABELS[role]}</strong>
+            <li key={role} className="border-t border-[var(--kg-border)] py-3 leading-relaxed">
+              <strong className="text-base text-[var(--kg-text)]">{MEMBER_ROLE_LABELS[role]}</strong>
               <br />
               {ROLE_HELP[role]}
             </li>

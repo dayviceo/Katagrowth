@@ -13,19 +13,19 @@ const FEATURES = [
     title: "Cardápio que vende",
     text: "Templates profissionais com a identidade do restaurante, QR Code por mesa e pedidos sem baixar aplicativo.",
     icon: "M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z",
-    chip: "bg-cream-100 text-ink-900",
+    chip: "bg-[var(--kg-surface-2)] text-[var(--kg-text)]",
   },
   {
     title: "Operação inteira",
     text: "Cozinha, garçons e entregadores com telas próprias, alerta de pedido em qualquer aba e atribuição justa.",
     icon: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7 1a3.5 3.5 0 1 0-2.6-5.8A5.5 5.5 0 0 1 15 11c.3 0 .7 0 1 .1ZM2 20c.6-3.4 3.4-5 7-5s6.4 1.6 7 5H2Zm15.6-.4c-.3-2.2-1.4-3.8-3.1-4.7 3 .3 5.4 1.8 5.9 4.7h-2.8Z",
-    chip: "bg-cream-100 text-ink-900",
+    chip: "bg-[var(--kg-surface-2)] text-[var(--kg-text)]",
   },
   {
     title: "Financeiro claro",
     text: "Receita dos pedidos concluídos, despesas, meta mensal e resultado — sem planilha paralela.",
     icon: "M3 9.5 12 4l9 5.5V11H3V9.5ZM5 13h3v6H5v-6Zm5.5 0h3v6h-3v-6ZM16 13h3v6h-3v-6ZM3 20h18v1.5H3V20Z",
-    chip: "bg-cream-100 text-ink-900",
+    chip: "bg-[var(--kg-surface-2)] text-[var(--kg-text)]",
   },
 ];
 
@@ -59,32 +59,32 @@ function BrandMark({ className = "h-9 w-9" }: { className?: string }) {
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-cream-50">
+    <main className="min-h-screen bg-[var(--kg-surface-2)]">
       {/* Hero claro e simples da plataforma */}
-      <section className="border-b border-ink-200 bg-white text-ink-950">
+      <section className="border-b border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">
         <div className="mx-auto max-w-5xl px-5 pb-10 pt-5 sm:pb-16 sm:pt-6">
           <div className="flex items-center justify-between gap-3">
             <p className="flex items-center gap-2.5">
               <BrandMark />
               <span className="text-base font-extrabold tracking-tight">
-                Kata<span className="text-brand-700">Growth</span>
+                Kata<span className="text-[var(--kg-on-primary-soft)]">Growth</span>
               </span>
             </p>
             <Link
               href="/manager/login"
-              className="inline-flex min-h-11 items-center rounded-full border border-ink-300 bg-white px-5 text-base font-bold text-ink-950 transition-colors hover:bg-cream-100"
+              className="inline-flex min-h-11 items-center rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-5 text-base font-bold text-[var(--kg-text)] transition-colors hover:bg-[var(--kg-surface-2)]"
             >
               Entrar
             </Link>
           </div>
 
-          <p className="mt-8 text-xs font-extrabold uppercase tracking-[0.2em] text-brand-700 sm:mt-12">
+          <p className="mt-8 text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--kg-on-primary-soft)] sm:mt-12">
             Cardápio digital + gestão
           </p>
           <h1 className="mt-3 max-w-2xl text-[34px] font-extrabold leading-[1.08] tracking-tight sm:mt-4 sm:text-[56px]">
             O restaurante inteiro, num lugar só.
           </h1>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-700 sm:text-lg">
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-[var(--kg-muted)] sm:text-lg">
             Cardápio com pedidos na mesa pelo QR Code, delivery e retirada — com cozinha,
             equipe e financeiro operando juntos em tempo real.
           </p>
@@ -93,7 +93,7 @@ export default function HomePage() {
             {MODES.map((mode) => (
               <li
                 key={mode}
-                className="inline-flex items-center gap-2 rounded-full border border-ink-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-ink-800"
+                className="inline-flex items-center gap-2 rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-3.5 py-1.5 text-sm font-semibold text-[var(--kg-text)]"
               >
                 <span className="h-2 w-2 shrink-0 rounded-full bg-brand-700" aria-hidden="true" />
                 {mode}
@@ -110,7 +110,7 @@ export default function HomePage() {
             </Link>
             <Link
               href="/menu/cantina-teste"
-              className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-ink-300 bg-white px-6 text-center text-base font-bold text-ink-950 transition-colors hover:bg-cream-100 active:scale-[0.98] sm:w-auto"
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-6 text-center text-base font-bold text-[var(--kg-text)] transition-colors hover:bg-[var(--kg-surface-2)] active:scale-[0.98] sm:w-auto"
             >
               Ver cardápio de demonstração
             </Link>
@@ -124,15 +124,15 @@ export default function HomePage() {
           {FEATURES.map((f) => (
             <article
               key={f.title}
-              className="rounded-2xl border border-ink-200 bg-white p-5 shadow-soft sm:p-6"
+              className="rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] p-5 shadow-soft sm:p-6"
             >
               <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${f.chip}`} aria-hidden="true">
                 <svg viewBox="0 0 24 24" className="h-6 w-6 fill-current">
                   <path d={f.icon} />
                 </svg>
               </span>
-              <h2 className="mt-4 text-lg font-extrabold tracking-tight text-ink-950">{f.title}</h2>
-              <p className="mt-1.5 text-base leading-relaxed text-ink-700">{f.text}</p>
+              <h2 className="mt-4 text-lg font-extrabold tracking-tight text-[var(--kg-text)]">{f.title}</h2>
+              <p className="mt-1.5 text-base leading-relaxed text-[var(--kg-muted)]">{f.text}</p>
             </article>
           ))}
         </div>
@@ -140,21 +140,21 @@ export default function HomePage() {
 
       {/* Como funciona */}
       <section className="mx-auto max-w-5xl px-5 py-10 sm:py-14" aria-label="Como funciona">
-        <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-brand-700">Como funciona</p>
-        <h2 className="mt-2 text-[28px] font-extrabold leading-tight tracking-tight text-ink-950 sm:text-3xl">
+        <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--kg-on-primary-soft)]">Como funciona</p>
+        <h2 className="mt-2 text-[28px] font-extrabold leading-tight tracking-tight text-[var(--kg-text)] sm:text-3xl">
           Do cardápio ao caixa, sem trocar de sistema
         </h2>
         <ol className="mt-6 grid gap-4 sm:mt-8 sm:grid-cols-3">
           {STEPS.map((step, i) => (
-            <li key={step.title} className="rounded-2xl border border-ink-200 bg-white p-5 shadow-soft sm:p-6">
+            <li key={step.title} className="rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] p-5 shadow-soft sm:p-6">
               <span
                 className="flex h-11 w-11 items-center justify-center rounded-full bg-ink-950 text-sm font-extrabold text-white"
                 aria-hidden="true"
               >
                 {i + 1}
               </span>
-              <h3 className="mt-4 font-extrabold tracking-tight text-ink-950">{step.title}</h3>
-              <p className="mt-1.5 text-base leading-relaxed text-ink-700">{step.text}</p>
+              <h3 className="mt-4 font-extrabold tracking-tight text-[var(--kg-text)]">{step.title}</h3>
+              <p className="mt-1.5 text-base leading-relaxed text-[var(--kg-muted)]">{step.text}</p>
             </li>
           ))}
         </ol>
@@ -179,16 +179,16 @@ export default function HomePage() {
         </div>
       </section>
 
-      <footer className="border-t border-ink-200 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-sm text-ink-700">
+      <footer className="border-t border-[var(--kg-border)] bg-[var(--kg-surface)]">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-sm text-[var(--kg-muted)]">
           <p className="flex items-center gap-2">
             <BrandMark className="h-6 w-6 rounded-lg" />
-            <span className="font-bold text-ink-950">KataGrowth</span>
+            <span className="font-bold text-[var(--kg-text)]">KataGrowth</span>
             <span>· cardápio digital e gestão para restaurantes</span>
           </p>
           <p className="flex gap-4 font-semibold">
-            <Link href="/manager/login" className="inline-flex min-h-11 items-center hover:text-brand-800">Painel do restaurante</Link>
-            <Link href="/cliente/login" className="inline-flex min-h-11 items-center hover:text-brand-800">Conta do cliente</Link>
+            <Link href="/manager/login" className="inline-flex min-h-11 items-center hover:text-[var(--kg-on-primary-soft)]">Painel do restaurante</Link>
+            <Link href="/cliente/login" className="inline-flex min-h-11 items-center hover:text-[var(--kg-on-primary-soft)]">Conta do cliente</Link>
           </p>
         </div>
       </footer>

@@ -89,14 +89,14 @@ export function ErrorScreen({
   }, [backHref, savedMenuBack]);
 
   return (
-    <main className="flex min-h-[70vh] items-center justify-center bg-cream-50 px-5 py-12">
+    <main className="flex min-h-[70vh] items-center justify-center bg-[var(--kg-surface-2)] px-5 py-12">
       <section
         role="alert"
-        className="w-full max-w-md rounded-2xl border border-ink-200 bg-white p-6 text-center shadow-soft sm:p-8"
+        className="w-full max-w-md rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] p-6 text-center shadow-soft sm:p-8"
       >
-        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-700">KataGrowth</p>
+        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[var(--kg-on-primary-soft)]">KataGrowth</p>
         <h1 className="kg-title mt-3">{title}</h1>
-        <p className="mt-2 text-base leading-relaxed text-ink-700">{description}</p>
+        <p className="mt-2 text-base leading-relaxed text-[var(--kg-muted)]">{description}</p>
         <div className="mt-6 flex flex-col gap-3">
           <button
             type="button"
@@ -107,15 +107,15 @@ export function ErrorScreen({
           </button>
           <a
             href={back.href}
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-ink-300 bg-white px-5 py-3 text-base font-bold text-ink-900 transition-colors hover:bg-cream-100"
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-5 py-3 text-base font-bold text-[var(--kg-text)] transition-colors hover:bg-[var(--kg-surface-2)]"
           >
             {back.label}
           </a>
         </div>
         {error.digest && (
-          <p className="mt-5 text-sm text-ink-600">
+          <p className="mt-5 text-sm text-[var(--kg-muted)]">
             Se precisar de ajuda, informe este código:{" "}
-            <span className="font-semibold text-ink-900">{error.digest}</span>
+            <span className="font-semibold text-[var(--kg-text)]">{error.digest}</span>
           </p>
         )}
       </section>

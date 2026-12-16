@@ -41,7 +41,7 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <main className="min-h-screen bg-cream-50">
+    <main className="min-h-screen bg-[var(--kg-surface-2)]">
       <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-12">
         <p className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white" aria-hidden="true">
@@ -49,10 +49,10 @@ export default function ForgotPasswordPage() {
               <path d="M5 3h3.4v7.2L15.6 3h4.1l-7.4 8.2L20 21h-4.3l-5.6-7.4-1.7 1.9V21H5V3Z" />
             </svg>
           </span>
-          <span className="text-base font-extrabold tracking-tight text-ink-950">
-            Kata<span className="text-brand-600">Growth</span>
+          <span className="text-base font-extrabold tracking-tight text-[var(--kg-text)]">
+            Kata<span className="text-[var(--kg-on-primary-soft)]">Growth</span>
           </span>
-          <span className="ml-auto inline-flex rounded-full border border-ink-300 bg-white px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-ink-800">
+          <span className="ml-auto inline-flex rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[var(--kg-text)]">
             Recuperação
           </span>
         </p>
@@ -60,9 +60,9 @@ export default function ForgotPasswordPage() {
         <div className="mt-6 sm:mt-9" aria-label="Passo 1 de 2">
           <div className="flex items-center gap-2" aria-hidden="true">
             <span className="h-2 flex-1 rounded-full bg-brand-600" />
-            <span className="h-2 flex-1 rounded-full bg-ink-200" />
+            <span className="h-2 flex-1 rounded-full bg-[var(--kg-surface-2)]" />
           </div>
-          <p className="mt-2 text-xs font-bold uppercase tracking-wide text-ink-700">
+          <p className="mt-2 text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">
             Passo 1 de 2 · pedir o link
           </p>
         </div>
@@ -73,13 +73,13 @@ export default function ForgotPasswordPage() {
           </svg>
         </span>
         <h1 className="kg-title mt-5 sm:mt-4">Esqueci minha senha</h1>
-        <p className="mt-2 text-base leading-relaxed text-ink-700">
+        <p className="mt-2 text-base leading-relaxed text-[var(--kg-muted)]">
           Digite seu e-mail e a gente envia um link seguro para definir uma senha nova.
         </p>
 
         {status === "sent" ? (
-          <Card className="mt-6 border-brand-300 bg-brand-50">
-            <p className="flex items-start gap-3 text-base leading-relaxed text-brand-900" role="status">
+          <Card className="mt-6 border-brand-300 bg-[var(--kg-primary-soft)]">
+            <p className="flex items-start gap-3 text-base leading-relaxed text-[var(--kg-on-primary-soft)]" role="status">
               <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
                   <path d="m5 13 4 4L19 7" />
@@ -87,7 +87,7 @@ export default function ForgotPasswordPage() {
               </span>
               {message}
             </p>
-            <p className="mt-3 text-sm leading-relaxed text-brand-900">
+            <p className="mt-3 text-sm leading-relaxed text-[var(--kg-on-primary-soft)]">
               Não chegou em alguns minutos? Confira a caixa de spam antes de pedir outro link.
             </p>
           </Card>
@@ -116,20 +116,20 @@ export default function ForgotPasswordPage() {
               >
                 {status === "sending" ? "Enviando…" : "Enviar link de recuperação"}
               </Button>
-              <p className="text-center text-sm leading-relaxed text-ink-700">
+              <p className="text-center text-sm leading-relaxed text-[var(--kg-muted)]">
                 O link vale por tempo limitado e só funciona uma vez.
               </p>
             </form>
           </Card>
         )}
 
-        <p className="mt-6 text-center text-base text-ink-700">
+        <p className="mt-6 text-center text-base text-[var(--kg-muted)]">
           Lembrou a senha?{" "}
-          <Link href="/manager/login" className="inline-flex min-h-11 items-center font-bold text-brand-800 underline underline-offset-4">
+          <Link href="/manager/login" className="inline-flex min-h-11 items-center font-bold text-[var(--kg-on-primary-soft)] underline underline-offset-4">
             Voltar para o login do Manager
           </Link>
-          <span className="mx-2 text-ink-700" aria-hidden="true">·</span>
-          <Link href="/master/login" className="inline-flex min-h-11 items-center font-semibold text-ink-800 underline underline-offset-4">
+          <span className="mx-2 text-[var(--kg-muted)]" aria-hidden="true">·</span>
+          <Link href="/master/login" className="inline-flex min-h-11 items-center font-semibold text-[var(--kg-text)] underline underline-offset-4">
             Login do Master
           </Link>
         </p>

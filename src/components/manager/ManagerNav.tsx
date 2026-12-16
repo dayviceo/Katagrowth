@@ -195,7 +195,7 @@ function MoreSheet({
         aria-label="Todas as telas do painel"
         className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto overscroll-contain rounded-t-3xl px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 shadow-pop" style={{ background: "var(--kg-surface)", color: "var(--kg-text)" }}
       >
-        <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-ink-200" aria-hidden="true" />
+        <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-[var(--kg-surface-2)]" aria-hidden="true" />
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="min-w-0 break-words text-lg font-extrabold tracking-tight">Todas as telas</h2>
           <button

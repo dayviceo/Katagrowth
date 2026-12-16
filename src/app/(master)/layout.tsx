@@ -20,7 +20,7 @@ export default async function MasterLayout({ children }: { children: React.React
   const pathname = headers().get("x-pathname") ?? "/master";
   const isActive = (href: string) => pathname === href || (href !== "/master" && pathname.startsWith(`${href}/`));
   return (
-    <div className="min-h-screen bg-cream-100">
+    <div className="min-h-screen bg-[var(--kg-surface-2)]">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col bg-ink-950 text-white lg:flex">
         <div className="px-5 pb-4 pt-6">
           <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-300">KataGrowth</p>
@@ -41,20 +41,20 @@ export default async function MasterLayout({ children }: { children: React.React
           </form>
         </div>
       </aside>
-      <header className="sticky top-0 z-40 border-b border-ink-100 bg-cream-50/95 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-40 border-b border-[var(--kg-border)] bg-[var(--kg-surface-2)]/95 backdrop-blur lg:hidden">
         <div className="flex items-center gap-3 px-4 py-3">
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-600">KataGrowth</p>
-            <Link href="/master" className="flex min-h-11 items-center text-lg font-extrabold tracking-tight text-ink-950">DAYVI MASTER</Link>
+            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[var(--kg-on-primary-soft)]">KataGrowth</p>
+            <Link href="/master" className="flex min-h-11 items-center text-lg font-extrabold tracking-tight text-[var(--kg-text)]">DAYVI MASTER</Link>
           </div>
           <form action={signOut}>
-            <button type="submit" className="inline-flex min-h-11 items-center rounded-full border border-ink-200 bg-white px-4 text-base font-bold text-ink-900 shadow-soft">Sair</button>
+            <button type="submit" className="inline-flex min-h-11 items-center rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-4 text-base font-bold text-[var(--kg-text)] shadow-soft">Sair</button>
           </form>
         </div>
         <nav className="flex gap-1.5 overflow-x-auto px-4 pb-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Plataforma">
           {NAV.map((item) => (
             <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined}
-              className={`kg-chip shrink-0 ${isActive(item.href) ? "border-brand-600 bg-brand-600 text-white" : "border-ink-200 bg-white text-ink-700"}`}>
+              className={`kg-chip shrink-0 ${isActive(item.href) ? "border-brand-600 bg-brand-600 text-white" : "border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-muted)]"}`}>
               {item.label}
             </Link>
           ))}

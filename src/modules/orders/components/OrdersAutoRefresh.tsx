@@ -103,23 +103,23 @@ export function OrdersAutoRefresh({
 
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <label className="flex min-h-11 min-w-0 cursor-pointer flex-wrap items-center gap-x-2 gap-y-0.5 text-base leading-snug text-ink-950">
+      <label className="flex min-h-11 min-w-0 cursor-pointer flex-wrap items-center gap-x-2 gap-y-0.5 text-base leading-snug text-[var(--kg-text)]">
         <input
           type="checkbox"
           checked={sound}
           onChange={(e) => toggleSound(e.target.checked)}
-          className="h-5 w-5 shrink-0 accent-brand-600"
+          className="h-5 w-5 shrink-0 accent-[var(--kg-primary)]"
         />
         <span className="font-semibold">Som de pedido novo</span>
         {sound && audioReady && (
-          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-800">
+          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--kg-on-primary-soft)]">
             <span className="h-2 w-2 shrink-0 rounded-full bg-brand-700" aria-hidden="true" />
             ligado
           </span>
         )}
       </label>
       {sound && !audioReady && (
-        <p className="break-words text-sm font-semibold text-amber-900" role="status">
+        <p className="break-words text-sm font-semibold text-[var(--kg-status-new-fg)]" role="status">
           Toque uma vez na tela para liberar o som.
         </p>
       )}

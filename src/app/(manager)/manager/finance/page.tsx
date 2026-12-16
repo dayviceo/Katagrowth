@@ -152,13 +152,13 @@ export default async function FinancePage({
             key={p.value}
             href={`/manager/finance?period=${p.value}`}
             aria-current={period === p.value ? "page" : undefined}
-            className={`kg-chip ${period === p.value ? "border-brand-600 bg-brand-600 text-white" : "border-ink-200 bg-white text-ink-800"}`}
+            className={`kg-chip ${period === p.value ? "border-brand-600 bg-brand-600 text-white" : "border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]"}`}
           >
             {p.label}
           </Link>
         ))}
       </nav>
-      <p className="-mt-2 text-base font-semibold text-ink-800">
+      <p className="-mt-2 text-base font-semibold text-[var(--kg-text)]">
         Mostrando: {periodRangeLabel(period, now)}. Estimativa dos pedidos concluídos e lançamentos
         manuais — não é contabilidade.
       </p>
@@ -174,18 +174,18 @@ export default async function FinancePage({
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 [&_.kg-card]:p-4 sm:[&_.kg-card]:p-5">
         <Card>
-          <p className="text-xs font-bold uppercase tracking-wide text-ink-600">Receita de pedidos concluídos</p>
-          <p className="mt-1 break-words text-2xl font-extrabold tracking-tight sm:text-3xl text-ink-950">{formatBRL(s.orderRevenueCents)}</p>
-          <p className="mt-1 text-sm text-ink-600">{s.completedOrders} pedido(s) · ticket médio {formatBRL(s.ticketMedioCents)}</p>
+          <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Receita de pedidos concluídos</p>
+          <p className="mt-1 break-words text-2xl font-extrabold tracking-tight sm:text-3xl text-[var(--kg-text)]">{formatBRL(s.orderRevenueCents)}</p>
+          <p className="mt-1 text-sm text-[var(--kg-muted)]">{s.completedOrders} pedido(s) · ticket médio {formatBRL(s.ticketMedioCents)}</p>
         </Card>
         <Card>
-          <p className="text-xs font-bold uppercase tracking-wide text-ink-600">Outras receitas</p>
-          <p className="mt-1 break-words text-2xl font-extrabold tracking-tight sm:text-3xl text-ink-950">{formatBRL(s.otherIncomeCents)}</p>
+          <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Outras receitas</p>
+          <p className="mt-1 break-words text-2xl font-extrabold tracking-tight sm:text-3xl text-[var(--kg-text)]">{formatBRL(s.otherIncomeCents)}</p>
         </Card>
         <Card>
-          <p className="text-xs font-bold uppercase tracking-wide text-red-800">Despesas lançadas</p>
-          <p className="mt-1 break-words text-2xl font-extrabold tracking-tight sm:text-3xl text-ink-950">{formatBRL(s.expensesCents)}</p>
-          <p className="mt-1 text-sm text-ink-600">
+          <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-status-late-fg)]">Despesas lançadas</p>
+          <p className="mt-1 break-words text-2xl font-extrabold tracking-tight sm:text-3xl text-[var(--kg-text)]">{formatBRL(s.expensesCents)}</p>
+          <p className="mt-1 text-sm text-[var(--kg-muted)]">
             {s.expenseEntriesCount > 0
               ? `${s.expenseEntriesCount} lançamento(s) no período`
               : "nenhuma despesa lançada no período"}
@@ -210,15 +210,15 @@ export default async function FinancePage({
         <h2 className="kg-section-title">Meta mensal de receita</h2>
         {goal ? (
           <>
-            <p className="mt-1 text-base text-ink-700">
-              <strong className="text-ink-950">{formatBRL(monthRevenue)}</strong> de <strong className="text-ink-950">{formatBRL(goal)}</strong> neste mês ({String(progress ?? 0).replace(".", ",")}%)
+            <p className="mt-1 text-base text-[var(--kg-muted)]">
+              <strong className="text-[var(--kg-text)]">{formatBRL(monthRevenue)}</strong> de <strong className="text-[var(--kg-text)]">{formatBRL(goal)}</strong> neste mês ({String(progress ?? 0).replace(".", ",")}%)
             </p>
-            <div className="mt-3 h-3.5 w-full overflow-hidden rounded-full bg-ink-100">
+            <div className="mt-3 h-3.5 w-full overflow-hidden rounded-full bg-[var(--kg-surface-2)]">
               <div className="h-full rounded-full bg-brand-600" style={{ width: `${progress ?? 0}%` }} />
             </div>
             {goalCtx &&
               (goalCtx.reached ? (
-                <p className="mt-2 text-base font-semibold text-ink-900">
+                <p className="mt-2 text-base font-semibold text-[var(--kg-text)]">
                   Meta do mês batida
                   {goalCtx.exceededCents > 0
                     ? `, com ${formatBRL(goalCtx.exceededCents)} acima da meta`
@@ -226,16 +226,16 @@ export default async function FinancePage({
                   .
                 </p>
               ) : (
-                <p className="mt-2 text-base leading-relaxed text-ink-800">
-                  Faltam <strong className="text-ink-950">{formatBRL(goalCtx.remainingCents)}</strong>{" "}
+                <p className="mt-2 text-base leading-relaxed text-[var(--kg-text)]">
+                  Faltam <strong className="text-[var(--kg-text)]">{formatBRL(goalCtx.remainingCents)}</strong>{" "}
                   em {goalCtx.daysRemaining} dia(s) restante(s) do mês, contando hoje:{" "}
-                  <strong className="text-ink-950">{formatBRL(goalCtx.perDayCents)} por dia</strong>{" "}
+                  <strong className="text-[var(--kg-text)]">{formatBRL(goalCtx.perDayCents)} por dia</strong>{" "}
                   para bater a meta.
                 </p>
               ))}
           </>
         ) : (
-          <p className="mt-1 text-base leading-relaxed text-ink-700">Nenhuma meta definida ainda. Receita do mês até agora: <strong className="text-ink-950">{formatBRL(monthRevenue)}</strong>.</p>
+          <p className="mt-1 text-base leading-relaxed text-[var(--kg-muted)]">Nenhuma meta definida ainda. Receita do mês até agora: <strong className="text-[var(--kg-text)]">{formatBRL(monthRevenue)}</strong>.</p>
         )}
         {canWrite && (
           <form action={setMonthlyGoalAction} className="mt-3 flex flex-wrap items-end gap-2">
@@ -246,7 +246,7 @@ export default async function FinancePage({
                 defaultValue={goal ? (goal / 100).toFixed(2).replace(".", ",") : ""} />
             </label>
             <Button type="submit" variant="secondary" className="w-full sm:w-auto">Salvar meta</Button>
-            <span className="text-sm text-ink-600">Deixe vazio e salve para remover.</span>
+            <span className="text-sm text-[var(--kg-muted)]">Deixe vazio e salve para remover.</span>
           </form>
         )}
       </Card>
@@ -255,15 +255,15 @@ export default async function FinancePage({
         <Card>
           <h2 className="kg-section-title">Receita de pedidos por dia</h2>
           {s.dailyRevenue.every((d) => d.revenueCents === 0) ? (
-            <p className="mt-3 text-base leading-relaxed text-ink-600">Nenhum pedido concluído no período.</p>
+            <p className="mt-3 text-base leading-relaxed text-[var(--kg-muted)]">Nenhum pedido concluído no período.</p>
           ) : (
             <>
-              <p className="mt-1 text-sm leading-relaxed text-ink-600">
+              <p className="mt-1 text-sm leading-relaxed text-[var(--kg-muted)]">
                 Só pedidos concluídos. Barra escura é hoje; o valor exato de cada dia está na
                 lista abaixo do gráfico.
               </p>
               <div
-                className="mt-3 flex items-end gap-1.5 overflow-hidden rounded-2xl border border-ink-300 bg-white px-3 pb-2 pt-3"
+                className="mt-3 flex items-end gap-1.5 overflow-hidden rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] px-3 pb-2 pt-3"
                 role="img"
                 aria-label={`Gráfico de barras da receita de pedidos concluídos por dia, de ${formatDate(s.dailyRevenue[0].date)} a ${formatDate(s.dailyRevenue[s.dailyRevenue.length - 1].date)}. Maior dia: ${formatBRL(maxDaily)}.`}
               >
@@ -273,16 +273,16 @@ export default async function FinancePage({
                     chartBars.length <= 14 || dayIndex % 5 === 0 || d.isToday || dayIndex === chartBars.length - 1;
                   return (
                     <div key={d.date} className="flex min-w-0 flex-1 flex-col items-center gap-1" title={`${formatDate(d.date)}: ${formatBRL(d.revenueCents)}`}>
-                      <span className={`flex h-6 items-end whitespace-nowrap text-xs font-bold tabular-nums text-ink-950 sm:text-sm ${chartBars.length > 4 ? "hidden sm:flex" : ""}`}>
+                      <span className={`flex h-6 items-end whitespace-nowrap text-xs font-bold tabular-nums text-[var(--kg-text)] sm:text-sm ${chartBars.length > 4 ? "hidden sm:flex" : ""}`}>
                         {showValue ? formatBRL(d.revenueCents) : ""}
                       </span>
-                      <div className="flex h-40 w-full items-end border-b-2 border-ink-400 bg-ink-50 sm:h-48">
+                      <div className="flex h-40 w-full items-end border-b-2 border-[var(--kg-border-strong)] bg-[var(--kg-surface-2)] sm:h-48">
                         <div
                           className={`w-full rounded-t-md ${d.isToday ? "bg-ink-900" : "bg-brand-700"}`}
                           style={{ height: `${dailyBarHeightPercent(d.revenueCents, maxDaily)}%` }}
                         />
                       </div>
-                      <span className={`whitespace-nowrap text-xs tabular-nums ${d.isToday ? "font-extrabold text-ink-950" : "font-semibold text-ink-700"}`}>
+                      <span className={`whitespace-nowrap text-xs tabular-nums ${d.isToday ? "font-extrabold text-[var(--kg-text)]" : "font-semibold text-[var(--kg-muted)]"}`}>
                         {showDayLabel ? d.dayLabel : ""}
                       </span>
                     </div>
@@ -290,7 +290,7 @@ export default async function FinancePage({
                 })}
               </div>
               <details className="mt-3">
-                <summary className="flex min-h-11 cursor-pointer items-center text-base font-bold text-ink-900">
+                <summary className="flex min-h-11 cursor-pointer items-center text-base font-bold text-[var(--kg-text)]">
                   Valores por dia
                 </summary>
                 <ul className="mt-1 flex flex-col text-base">
@@ -299,13 +299,13 @@ export default async function FinancePage({
                     .map((d) => (
                       <li
                         key={d.date}
-                        className="flex items-center justify-between gap-3 border-b border-ink-100 py-2 last:border-0"
+                        className="flex items-center justify-between gap-3 border-b border-[var(--kg-border)] py-2 last:border-0"
                       >
-                        <span className={d.isToday ? "font-bold text-ink-950" : "text-ink-800"}>
+                        <span className={d.isToday ? "font-bold text-[var(--kg-text)]" : "text-[var(--kg-text)]"}>
                           {formatDate(d.date)}
                           {d.isToday ? " (hoje)" : ""}
                         </span>
-                        <span className="font-semibold tabular-nums text-ink-950">
+                        <span className="font-semibold tabular-nums text-[var(--kg-text)]">
                           {formatBRL(d.revenueCents)}
                         </span>
                       </li>
@@ -314,10 +314,10 @@ export default async function FinancePage({
               </details>
             </>
           )}
-          <div className="mt-5 grid gap-5 border-t border-ink-100 pt-4 sm:grid-cols-2">
+          <div className="mt-5 grid gap-5 border-t border-[var(--kg-border)] pt-4 sm:grid-cols-2">
           <div>
-          <h3 className="text-base font-bold text-ink-950">Por tipo de pedido</h3>
-          <ul className="mt-2 flex flex-col gap-1.5 text-base text-ink-800">
+          <h3 className="text-base font-bold text-[var(--kg-text)]">Por tipo de pedido</h3>
+          <ul className="mt-2 flex flex-col gap-1.5 text-base text-[var(--kg-text)]">
             {(Object.keys(FULFILLMENT_LABELS) as (keyof typeof FULFILLMENT_LABELS)[]).map((f) => (
               <li key={f} className="flex justify-between gap-3">
                 <span>{FULFILLMENT_LABELS[f]}</span>
@@ -327,8 +327,8 @@ export default async function FinancePage({
           </ul>
           </div>
           <div>
-          <h3 className="text-base font-bold text-ink-950">Pedidos por status</h3>
-          <ul className="mt-2 flex flex-col gap-1.5 text-base text-ink-800">
+          <h3 className="text-base font-bold text-[var(--kg-text)]">Pedidos por status</h3>
+          <ul className="mt-2 flex flex-col gap-1.5 text-base text-[var(--kg-text)]">
             {(Object.keys(ORDER_STATUS_LABELS) as (keyof typeof ORDER_STATUS_LABELS)[]).map((st) => (
               <li key={st} className="flex justify-between gap-3">
                 <span>{ORDER_STATUS_LABELS[st]}</span>
@@ -344,14 +344,14 @@ export default async function FinancePage({
           <Card>
             <h2 className="kg-section-title">Produtos mais vendidos (concluídos)</h2>
             {s.topProducts.length === 0 ? (
-              <p className="mt-3 text-base leading-relaxed text-ink-600">Sem vendas concluídas no período.</p>
+              <p className="mt-3 text-base leading-relaxed text-[var(--kg-muted)]">Sem vendas concluídas no período.</p>
             ) : (
               <ul className="mt-2 flex flex-col gap-1 text-base">
                 {s.topProducts.map((p, i) => (
-                  <li key={p.name} className="flex items-center justify-between gap-3 border-b border-ink-100 py-2 last:border-0">
+                  <li key={p.name} className="flex items-center justify-between gap-3 border-b border-[var(--kg-border)] py-2 last:border-0">
                     <span className="flex min-w-0 items-center gap-2">
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink-900 text-xs font-extrabold text-white">{i + 1}</span>
-                      <span className="min-w-0 break-words font-medium text-ink-900">{p.name} <span className="text-ink-600">({p.quantity}x)</span></span>
+                      <span className="min-w-0 break-words font-medium text-[var(--kg-text)]">{p.name} <span className="text-[var(--kg-muted)]">({p.quantity}x)</span></span>
                     </span>
                     <span className="font-semibold tabular-nums">{formatBRL(p.revenueCents)}</span>
                   </li>
@@ -362,9 +362,9 @@ export default async function FinancePage({
           <Card>
             <h2 className="kg-section-title">Despesas por categoria</h2>
             {s.expensesByCategory.length === 0 ? (
-              <p className="mt-3 text-base leading-relaxed text-ink-600">Nenhuma despesa lançada no período.</p>
+              <p className="mt-3 text-base leading-relaxed text-[var(--kg-muted)]">Nenhuma despesa lançada no período.</p>
             ) : (
-              <ul className="mt-2 flex flex-col gap-1.5 text-base text-ink-800">
+              <ul className="mt-2 flex flex-col gap-1.5 text-base text-[var(--kg-text)]">
                 {s.expensesByCategory.map((c) => (
                   <li key={c.category} className="flex justify-between gap-3">
                     <span>{CATEGORY_LABELS[c.category] ?? c.category}</span>
@@ -380,7 +380,7 @@ export default async function FinancePage({
       {canWrite && (
         <Card>
           <h2 className="kg-section-title">Novo lançamento</h2>
-          <p className="mt-1 text-sm leading-relaxed text-ink-600">
+          <p className="mt-1 text-sm leading-relaxed text-[var(--kg-muted)]">
             Despesa: insumos, aluguel, equipe, taxas... Outra receita: venda fora do cardápio, por exemplo.
             A categoria precisa combinar com o tipo.
           </p>
@@ -399,23 +399,23 @@ export default async function FinancePage({
       <Card>
         <h2 className="kg-section-title">Lançamentos recentes</h2>
         {entries.length === 0 ? (
-          <p className="mt-3 text-base leading-relaxed text-ink-600">Nenhum lançamento manual ainda. Use o formulário acima para lançar a primeira despesa ou receita.</p>
+          <p className="mt-3 text-base leading-relaxed text-[var(--kg-muted)]">Nenhum lançamento manual ainda. Use o formulário acima para lançar a primeira despesa ou receita.</p>
         ) : (
           <ul className="mt-2 flex flex-col gap-3">
             {entries.slice(0, 50).map((e) => (
-              <li key={e.id} className="border-b border-ink-100 pb-3 text-base last:border-0">
+              <li key={e.id} className="border-b border-[var(--kg-border)] pb-3 text-base last:border-0">
                 <div className="flex flex-wrap justify-between gap-3">
-                  <span className="min-w-0 break-words leading-relaxed text-ink-900">
-                    <strong className={`rounded-full px-3 py-1 tabular-nums ${e.kind === "expense" ? "bg-red-100 text-red-800" : "bg-brand-100 text-brand-800"}`}>
+                  <span className="min-w-0 break-words leading-relaxed text-[var(--kg-text)]">
+                    <strong className={`rounded-full px-3 py-1 tabular-nums ${e.kind === "expense" ? "bg-[var(--kg-status-late-bg)] text-[var(--kg-status-late-fg)]" : "bg-[var(--kg-primary-soft)] text-[var(--kg-on-primary-soft)]"}`}>
                       {e.kind === "expense" ? "−" : "+"} {formatBRL(e.amount_cents)}
                     </strong>{" "}
                     {e.description}{" "}
-                    <span className="text-ink-600">· {CATEGORY_LABELS[e.category] ?? e.category} · {formatDate(e.entry_date)}</span>
+                    <span className="text-[var(--kg-muted)]">· {CATEGORY_LABELS[e.category] ?? e.category} · {formatDate(e.entry_date)}</span>
                   </span>
                 </div>
                 {canWrite && (
                   <details className="mt-2">
-                    <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-ink-800">Editar / excluir</summary>
+                    <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-[var(--kg-text)]">Editar / excluir</summary>
                     <form action={updateFinanceEntryAction} className="mt-2 flex flex-wrap items-end gap-2">
                       <input type="hidden" name="id" value={e.id} />
                       <input type="hidden" name="period" value={period} />
@@ -425,10 +425,10 @@ export default async function FinancePage({
                     <form action={deleteFinanceEntryAction} className="mt-2 flex flex-wrap items-center gap-2">
                       <input type="hidden" name="id" value={e.id} />
                       <input type="hidden" name="period" value={period} />
-                      <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-ink-800">
-                        <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="confirm_delete" required /> confirmo a exclusão
+                      <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-[var(--kg-text)]">
+                        <input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--kg-primary)]" name="confirm_delete" required /> confirmo a exclusão
                       </label>
-                      <Button type="submit" variant="secondary" className="w-full text-red-800 sm:w-auto">Excluir</Button>
+                      <Button type="submit" variant="secondary" className="w-full text-[var(--kg-status-late-fg)] sm:w-auto">Excluir</Button>
                     </form>
                   </details>
                 )}

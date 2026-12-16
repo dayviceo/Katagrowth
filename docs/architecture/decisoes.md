@@ -519,3 +519,17 @@ planos de IA para otimizar a operacao e evoluir para operacao 100% automatica.
   canais Mesa/Delivery/Retirada; lucro so com despesa lancada.
 - Relatorios: docs/design-system-katagrowth.md e
   docs/rebrand-fase1-relatorio.md.
+
+## Varredura modo escuro (2026-12-16, v0.23.1)
+- Causa: telas nao migradas usavam cor fixa de tema claro
+  (text-ink-700/800/900/950, bg-white, bg-cream, amber/red claros)
+  sobre o fundo escuro novo — ilegivel no tema escuro.
+- Correcao na raiz: ~900 ocorrencias em 48 arquivos do painel,
+  Master e telas de entrada migradas para tokens semanticos --kg-*
+  (texto/apoio/faint/superficie/borda/status). Novo token
+  --kg-status-info-* (pedido aceito). Tabela e selecao tokenizadas.
+- Excecoes intencionais documentadas: blocos escuros com texto
+  claro, botoes saturados com branco, cartao de QR branco para
+  impressao, cardapio do cliente e previa de template (marca do
+  restaurante). Teste trava a varredura e o contraste AA.
+- Relatorio: docs/rebrand-dark-varredura-relatorio.md.

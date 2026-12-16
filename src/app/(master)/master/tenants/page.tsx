@@ -15,12 +15,12 @@ import { formatDate } from "@/lib/format";
 function statusBadgeClass(status: string): string {
   const s = status.toLowerCase();
   if (s.includes("activ") || s.includes("ativ") || s === "paid" || s === "delivered")
-    return "bg-brand-100 text-brand-800";
+    return "bg-[var(--kg-primary-soft)] text-[var(--kg-on-primary-soft)]";
   if (s.includes("trial") || s.includes("pend") || s.includes("past_due") || s.includes("grace"))
-    return "bg-amber-100 text-amber-900";
+    return "bg-[var(--kg-status-new-bg)] text-[var(--kg-status-new-fg)]";
   if (s.includes("suspend") || s.includes("cancel") || s.includes("fail") || s.includes("overdue"))
-    return "bg-red-100 text-red-800";
-  return "bg-ink-50 text-ink-700";
+    return "bg-[var(--kg-status-late-bg)] text-[var(--kg-status-late-fg)]";
+  return "bg-[var(--kg-surface-2)] text-[var(--kg-muted)]";
 }
 
 /**
@@ -47,23 +47,23 @@ export default async function TenantsPage() {
         {tenants.length === 0 ? (
           <EmptyState>Nenhum restaurante cadastrado ainda. Use &quot;Novo cliente&quot; para cadastrar o primeiro.</EmptyState>
         ) : (
-          <ul className="divide-y divide-ink-100 text-base">
+          <ul className="divide-y divide-[var(--kg-border)] text-base">
             {tenants.map((tenant) => (
               <li key={tenant.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-3">
                 <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink-900 text-base font-extrabold text-white">
                   {tenant.name.trim().charAt(0).toUpperCase() || "?"}
                 </span>
                 <span className="min-w-0">
-                  <Link href={`/master/tenants/${tenant.id}`} className="inline-flex min-h-11 items-center break-words font-bold text-ink-950 underline-offset-4 hover:underline">
+                  <Link href={`/master/tenants/${tenant.id}`} className="inline-flex min-h-11 items-center break-words font-bold text-[var(--kg-text)] underline-offset-4 hover:underline">
                     {tenant.name}
                   </Link>
-                  <span className="block break-all font-mono text-sm text-ink-700">{tenant.slug}.katagrowth.com.br</span>
+                  <span className="block break-all font-mono text-sm text-[var(--kg-muted)]">{tenant.slug}.katagrowth.com.br</span>
                 </span>
                 <span className={`kg-badge ${statusBadgeClass(tenant.status)}`}>{TENANT_STATUS_LABELS[tenant.status]}</span>
-                <span className="rounded-full border border-ink-200 bg-white px-3 py-1 text-sm font-semibold text-ink-800">
+                <span className="rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-3 py-1 text-sm font-semibold text-[var(--kg-text)]">
                   Plano: {tenant.current_plan_id ? (planNameById.get(tenant.current_plan_id) ?? "—") : "nenhum"}
                 </span>
-                <span className="text-sm tabular-nums text-ink-600 sm:ml-auto">desde {formatDate(tenant.created_at)}</span>
+                <span className="text-sm tabular-nums text-[var(--kg-muted)] sm:ml-auto">desde {formatDate(tenant.created_at)}</span>
               </li>
             ))}
           </ul>

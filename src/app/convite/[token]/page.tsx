@@ -48,7 +48,7 @@ export default async function InvitePage({
     valid && currentEmail !== null && member!.invited_email?.toLowerCase() === currentEmail;
 
   return (
-    <main className="min-h-screen bg-cream-50">
+    <main className="min-h-screen bg-[var(--kg-surface-2)]">
       <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-12">
         <p className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white" aria-hidden="true">
@@ -56,10 +56,10 @@ export default async function InvitePage({
               <path d="M5 3h3.4v7.2L15.6 3h4.1l-7.4 8.2L20 21h-4.3l-5.6-7.4-1.7 1.9V21H5V3Z" />
             </svg>
           </span>
-          <span className="text-base font-extrabold tracking-tight text-ink-950">
-            Kata<span className="text-brand-600">Growth</span>
+          <span className="text-base font-extrabold tracking-tight text-[var(--kg-text)]">
+            Kata<span className="text-[var(--kg-on-primary-soft)]">Growth</span>
           </span>
-          <span className="ml-auto inline-flex shrink-0 whitespace-nowrap rounded-full border border-brand-300 bg-brand-50 px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-brand-900">
+          <span className="ml-auto inline-flex shrink-0 whitespace-nowrap rounded-full border border-brand-300 bg-[var(--kg-primary-soft)] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[var(--kg-on-primary-soft)]">
             Convite de trabalho
           </span>
         </p>
@@ -67,8 +67,8 @@ export default async function InvitePage({
         <h1 className="kg-title mt-6">Você foi convidado(a) para a equipe</h1>
 
         {!configured && (
-          <Card className="mt-6 border-amber-300 bg-amber-50">
-            <p className="text-base text-amber-900">Supabase não configurado neste ambiente.</p>
+          <Card className="mt-6 border-[var(--kg-status-new-dot)] bg-[var(--kg-status-new-bg)]">
+            <p className="text-base text-[var(--kg-status-new-fg)]">Supabase não configurado neste ambiente.</p>
           </Card>
         )}
         {searchParams.error && (
@@ -76,9 +76,9 @@ export default async function InvitePage({
         )}
 
         {configured && !valid && (
-          <Card className="mt-6 border-amber-300 bg-amber-50">
-            <p className="flex items-start gap-3 text-base leading-relaxed text-amber-900">
-              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-amber-300 bg-amber-100 font-extrabold text-amber-900" aria-hidden="true">
+          <Card className="mt-6 border-[var(--kg-status-new-dot)] bg-[var(--kg-status-new-bg)]">
+            <p className="flex items-start gap-3 text-base leading-relaxed text-[var(--kg-status-new-fg)]">
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--kg-status-new-dot)] bg-[var(--kg-status-new-bg)] font-extrabold text-[var(--kg-status-new-fg)]" aria-hidden="true">
                 !
               </span>
               {lookup ? INVITE_STATE_MESSAGES[lookup.state as Exclude<typeof lookup.state, "valid">] : INVITE_STATE_MESSAGES.invalid}
@@ -86,7 +86,7 @@ export default async function InvitePage({
             <p className="mt-4">
               <Link
                 href="/manager/login"
-                className="inline-flex min-h-11 items-center rounded-full border border-amber-300 bg-white px-5 text-base font-bold text-amber-900 transition-transform active:scale-[0.98]"
+                className="inline-flex min-h-11 items-center rounded-full border border-[var(--kg-status-new-dot)] bg-[var(--kg-surface)] px-5 text-base font-bold text-[var(--kg-status-new-fg)] transition-transform active:scale-[0.98]"
               >
                 Ir para o login
               </Link>
@@ -124,7 +124,7 @@ export default async function InvitePage({
             <Card className="mt-4">
               {loggedInAsInvited ? (
                 <form action={acceptInviteLoggedIn.bind(null, params.token)} className="flex flex-col gap-4">
-                  <p className="break-words text-base leading-relaxed text-ink-900">
+                  <p className="break-words text-base leading-relaxed text-[var(--kg-text)]">
                     Você já entrou como <strong className="break-all">{currentEmail}</strong>. É só confirmar para ativar o
                     acesso de {MEMBER_ROLE_LABELS[member.role]}.
                   </p>
@@ -135,10 +135,10 @@ export default async function InvitePage({
               ) : (
                 <>
                   <GoogleButton next={`/convite/${params.token}`} label="Confirmar com Google" />
-                  <p className="my-4 flex items-center gap-3 text-center text-sm text-ink-700" aria-hidden="true">
-                    <span className="h-px flex-1 bg-ink-100" />
+                  <p className="my-4 flex items-center gap-3 text-center text-sm text-[var(--kg-muted)]" aria-hidden="true">
+                    <span className="h-px flex-1 bg-[var(--kg-surface-2)]" />
                     use a conta Google do e-mail convidado, ou crie uma senha
-                    <span className="h-px flex-1 bg-ink-100" />
+                    <span className="h-px flex-1 bg-[var(--kg-surface-2)]" />
                   </p>
                   <form
                     action={acceptInviteWithPassword.bind(null, params.token)}
@@ -150,12 +150,12 @@ export default async function InvitePage({
                     </label>
                     <label className="kg-label">
                       E-mail convidado
-                      <Input value={member.invited_email ?? ""} readOnly aria-readonly="true" className="bg-cream-100 text-ink-900" />
+                      <Input value={member.invited_email ?? ""} readOnly aria-readonly="true" className="bg-[var(--kg-surface-2)] text-[var(--kg-text)]" />
                     </label>
                     {member.phone && (
                       <label className="kg-label">
                         Telefone/WhatsApp
-                        <Input value={member.phone} readOnly aria-readonly="true" className="bg-cream-100 text-ink-900" />
+                        <Input value={member.phone} readOnly aria-readonly="true" className="bg-[var(--kg-surface-2)] text-[var(--kg-text)]" />
                       </label>
                     )}
                     <label className="kg-label">
@@ -166,9 +166,9 @@ export default async function InvitePage({
                     <Button type="submit" className="min-h-12 w-full bg-brand-600 text-base hover:bg-brand-700">
                       Confirmar dados e criar minha conta
                     </Button>
-                    <p className="text-base text-ink-700">
+                    <p className="text-base text-[var(--kg-muted)]">
                       Já tem conta?{" "}
-                      <Link href="/manager/login" className="inline-flex min-h-11 items-center font-bold text-brand-800 underline underline-offset-4">
+                      <Link href="/manager/login" className="inline-flex min-h-11 items-center font-bold text-[var(--kg-on-primary-soft)] underline underline-offset-4">
                         Entrar
                       </Link>{" "}
                       e abrir este link de novo.

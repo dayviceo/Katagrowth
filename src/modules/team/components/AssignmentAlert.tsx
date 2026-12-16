@@ -97,7 +97,7 @@ export function AssignmentAlert({
       <p className="max-w-full break-words text-3xl font-black leading-tight sm:text-5xl">{order.destination}</p>
       <p className="w-full min-w-0 max-w-md break-words text-lg leading-relaxed">{order.summary}</p>
       {secondsLeft !== null && (
-        <p className="max-w-full break-words rounded-full bg-white px-5 py-2 text-center text-lg font-extrabold text-red-900">
+        <p className="max-w-full break-words rounded-full bg-[var(--kg-surface)] px-5 py-2 text-center text-lg font-extrabold text-[var(--kg-status-late-fg)]">
           Aceite em {secondsLeft}s ou o pedido vai para outro colega
         </p>
       )}
@@ -106,7 +106,7 @@ export function AssignmentAlert({
           <input type="hidden" name="order_id" value={order.id} />
           <button
             type="submit"
-            className="min-h-[72px] w-full whitespace-normal break-words rounded-full bg-white px-4 py-5 text-2xl font-extrabold text-red-900 transition-colors hover:bg-red-50 active:scale-[0.99]"
+            className="min-h-[72px] w-full whitespace-normal break-words rounded-full bg-[var(--kg-surface)] px-4 py-5 text-2xl font-extrabold text-[var(--kg-status-late-fg)] transition-colors hover:bg-[var(--kg-status-late-bg)] active:scale-[0.99]"
           >
             {acceptLabel}
           </button>
@@ -148,7 +148,7 @@ export function ShiftScreenLock() {
     <button
       type="button"
       onClick={enable}
-      className="min-h-11 shrink-0 whitespace-nowrap rounded-full border border-ink-300 bg-white px-4 py-2 text-sm font-bold text-ink-900 transition-colors hover:bg-cream-100"
+      className="min-h-11 shrink-0 whitespace-nowrap rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-4 py-2 text-sm font-bold text-[var(--kg-text)] transition-colors hover:bg-[var(--kg-surface-2)]"
     >
       {on ? "Tela cheia ativada" : "Tela cheia no turno"}
     </button>

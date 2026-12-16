@@ -105,20 +105,20 @@ export function InstallPrompt() {
     <div
       role="region"
       aria-label="Instalar aplicativo KataGrowth"
-      className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-md rounded-2xl border border-ink-200 bg-white p-3 shadow-pop lg:inset-x-auto lg:bottom-6 lg:right-6 lg:mx-0 lg:w-[22rem]"
+      className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-md rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] p-3 shadow-pop lg:inset-x-auto lg:bottom-6 lg:right-6 lg:mx-0 lg:w-[22rem]"
     >
       <div className="flex min-w-0 items-center gap-2.5">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/icons/icon-192.png" alt="" className="h-10 w-10 shrink-0 rounded-xl" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-bold text-ink-950">Instalar o KataGrowth</p>
+          <p className="truncate text-sm font-bold text-[var(--kg-text)]">Instalar o KataGrowth</p>
           {showIosHelp && !deferred ? (
-            <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-ink-600">
+            <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-[var(--kg-muted)]">
               Toque em <strong>Compartilhar</strong> e depois em{" "}
               <strong>Adicionar à Tela de Início</strong>.
             </p>
           ) : (
-            <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-ink-600">
+            <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-[var(--kg-muted)]">
               Abra o painel direto da tela inicial.
             </p>
           )}
@@ -136,7 +136,7 @@ export function InstallPrompt() {
           type="button"
           onClick={dismiss}
           aria-label="Fechar convite de instalação"
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-500 transition-colors hover:bg-cream-100"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--kg-faint)] transition-colors hover:bg-[var(--kg-surface-2)]"
         >
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" />

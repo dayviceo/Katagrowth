@@ -65,7 +65,7 @@ export default async function ProductDetailPage({
     return (
       <div className={`${pageIdentityClass("catalog")} flex flex-col gap-5`}>
         <IdentityHeader identity="catalog" title="Produto" subtitle="Não foi possível carregar este produto agora.">
-          <Link href="/manager/catalog" className="kg-chip border-ink-300 bg-white font-bold text-ink-900">
+          <Link href="/manager/catalog" className="kg-chip border-[var(--kg-border)] bg-[var(--kg-surface)] font-bold text-[var(--kg-text)]">
             ← Voltar ao cardápio
           </Link>
         </IdentityHeader>
@@ -114,7 +114,7 @@ export default async function ProductDetailPage({
         subtitle={
           <>
             {categories.find((c) => c.id === product.category_id)?.name ?? "Sem categoria"} ·{" "}
-            <strong className="tabular-nums text-ink-950">{formatBRL(product.price_cents)}</strong>
+            <strong className="tabular-nums text-[var(--kg-text)]">{formatBRL(product.price_cents)}</strong>
             
           </>
         }
@@ -124,7 +124,7 @@ export default async function ProductDetailPage({
           <Badge tone={product.is_available ? "brand" : "neutral"}>
             {product.is_available ? "Disponível" : "Indisponível"}
           </Badge>
-          <Link href="/manager/catalog" className="kg-chip border-ink-300 bg-white font-bold text-ink-900">
+          <Link href="/manager/catalog" className="kg-chip border-[var(--kg-border)] bg-[var(--kg-surface)] font-bold text-[var(--kg-text)]">
             ← Voltar ao cardápio
           </Link>
         </div>
@@ -169,11 +169,11 @@ export default async function ProductDetailPage({
               Ordem
               <Input name="sort_order" type="number" min={0} defaultValue={product.sort_order} className="w-full" />
             </label>
-            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-ink-900">
-              <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="is_available" defaultChecked={product.is_available} /> Disponível
+            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-[var(--kg-text)]">
+              <input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--kg-primary)]" name="is_available" defaultChecked={product.is_available} /> Disponível
             </label>
-            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-ink-900">
-              <input type="checkbox" className="h-5 w-5 shrink-0 accent-brand-600" name="is_featured" defaultChecked={product.is_featured} /> Destaque
+            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-[var(--kg-text)]">
+              <input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--kg-primary)]" name="is_featured" defaultChecked={product.is_featured} /> Destaque
             </label>
             <Button type="submit" className="w-full sm:w-auto">Salvar produto</Button>
           </form>
@@ -183,9 +183,9 @@ export default async function ProductDetailPage({
       <Card>
         <h2 className="kg-section-title">Imagens</h2>
         {images.length === 0 ? (
-          <div className="mt-3 overflow-hidden rounded-2xl border border-ink-200">
+          <div className="mt-3 overflow-hidden rounded-2xl border border-[var(--kg-border)]">
             <ProductPhotoPlaceholder name={product.name} className="h-28" initialClassName="h-20 w-20 text-4xl" />
-            <p className="bg-white px-4 py-3 text-base leading-relaxed text-ink-700">
+            <p className="bg-[var(--kg-surface)] px-4 py-3 text-base leading-relaxed text-[var(--kg-muted)]">
               Ainda sem foto: no catálogo ele aparece com a inicial acima. Envie a primeira foto abaixo
               quando tiver uma imagem real do produto.
             </p>
@@ -193,16 +193,16 @@ export default async function ProductDetailPage({
         ) : (
           <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-3">
             {images.map((img) => (
-              <div key={img.id} className="overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-soft">
+              <div key={img.id} className="overflow-hidden rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] shadow-soft">
                 <div className="relative">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={publicImageUrl(img.storage_path)} alt={product.name} className="aspect-[4/3] w-full object-cover" />
-                  <span className={`kg-badge absolute left-2.5 top-2.5 max-w-[calc(100%-1.25rem)] max-w-[calc(100%-1.25rem)] ${img.approved ? "bg-brand-100 text-brand-800" : "bg-amber-100 text-amber-900"}`}>
+                  <span className={`kg-badge absolute left-2.5 top-2.5 max-w-[calc(100%-1.25rem)] max-w-[calc(100%-1.25rem)] ${img.approved ? "bg-[var(--kg-primary-soft)] text-[var(--kg-on-primary-soft)]" : "bg-[var(--kg-status-new-bg)] text-[var(--kg-status-new-fg)]"}`}>
                     {img.approved ? "Aprovada" : "Aguardando aprovação"}
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2 p-3 [&>form]:w-full sm:[&>form]:w-auto">
-                  <span className="text-sm font-medium text-ink-700">{img.approved ? "No cardápio público" : "Aguardando aprovação (Studio)"}</span>
+                  <span className="text-sm font-medium text-[var(--kg-muted)]">{img.approved ? "No cardápio público" : "Aguardando aprovação (Studio)"}</span>
                   {canWrite && (
                     <form action={deleteProductImageAction}>
                       <input type="hidden" name="id" value={img.id} />
@@ -221,13 +221,13 @@ export default async function ProductDetailPage({
           <form action={uploadProductImageAction} className="mt-4 flex flex-col gap-3" encType="multipart/form-data">
             <input type="hidden" name="product_id" value={product.id} />
             <div className="flex min-w-0 flex-col gap-1.5">
-              <p className="text-sm font-semibold text-ink-900">Nova imagem (JPG, PNG ou WebP, até 5 MB)</p>
+              <p className="text-sm font-semibold text-[var(--kg-text)]">Nova imagem (JPG, PNG ou WebP, até 5 MB)</p>
               <ImageUploadField id="product-image-file" ariaLabel="Escolher imagem do produto" />
             </div>
             <Button type="submit" pendingLabel="Enviando…" className="w-full sm:w-auto sm:self-start">Enviar imagem</Button>
           </form>
         )}
-        <p className="mt-3 text-sm leading-relaxed text-ink-600">
+        <p className="mt-3 text-sm leading-relaxed text-[var(--kg-muted)]">
           Imagens enviadas entram como não aprovadas e só aparecem no Menu público depois da aprovação no FOOD STUDIO
           (fases seguintes). Nunca apresente uma imagem gerada por IA como foto real do restaurante.
         </p>
@@ -236,15 +236,15 @@ export default async function ProductDetailPage({
       <Card>
         <h2 className="kg-section-title">Grupos de adicionais vinculados</h2>
         {linked.length === 0 ? (
-          <div className="mt-3 text-base leading-relaxed text-ink-600"><p>Nenhum grupo vinculado a este produto. Vincule um grupo abaixo para o cliente escolher extras neste item.</p></div>
+          <div className="mt-3 text-base leading-relaxed text-[var(--kg-muted)]"><p>Nenhum grupo vinculado a este produto. Vincule um grupo abaixo para o cliente escolher extras neste item.</p></div>
         ) : (
           <ul className="mt-2 flex flex-col gap-2">
             {linked.map((l) => {
               const group = addonGroups.find((g) => g.id === l.group_id);
               return (
-                <li key={l.id} className="flex flex-wrap items-center gap-3 border-b border-ink-100 py-2.5 text-base last:border-0">
+                <li key={l.id} className="flex flex-wrap items-center gap-3 border-b border-[var(--kg-border)] py-2.5 text-base last:border-0">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink-900 text-base font-extrabold text-white" aria-hidden="true">+</span>
-                  <span className="min-w-0 flex-1 break-words font-semibold text-ink-950">{group?.name ?? l.group_id}</span>
+                  <span className="min-w-0 flex-1 break-words font-semibold text-[var(--kg-text)]">{group?.name ?? l.group_id}</span>
                   {canWrite && (
                     <form action={unlinkAddonGroupAction}>
                       <input type="hidden" name="product_id" value={product.id} />
@@ -276,8 +276,8 @@ export default async function ProductDetailPage({
           </form>
         )}
         {addonGroups.length === 0 && (
-          <p className="mt-2 text-base leading-relaxed text-ink-700">
-            Nenhum grupo de adicionais criado ainda. Crie grupos na página <Link href="/manager/addons" className="font-bold text-brand-700 underline underline-offset-4">Adicionais</Link>.
+          <p className="mt-2 text-base leading-relaxed text-[var(--kg-muted)]">
+            Nenhum grupo de adicionais criado ainda. Crie grupos na página <Link href="/manager/addons" className="font-bold text-[var(--kg-on-primary-soft)] underline underline-offset-4">Adicionais</Link>.
           </p>
         )}
       </Card>

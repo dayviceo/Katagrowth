@@ -29,7 +29,7 @@ export default function CustomerSignupPage({
       ? searchParams.next
       : "/";
   return (
-    <main className="min-h-screen bg-cream-50">
+    <main className="min-h-screen bg-[var(--kg-surface-2)]">
       <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-12">
         <p className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white" aria-hidden="true">
@@ -37,10 +37,10 @@ export default function CustomerSignupPage({
               <path d="M5 3h3.4v7.2L15.6 3h4.1l-7.4 8.2L20 21h-4.3l-5.6-7.4-1.7 1.9V21H5V3Z" />
             </svg>
           </span>
-          <span className="text-base font-extrabold tracking-tight text-ink-950">
-            Kata<span className="text-brand-600">Growth</span>
+          <span className="text-base font-extrabold tracking-tight text-[var(--kg-text)]">
+            Kata<span className="text-[var(--kg-on-primary-soft)]">Growth</span>
           </span>
-          <span className="ml-auto inline-flex rounded-full border border-ink-300 bg-white px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-ink-800">
+          <span className="ml-auto inline-flex rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[var(--kg-text)]">
             Cliente
           </span>
         </p>
@@ -51,7 +51,7 @@ export default function CustomerSignupPage({
           </svg>
         </span>
         <h1 className="kg-title mt-6 sm:mt-4">Criar sua conta</h1>
-        <p className="mt-2 text-base leading-relaxed text-ink-700">
+        <p className="mt-2 text-base leading-relaxed text-[var(--kg-muted)]">
           Opcional: pré-preenche o checkout. Convidado pede igual, sem conta.
         </p>
 
@@ -61,10 +61,10 @@ export default function CustomerSignupPage({
 
         <Card className="mt-6">
           <GoogleButton next={next} label="Criar conta com Google" />
-          <p className="my-4 flex items-center gap-3 text-center text-sm text-ink-700" aria-hidden="true">
-            <span className="h-px flex-1 bg-ink-100" />
+          <p className="my-4 flex items-center gap-3 text-center text-sm text-[var(--kg-muted)]" aria-hidden="true">
+            <span className="h-px flex-1 bg-[var(--kg-surface-2)]" />
             ou crie com e-mail e senha
-            <span className="h-px flex-1 bg-ink-100" />
+            <span className="h-px flex-1 bg-[var(--kg-surface-2)]" />
           </p>
           <form action={signUpCustomer} className="flex flex-col gap-4">
             <input type="hidden" name="next" value={next} />
@@ -86,9 +86,9 @@ export default function CustomerSignupPage({
             >
               Criar conta
             </Button>
-            <p className="text-center text-base text-ink-700">
+            <p className="text-center text-base text-[var(--kg-muted)]">
               Já tem conta?{" "}
-              <Link href={`/cliente/login?next=${encodeURIComponent(next)}`} className="inline-flex min-h-11 items-center font-bold text-brand-800 underline underline-offset-4">
+              <Link href={`/cliente/login?next=${encodeURIComponent(next)}`} className="inline-flex min-h-11 items-center font-bold text-[var(--kg-on-primary-soft)] underline underline-offset-4">
                 Entrar
               </Link>
             </p>
@@ -97,8 +97,8 @@ export default function CustomerSignupPage({
 
         <ul className="mt-5 flex flex-col gap-2" aria-label="Benefícios da conta">
           {PERKS.map((perk) => (
-            <li key={perk} className="flex items-start gap-2.5 text-base font-medium text-ink-900">
-              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-800" aria-hidden="true">
+            <li key={perk} className="flex items-start gap-2.5 text-base font-medium text-[var(--kg-text)]">
+              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--kg-primary-soft)] text-[var(--kg-on-primary-soft)]" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3">
                   <path d="m5 13 4 4L19 7" />
                 </svg>
@@ -110,7 +110,7 @@ export default function CustomerSignupPage({
 
         <Link
           href={next}
-          className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-dashed border-ink-300 bg-white px-5 text-center text-base font-bold text-ink-950 transition-colors hover:border-ink-600"
+          className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-dashed border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-5 text-center text-base font-bold text-[var(--kg-text)] transition-colors hover:border-ink-600"
         >
           Continuar como convidado — pedir sem conta
           <span aria-hidden="true">→</span>

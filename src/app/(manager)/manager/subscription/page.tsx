@@ -37,11 +37,11 @@ export default async function SubscriptionPage() {
         subtitle="Plano atual e histórico de cobrança. Somente leitura."
       >
         {subscription ? (
-          <span className="kg-chip max-w-full break-words border-amber-300 bg-amber-50 font-bold text-amber-900">
+          <span className="kg-chip max-w-full break-words border-[var(--kg-status-new-dot)] bg-[var(--kg-status-new-bg)] font-bold text-[var(--kg-status-new-fg)]">
             Status: {String(subscription.status)}
           </span>
         ) : (
-          <span className="kg-chip max-w-full border-ink-200 bg-white text-ink-800">Sem assinatura registrada</span>
+          <span className="kg-chip max-w-full border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">Sem assinatura registrada</span>
         )}
       </IdentityHeader>
 
@@ -80,22 +80,22 @@ export default async function SubscriptionPage() {
           Nenhuma assinatura registrada. O operador da plataforma cria a assinatura no Master — fale com ele para ativar seu plano.
         </EmptyState>
       )}
-      <p className="text-sm leading-relaxed text-ink-600">
+      <p className="text-sm leading-relaxed text-[var(--kg-muted)]">
         Pagamento nunca é confirmado pela tela: só vale o webhook do Asaas validado no backend (Fase 8).
       </p>
 
       <Card>
         <h2 className="kg-section-title">Histórico de eventos de cobrança</h2>
         {events.length === 0 ? (
-          <p className="mt-3 text-base leading-relaxed text-ink-600">Nenhum evento de cobrança registrado para esta assinatura.</p>
+          <p className="mt-3 text-base leading-relaxed text-[var(--kg-muted)]">Nenhum evento de cobrança registrado para esta assinatura.</p>
         ) : (
           <ul className="mt-1 flex flex-col text-base">
             {events.map((e) => (
-              <li key={e.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-ink-100 py-3 last:border-0">
+              <li key={e.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-[var(--kg-border)] py-3 last:border-0">
                 <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full bg-brand-600" />
-                <span className="min-w-0 break-all font-mono text-sm font-semibold text-ink-900">{e.external_event_id}</span>
+                <span className="min-w-0 break-all font-mono text-sm font-semibold text-[var(--kg-text)]">{e.external_event_id}</span>
                 <Badge>{e.provider}</Badge>
-                <span className="text-sm text-ink-600">processado em {formatDateTime(e.processed_at)}</span>
+                <span className="text-sm text-[var(--kg-muted)]">processado em {formatDateTime(e.processed_at)}</span>
               </li>
             ))}
           </ul>
@@ -110,21 +110,21 @@ export default async function SubscriptionPage() {
             return (
               <li
                 key={p.id}
-                className={`rounded-2xl border p-4 sm:p-5 ${isCurrent ? "border-brand-600 bg-brand-50 ring-2 ring-brand-600/30" : "border-ink-200 bg-white"}`}
+                className={`rounded-2xl border p-4 sm:p-5 ${isCurrent ? "border-brand-600 bg-[var(--kg-primary-soft)] ring-2 ring-brand-600/30" : "border-[var(--kg-border)] bg-[var(--kg-surface)]"}`}
               >
-                <p className="flex flex-wrap items-center gap-2 break-words text-lg font-extrabold tracking-tight text-ink-950">
+                <p className="flex flex-wrap items-center gap-2 break-words text-lg font-extrabold tracking-tight text-[var(--kg-text)]">
                   {p.name}
                   {isCurrent && <Badge tone="brand">Plano atual</Badge>}
                 </p>
-                <p className="mt-2 text-2xl font-extrabold tabular-nums text-ink-950">
+                <p className="mt-2 text-2xl font-extrabold tabular-nums text-[var(--kg-text)]">
                   {formatBRL(p.price_cents)}
-                  <span className="text-base font-semibold text-ink-600">/mês</span>
+                  <span className="text-base font-semibold text-[var(--kg-muted)]">/mês</span>
                 </p>
               </li>
             );
           })}
         </ul>
-        <p className="mt-3 text-sm text-ink-600">
+        <p className="mt-3 text-sm text-[var(--kg-muted)]">
           Para trocar de plano, fale com o operador da plataforma. A troca com cobrança chega na Fase 8.
         </p>
       </Card>

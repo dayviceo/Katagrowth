@@ -18,9 +18,9 @@ import { Input } from "@/components/ui/input";
 
 function CheckItem({ ok, children }: { ok: boolean; children: string }) {
   return (
-    <li className={`flex items-center gap-2 text-base ${ok ? "font-semibold text-brand-900" : "text-ink-700"}`}>
+    <li className={`flex items-center gap-2 text-base ${ok ? "font-semibold text-[var(--kg-on-primary-soft)]" : "text-[var(--kg-muted)]"}`}>
       <span
-        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${ok ? "bg-brand-600 text-white" : "border border-ink-300 bg-white text-transparent"}`}
+        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${ok ? "bg-brand-600 text-white" : "border border-[var(--kg-border)] bg-[var(--kg-surface)] text-transparent"}`}
         aria-hidden="true"
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3">
@@ -94,9 +94,9 @@ function ResetPasswordForm() {
   if (!ready) {
     return (
       <Card className="mt-6">
-        <p className="flex items-center gap-3 text-base leading-relaxed text-ink-800" role="status">
+        <p className="flex items-center gap-3 text-base leading-relaxed text-[var(--kg-text)]" role="status">
           {!error && (
-            <span className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-ink-200 border-t-brand-700" aria-hidden="true" />
+            <span className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-[var(--kg-border)] border-t-brand-700" aria-hidden="true" />
           )}
           {error || "Conferindo o link de recuperação…"}
         </p>
@@ -141,7 +141,7 @@ function ResetPasswordForm() {
             onChange={(e) => setConfirmation(e.target.value)}
           />
         </label>
-        <ul className="flex flex-col gap-1.5 rounded-2xl bg-cream-100 px-4 py-3" aria-label="Conferência da senha">
+        <ul className="flex flex-col gap-1.5 rounded-2xl bg-[var(--kg-surface-2)] px-4 py-3" aria-label="Conferência da senha">
           <CheckItem ok={password.length >= 8}>Pelo menos 8 caracteres</CheckItem>
           <CheckItem ok={confirmation.length > 0 && confirmation === password}>
             As duas senhas são iguais
@@ -162,7 +162,7 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <main className="min-h-screen bg-cream-50">
+    <main className="min-h-screen bg-[var(--kg-surface-2)]">
       <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-12">
         <p className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white" aria-hidden="true">
@@ -170,10 +170,10 @@ export default function ResetPasswordPage() {
               <path d="M5 3h3.4v7.2L15.6 3h4.1l-7.4 8.2L20 21h-4.3l-5.6-7.4-1.7 1.9V21H5V3Z" />
             </svg>
           </span>
-          <span className="text-base font-extrabold tracking-tight text-ink-950">
-            Kata<span className="text-brand-600">Growth</span>
+          <span className="text-base font-extrabold tracking-tight text-[var(--kg-text)]">
+            Kata<span className="text-[var(--kg-on-primary-soft)]">Growth</span>
           </span>
-          <span className="ml-auto inline-flex rounded-full border border-ink-300 bg-white px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-ink-800">
+          <span className="ml-auto inline-flex rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[var(--kg-text)]">
             Recuperação
           </span>
         </p>
@@ -183,7 +183,7 @@ export default function ResetPasswordPage() {
             <span className="h-2 flex-1 rounded-full bg-brand-600" />
             <span className="h-2 flex-1 rounded-full bg-brand-600" />
           </div>
-          <p className="mt-2 text-xs font-bold uppercase tracking-wide text-ink-700">
+          <p className="mt-2 text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">
             Passo 2 de 2 · senha nova
           </p>
         </div>
@@ -194,13 +194,13 @@ export default function ResetPasswordPage() {
           </svg>
         </span>
         <h1 className="kg-title mt-5 sm:mt-4">Definir senha nova</h1>
-        <p className="mt-2 text-base leading-relaxed text-ink-700">
+        <p className="mt-2 text-base leading-relaxed text-[var(--kg-muted)]">
           Escolha uma senha que você vai lembrar e salve ela no gerenciador do celular.
         </p>
         <Suspense
           fallback={
             <Card className="mt-6">
-              <p className="text-base text-ink-800">Carregando…</p>
+              <p className="text-base text-[var(--kg-text)]">Carregando…</p>
             </Card>
           }
         >

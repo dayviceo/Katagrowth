@@ -36,7 +36,7 @@ export default async function ManagerSignupPage({
   const configured = isSupabaseConfigured();
 
   return (
-    <main className="relative min-h-screen bg-cream-50">
+    <main className="relative min-h-screen bg-[var(--kg-surface-2)]">
       <div className="relative mx-auto flex w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-12">
         <p className="flex items-center gap-2.5">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white" aria-hidden="true">
@@ -44,16 +44,16 @@ export default async function ManagerSignupPage({
               <path d="M5 3h3.4v7.2L15.6 3h4.1l-7.4 8.2L20 21h-4.3l-5.6-7.4-1.7 1.9V21H5V3Z" />
             </svg>
           </span>
-          <span className="text-base font-extrabold tracking-tight text-ink-950">
-            Kata<span className="text-brand-600">Growth</span>
+          <span className="text-base font-extrabold tracking-tight text-[var(--kg-text)]">
+            Kata<span className="text-[var(--kg-on-primary-soft)]">Growth</span>
           </span>
-          <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-ink-100 px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-ink-800">
+          <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-[var(--kg-surface-2)] px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-[var(--kg-text)]">
             Equipe
           </span>
         </p>
 
         <h1 className="kg-title mt-6">Criar minha conta</h1>
-        <p className="mt-2 text-base leading-relaxed text-ink-700">
+        <p className="mt-2 text-base leading-relaxed text-[var(--kg-muted)]">
           Para funcionários do restaurante. Use o mesmo e-mail que o dono cadastrou na Equipe — ao
           entrar, sua tela de trabalho (garçom, cozinha ou entregas) abre sozinha.
         </p>
@@ -67,10 +67,10 @@ export default async function ManagerSignupPage({
 
         <Card className="mt-6">
           <GoogleButton next="/manager" label="Criar conta com Google" />
-          <p className="my-4 flex items-center gap-3 text-center text-sm font-medium text-ink-600" aria-hidden="true">
-            <span className="h-px flex-1 bg-ink-100" />
+          <p className="my-4 flex items-center gap-3 text-center text-sm font-medium text-[var(--kg-muted)]" aria-hidden="true">
+            <span className="h-px flex-1 bg-[var(--kg-surface-2)]" />
             ou crie com e-mail e senha
-            <span className="h-px flex-1 bg-ink-100" />
+            <span className="h-px flex-1 bg-[var(--kg-surface-2)]" />
           </p>
           <form action={signUpManager} className="flex flex-col gap-4">
             <label className="kg-label">
@@ -89,9 +89,9 @@ export default async function ManagerSignupPage({
             <Button type="submit" disabled={!configured} className="min-h-12 w-full text-base">
               Criar conta e entrar
             </Button>
-            <p className="text-base text-ink-700">
+            <p className="text-base text-[var(--kg-muted)]">
               Já tem conta?{" "}
-              <Link href="/manager/login" className="inline-flex min-h-11 items-center font-bold text-brand-700 underline-offset-4 hover:underline">
+              <Link href="/manager/login" className="inline-flex min-h-11 items-center font-bold text-[var(--kg-on-primary-soft)] underline-offset-4 hover:underline">
                 Entrar
               </Link>
             </p>
@@ -100,7 +100,7 @@ export default async function ManagerSignupPage({
 
         <ol className="mt-5 flex flex-col" aria-label="Como funciona o primeiro acesso">
           {STEPS.map((step, i) => (
-            <li key={step} className="flex items-center gap-3 border-b border-ink-100 py-2.5 text-base font-medium text-ink-900 last:border-0">
+            <li key={step} className="flex items-center gap-3 border-b border-[var(--kg-border)] py-2.5 text-base font-medium text-[var(--kg-text)] last:border-0">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink-900 text-sm font-extrabold text-white" aria-hidden="true">
                 {i + 1}
               </span>
@@ -110,18 +110,18 @@ export default async function ManagerSignupPage({
         </ol>
 
         <Card className="mt-4">
-          <p className="text-base font-semibold text-ink-950">Já criou a conta e falta confirmar o e-mail?</p>
+          <p className="text-base font-semibold text-[var(--kg-text)]">Já criou a conta e falta confirmar o e-mail?</p>
           <form action={resendConfirmation} className="mt-3 flex flex-col gap-2">
             <input type="hidden" name="back" value="/manager/signup" />
             <Input name="email" type="email" required defaultValue={searchParams.email ?? ""} placeholder="voce@email.com" aria-label="E-mail para reenviar a confirmação" />
             <Button type="submit" variant="secondary" className="w-full">Reenviar e-mail de confirmação</Button>
           </form>
           {searchParams.message === "confirmation-resent" && (
-            <p className="mt-2 text-base font-semibold text-brand-800">Novo e-mail de confirmação enviado.</p>
+            <p className="mt-2 text-base font-semibold text-[var(--kg-on-primary-soft)]">Novo e-mail de confirmação enviado.</p>
           )}
         </Card>
 
-        <p className="mt-6 text-sm leading-relaxed text-ink-600">
+        <p className="mt-6 text-sm leading-relaxed text-[var(--kg-muted)]">
           Se o dono ainda não cadastrou seu e-mail, a conta é criada mas o painel não abre até ele
           cadastrar você em Equipe com este mesmo e-mail. Depois é só entrar de novo.
         </p>

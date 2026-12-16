@@ -29,11 +29,11 @@ export function EmptyState({ children }: { children: React.ReactNode }) {
 }
 
 const BADGE_TONES = {
-  neutral: "bg-ink-100 text-ink-900",
-  brand: "bg-brand-100 text-brand-900",
-  amber: "bg-amber-100 text-amber-900",
-  red: "bg-red-100 text-red-900",
-  blue: "bg-ink-100 text-ink-900",
+  neutral: "bg-[var(--kg-surface-2)] text-[var(--kg-text)]",
+  brand: "bg-[var(--kg-primary-soft)] text-[var(--kg-on-primary-soft)]",
+  amber: "bg-[var(--kg-status-new-bg)] text-[var(--kg-status-new-fg)]",
+  red: "bg-[var(--kg-status-late-bg)] text-[var(--kg-status-late-fg)]",
+  blue: "bg-[var(--kg-surface-2)] text-[var(--kg-text)]",
 } as const;
 
 /** Selo de status consistente em todo o sistema. */

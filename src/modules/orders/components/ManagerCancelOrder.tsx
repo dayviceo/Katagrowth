@@ -35,7 +35,7 @@ export function ManagerCancelOrder({
 
   return (
     <>
-      <Button type="button" variant="secondary" className="min-h-12 min-w-0 flex-1 basis-32 whitespace-normal break-words px-4 text-base text-red-800" onClick={() => setOpen(true)}>
+      <Button type="button" variant="secondary" className="min-h-12 min-w-0 flex-1 basis-32 whitespace-normal break-words px-4 text-base text-[var(--kg-status-late-fg)]" onClick={() => setOpen(true)}>
         Cancelar
       </Button>
       {open && (
@@ -45,21 +45,21 @@ export function ManagerCancelOrder({
           aria-modal="true"
           aria-labelledby={`cancel-order-${orderId}`}
         >
-          <div className="max-h-[92dvh] w-full min-w-0 max-w-md animate-fade-up overflow-y-auto overscroll-contain rounded-t-3xl bg-white p-5 text-ink-950 shadow-soft sm:rounded-3xl">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-xl font-extrabold text-red-800" aria-hidden="true">
+          <div className="max-h-[92dvh] w-full min-w-0 max-w-md animate-fade-up overflow-y-auto overscroll-contain rounded-t-3xl bg-[var(--kg-surface)] p-5 text-[var(--kg-text)] shadow-soft sm:rounded-3xl">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--kg-status-late-bg)] text-xl font-extrabold text-[var(--kg-status-late-fg)]" aria-hidden="true">
               !
             </span>
             <h2 id={`cancel-order-${orderId}`} className="kg-section-title mt-3 break-words">
               Cancelar o pedido {shortCode ?? ""}?
             </h2>
-            <p className="mt-2 break-words text-base leading-relaxed text-ink-800">
+            <p className="mt-2 break-words text-base leading-relaxed text-[var(--kg-text)]">
               O cliente verá o pedido como cancelado na tela de acompanhamento. Essa ação não pode
               ser desfeita.
             </p>
             <form action={updateOrderStatusAction} className="mt-4">
               <input type="hidden" name="order_id" value={orderId} />
               <input type="hidden" name="to_status" value="cancelled" />
-              <label className="block text-base font-semibold text-ink-950">
+              <label className="block text-base font-semibold text-[var(--kg-text)]">
                 Motivo (opcional, o cliente vê)
                 <input
                   name="cancel_reason"
@@ -79,7 +79,7 @@ export function ManagerCancelOrder({
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="min-h-12 w-full whitespace-normal break-words rounded-full border border-ink-300 bg-white px-4 py-3 text-base font-bold text-ink-950"
+                  className="min-h-12 w-full whitespace-normal break-words rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-4 py-3 text-base font-bold text-[var(--kg-text)]"
                 >
                   Não, manter pedido
                 </button>
