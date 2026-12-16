@@ -80,7 +80,7 @@ describe("convite com link", () => {
   it("e-mail/SMS automaticos desligados sem configuracao, sem fingir", async () => {
     const email = await sendInviteAutomatically({ channel: "email", to: "a@b.com", url: "x" });
     expect(email.sent).toBe(false);
-    expect(email.reason).toMatch(/SMTP|Resend/);
+    expect(email.reason).toMatch(/Brevo/);
     const sms = await sendInviteAutomatically({ channel: "sms", to: "47999991234", url: "x" });
     expect(sms.sent).toBe(false);
     expect(sms.reason).toMatch(/pago/);

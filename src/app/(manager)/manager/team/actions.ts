@@ -7,8 +7,9 @@
  * Ninguem define nem ve a senha do outro.
  */
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { canManageTeam, isMemberRole } from "@/lib/auth/roles";
+import { canManageTeam, isMemberRole, MEMBER_ROLE_LABELS, type MemberRole } from "@/lib/auth/roles";
 import { formText, getManagerContext } from "@/lib/manager/forms";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { OrderValidationError } from "@/modules/orders/pricing";
@@ -22,11 +23,74 @@ import {
   setTeamMemberStatus,
 } from "@/modules/team/service";
 import { isValidScheduleEntry, type ScheduleEntry } from "@/modules/team/schedule";
+import { inviteUrl, sendInviteAutomatically, type InviteSendResult } from "@/modules/team/invite";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 async function teamContext() {
   const { manager } = await getManagerContext();
   if (!canManageTeam(manager.role)) redirect("/manager?error=role");
   return { manager, service: createServiceRoleClient() };
+}
+
+
+function requestOrigin(): string {
+  const host = headers().get("host");
+  return (
+    (process.env.NEXT_PUBLIC_SITE_URL ?? "").trim().replace(/\/+$/, "") ||
+    (host ? `https://${host}` : "https://katagrowth.pages.dev")
+  );
+}
+
+/**
+ * Tenta o e-mail automatico do convite (Brevo gratuito) e registra o
+ * resultado em audit_logs (enviado/falhou/nao configurado). Nunca lanca:
+ * falha de e-mail nao bloqueia o convite — link e WhatsApp seguem.
+ */
+async function tryInviteEmail(
+  service: SupabaseClient,
+  input: {
+    tenantId: string;
+    actorId: string;
+    memberId: string;
+    employeeName: string;
+    email: string;
+    role: MemberRole;
+    restaurantName: string;
+    token: string;
+  },
+): Promise<InviteSendResult> {
+  const result = await sendInviteAutomatically({
+    channel: "email",
+    to: input.email,
+    url: inviteUrl(requestOrigin(), input.token),
+    employeeName: input.employeeName,
+    restaurantName: input.restaurantName,
+    roleLabel: MEMBER_ROLE_LABELS[input.role],
+  }).catch(
+    (): InviteSendResult => ({
+      sent: false,
+      channel: "email",
+      status: "failed",
+      reason: "Falha inesperada ao tentar o e-mail. O convite continua valido pelo link/WhatsApp.",
+      messageId: null,
+    }),
+  );
+  await service
+    .from("audit_logs")
+    .insert({
+      actor_id: input.actorId,
+      tenant_id: input.tenantId,
+      action: `team.invite.email_${result.status}`,
+      entity: "tenant_members",
+      entity_id: input.memberId,
+      before_data: null,
+      after_data: { to: input.email, status: result.status, reason: result.reason, message_id: result.messageId },
+    })
+    .then(
+      () => undefined,
+      () => undefined,
+    );
+  return result;
 }
 
 function fail(e: unknown): never {
@@ -48,6 +112,7 @@ export async function inviteTeamMemberAction(formData: FormData): Promise<void> 
   }
   let inviteToken: string | null = null;
   let memberId = "";
+  let emailStatus = "off";
   try {
     const result = await inviteTeamMember(
       service,
@@ -57,13 +122,26 @@ export async function inviteTeamMemberAction(formData: FormData): Promise<void> 
     );
     inviteToken = result.inviteToken;
     memberId = result.member.id;
+    if (inviteToken) {
+      const emailResult = await tryInviteEmail(service, {
+        tenantId: manager.tenantId,
+        actorId: manager.user.id,
+        memberId,
+        employeeName: parsed.data.displayName,
+        email: parsed.data.email,
+        role,
+        restaurantName: manager.tenant.name,
+        token: inviteToken,
+      });
+      emailStatus = emailResult.status;
+    }
   } catch (e) {
     fail(e);
   }
   revalidatePath("/manager/team");
   redirect(
     inviteToken
-      ? `/manager/team?saved=invite&invite_member=${memberId}&invite_token=${inviteToken}`
+      ? `/manager/team?saved=invite&invite_member=${memberId}&invite_token=${inviteToken}&email_status=${emailStatus}`
       : "/manager/team?saved=invite-no-link",
   );
 }
@@ -134,18 +212,33 @@ export async function regenerateInviteLinkAction(formData: FormData): Promise<vo
   const memberId = formText(formData, "member_id");
   if (!memberId) redirect("/manager/team?error=invalid");
   let token = "";
+  let emailStatus = "off";
   try {
-    token = await regenerateInviteLink(
+    const regenerated = await regenerateInviteLink(
       service,
       manager.tenantId,
       { userId: manager.user.id, role: manager.role },
       memberId,
     );
+    token = regenerated.token;
+    if (regenerated.member.invited_email) {
+      const emailResult = await tryInviteEmail(service, {
+        tenantId: manager.tenantId,
+        actorId: manager.user.id,
+        memberId,
+        employeeName: regenerated.member.display_name ?? "funcionario",
+        email: regenerated.member.invited_email,
+        role: regenerated.member.role,
+        restaurantName: manager.tenant.name,
+        token,
+      });
+      emailStatus = emailResult.status;
+    }
   } catch (e) {
     fail(e);
   }
   revalidatePath("/manager/team");
-  redirect(`/manager/team?saved=invite-link&invite_member=${memberId}&invite_token=${token}`);
+  redirect(`/manager/team?saved=invite-link&invite_member=${memberId}&invite_token=${token}&email_status=${emailStatus}`);
 }
 
 /** Escala simples: dias marcados + inicio/fim iguais para os dias. */

@@ -263,3 +263,23 @@ planos de IA para otimizar a operacao e evoluir para operacao 100% automatica.
   ligacao — isso exigiria app nativo.
 - Migration 0021 idempotente, sem grant anon; codigo tolera ausencia
   onde razoavel. Versao 0.12.0.
+
+## E-mail automatico gratuito (2026-12-16, pedido do Dayvidson)
+
+- Pedido: envio automatico de e-mail/WhatsApp/SMS ignorando opcao
+  paga. Escolhido: Brevo plano free (API transacional, remetente
+  verificado, limite diario do plano free - conferir pagina oficial)
+  para o convite de funcionario + aviso de convite aceito ao dono.
+  Sem BREVO_API_KEY/EMAIL_FROM: desligado e honesto, link/WhatsApp
+  manual seguem; falha de e-mail nunca bloqueia o convite.
+- Resultado registrado em audit_logs (team.invite.email_*), sem
+  migration nova; tela Equipe mostra ligado/desligado, banner com o
+  resultado e ultima tentativa por funcionario.
+- WhatsApp automatico NAO ligado: oficial (Meta Business/template)
+  e pago; nao oficial (Baileys/whatsapp-web.js) viola termos, risco
+  de banimento e servidor sempre ligado. SMS automatico NAO ligado:
+  gratuito confiavel nao existe. Resend fica para quando houver
+  dominio verificado; Gmail SMTP documentado como nao recomendado.
+- Mesmo Brevo pode virar SMTP customizado do Supabase Auth (resolve
+  o 429 de e-mail) - passo a passo so no relatorio
+  docs/email-automatico-relatorio.md. Versao 0.12.1.

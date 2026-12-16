@@ -6,11 +6,19 @@
  * no link; no banco fica o SHA-256 (invite_token_hash, migration 0021).
  * Validade padrao: 7 dias. Usado/expirado/invalido tem tela honesta.
  *
- * E-mail automatico e SMS NAO existem ainda: exigem SMTP proprio
- * (ex.: Resend) e provedor de SMS pago. A estrutura plugavel abaixo
- * fica DESLIGADA sem configuracao e diz isso, em vez de fingir envio.
+ * E-mail automatico: Brevo gratuito (API) quando BREVO_API_KEY +
+ * EMAIL_FROM configurados (modules/email/brevo.ts); sem isso, desligado
+ * e honesto. WhatsApp automatico e SMS automatico NAO sao ligados:
+ * oficial e pago / nao oficial viola termos e arrisca banimento; SMS
+ * gratuito confiavel nao existe. WhatsApp continua manual (wa.me).
  */
 import { phoneDigits } from "@/modules/orders/customer";
+import {
+  buildInviteEmail,
+  sendEmailViaBrevo,
+  type EmailEnv,
+  type EmailSendStatus,
+} from "@/modules/email/brevo";
 
 export const INVITE_TTL_DAYS = 7;
 
@@ -90,47 +98,68 @@ export function inviteWhatsAppUrl(input: {
   return `https://wa.me/${full}?text=${encodeURIComponent(text)}`;
 }
 
-/* ---------------- envio automatico: plugavel e desligado ---------------- */
+/* ---------------- envio automatico: e-mail Brevo (gratuito) ---------------- */
 
 export type InviteChannel = "email" | "sms";
 
 export interface InviteSendResult {
   sent: boolean;
   channel: InviteChannel;
+  /** sent | failed | not_configured (sms: sempre not_configured). */
+  status: EmailSendStatus;
   reason: string;
+  messageId: string | null;
 }
 
 /**
- * Estrutura pronta para envio automatico, DESLIGADA sem configuracao.
- * E-mail exige SMTP proprio (ex.: Resend + dominio verificado) porque
- * o e-mail embutido do Supabase tem limite baixo e nao e para producao;
- * SMS exige provedor pago (ex.: Twilio/Zenvia). Enquanto as variaveis
- * nao existirem, retorna sent=false com o motivo — nunca finge envio.
+ * Envia o convite por e-mail via Brevo (plano free) quando configurado.
+ * Sem BREVO_API_KEY/EMAIL_FROM: sent=false, status not_configured, com
+ * o motivo — nunca finge envio, e o link/WhatsApp manual segue valendo.
+ * SMS: nao implementado de proposito (gratuito confiavel nao existe;
+ * opcao paga foi descartada pelo Dayvidson em 2026-12-16).
  */
-export async function sendInviteAutomatically(input: {
-  channel: InviteChannel;
-  to: string;
-  url: string;
-}): Promise<InviteSendResult> {
-  const configured =
-    input.channel === "email"
-      ? Boolean(process.env.INVITE_EMAIL_API_KEY && process.env.INVITE_EMAIL_FROM)
-      : Boolean(process.env.INVITE_SMS_API_KEY && process.env.INVITE_SMS_FROM);
-  if (!configured) {
+export async function sendInviteAutomatically(
+  input: {
+    channel: InviteChannel;
+    to: string;
+    url: string;
+    employeeName?: string;
+    restaurantName?: string;
+    roleLabel?: string;
+    expiresAt?: string | null;
+  },
+  deps: { env?: EmailEnv; fetchFn?: typeof fetch } = {},
+): Promise<InviteSendResult> {
+  if (input.channel === "sms") {
     return {
       sent: false,
-      channel: input.channel,
+      channel: "sms",
+      status: "not_configured",
       reason:
-        input.channel === "email"
-          ? "E-mail automatico nao configurado (exige SMTP proprio, ex.: Resend). Use copiar link ou WhatsApp."
-          : "SMS automatico nao configurado (exige provedor pago). Use copiar link ou WhatsApp.",
+        "SMS automatico nao e ligado: nao existe opcao gratuita confiavel (provedor de SMS e pago). Use e-mail, copiar link ou WhatsApp.",
+      messageId: null,
     };
   }
-  // Com as variaveis presentes, a integracao entra aqui (fetch ao
-  // provedor). Ate la, honestidade: nada foi enviado.
+  const email = buildInviteEmail({
+    employeeName: input.employeeName ?? "funcionario",
+    restaurantName: input.restaurantName ?? "restaurante",
+    roleLabel: input.roleLabel ?? "equipe",
+    url: input.url,
+    expiresAt: input.expiresAt,
+  });
+  const result = await sendEmailViaBrevo(
+    {
+      to: { email: input.to, name: input.employeeName },
+      ...email,
+      tags: ["katagrowth-convite"],
+    },
+    deps,
+  );
   return {
-    sent: false,
-    channel: input.channel,
-    reason: "Provedor configurado mas integracao de envio ainda nao ligada nesta versao.",
+    sent: result.status === "sent",
+    channel: "email",
+    status: result.status,
+    reason: result.reason,
+    messageId: result.messageId,
   };
 }

@@ -52,7 +52,7 @@ export function InviteLinkActions({
         )}
       </div>
       <p className="text-xs text-green-800">
-        O envio e seu (copiar ou WhatsApp). E-mail/SMS automaticos ainda nao estao ligados.
+        Se o e-mail automatico estiver ligado, o convite ja foi enviado por e-mail; copiar link e WhatsApp continuam como alternativa. SMS automatico nao e ligado (sem opcao gratuita confiavel).
       </p>
     </div>
   );

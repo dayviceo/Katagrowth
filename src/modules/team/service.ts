@@ -23,6 +23,7 @@ import { generateInviteToken, hashInviteToken, inviteExpiryFrom, inviteState, ty
 import { parseSchedule, type ScheduleEntry } from "@/modules/team/schedule";
 import { createNotification, notifyManagers } from "@/modules/notifications/service";
 import { sendWebPushToMember } from "@/modules/notifications/push";
+import { buildInviteAcceptedEmail, emailConfigured, sendEmailViaBrevo } from "@/modules/email/brevo";
 import { MEMBER_ROLE_LABELS } from "@/lib/auth/roles";
 import { normalizeEmail } from "@/modules/team/schemas";
 import {
@@ -317,7 +318,7 @@ export async function regenerateInviteLink(
   tenantId: string,
   actor: { userId: string; role: MemberRole },
   memberId: string,
-): Promise<string> {
+): Promise<{ token: string; member: TeamMember }> {
   const current = await loadMember(service, tenantId, memberId);
   assertCanManageTarget(actor.role, current.role);
   if (current.status !== "pending" || current.user_id) {
@@ -349,7 +350,7 @@ export async function regenerateInviteLink(
     entityId: memberId,
     after: { invited_email: current.invited_email },
   });
-  return token;
+  return { token, member: current };
 }
 
 export interface InviteLookup {
@@ -386,6 +387,51 @@ export async function getInviteByToken(service: SupabaseClient, token: string): 
     tenantName: (tenant as { name?: string } | null)?.name ?? null,
     tenantSlug: (tenant as { slug?: string } | null)?.slug ?? null,
   };
+}
+
+
+/**
+ * Aviso por e-mail ao(s) dono(s) quando um convite e aceito, pelo mesmo
+ * canal Brevo gratuito. Best-effort total: sem configuracao, sem e-mail
+ * do dono ou com falha, retorna em silencio — nunca derruba a ativacao.
+ * O e-mail do dono vem do Auth (admin), nunca de dado do cliente.
+ */
+async function emailOwnersInviteAccepted(
+  service: SupabaseClient,
+  tenantId: string,
+  input: { employeeName: string; role: MemberRole },
+): Promise<void> {
+  try {
+    if (!emailConfigured()) return;
+    const [{ data: owners }, { data: tenant }] = await Promise.all([
+      service
+        .from("tenant_members")
+        .select("user_id")
+        .eq("tenant_id", tenantId)
+        .eq("role", "owner")
+        .eq("status", "active"),
+      service.from("tenants").select("name").eq("id", tenantId).limit(1).maybeSingle(),
+    ]);
+    const restaurantName = (tenant as { name?: string } | null)?.name ?? "seu restaurante";
+    const email = buildInviteAcceptedEmail({
+      employeeName: input.employeeName,
+      restaurantName,
+      roleLabel: MEMBER_ROLE_LABELS[input.role],
+    });
+    for (const owner of (owners ?? []) as { user_id: string | null }[]) {
+      if (!owner.user_id) continue;
+      const { data } = await service.auth.admin.getUserById(owner.user_id);
+      const ownerEmail = data?.user?.email;
+      if (!ownerEmail) continue;
+      await sendEmailViaBrevo({
+        to: { email: ownerEmail },
+        ...email,
+        tags: ["katagrowth-convite-aceito"],
+      });
+    }
+  } catch {
+    /* aviso opcional: ativacao ja gravada, nada a desfazer */
+  }
 }
 
 /**
@@ -450,6 +496,10 @@ export async function activateInviteByToken(
     title: "Convite aceito",
     body: `${member.display_name ?? email} ativou o acesso como ${MEMBER_ROLE_LABELS[member.role]}.`,
     link: "/manager/team",
+  });
+  await emailOwnersInviteAccepted(service, member.tenant_id, {
+    employeeName: member.display_name ?? email,
+    role: member.role,
   });
   return withTeamDefaults(updated as unknown as Record<string, unknown>);
 }
@@ -630,7 +680,7 @@ export async function activatePendingInvites(service: SupabaseClient, user: User
   if (!email) return 0;
   const { data: pending, error } = await service
     .from("tenant_members")
-    .select("id, tenant_id, display_name")
+    .select("id, tenant_id, display_name, role")
     .eq("status", "pending")
     .ilike("invited_email", email);
   if (error) {
@@ -638,7 +688,7 @@ export async function activatePendingInvites(service: SupabaseClient, user: User
     throw new Error(`Falha ao ativar convite: ${error.message}`);
   }
   let activated = 0;
-  for (const invite of (pending ?? []) as { id: string; tenant_id: string; display_name: string | null }[]) {
+  for (const invite of (pending ?? []) as { id: string; tenant_id: string; display_name: string | null; role: MemberRole }[]) {
     let { data: updated, error: updateError }: { data: unknown; error: { message: string; code?: string } | null } =
       await service
         .from("tenant_members")
@@ -684,6 +734,10 @@ export async function activatePendingInvites(service: SupabaseClient, user: User
         title: "Convite aceito",
         body: `${invite.display_name ?? email} ativou o acesso a equipe.`,
         link: "/manager/team",
+      });
+      await emailOwnersInviteAccepted(service, invite.tenant_id, {
+        employeeName: invite.display_name ?? email,
+        role: invite.role,
       });
     }
   }
