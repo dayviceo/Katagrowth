@@ -7,7 +7,8 @@ import { canAdvanceKitchen, roleHomePath } from "@/lib/auth/roles";
 import { formatDateTime } from "@/lib/format";
 import { createSessionClient } from "@/lib/supabase/server";
 import { listOrders } from "@/modules/orders/service";
-import type { OrderWithItems } from "@/modules/orders/types";
+import { ORDER_STATUS_LABELS, type OrderWithItems } from "@/modules/orders/types";
+import { nextStepLabel } from "@/modules/orders/operation";
 import { getOperationSettings, listTeamMembers } from "@/modules/team/service";
 import { OperationAutoRefresh } from "@/modules/team/components/OperationAutoRefresh";
 import { advanceKitchenAction } from "@/app/(manager)/manager/kitchen/actions";
@@ -65,7 +66,7 @@ function KitchenCard({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className={`rounded-full px-3 py-1 text-base font-bold ${type.className}`}>{type.text}</span>
         <span className="text-sm font-semibold text-neutral-500">
-          {order.short_code ?? ""} · {elapsedLabel(order.created_at)}
+          {order.short_code ?? ""} · {ORDER_STATUS_LABELS[order.status]} · {elapsedLabel(order.created_at)}
         </span>
       </div>
       <ul className="mt-3 flex flex-col gap-1.5 text-lg">
@@ -104,6 +105,9 @@ function KitchenCard({
           Cliente avisado: pronto para retirar no balcao.
         </p>
       )}
+      <p className="mt-3 rounded-xl bg-neutral-100 px-3 py-2 text-base font-semibold">
+        {nextStepLabel(order, assigneeName)}
+      </p>
       {intent && (
         <form action={advanceKitchenAction} className="mt-4">
           <input type="hidden" name="order_id" value={order.id} />

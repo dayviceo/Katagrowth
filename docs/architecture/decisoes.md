@@ -283,3 +283,36 @@ planos de IA para otimizar a operacao e evoluir para operacao 100% automatica.
 - Mesmo Brevo pode virar SMTP customizado do Supabase Auth (resolve
   o 429 de e-mail) - passo a passo so no relatorio
   docs/email-automatico-relatorio.md. Versao 0.12.1.
+
+## Prioridade global e operacao por funcao (2026-12-16 04:36, relato do Dayvidson)
+
+- Relato: pedido de mesa novo apareceu so na tela Pedidos do garcom,
+  sem acao possivel (canAdvanceKitchen excluia garcom/entregador;
+  atribuicao so no "pronto"; alerta so na tela da funcao). Pedido e
+  prioridade independente da aba, tambem para o dono.
+- Matriz unica de permissao (modules/orders/operation.ts, pura):
+  funcao x tipo x status x atribuicao, conferida no servidor em toda
+  action (operateOrderAction + cozinha), nao so escondendo botao.
+  Garcom so mesa (aceitar novo, chamar atencao, aceitar/recusar
+  atribuicao, pegar pronto sem dono, indo levar, entregue);
+  entregador so delivery (aceitar novo, chamar atencao, retirar no
+  balcao/saiu, entregue); cozinha aceita/prepara/pronto e entrega
+  retirada no balcao, sem cancelar nem concluir mesa/delivery;
+  dono/gerente/atendente tudo, cancelar so eles (modal).
+- Aceitar pelo garcom/entregador confirma o pedido (accepted); quem
+  comeca o preparo continua sendo a cozinha (fluxo automatico so
+  quando a cozinha/atendimento aceita).
+- Alerta global no layout do Manager (GlobalOrderAlert + polling
+  leve /api/manager/order-alerts a cada 8s, sessao/tenant/funcao do
+  vinculo): relevancia por funcao, som repetido respeitando a
+  preferencia existente, vibracao, acoes reais no alerta, badge em
+  Pedidos + titulo da aba. Dispensar nao apaga: badge continua e o
+  alerta volta em 60s se continuar pendente. Sem duplicar: Pedidos/
+  Cozinha nao abrem overlay (ja sao prioridade, som proprio) e a
+  atribuicao aguardando aceite na tela da funcao segue com o alerta
+  tela cheia proprio. Aba fechada nao apita (push e outra camada).
+- Chamar atencao da cozinha: aviso interno (notifications, dedupe
+  5 min) para cozinha/atendente/dono/gerente + auditoria. Sem
+  migration nova: notifications/audit/status existentes bastam.
+- Texto do proximo passo (nextStepLabel) em Pedidos, Cozinha e
+  filas do garcom/entregador. Versao 0.13.0.

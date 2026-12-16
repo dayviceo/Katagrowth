@@ -277,7 +277,7 @@ describe("EQUIPE - migration 0020 e isolamento estatico", () => {
     const waiterActions = read("src/app/(manager)/manager/waiter/actions.ts");
     expect(waiterActions).toContain('manager.role !== "waiter"');
     const kitchenActions = read("src/app/(manager)/manager/kitchen/actions.ts");
-    expect(kitchenActions).toContain("canAdvanceKitchen");
+    expect(kitchenActions).toContain("allowedOrderActions"); // prioridade global: permissao por funcao x tipo x status
     expect(kitchenActions).toContain("assignReadyOrders");
   });
 });

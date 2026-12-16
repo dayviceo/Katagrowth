@@ -15,6 +15,11 @@ import { createServiceRoleClient } from "@/lib/supabase/server";
 import { AssignmentAlert, ShiftScreenLock } from "@/modules/team/components/AssignmentAlert";
 import { AVAILABILITY_LABELS, type MemberAvailability } from "@/modules/team/types";
 import { OperationAutoRefresh } from "@/modules/team/components/OperationAutoRefresh";
+import { operateOrderAction } from "@/app/(manager)/manager/orders/actions";
+import {
+  allowedOrderActions,
+  nextStepLabel,
+} from "@/modules/orders/operation";
 import {
   completeDeliveryAction,
   declineAssignmentAction,
@@ -67,6 +72,9 @@ export async function DeliveryScreen({
   }
   const settings = await getOperationSettings(client, manager.tenantId).catch(() => null);
   const maxSimultaneous = settings?.maxSimultaneous ?? 1;
+  const mine2 = orders.filter((o) => o.fulfillment === fulfillment);
+  const queueNew = mine2.filter((o) => o.status === "received");
+  const queuePreparing = mine2.filter((o) => o.status === "accepted" || o.status === "preparing");
   const ready = orders.filter((o) => o.status === "ready" && o.fulfillment === fulfillment);
   const mine = ready.filter((o) => o.assigned_member_id === manager.member.id);
   const waiting = ready.filter((o) => !o.assigned_member_id);
@@ -98,9 +106,9 @@ export async function DeliveryScreen({
           <h1 className="text-2xl font-bold">{title}</h1>
           <p className="mt-1 text-sm text-neutral-600">
             {isWaiter
-              ? "Pedidos de mesa prontos sao atribuidos automaticamente a um garcom disponivel."
-              : "Pedidos delivery prontos sao atribuidos automaticamente a um entregador disponivel."}{" "}
-            Atualiza sozinho; com a aba fechada nao ha aviso.
+              ? "Fila completa das mesas: aceite o pedido novo, acompanhe o preparo e leve quando ficar pronto."
+              : "Fila completa do delivery: aceite o pedido novo, acompanhe o preparo, retire no balcao e entregue."}{" "}
+            Pedido novo apita em qualquer aba do Manager. Atualiza sozinho; com a aba fechada nao ha aviso.
           </p>
         </div>
         <OperationAutoRefresh
@@ -147,12 +155,21 @@ export async function DeliveryScreen({
           <p className="text-sm text-green-900">Atualizado.</p>
         </Card>
       )}
+      {searchParams.saved === "nudged" && (
+        <Card className="border-green-300 bg-green-50">
+          <p className="text-sm text-green-900">Cozinha e atendimento avisados. Aguarde o pedido ficar pronto.</p>
+        </Card>
+      )}
       {searchParams.error && (
         <Card className="border-red-300 bg-red-50">
           <p className="text-sm text-red-900">
             {searchParams.error === "transition"
               ? "Esse pedido mudou de estado ou nao esta mais com voce. A lista ja foi atualizada."
-              : "Nao foi possivel atualizar. Tente de novo."}
+              : searchParams.error === "role"
+                ? isWaiter
+                  ? "Garcom so opera pedidos de mesa. Delivery e retirada sao de outra funcao."
+                  : "Entregador so opera pedidos delivery. Mesa e retirada sao de outra funcao."
+                : "Nao foi possivel atualizar. Tente de novo."}
           </p>
         </Card>
       )}
@@ -160,6 +177,70 @@ export async function DeliveryScreen({
         <Card className="border-amber-300 bg-amber-50">
           <p className="text-sm text-amber-900">{loadError}</p>
         </Card>
+      )}
+
+
+      {(queueNew.length > 0 || queuePreparing.length > 0) && (
+        <section aria-label={isWaiter ? "Fila das mesas" : "Fila do delivery"}>
+          <h2 className="text-lg font-bold">
+            {isWaiter ? "Fila das mesas" : "Fila do delivery"} ({queueNew.length + queuePreparing.length})
+          </h2>
+          <div className="mt-3 grid gap-4 md:grid-cols-2">
+            {[...queueNew, ...queuePreparing].map((order) => {
+              const actions = allowedOrderActions(manager.role, order, manager.member.id);
+              return (
+                <Card key={order.id} className={order.status === "received" ? "border-green-500 ring-2 ring-green-200" : ""}>
+                  <p className="text-xl font-bold">{destination(order)}</p>
+                  <p className="mt-1 text-sm text-neutral-600">
+                    {order.short_code ?? "Pedido"} · {order.status === "received" ? "novo" : order.status === "accepted" ? "aceito" : "preparando"} · {formatDateTime(order.created_at)} · {formatBRL(order.total_cents)}
+                  </p>
+                  <ul className="mt-3 flex flex-col gap-1 border-t border-neutral-100 pt-3 text-sm">
+                    {order.items.map((item) => (
+                      <li key={item.id}>
+                        <span className="font-semibold">{item.quantity}x {item.product_name ?? "Item"}</span>
+                        {item.addons.map((a) => (
+                          <span key={a.id} className="block pl-4 text-xs text-neutral-600">+ {a.addon_name ?? "Adicional"}</span>
+                        ))}
+                        {item.note && <span className="block pl-4 text-xs italic text-amber-800">Obs.: {item.note}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                  <dl className="mt-3 space-y-1 border-t border-neutral-100 pt-3 text-sm text-neutral-700">
+                    {order.customer_name && (
+                      <div>Cliente: <strong>{order.customer_name}</strong>{order.customer_contact ? ` · ${order.customer_contact}` : ""}</div>
+                    )}
+                    {!isWaiter && order.address_reference && <div>Referencia: {order.address_reference}</div>}
+                    <div>Pagamento: <strong>{order.payment_method ? PAYMENT_LABELS[order.payment_method] : "—"}</strong></div>
+                    {order.notes && <div className="italic">Obs. do pedido: {order.notes}</div>}
+                  </dl>
+                  <p className="mt-3 rounded-xl bg-neutral-100 px-3 py-2 text-sm font-semibold">{nextStepLabel(order)}</p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {actions.includes("accept") && (
+                      <form action={operateOrderAction}>
+                        <input type="hidden" name="order_id" value={order.id} />
+                        <input type="hidden" name="action" value="accept" />
+                        <input type="hidden" name="back_to" value={isWaiter ? "/manager/waiter" : "/manager/courier"} />
+                        <Button type="submit" className="px-5 py-3 text-base">
+                          {isWaiter ? "Aceitar pedido da mesa" : "Aceitar delivery"}
+                        </Button>
+                      </form>
+                    )}
+                    {actions.includes("nudge") && (
+                      <form action={operateOrderAction}>
+                        <input type="hidden" name="order_id" value={order.id} />
+                        <input type="hidden" name="action" value="nudge" />
+                        <input type="hidden" name="back_to" value={isWaiter ? "/manager/waiter" : "/manager/courier"} />
+                        <Button type="submit" variant="secondary" className="px-5 py-3 text-base">
+                          Chamar atencao da cozinha
+                        </Button>
+                      </form>
+                    )}
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+        </section>
       )}
 
       <section aria-label="Minhas entregas">

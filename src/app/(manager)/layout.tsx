@@ -8,6 +8,7 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { countUnreadNotifications } from "@/modules/notifications/service";
 import { shiftState } from "@/modules/team/schedule";
 import { Button } from "@/components/ui/button";
+import { GlobalOrderAlert } from "@/modules/orders/components/GlobalOrderAlert";
 
 /** Rotas do Manager nunca sao pre-renderizadas: dependem da sessao do membro. */
 export const dynamic = "force-dynamic";
@@ -40,6 +41,13 @@ export default async function ManagerLayout({ children }: { children: React.Reac
             {nav.map((item) => (
               <Link key={item.href} href={item.href} className="text-neutral-700 underline-offset-4 hover:underline">
                 {item.label}
+                {item.href === "/manager/orders" && (
+                  <span
+                    id="orders-nav-badge"
+                    className="ml-1 hidden rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white"
+                    aria-label="pedidos pendentes para voce"
+                  />
+                )}
               </Link>
             ))}
           </nav>
@@ -77,6 +85,8 @@ export default async function ManagerLayout({ children }: { children: React.Reac
         </div>
       )}
       <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
+      {/* Pedido e prioridade em qualquer aba (dono incluido). */}
+      <GlobalOrderAlert tenantId={manager.tenantId} role={manager.role} />
     </div>
   );
 }

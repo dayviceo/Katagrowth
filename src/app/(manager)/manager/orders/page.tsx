@@ -5,7 +5,6 @@ import Link from "next/link";
 import { requireManager } from "@/lib/auth/manager";
 import { createSessionClient } from "@/lib/supabase/server";
 import { formatBRL, formatDateTime } from "@/lib/format";
-import { NEXT_ORDER_STATUS } from "@/modules/orders/pricing";
 import { listOrders } from "@/modules/orders/service";
 import {
   FULFILLMENT_LABELS,
@@ -16,8 +15,14 @@ import {
 } from "@/modules/orders/types";
 import { OrdersAutoRefresh } from "@/modules/orders/components/OrdersAutoRefresh";
 import { ManagerCancelOrder } from "@/modules/orders/components/ManagerCancelOrder";
-import { reassignOrderAction, updateOrderStatusAction } from "@/app/(manager)/manager/orders/actions";
-import { canAdvanceKitchen, canCancelOrders } from "@/lib/auth/roles";
+import { operateOrderAction, reassignOrderAction } from "@/app/(manager)/manager/orders/actions";
+import type { MemberRole } from "@/lib/auth/roles";
+import {
+  allowedOrderActions,
+  nextStepLabel,
+  ORDER_ACTION_LABELS,
+  type OrderAction,
+} from "@/modules/orders/operation";
 import { listTeamMembers } from "@/modules/team/service";
 import { deliveryRoleFor, type TeamMember } from "@/modules/team/types";
 import { Card } from "@/components/ui/card";
@@ -33,24 +38,28 @@ const FILTERS: { value: OrderStatus | null; label: string }[] = [
   { value: "cancelled", label: "Cancelados" },
 ];
 
-const NEXT_LABEL: Partial<Record<OrderStatus, string>> = {
-  received: "Aceitar pedido",
-  accepted: "Comecar preparo",
-  preparing: "Marcar pronto",
-  ready: "Concluir / entregar",
-};
+const BUTTON_ACTIONS: OrderAction[] = [
+  "accept",
+  "prepare",
+  "ready",
+  "accept_assignment",
+  "take_ready",
+  "complete",
+  "nudge",
+  "decline_assignment",
+];
 
 function OrderCard({
   order,
   members,
-  canAdvance,
-  canCancel,
+  role,
+  memberId,
   canReassign,
 }: {
   order: OrderWithItems;
   members: TeamMember[];
-  canAdvance: boolean;
-  canCancel: boolean;
+  role: MemberRole;
+  memberId: string;
   canReassign: boolean;
 }) {
   const assignee = order.assigned_member_id
@@ -60,8 +69,8 @@ function OrderCard({
   const candidates = neededRole
     ? members.filter((m) => m.role === neededRole && m.status === "active")
     : [];
-  const next = NEXT_ORDER_STATUS[order.status];
   const isNew = order.status === "received";
+  const actions = allowedOrderActions(role, order, memberId);
   return (
     <Card className={isNew ? "border-green-500 ring-2 ring-green-200" : ""}>
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -165,16 +174,35 @@ function OrderCard({
         )}
       </dl>
 
-      {order.status !== "completed" && order.status !== "cancelled" && (canAdvance || canCancel) && (
+      {order.status !== "completed" && order.status !== "cancelled" && (
+        <p className="mt-3 rounded-xl bg-neutral-100 px-3 py-2 text-sm font-semibold">
+          {nextStepLabel(order, assignee?.display_name ?? assignee?.invited_email ?? null)}
+        </p>
+      )}
+      {actions.length > 0 && (
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          {next && canAdvance && (
-            <form action={updateOrderStatusAction}>
+          {BUTTON_ACTIONS.filter((a) => actions.includes(a)).map((action) => (
+            <form key={action} action={operateOrderAction}>
               <input type="hidden" name="order_id" value={order.id} />
-              <input type="hidden" name="to_status" value={next} />
-              <Button type="submit">{NEXT_LABEL[order.status]}</Button>
+              <input type="hidden" name="action" value={action} />
+              <input type="hidden" name="back_to" value="/manager/orders" />
+              <Button
+                type="submit"
+                variant={action === "decline_assignment" || action === "nudge" ? "secondary" : "primary"}
+              >
+                {action === "accept_assignment"
+                  ? role === "courier"
+                    ? "Aceitar e indo entregar"
+                    : "Aceitar e indo levar"
+                  : action === "complete" && order.fulfillment === "pickup"
+                    ? "Entregue no balcao"
+                    : ORDER_ACTION_LABELS[action]}
+              </Button>
             </form>
+          ))}
+          {actions.includes("cancel") && (
+            <ManagerCancelOrder orderId={order.id} shortCode={order.short_code} />
           )}
-          {canCancel && <ManagerCancelOrder orderId={order.id} shortCode={order.short_code} />}
         </div>
       )}
       {order.status === "ready" && neededRole && canReassign && !order.delivery_started_at && (
@@ -229,9 +257,7 @@ export default async function ManagerOrdersPage({
       "Nao foi possivel carregar os pedidos. Se as migrations 0016/0019/0020 ainda nao foram aplicadas ao vivo, aplique-as no SQL Editor do Supabase.";
   }
   const members = await listTeamMembers(client, manager.tenantId).catch(() => [] as TeamMember[]);
-  const canAdvance = canAdvanceKitchen(manager.role);
-  const canCancel = canCancelOrders(manager.role);
-  const canReassign = canCancel;
+  const canReassign = ["owner", "manager", "staff"].includes(manager.role);
   const newCount = orders.filter((o) => o.status === "received").length;
 
   return (
@@ -240,7 +266,7 @@ export default async function ManagerOrdersPage({
         <div>
           <h1 className="text-2xl font-bold">Pedidos</h1>
           <p className="mt-1 text-sm text-neutral-600">
-            Delivery, retirada e mesa (QR ou escolhida). Pronto chama garcom/entregador disponivel. Atualiza sozinho a cada 10 segundos.
+            Delivery, retirada e mesa (QR ou escolhida). Cada funcao opera o que e dela: garcom aceita e leva mesa, entregador aceita e entrega delivery, cozinha prepara. Pedido novo apita em qualquer aba. Atualiza sozinho a cada 10 segundos.
             {newCount > 0 ? ` ${newCount} novo(s) aguardando aceite.` : ""}
           </p>
         </div>
@@ -266,6 +292,11 @@ export default async function ManagerOrdersPage({
       {searchParams.saved === "1" && (
         <Card className="border-green-300 bg-green-50">
           <p className="text-sm text-green-900">Pedido atualizado.</p>
+        </Card>
+      )}
+      {searchParams.saved === "nudged" && (
+        <Card className="border-green-300 bg-green-50">
+          <p className="text-sm text-green-900">Cozinha e atendimento avisados.</p>
         </Card>
       )}
       {searchParams.error && (
@@ -294,7 +325,14 @@ export default async function ManagerOrdersPage({
         </Card>
       ) : (
         orders.map((order) => (
-          <OrderCard key={order.id} order={order} members={members} canAdvance={canAdvance} canCancel={canCancel} canReassign={canReassign} />
+          <OrderCard
+            key={order.id}
+            order={order}
+            members={members}
+            role={manager.role}
+            memberId={manager.member.id}
+            canReassign={canReassign}
+          />
         ))
       )}
       <p className="text-xs text-neutral-500">

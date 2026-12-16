@@ -78,6 +78,44 @@ export async function notifyManagers(
   }
 }
 
+/** Avisa membros ativos das funcoes dadas (ex.: garcom chama a cozinha). */
+export async function notifyRoles(
+  service: SupabaseClient,
+  tenantId: string,
+  roles: string[],
+  input: {
+    type: string;
+    title: string;
+    body?: string | null;
+    link?: string | null;
+    dedupeKey?: string | null;
+    excludeMemberId?: string | null;
+  },
+): Promise<number> {
+  const { data } = await service
+    .from("tenant_members")
+    .select("id, user_id")
+    .eq("tenant_id", tenantId)
+    .in("role", roles)
+    .eq("status", "active");
+  let sent = 0;
+  for (const row of (data ?? []) as { id: string; user_id: string | null }[]) {
+    if (input.excludeMemberId && row.id === input.excludeMemberId) continue;
+    await createNotification(service, {
+      tenantId,
+      memberId: row.id,
+      userId: row.user_id,
+      type: input.type,
+      title: input.title,
+      body: input.body ?? null,
+      link: input.link ?? null,
+      dedupeKey: input.dedupeKey ? `${input.dedupeKey}:${row.id}` : null,
+    });
+    sent++;
+  }
+  return sent;
+}
+
 export async function listMyNotifications(
   client: SupabaseClient,
   limit = 50,

@@ -1,76 +1,196 @@
 "use server";
 
+/**
+ * Operacao de pedidos com permissao por funcao x tipo x status
+ * (prioridade global, relato do Dayvidson 2026-12-16 04:36 -03).
+ * TODA acao e conferida no servidor via allowedOrderActions():
+ * garcom so mesa, entregador so delivery, cozinha nao cancela nem
+ * conclui mesa/delivery, cancelar e de dono/gerente/atendente.
+ * A mesma action serve Pedidos, Cozinha, Garcom, Entregas e o
+ * alerta global (qualquer aba) — back_to volta para a tela de origem
+ * (lista fechada, nunca URL livre do cliente).
+ */
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { canAdvanceKitchen, canCancelOrders } from "@/lib/auth/roles";
 import { recordManagerAudit } from "@/lib/manager/audit";
 import { formText, getManagerContext } from "@/lib/manager/forms";
 import { createServiceRoleClient } from "@/lib/supabase/server";
+import { allowedOrderActions, type OrderAction } from "@/modules/orders/operation";
 import { OrderValidationError } from "@/modules/orders/pricing";
-import { updateOrderStatus } from "@/modules/orders/service";
-import type { OrderStatus } from "@/modules/orders/types";
-import { assignReadyOrders, getOperationSettings, reassignOrder } from "@/modules/team/service";
+import { listOrders, updateOrderStatus } from "@/modules/orders/service";
+import type { OrderStatus, OrderWithItems } from "@/modules/orders/types";
+import {
+  assignReadyOrders,
+  completeDelivery,
+  declineAssignment,
+  getOperationSettings,
+  reassignOrder,
+  requestOrderAttention,
+  startDelivery,
+  takeReadyOrder,
+} from "@/modules/team/service";
 
-const STATUSES: OrderStatus[] = ["received", "accepted", "preparing", "ready", "completed", "cancelled"];
+const ACTIONS: OrderAction[] = [
+  "accept",
+  "prepare",
+  "ready",
+  "complete",
+  "cancel",
+  "accept_assignment",
+  "decline_assignment",
+  "take_ready",
+  "nudge",
+];
 
-/**
- * Avanca ou cancela um pedido. Backend valida a funcao: avancar e de
- * dono/gerente/atendente/cozinha; cancelar, dono/gerente/atendente.
- * Garcom/entregador so operam as proprias entregas nas telas deles.
- * Fluxo automatico da cozinha: aceitar ja entra preparando. Marcar
- * pronto dispara a atribuicao automatica. Historico + auditoria.
- */
-export async function updateOrderStatusAction(formData: FormData): Promise<void> {
+const BACK_PATHS = [
+  "/manager",
+  "/manager/orders",
+  "/manager/kitchen",
+  "/manager/waiter",
+  "/manager/courier",
+  "/manager/notifications",
+  "/manager/team",
+  "/manager/finance",
+  "/manager/catalog",
+  "/manager/settings",
+];
+
+function safeBack(raw: string, fallback: string): string {
+  const path = raw.split("?")[0].replace(/\/+$/, "") || "/manager";
+  return BACK_PATHS.includes(path) ? path : fallback;
+}
+
+const STATUS_FOR_ACTION: Partial<Record<OrderAction, OrderStatus>> = {
+  accept: "accepted",
+  prepare: "preparing",
+  ready: "ready",
+  complete: "completed",
+  cancel: "cancelled",
+};
+
+async function performOrderAction(
+  formData: FormData,
+  action: OrderAction,
+  back: string,
+): Promise<void> {
   const { manager, client } = await getManagerContext();
   const orderId = formText(formData, "order_id");
-  const toStatus = formText(formData, "to_status") as OrderStatus;
-  if (!orderId || !STATUSES.includes(toStatus)) redirect("/manager/orders?error=invalid");
-  if (toStatus === "cancelled" ? !canCancelOrders(manager.role) : !canAdvanceKitchen(manager.role)) {
-    redirect("/manager/orders?error=role");
-  }
-  const cancelReason = toStatus === "cancelled" ? formText(formData, "cancel_reason") || null : null;
+  if (!orderId || !ACTIONS.includes(action)) redirect(`${back}?error=invalid`);
+
+  let order: OrderWithItems | undefined;
   try {
-    const settings = await getOperationSettings(client, manager.tenantId);
-    if (toStatus === "accepted" && settings.kitchenFlow === "auto") {
-      await updateOrderStatus(client, manager.tenantId, orderId, "accepted", manager.user.id);
-      const updated = await updateOrderStatus(client, manager.tenantId, orderId, "preparing", manager.user.id);
-      await recordManagerAudit(client, {
-        actorId: manager.user.id,
-        tenantId: manager.tenantId,
-        action: "order.preparing",
-        entity: "orders",
-        entityId: updated.id,
-        after: { status: "preparing", short_code: updated.short_code, via: "kitchen_auto" },
-      });
+    const orders = await listOrders(client, manager.tenantId);
+    order = orders.find((o) => o.id === orderId);
+  } catch {
+    redirect(`${back}?error=save`);
+  }
+  if (!order) redirect(`${back}?error=transition`);
+
+  // Permissao no servidor: funcao x tipo x status x atribuicao.
+  if (!allowedOrderActions(manager.role, order, manager.member.id).includes(action)) {
+    redirect(`${back}?error=role`);
+  }
+
+  const service = createServiceRoleClient();
+  try {
+    if (action === "accept_assignment") {
+      await startDelivery(service, manager.teamMember, orderId);
+    } else if (action === "decline_assignment") {
+      await declineAssignment(service, manager.teamMember, orderId);
+    } else if (action === "take_ready") {
+      await takeReadyOrder(service, manager.teamMember, orderId);
+      await startDelivery(service, manager.teamMember, orderId);
+    } else if (action === "complete" && (manager.role === "waiter" || manager.role === "courier")) {
+      await completeDelivery(service, manager.teamMember, orderId);
+    } else if (action === "nudge") {
+      await requestOrderAttention(service, manager.teamMember, order);
     } else {
-      const updated = await updateOrderStatus(client, manager.tenantId, orderId, toStatus, manager.user.id, {
-        cancelReason,
-      });
-      await recordManagerAudit(client, {
-        actorId: manager.user.id,
-        tenantId: manager.tenantId,
-        action: `order.${toStatus}`,
-        entity: "orders",
-        entityId: updated.id,
-        after: { status: toStatus, short_code: updated.short_code, cancel_reason: cancelReason },
-      });
-      if (toStatus === "ready") {
-        try {
-          await assignReadyOrders(createServiceRoleClient(), manager.tenantId, manager.user.id);
-        } catch {
-          /* pronto gravado; atribuicao refeita quando alguem ficar disponivel */
+      const toStatus = STATUS_FOR_ACTION[action];
+      if (!toStatus) redirect(`${back}?error=invalid`);
+      const cancelReason = action === "cancel" ? formText(formData, "cancel_reason") || null : null;
+      const settings = await getOperationSettings(client, manager.tenantId);
+      // Fluxo automatico da cozinha: aceitar PELA COZINHA/atendimento
+      // ja entra preparando. Garcom/entregador aceitar so confirma o
+      // pedido; a cozinha ainda comeca o preparo (e e alertada).
+      const kitchenSideAccept =
+        action === "accept" && manager.role !== "waiter" && manager.role !== "courier";
+      if (kitchenSideAccept && settings.kitchenFlow === "auto") {
+        await updateOrderStatus(client, manager.tenantId, orderId, "accepted", manager.user.id);
+        const updated = await updateOrderStatus(client, manager.tenantId, orderId, "preparing", manager.user.id);
+        await recordManagerAudit(client, {
+          actorId: manager.user.id,
+          tenantId: manager.tenantId,
+          action: "order.preparing",
+          entity: "orders",
+          entityId: updated.id,
+          after: { status: "preparing", short_code: updated.short_code, via: "kitchen_auto", role: manager.role },
+        });
+      } else {
+        const updated = await updateOrderStatus(client, manager.tenantId, orderId, toStatus, manager.user.id, {
+          cancelReason,
+        });
+        await recordManagerAudit(client, {
+          actorId: manager.user.id,
+          tenantId: manager.tenantId,
+          action: `order.${toStatus}`,
+          entity: "orders",
+          entityId: updated.id,
+          after: {
+            status: toStatus,
+            short_code: updated.short_code,
+            cancel_reason: cancelReason,
+            role: manager.role,
+          },
+        });
+        if (toStatus === "ready") {
+          try {
+            await assignReadyOrders(service, manager.tenantId, manager.user.id);
+          } catch {
+            /* pronto gravado; atribuicao refeita quando alguem ficar disponivel */
+          }
         }
       }
     }
   } catch (e) {
-    redirect(`/manager/orders?error=${e instanceof OrderValidationError ? "transition" : "save"}`);
+    redirect(`${back}?error=${e instanceof OrderValidationError ? "transition" : "save"}`);
   }
   revalidatePath("/manager/orders");
   revalidatePath("/manager/kitchen");
   revalidatePath("/manager/waiter");
   revalidatePath("/manager/courier");
   revalidatePath("/manager");
-  redirect("/manager/orders?saved=1");
+  redirect(`${back}?saved=${action === "nudge" ? "nudged" : "1"}`);
+}
+
+/** Acao de operacao (aceitar, preparar, pronto, levar, chamar atencao...). */
+export async function operateOrderAction(formData: FormData): Promise<void> {
+  const back = safeBack(formText(formData, "back_to"), "/manager/orders");
+  const action = formText(formData, "action") as OrderAction;
+  if (!ACTIONS.includes(action)) redirect(`${back}?error=invalid`);
+  await performOrderAction(formData, action, back);
+}
+
+/**
+ * Compatibilidade: modal de cancelamento e botoes antigos mandam
+ * to_status. Traduz para a acao e passa pela MESMA trava de permissao.
+ */
+export async function updateOrderStatusAction(formData: FormData): Promise<void> {
+  const toStatus = formText(formData, "to_status") as OrderStatus;
+  const action: OrderAction | null =
+    toStatus === "accepted"
+      ? "accept"
+      : toStatus === "preparing"
+        ? "prepare"
+        : toStatus === "ready"
+          ? "ready"
+          : toStatus === "completed"
+            ? "complete"
+            : toStatus === "cancelled"
+              ? "cancel"
+              : null;
+  const back = safeBack(formText(formData, "back_to"), "/manager/orders");
+  if (!action) redirect(`${back}?error=invalid`);
+  await performOrderAction(formData, action, back);
 }
 
 /** Reatribuicao manual de pedido pronto (dono/gerente/atendente). */
@@ -96,3 +216,4 @@ export async function reassignOrderAction(formData: FormData): Promise<void> {
   revalidatePath("/manager/courier");
   redirect("/manager/orders?saved=1");
 }
+

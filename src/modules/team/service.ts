@@ -21,7 +21,7 @@ import type { Fulfillment } from "@/modules/orders/types";
 import { assignmentExpired, canTakeAnother, pickAssignee, type AssignmentCandidate } from "@/modules/team/assignment";
 import { generateInviteToken, hashInviteToken, inviteExpiryFrom, inviteState, type InviteState } from "@/modules/team/invite";
 import { parseSchedule, type ScheduleEntry } from "@/modules/team/schedule";
-import { createNotification, notifyManagers } from "@/modules/notifications/service";
+import { createNotification, notifyManagers, notifyRoles } from "@/modules/notifications/service";
 import { sendWebPushToMember } from "@/modules/notifications/push";
 import { buildInviteAcceptedEmail, emailConfigured, sendEmailViaBrevo } from "@/modules/email/brevo";
 import { MEMBER_ROLE_LABELS } from "@/lib/auth/roles";
@@ -1111,6 +1111,15 @@ async function loadAssignedOrder(
   if (row.assigned_member_id !== member.id) {
     throw new OrderValidationError("Este pedido nao esta atribuido a voce.");
   }
+  // Garcom so leva mesa, entregador so leva delivery — mesmo se uma
+  // reatribuicao manual antiga tiver cruzado os tipos.
+  if (deliveryRoleFor(row.fulfillment) !== member.role) {
+    throw new OrderValidationError(
+      member.role === "waiter"
+        ? "Garcom so opera pedidos de mesa."
+        : "Entregador so opera pedidos delivery.",
+    );
+  }
   return row;
 }
 
@@ -1368,4 +1377,42 @@ export async function takeReadyOrder(
 export function assertRoleValue(role: string): MemberRole {
   if (!isMemberRole(role)) throw new OrderValidationError("Funcao invalida.");
   return role;
+}
+
+/**
+ * Garcom/entregador chama a atencao da cozinha/atendente quando o
+ * pedido aceito/preparando demora: aviso interno (sino) para
+ * cozinha + atendente + dono/gerente, com dedupe de 5 minutos por
+ * pedido/pessoa para nao virar spam. Auditoria registrada.
+ * Permissao (funcao x tipo x status) e conferida na action via
+ * allowedOrderActions; aqui o tenant e o ator ja vem da sessao.
+ */
+export async function requestOrderAttention(
+  service: SupabaseClient,
+  member: TeamMember,
+  order: { id: string; short_code: string | null; fulfillment: Fulfillment; status: string },
+): Promise<number> {
+  const bucket = Math.floor(Date.now() / (5 * 60_000));
+  const sent = await notifyRoles(
+    service,
+    member.tenant_id,
+    ["kitchen", "staff", "manager", "owner"],
+    {
+      type: "order_attention",
+      title: `Atencao: pedido ${order.short_code ?? ""} esperando`,
+      body: `${member.display_name ?? MEMBER_ROLE_LABELS[member.role]} esta aguardando este pedido ${order.status === "accepted" ? "entrar em preparo" : "ficar pronto"}.`,
+      link: "/manager/kitchen",
+      dedupeKey: `attention:${order.id}:${member.id}:${bucket}`,
+      excludeMemberId: member.id,
+    },
+  );
+  await recordTeamAudit(service, {
+    actorId: member.user_id,
+    tenantId: member.tenant_id,
+    action: "order.attention_requested",
+    entity: "orders",
+    entityId: order.id,
+    after: { member_id: member.id, role: member.role, notified: sent },
+  });
+  return sent;
 }

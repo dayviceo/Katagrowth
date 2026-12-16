@@ -1,0 +1,275 @@
+"use client";
+
+/**
+ * ALERTA GLOBAL DE PEDIDO (prioridade independente da aba).
+ * Montado no layout do Manager: polling leve em
+ * /api/manager/order-alerts; pedido relevante para a funcao de quem
+ * esta logado abre alerta prioritario por cima de QUALQUER tela
+ * (dono incluido), com som repetido (respeita a preferencia de som
+ * existente), vibracao e acoes reais (aceitar, pegar, recusar).
+ * Dispensar ("Agora nao") nao apaga: badge no topo continua e o
+ * alerta volta em 60s se continuar sem aceite.
+ * Sem duplicar: na tela Pedidos/Cozinha o alerta nao abre por cima
+ * (a propria tela ja e a prioridade, com som/flash locais e botoes);
+ * na tela Garcom/Entregas, atribuicao aguardando aceite continua com
+ * o alerta tela cheia proprio (AssignmentAlert). Badge vale sempre.
+ * Limite honesto: aba fechada nao apita (push e outra camada).
+ */
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { formatBRL } from "@/lib/format";
+import type { MemberRole } from "@/lib/auth/roles";
+import {
+  ALERT_POLL_MS,
+  ALERT_RENOTIFY_MS,
+  type OrderAction,
+} from "@/modules/orders/operation";
+import { operateOrderAction } from "@/app/(manager)/manager/orders/actions";
+
+interface AlertOrder {
+  id: string;
+  shortCode: string | null;
+  status: string;
+  fulfillment: string;
+  destination: string;
+  customerName: string | null;
+  totalCents: number;
+  createdAt: string;
+  nextStep: string;
+  actions: OrderAction[];
+}
+
+const ACTION_LABEL: Partial<Record<OrderAction, string>> = {
+  accept: "Aceitar pedido",
+  prepare: "Comecar preparo",
+  take_ready: "Pegar e levar",
+  decline_assignment: "Recusar",
+};
+
+export function GlobalOrderAlert({
+  tenantId,
+  role,
+}: {
+  tenantId: string;
+  role: MemberRole;
+}) {
+  const pathname = usePathname() ?? "/manager";
+  const [orders, setOrders] = useState<AlertOrder[]>([]);
+  const [pending, setPending] = useState(0);
+  const [dismissedAt, setDismissedAt] = useState<Record<string, number>>({});
+  const [now, setNow] = useState(() => Date.now());
+  const [sound, setSound] = useState(false);
+  const audioRef = useRef<AudioContext | null>(null);
+  const storageKey = `katagrowth:orders-sound:${tenantId}`;
+  const dismissKey = `katagrowth:alert-dismissed:${tenantId}`;
+
+  useEffect(() => {
+    try {
+      setSound(window.localStorage.getItem(storageKey) === "on");
+      const raw = window.sessionStorage.getItem(dismissKey);
+      if (raw) setDismissedAt(JSON.parse(raw) as Record<string, number>);
+    } catch {
+      /* storage indisponivel: vale so nesta sessao */
+    }
+  }, [storageKey, dismissKey]);
+
+  const poll = useCallback(async () => {
+    try {
+      const res = await fetch("/api/manager/order-alerts", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = (await res.json()) as { orders: AlertOrder[]; pending: number };
+      setOrders(data.orders ?? []);
+      setPending(data.pending ?? 0);
+      setNow(Date.now());
+    } catch {
+      /* rede caiu: proximo polling tenta de novo */
+    }
+  }, []);
+
+  useEffect(() => {
+    void poll();
+    const timer = window.setInterval(() => void poll(), ALERT_POLL_MS);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void poll();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [poll]);
+
+  // Badge no topo (link Pedidos) + titulo da aba enquanto houver pendente.
+  useEffect(() => {
+    const badge = document.getElementById("orders-nav-badge");
+    if (badge) {
+      badge.textContent = pending > 0 ? String(pending) : "";
+      badge.classList.toggle("hidden", pending === 0);
+    }
+    const base = document.title.replace(/^\(\d+\)\s*/, "");
+    document.title = pending > 0 ? `(${pending}) ${base}` : base;
+  }, [pending]);
+
+  const visible = useMemo(() => {
+    // Pedidos/Cozinha ja sao a tela de prioridade (som/flash/botoes
+    // proprios): nao abrir outro alerta por cima nem duplicar som.
+    if (pathname === "/manager/orders" || pathname === "/manager/kitchen") return [];
+    return orders.filter((o) => {
+      // Na tela da funcao, atribuicao aguardando aceite ja tem o
+      // alerta tela cheia proprio (AssignmentAlert).
+      const awaitingMine =
+        o.status === "ready" && o.actions.includes("accept_assignment");
+      if (awaitingMine && (pathname === "/manager/waiter" || pathname === "/manager/courier")) {
+        return false;
+      }
+      const dismissed = dismissedAt[o.id];
+      return dismissed === undefined || now - dismissed >= ALERT_RENOTIFY_MS;
+    });
+  }, [orders, pathname, dismissedAt, now]);
+
+  const showing = visible.length > 0;
+
+  // Som repetido + vibracao enquanto o alerta esta aberto.
+  useEffect(() => {
+    if (!showing) return;
+    const alert = () => {
+      if (sound) {
+        try {
+          audioRef.current ??= new AudioContext();
+          const ctx = audioRef.current;
+          void ctx.resume();
+          const beep = (at: number, freq: number) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.frequency.value = freq;
+            gain.gain.value = 0.15;
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(at);
+            osc.stop(at + 0.25);
+          };
+          beep(ctx.currentTime, 880);
+          beep(ctx.currentTime + 0.32, 1174);
+        } catch {
+          /* autoplay bloqueado ate o primeiro toque: visual/vibracao seguem */
+        }
+      }
+      if ("vibrate" in navigator) navigator.vibrate([300, 120, 300]);
+    };
+    alert();
+    const repeat = window.setInterval(alert, 2500);
+    return () => {
+      window.clearInterval(repeat);
+      if ("vibrate" in navigator) navigator.vibrate(0);
+    };
+  }, [showing, sound]);
+
+  function dismissAll() {
+    const at = Date.now();
+    const next = { ...dismissedAt };
+    visible.forEach((o) => {
+      next[o.id] = at;
+    });
+    setDismissedAt(next);
+    setNow(at);
+    try {
+      window.sessionStorage.setItem(dismissKey, JSON.stringify(next));
+    } catch {
+      /* vale so nesta sessao */
+    }
+  }
+
+  function enableSound() {
+    setSound(true);
+    try {
+      window.localStorage.setItem(storageKey, "on");
+      audioRef.current ??= new AudioContext();
+      void audioRef.current.resume();
+    } catch {
+      /* sem audio: visual/vibracao seguem */
+    }
+  }
+
+  if (!showing) return null;
+
+  const acceptAssignmentLabel =
+    role === "courier" ? "Aceitar e indo entregar" : "Aceitar e indo levar";
+
+  return (
+    <div
+      role="alertdialog"
+      aria-modal="true"
+      aria-label={`${visible.length} pedido(s) aguardando voce`}
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-red-700/95 p-4 text-white sm:items-center"
+    >
+      <div className="w-full max-w-lg py-6">
+        <p className="animate-pulse text-center text-sm font-bold uppercase tracking-widest">
+          Pedido aguardando — prioridade
+        </p>
+        <div className="mt-4 flex flex-col gap-3">
+          {visible.map((order) => (
+            <section key={order.id} className="rounded-3xl bg-white p-5 text-neutral-900 shadow-xl">
+              <p className="text-2xl font-black leading-tight">{order.destination}</p>
+              <p className="mt-1 text-sm text-neutral-600">
+                {order.shortCode ?? "Pedido"} · {formatBRL(order.totalCents)}
+                {order.customerName ? ` · ${order.customerName}` : ""}
+              </p>
+              <p className="mt-2 text-sm font-medium">{order.nextStep}</p>
+              <div className="mt-4 flex flex-col gap-2">
+                {order.actions
+                  .filter((a) => a !== "cancel" && a !== "nudge" && a !== "complete" && a !== "ready")
+                  .map((action) => (
+                    <form key={action} action={operateOrderAction}>
+                      <input type="hidden" name="order_id" value={order.id} />
+                      <input type="hidden" name="action" value={action} />
+                      <input type="hidden" name="back_to" value={pathname} />
+                      <button
+                        type="submit"
+                        className={
+                          action === "decline_assignment"
+                            ? "w-full rounded-2xl border-2 border-neutral-300 px-5 py-3 text-base font-bold"
+                            : "w-full rounded-2xl bg-red-700 px-5 py-4 text-lg font-black text-white"
+                        }
+                      >
+                        {action === "accept_assignment"
+                          ? acceptAssignmentLabel
+                          : (ACTION_LABEL[action] ?? action)}
+                      </button>
+                    </form>
+                  ))}
+              </div>
+            </section>
+          ))}
+        </div>
+        <div className="mt-4 flex flex-col gap-2">
+          <Link
+            href="/manager/orders"
+            className="w-full rounded-2xl bg-white px-5 py-3.5 text-center text-base font-black text-red-800"
+          >
+            Abrir Pedidos ({pending} pendente{pending === 1 ? "" : "s"})
+          </Link>
+          <button
+            type="button"
+            onClick={dismissAll}
+            className="w-full rounded-2xl border-2 border-white/70 px-5 py-3 text-base font-bold text-white"
+          >
+            Agora nao (volta em 1 min se continuar pendente)
+          </button>
+          {!sound && (
+            <button
+              type="button"
+              onClick={enableSound}
+              className="w-full px-5 py-2 text-sm font-semibold text-white/90 underline"
+            >
+              Ativar som de aviso neste aparelho
+            </button>
+          )}
+        </div>
+        <p className="mt-3 text-center text-xs text-white/80">
+          O badge em Pedidos continua enquanto houver pendencia. Com a aba fechada nao ha som —
+          mantenha o KataGrowth aberto ou instalado durante o turno.
+        </p>
+      </div>
+    </div>
+  );
+}
