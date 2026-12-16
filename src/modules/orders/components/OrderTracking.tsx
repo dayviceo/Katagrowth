@@ -15,6 +15,7 @@ import {
   canRateOrder,
   lastMenuStorageKey,
   parseLastMenuPath,
+  trackingMessage,
 } from "@/modules/orders/customer";
 import {
   FULFILLMENT_LABELS,
@@ -25,30 +26,7 @@ import {
   type ReorderLine,
 } from "@/modules/orders/types";
 
-const STATUS_FLOW: OrderStatus[] = ["received", "accepted", "preparing", "completed"];
-
-const STATUS_MESSAGES: Record<OrderStatus, { title: string; text: string }> = {
-  received: {
-    title: "Pedido recebido",
-    text: "O restaurante ja ve seu pedido e vai confirmar em instantes.",
-  },
-  accepted: {
-    title: "Pedido aceito",
-    text: "O restaurante aceitou seu pedido. Ja ja comeca o preparo.",
-  },
-  preparing: {
-    title: "Preparando",
-    text: "Seu pedido esta sendo preparado com capricho.",
-  },
-  completed: {
-    title: "Pedido concluido. Obrigado!",
-    text: "Esperamos que tenha gostado. Volte sempre!",
-  },
-  cancelled: {
-    title: "Pedido cancelado",
-    text: "Este pedido foi cancelado e nao sera preparado.",
-  },
-};
+const STATUS_FLOW: OrderStatus[] = ["received", "accepted", "preparing", "ready", "completed"];
 
 function Stars({
   value,
@@ -257,7 +235,7 @@ export function OrderTracking({ token }: { token: string }) {
   }
 
   const stepIndex = STATUS_FLOW.indexOf(order.status);
-  const message = STATUS_MESSAGES[order.status];
+  const message = trackingMessage(order);
   const alreadyRated = order.rating !== null && order.rating !== undefined;
 
   return (
@@ -442,7 +420,7 @@ export function OrderTracking({ token }: { token: string }) {
             Cancelar pedido
           </button>
         )}
-        {(order.status === "accepted" || order.status === "preparing") && (
+        {(order.status === "accepted" || order.status === "preparing" || order.status === "ready") && (
           <p className="text-center text-xs text-neutral-500">
             O restaurante ja aceitou seu pedido. Para cancelar agora, fale direto com o restaurante.
           </p>

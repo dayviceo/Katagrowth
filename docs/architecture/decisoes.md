@@ -199,3 +199,37 @@ planos de IA para otimizar a operacao e evoluir para operacao 100% automatica.
   0019: rating/rating_comment/rated_at/cancel_reason/cancelled_by/
   cancelled_at, sem grant anon. Leitura/avanco toleram deploy antes
   da 0019; avaliar/cancelar com registro exigem a migration.
+
+## Equipe e operacao (2026-12-16 01:52, ideia do Dayvidson)
+
+- Dono/gerente cadastra funcionario (nome, e-mail, funcao) em Equipe;
+  convite pendente ativa quando a pessoa cria conta em
+  /manager/signup (ou entra) com o mesmo e-mail. Ninguem define nem
+  ve a senha do outro. Gerente nao gerencia dono; ultimo dono ativo
+  nao pode ser desativado/rebaixado.
+- Funcoes novas waiter/kitchen/courier (migration 0020, alter type em
+  parte separada) + status ready. Cada funcao tem sua tela (Garcom,
+  Cozinha, Entregas) e acesso validado no layout E nas actions;
+  owner/manager veem tudo, staff mantem o comportamento anterior.
+- Cozinha: painel grande Novos/Preparando/Prontos, tipo em destaque,
+  som persistente. Fluxo manual ou automatico e configuracao do dono
+  (operation_settings, junto de auto-atribuicao e simultaneas 1/2).
+- Atribuicao automatica justa ao ficar pronto: mesa->garcom,
+  delivery->entregador, retirada avisa o cliente no balcao. So quem
+  esta ativo e DISPONIVEL; menos entregas ativas, depois quem espera
+  ha mais tempo. Sem ninguem, fica aguardando visivel e atribui
+  quando alguem ficar disponivel/concluir. "Indo levar" = ocupado
+  (nao apita outro); segundo simultaneo so com config 2, automatico
+  se ainda disponivel ou aceite manual na tela. Reatribuicao manual
+  em Pedidos. Presenca e manual e aviso so com a tela aberta (sem
+  push com aba fechada).
+- Escrita de equipe/disponibilidade/atribuicao via service_role no
+  servidor apos validar a funcao: RLS de tenant_members continua
+  so-leitura para membros (policy de update permitiria promover a
+  propria funcao via API).
+- Cliente troca delivery/retirada/mesa no checkout sem perder
+  carrinho/dados; mesa manual escolhida da lista (public_menu_tables)
+  fica marcada table_selection=manual para conferir; QR continua
+  validando token. Taxa so no delivery, total sempre do servidor.
+- Acompanhamento mostra pronto por modo (balcao/mesa a caminho/saiu
+  para entrega). Financeiro continua contando so completed.

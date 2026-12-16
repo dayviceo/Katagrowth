@@ -20,6 +20,7 @@ import type {
   MenuData,
   MenuProduct,
   MenuSettings,
+  MenuTable,
   MenuTenant,
 } from "@/modules/menu/types";
 
@@ -156,7 +157,23 @@ async function loadMenuRows(client: SupabaseClient, tenantId: string) {
     }
   }
 
+  // Mesas (0020): visao ausente ao vivo = lista vazia; QR continua
+  // funcionando e a escolha manual avisa que nao esta disponivel.
+  const tablesRes = await client
+    .from("public_menu_tables")
+    .select("id, tenant_id, number, label")
+    .eq("tenant_id", tenantId)
+    .order("number", { ascending: true });
+  const tables: MenuTable[] = tablesRes.error
+    ? []
+    : ((tablesRes.data ?? []) as { id: string; number: number; label: string | null }[]).map((t) => ({
+        id: t.id,
+        number: t.number,
+        label: t.label,
+      }));
+
   return {
+    tables,
     addonsByProduct,
     categories: (categoriesRes.data ?? []) as MenuCategory[],
     products: (productsRes.data ?? []) as Omit<MenuProduct, "image_url">[],
@@ -205,5 +222,5 @@ export async function loadMenu(identifier: string): Promise<MenuData | null> {
       }
     : null;
 
-  return { tenant, branding, settings: rows.settings, categories, addonsByProduct: rows.addonsByProduct };
+  return { tenant, branding, settings: rows.settings, categories, addonsByProduct: rows.addonsByProduct, tables: rows.tables };
 }

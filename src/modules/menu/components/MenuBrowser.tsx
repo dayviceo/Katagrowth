@@ -198,6 +198,7 @@ export function MenuBrowser({
           tenantSlug={data.tenant.slug}
           tableNumber={tableNumber}
           qrToken={qrToken}
+          tables={data.tables ?? []}
           onClose={() => setCartOpen(false)}
           onSetQuantity={cart.setQuantity}
           onRemove={cart.remove}

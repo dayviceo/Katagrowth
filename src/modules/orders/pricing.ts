@@ -2,8 +2,10 @@
  * orders - regras puras do FOOD ORDER (sem banco, sem Next).
  * Precificacao SEMPRE a partir das linhas do catalogo lidas do banco:
  * o cliente so manda ids. Transicoes de status seguem o enum real
- * (0001): received -> accepted -> preparing -> completed, com
- * cancelled possivel antes da conclusao.
+ * received -> accepted -> preparing -> ready -> completed, com
+ * cancelled possivel antes da conclusao. "ready" (0020) dispara a
+ * atribuicao de garcom/entregador; preparing -> completed segue
+ * aceito (pedidos antigos e conclusao direta sem passar por pronto).
  */
 import {
   DEFAULT_ORDER_SETTINGS,
@@ -152,16 +154,36 @@ export function validateTableQr(
   return { tableId: table.id, tableNumber: table.number };
 }
 
+/** Mesa escolhida manualmente no checkout (sem QR): precisa existir,
+ * ser do tenant e estar ativa. O pedido fica marcado "manual" para o
+ * restaurante conferir no salao — diferente do QR, nada prova que o
+ * cliente esta mesmo naquela mesa. */
+export function validateManualTable(
+  tenantId: string,
+  table: { id: string; tenant_id: string; number: number; deleted_at: string | null } | null,
+): { tableId: string; tableNumber: number } {
+  if (!table || table.tenant_id !== tenantId || table.deleted_at) {
+    throw new OrderValidationError("Escolha uma mesa valida da lista ou escaneie o QR Code da mesa.");
+  }
+  return { tableId: table.id, tableNumber: table.number };
+}
+
 /* ---------------- transicoes de status ---------------- */
 
 export const NEXT_ORDER_STATUS: Partial<Record<OrderStatus, OrderStatus>> = {
   received: "accepted",
   accepted: "preparing",
-  preparing: "completed",
+  preparing: "ready",
+  ready: "completed",
 };
 
 export function canTransitionOrder(from: OrderStatus, to: OrderStatus): boolean {
-  if (to === "cancelled") return from === "received" || from === "accepted" || from === "preparing";
+  if (to === "cancelled") {
+    return from === "received" || from === "accepted" || from === "preparing" || from === "ready";
+  }
+  // Compatibilidade: concluir direto do preparo (pedido antigo, dono
+  // entregando ele mesmo, retirada entregue sem marcar pronto).
+  if (from === "preparing" && to === "completed") return true;
   return NEXT_ORDER_STATUS[from] === to;
 }
 

@@ -82,6 +82,13 @@ export interface MenuAddonGroup {
   options: MenuAddonOption[];
 }
 
+/** Mesa ativa para escolha manual no checkout (public_menu_tables, 0020). */
+export interface MenuTable {
+  id: string;
+  number: number;
+  label: string | null;
+}
+
 /** Cardapio completo carregado para renderizar o Menu. */
 export interface MenuData {
   tenant: MenuTenant;
@@ -90,6 +97,8 @@ export interface MenuData {
   categories: MenuCategoryWithProducts[];
   /** Adicionais por produto (vazio antes da migration 0016 ao vivo). */
   addonsByProduct: Record<string, MenuAddonGroup[]>;
+  /** Mesas ativas p/ escolha manual (vazio antes da 0020 ao vivo). */
+  tables: MenuTable[];
 }
 
 /** Variantes de template (slugs de templates, 0004). Fase 5 aplica a

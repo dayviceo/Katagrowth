@@ -9,7 +9,8 @@ import { getTenantSettings } from "@/modules/branding/service";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { saveOrderSettingsAction, saveSettingsAction } from "@/app/(manager)/manager/settings/actions";
+import { saveOperationSettingsAction, saveOrderSettingsAction, saveSettingsAction } from "@/app/(manager)/manager/settings/actions";
+import { getOperationSettings } from "@/modules/team/service";
 import { parseOrderSettings } from "@/modules/orders/pricing";
 
 /**
@@ -31,6 +32,7 @@ export default async function SettingsPage({
   const contacts = (settings?.contacts ?? {}) as Record<string, string>;
   const links = (settings?.external_links ?? {}) as Record<string, string>;
   const orderSettings = parseOrderSettings(settings?.menu_options);
+  const operationSettings = await getOperationSettings(client, manager.tenantId).catch(() => null);
   const centsToInput = (cents: number) => (cents / 100).toFixed(2).replace(".", ",");
 
   return (
@@ -154,6 +156,55 @@ export default async function SettingsPage({
             </div>
           </fieldset>
           {canWrite && <Button type="submit" className="self-start">Salvar pedidos</Button>}
+        </form>
+      </Card>
+
+      <Card>
+        <form action={saveOperationSettingsAction} className="flex flex-col gap-4">
+          <fieldset>
+            <legend className="font-semibold">Operacao da equipe (garcom, cozinha, entregador)</legend>
+            <p className="mt-1 text-xs text-neutral-500">
+              Quando um pedido fica pronto, o sistema chama automaticamente um garcom (mesa) ou entregador
+              (delivery) disponivel, na fila justa: quem tem menos entregas e esta ha mais tempo sem receber.
+              Retirada avisa o cliente para pegar no balcao.
+            </p>
+            <div className="mt-3 flex flex-col gap-3">
+              <label className="flex items-center gap-2 text-sm font-medium">
+                <input
+                  type="checkbox"
+                  name="auto_assign"
+                  defaultChecked={operationSettings?.autoAssign ?? true}
+                  disabled={!canWrite}
+                />
+                Atribuicao automatica ao ficar pronto
+              </label>
+              <label className="flex flex-col gap-1 text-sm font-medium">
+                Fluxo da cozinha
+                <select
+                  name="kitchen_flow"
+                  defaultValue={operationSettings?.kitchenFlow ?? "manual"}
+                  disabled={!canWrite}
+                  className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm"
+                >
+                  <option value="manual">Manual: aceitar, depois preparando, depois pronto</option>
+                  <option value="auto">Automatico: aceitar ja entra preparando</option>
+                </select>
+              </label>
+              <label className="flex flex-col gap-1 text-sm font-medium">
+                Entregas simultaneas por pessoa
+                <select
+                  name="max_simultaneous"
+                  defaultValue={operationSettings?.maxSimultaneous ?? 1}
+                  disabled={!canWrite}
+                  className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm"
+                >
+                  <option value="1">1 por vez (so recebe outra depois de entregar)</option>
+                  <option value="2">Ate 2 (pode levar dois pedidos juntos)</option>
+                </select>
+              </label>
+            </div>
+          </fieldset>
+          {canWrite && <Button type="submit" className="self-start">Salvar operacao</Button>}
         </form>
       </Card>
     </div>

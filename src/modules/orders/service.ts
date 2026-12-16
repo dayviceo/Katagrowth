@@ -13,6 +13,7 @@ import {
   makeShortCode,
   parseOrderSettings,
   priceCart,
+  validateManualTable,
   validateTableQr,
 } from "@/modules/orders/pricing";
 import { assertCustomerCanCancel, canRateOrder, isValidRating } from "@/modules/orders/customer";
@@ -26,12 +27,18 @@ import type {
 } from "@/modules/orders/types";
 
 const ORDER_COLUMNS =
+  "id, tenant_id, table_id, table_number, fulfillment, customer_name, customer_contact, delivery_address, address_reference, payment_method, status, subtotal_cents, delivery_fee_cents, total_cents, notes, rating, rating_comment, rated_at, cancel_reason, cancelled_by, cancelled_at, table_selection, assigned_member_id, assigned_at, delivery_started_at, short_code, public_token, created_at, updated_at";
+
+/** Colunas com a 0019 mas sem a 0020 (equipe/operacao). */
+const UX_ORDER_COLUMNS =
   "id, tenant_id, table_id, table_number, fulfillment, customer_name, customer_contact, delivery_address, address_reference, payment_method, status, subtotal_cents, delivery_fee_cents, total_cents, notes, rating, rating_comment, rated_at, cancel_reason, cancelled_by, cancelled_at, short_code, public_token, created_at, updated_at";
 
-/** Colunas anteriores a 0019: leitura tolera deploy antes da migration
- * (avaliacao/cancelamento do cliente so funcionam apos aplicar). */
+/** Colunas anteriores a 0019: leitura tolera deploy antes das migrations
+ * (avaliacao/cancelamento/atribuicao so funcionam apos aplicar). */
 const LEGACY_ORDER_COLUMNS =
   "id, tenant_id, table_id, table_number, fulfillment, customer_name, customer_contact, delivery_address, address_reference, payment_method, status, subtotal_cents, delivery_fee_cents, total_cents, notes, short_code, public_token, created_at, updated_at";
+
+const ORDER_COLUMN_TIERS = [ORDER_COLUMNS, UX_ORDER_COLUMNS, LEGACY_ORDER_COLUMNS];
 
 function withUxDefaults(row: Record<string, unknown>): OrderRecord {
   return {
@@ -41,12 +48,32 @@ function withUxDefaults(row: Record<string, unknown>): OrderRecord {
     cancel_reason: null,
     cancelled_by: null,
     cancelled_at: null,
+    table_selection: null,
+    assigned_member_id: null,
+    assigned_at: null,
+    delivery_started_at: null,
     ...row,
   } as OrderRecord;
 }
 
 function isMissingUxColumn(error: { message?: string } | null): boolean {
-  return !!error && /rating|cancel_reason|cancelled_by|cancelled_at/.test(error.message ?? "");
+  return (
+    !!error &&
+    /rating|cancel_reason|cancelled_by|cancelled_at|table_selection|assigned_member_id|assigned_at|delivery_started_at/.test(
+      error.message ?? "",
+    )
+  );
+}
+
+/** Executa a consulta tentando colunas completas -> 0019 -> legado. */
+async function withOrderColumns<T extends { error: { message?: string } | null }>(
+  run: (columns: string) => PromiseLike<T>,
+): Promise<T> {
+  let result = await run(ORDER_COLUMN_TIERS[0]);
+  for (let i = 1; i < ORDER_COLUMN_TIERS.length && isMissingUxColumn(result.error); i++) {
+    result = await run(ORDER_COLUMN_TIERS[i]);
+  }
+  return result;
 }
 
 async function loadItems(client: SupabaseClient, orderIds: string[]): Promise<Map<string, OrderItemRecord[]>> {
@@ -117,8 +144,9 @@ export async function createOrder(
     .limit(1)
     .maybeSingle();
   if (existing) {
-    const items = await loadItems(service, [(existing as OrderRecord).id]);
-    return { ...(existing as OrderRecord), items: items.get((existing as OrderRecord).id) ?? [] };
+    const record = withUxDefaults(existing as Record<string, unknown>);
+    const items = await loadItems(service, [record.id]);
+    return { ...record, items: items.get(record.id) ?? [] };
   }
 
   const { data: settingsRow } = await service
@@ -131,7 +159,21 @@ export async function createOrder(
 
   let tableId: string | null = null;
   let tableNumber: number | null = null;
-  if (input.fulfillment === "table") {
+  let tableSelection: "qr" | "manual" | null = null;
+  if (input.fulfillment === "table" && !input.qrToken && input.tableId) {
+    // Mesa escolhida manualmente (cliente trocou de modo no checkout):
+    // valida mesa do tenant/ativa e marca "manual" para conferir.
+    const { data: table } = await service
+      .from("tables")
+      .select("id, tenant_id, number, deleted_at")
+      .eq("id", input.tableId)
+      .limit(1)
+      .maybeSingle();
+    const valid = validateManualTable(tenantId, table ?? null);
+    tableId = valid.tableId;
+    tableNumber = valid.tableNumber;
+    tableSelection = "manual";
+  } else if (input.fulfillment === "table") {
     const { data: qr } = await service
       .from("qr_codes")
       .select("id, tenant_id, destination, table_id, deleted_at")
@@ -149,6 +191,7 @@ export async function createOrder(
     const valid = validateTableQr(tenantId, qr ?? null, table ?? null);
     tableId = valid.tableId;
     tableNumber = valid.tableNumber;
+    tableSelection = "qr";
   }
 
   const productIds = [...new Set(input.items.map((i) => i.productId))];
@@ -198,29 +241,38 @@ export async function createOrder(
     settings,
   );
 
-  const { data: order, error: orderError } = await service
+  const orderInsert = {
+    tenant_id: tenantId,
+    table_id: tableId,
+    table_number: tableNumber,
+    fulfillment: input.fulfillment,
+    customer_name: input.customerName,
+    customer_contact: input.customerPhone,
+    delivery_address: input.fulfillment === "delivery" ? input.deliveryAddress : null,
+    address_reference: input.fulfillment === "delivery" ? input.addressReference : null,
+    payment_method: input.paymentMethod,
+    status: "received",
+    subtotal_cents: priced.subtotalCents,
+    delivery_fee_cents: priced.deliveryFeeCents,
+    total_cents: priced.totalCents,
+    notes: input.notes,
+    public_token: makePublicToken(),
+    short_code: makeShortCode(),
+    idempotency_key: input.idempotencyKey,
+  };
+  let { data: order, error: orderError } = await service
     .from("orders")
-    .insert({
-      tenant_id: tenantId,
-      table_id: tableId,
-      table_number: tableNumber,
-      fulfillment: input.fulfillment,
-      customer_name: input.customerName,
-      customer_contact: input.customerPhone,
-      delivery_address: input.fulfillment === "delivery" ? input.deliveryAddress : null,
-      address_reference: input.fulfillment === "delivery" ? input.addressReference : null,
-      payment_method: input.paymentMethod,
-      status: "received",
-      subtotal_cents: priced.subtotalCents,
-      delivery_fee_cents: priced.deliveryFeeCents,
-      total_cents: priced.totalCents,
-      notes: input.notes,
-      public_token: makePublicToken(),
-      short_code: makeShortCode(),
-      idempotency_key: input.idempotencyKey,
-    })
+    .insert({ ...orderInsert, table_selection: tableSelection })
     .select(ORDER_COLUMNS)
     .single();
+  if (isMissingUxColumn(orderError)) {
+    // Deploy antes da 0019/0020: pedido continua sendo criado.
+    ({ data: order, error: orderError } = await service
+      .from("orders")
+      .insert(orderInsert)
+      .select(LEGACY_ORDER_COLUMNS)
+      .single());
+  }
   if (orderError) {
     // Corrida de idempotencia: outro toque gravou primeiro.
     if (orderError.code === "23505") {
@@ -232,13 +284,14 @@ export async function createOrder(
         .limit(1)
         .maybeSingle();
       if (raced) {
-        const items = await loadItems(service, [(raced as OrderRecord).id]);
-        return { ...(raced as OrderRecord), items: items.get((raced as OrderRecord).id) ?? [] };
+        const record = withUxDefaults(raced as Record<string, unknown>);
+        const items = await loadItems(service, [record.id]);
+        return { ...record, items: items.get(record.id) ?? [] };
       }
     }
     throw new Error(`Falha ao registrar o pedido: ${orderError.message}`);
   }
-  const orderRecord = order as OrderRecord;
+  const orderRecord = withUxDefaults(order as Record<string, unknown>);
 
   for (const item of priced.items) {
     const { data: itemRow, error: itemError } = await service
@@ -287,25 +340,12 @@ export async function getOrderByPublicToken(
   token: string,
 ): Promise<OrderWithItems | null> {
   if (!/^[a-f0-9]{32}$/.test(token)) return null;
-  let { data, error } = await service
-    .from("orders")
-    .select(ORDER_COLUMNS)
-    .eq("public_token", token)
-    .is("deleted_at", null)
-    .limit(1)
-    .maybeSingle();
-  if (isMissingUxColumn(error)) {
-    ({ data, error } = await service
-      .from("orders")
-      .select(LEGACY_ORDER_COLUMNS)
-      .eq("public_token", token)
-      .is("deleted_at", null)
-      .limit(1)
-      .maybeSingle());
-  }
+  const { data, error } = await withOrderColumns((columns) =>
+    service.from("orders").select(columns).eq("public_token", token).is("deleted_at", null).limit(1).maybeSingle(),
+  );
   if (error) throw new Error(`Falha ao buscar pedido: ${error.message}`);
   if (!data) return null;
-  const record = withUxDefaults(data as Record<string, unknown>);
+  const record = withUxDefaults(data as unknown as Record<string, unknown>);
   const items = await loadItems(service, [record.id]);
   const { data: tenant } = await service
     .from("tenants")
@@ -345,24 +385,11 @@ async function loadOrderByToken(
   token: string,
 ): Promise<OrderRecord | null> {
   if (!/^[a-f0-9]{32}$/.test(token)) return null;
-  let { data, error } = await service
-    .from("orders")
-    .select(ORDER_COLUMNS)
-    .eq("public_token", token)
-    .is("deleted_at", null)
-    .limit(1)
-    .maybeSingle();
-  if (isMissingUxColumn(error)) {
-    ({ data, error } = await service
-      .from("orders")
-      .select(LEGACY_ORDER_COLUMNS)
-      .eq("public_token", token)
-      .is("deleted_at", null)
-      .limit(1)
-      .maybeSingle());
-  }
+  const { data, error } = await withOrderColumns((columns) =>
+    service.from("orders").select(columns).eq("public_token", token).is("deleted_at", null).limit(1).maybeSingle(),
+  );
   if (error) throw new Error(`Falha ao buscar pedido: ${error.message}`);
-  return data ? withUxDefaults(data as Record<string, unknown>) : null;
+  return data ? withUxDefaults(data as unknown as Record<string, unknown>) : null;
 }
 
 /**
@@ -568,8 +595,7 @@ export async function listOrders(
     if (status) query = query.eq("status", status);
     return query;
   };
-  let { data, error } = await run(ORDER_COLUMNS);
-  if (isMissingUxColumn(error)) ({ data, error } = await run(LEGACY_ORDER_COLUMNS));
+  const { data, error } = await withOrderColumns(run);
   if (error) throw new Error(`Falha ao listar pedidos: ${error.message}`);
   const orders = ((data ?? []) as unknown as Record<string, unknown>[]).map(withUxDefaults);
   const items = await loadItems(client, orders.map((o) => o.id));
@@ -587,7 +613,10 @@ export async function countNewOrders(client: SupabaseClient, tenantId: string): 
   return count ?? 0;
 }
 
-/** Avanca/cancela com historico. Tenant sempre da sessao; RLS isola. */
+/** Avanca/cancela com historico. Tenant sempre da sessao; RLS isola.
+ * Fluxo: received -> accepted -> preparing -> ready -> completed
+ * (preparing -> completed tambem, compatibilidade). Marcar "ready"
+ * dispara a atribuicao de garcom/entregador na action que chama. */
 export async function updateOrderStatus(
   client: SupabaseClient,
   tenantId: string,
@@ -596,69 +625,58 @@ export async function updateOrderStatus(
   actorId: string,
   options?: { cancelReason?: string | null },
 ): Promise<OrderRecord> {
-  let { data: current, error: readError } = await client
-    .from("orders")
-    .select(ORDER_COLUMNS)
-    .eq("id", orderId)
-    .eq("tenant_id", tenantId)
-    .is("deleted_at", null)
-    .limit(1)
-    .maybeSingle();
-  if (isMissingUxColumn(readError)) {
-    ({ data: current, error: readError } = await client
+  const { data: current, error: readError } = await withOrderColumns((columns) =>
+    client
       .from("orders")
-      .select(LEGACY_ORDER_COLUMNS)
+      .select(columns)
       .eq("id", orderId)
       .eq("tenant_id", tenantId)
       .is("deleted_at", null)
       .limit(1)
-      .maybeSingle());
-  }
+      .maybeSingle(),
+  );
   if (readError) throw new Error(`Falha ao buscar pedido: ${readError.message}`);
   if (!current) throw new OrderValidationError("Pedido nao encontrado neste restaurante.");
-  const currentRecord = withUxDefaults(current as Record<string, unknown>);
+  const currentRecord = withUxDefaults(current as unknown as Record<string, unknown>);
   assertOrderTransition(currentRecord.status, toStatus);
 
-  const { data: updated, error } = await client
+  const fullPatch =
+    toStatus === "cancelled"
+      ? {
+          status: toStatus,
+          cancel_reason: options?.cancelReason ?? null,
+          cancelled_by: "restaurant",
+          cancelled_at: new Date().toISOString(),
+        }
+      : { status: toStatus };
+  let { data: updated, error } = await client
     .from("orders")
-    .update(
-      toStatus === "cancelled"
-        ? {
-            status: toStatus,
-            cancel_reason: options?.cancelReason ?? null,
-            cancelled_by: "restaurant",
-            cancelled_at: new Date().toISOString(),
-          }
-        : { status: toStatus },
-    )
+    .update(fullPatch)
     .eq("id", orderId)
     .eq("tenant_id", tenantId)
     .eq("status", currentRecord.status)
     .select(ORDER_COLUMNS)
     .maybeSingle();
-  if (isMissingUxColumn(error) && toStatus !== "cancelled") {
-    // Deploy antes da 0019: avancar status continua funcionando.
-    const retry = await client
+  if (isMissingUxColumn(error)) {
+    // Deploy antes da 0019/0020: atualiza so o status (a instrucao
+    // anterior falhou inteira e nada foi gravado) e le no formato
+    // legado. "ready" sem a 0020 falha no enum, com erro honesto.
+    ({ data: updated, error } = await client
       .from("orders")
-      .select(LEGACY_ORDER_COLUMNS)
+      .update({ status: toStatus })
       .eq("id", orderId)
       .eq("tenant_id", tenantId)
-      .limit(1)
-      .maybeSingle();
-    if (retry.error || !retry.data) {
-      throw new Error(`Falha ao atualizar pedido: ${error?.message ?? "sem retorno"}`);
-    }
-    const { error: historyError } = await client.from("order_status_history").insert({
-      tenant_id: tenantId,
-      order_id: orderId,
-      from_status: currentRecord.status,
-      to_status: toStatus,
-      actor_id: actorId,
-    });
-    if (historyError) throw new Error(`Falha ao gravar historico do pedido: ${historyError.message}`);
-    return withUxDefaults(retry.data as Record<string, unknown>);
+      .eq("status", currentRecord.status)
+      .select(LEGACY_ORDER_COLUMNS)
+      .maybeSingle());
   }
-  if (error) throw new Error(`Falha ao atualizar pedido: ${error.message}`);
+  if (error) {
+    throw new Error(
+      toStatus === "ready"
+        ? `Falha ao marcar pronto (a migration 0020 ja foi aplicada?): ${error.message}`
+        : `Falha ao atualizar pedido: ${error.message}`,
+    );
+  }
   if (!updated) throw new OrderValidationError("Pedido mudou de status. Atualize a pagina.");
 
   const { error: historyError } = await client.from("order_status_history").insert({
@@ -669,5 +687,5 @@ export async function updateOrderStatus(
     actor_id: actorId,
   });
   if (historyError) throw new Error(`Falha ao gravar historico do pedido: ${historyError.message}`);
-  return withUxDefaults(updated as Record<string, unknown>);
+  return withUxDefaults(updated as unknown as Record<string, unknown>);
 }

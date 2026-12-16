@@ -4,6 +4,7 @@ export const runtime = "edge";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentManager, isTenantBlocked } from "@/lib/auth/manager";
+import { roleHomePath } from "@/lib/auth/roles";
 import { isSupabaseConfigured } from "@/lib/env";
 import { signInManager } from "@/app/manager/login/actions";
 import { Card } from "@/components/ui/card";
@@ -12,7 +13,7 @@ import { Input } from "@/components/ui/input";
 
 const ERROR_MESSAGES: Record<string, string> = {
   config: "Supabase nao configurado: defina NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_ANON_KEY no ambiente.",
-  notenant: "Este usuario nao esta vinculado a nenhum restaurante (tenant_members). Pecao ao operador da plataforma para vincular sua conta ao restaurante.",
+  notenant: "Este e-mail ainda nao esta vinculado a nenhum restaurante. Peca ao dono para cadastrar voce em Equipe com este mesmo e-mail e entre de novo.",
   auth: "E-mail ou senha invalidos.",
   invalid: "Preencha um e-mail valido e a senha.",
 };
@@ -23,8 +24,8 @@ const ERROR_MESSAGES: Record<string, string> = {
  * tenant_members (ver src/lib/auth/manager.ts): sem vinculo, o login
  * ate autentica, mas o portao devolve para ca com erro=notenant.
  * O usuario precisa existir em Authentication e ter uma linha em
- * tenant_members criada pelo operador (o convite de membro chega com
- * o fluxo de onboarding; nao ha auto-cadastro aqui).
+ * tenant_members. Funcionario se cadastra em /manager/signup com o
+ * e-mail convidado na tela Equipe e o vinculo ativa ao entrar.
  */
 export default async function ManagerLoginPage({
   searchParams,
@@ -39,7 +40,7 @@ export default async function ManagerLoginPage({
     redirect("/manager/suspended");
   }
   if (manager) {
-    redirect("/manager");
+    redirect(roleHomePath(manager.role));
   }
   const errorMessage = searchParams.error ? ERROR_MESSAGES[searchParams.error] : null;
   const configured = isSupabaseConfigured();
@@ -82,9 +83,22 @@ export default async function ManagerLoginPage({
               Esqueci minha senha
             </Link>
           </p>
+          <p className="text-sm">
+            Funcionario novo?{" "}
+            <Link href="/manager/signup" className="font-semibold text-neutral-900 underline underline-offset-4">
+              Criar minha conta
+            </Link>
+          </p>
         </form>
       </Card>
 
+      {searchParams.message === "confirm-email" && (
+        <Card className="mt-4 border-amber-300 bg-amber-50">
+          <p className="text-sm text-amber-900">
+            Conta criada. Confirme seu e-mail na caixa de entrada e depois entre aqui com a sua senha.
+          </p>
+        </Card>
+      )}
       {searchParams.message === "password-updated" && (
         <Card className="mt-4 border-green-300 bg-green-50">
           <p className="text-sm text-green-900">Senha atualizada. Entra com a senha nova.</p>
@@ -92,10 +106,8 @@ export default async function ManagerLoginPage({
       )}
 
       <p className="mt-6 text-xs leading-relaxed text-neutral-500">
-        Primeiro acesso: o operador da plataforma cria sua conta em
-        Authentication e vincula seu usuario ao restaurante em
-        tenant_members (cargo owner, manager ou staff). Sem esse vinculo,
-        o login nao entra no Manager.
+        Primeiro acesso de funcionario: o dono cadastra seu nome, e-mail e funcao em Equipe; voce
+        cria sua conta com o mesmo e-mail e a tela da sua funcao abre sozinha ao entrar.
       </p>
     </main>
   );

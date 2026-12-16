@@ -8,6 +8,9 @@ import { WEEKDAYS, tenantSettingsSchema } from "@/modules/branding/schemas";
 import { getTenantSettings, upsertTenantSettings } from "@/modules/branding/service";
 import { orderSettingsSchema } from "@/modules/orders/schemas";
 import { orderSettingsToMenuOptions } from "@/modules/orders/pricing";
+import { createServiceRoleClient } from "@/lib/supabase/server";
+import { operationSettingsSchema } from "@/modules/team/schemas";
+import { saveOperationSettings } from "@/modules/team/service";
 
 /** Salva horarios, contatos e links externos do restaurante. */
 export async function saveSettingsAction(formData: FormData): Promise<void> {
@@ -89,5 +92,25 @@ export async function saveOrderSettingsAction(formData: FormData): Promise<void>
     redirect("/manager/settings?error=save");
   }
   revalidatePath("/manager/settings");
+  redirect("/manager/settings?saved=1");
+}
+
+/** Salva a operacao da equipe: atribuicao automatica, fluxo da
+ * cozinha (manual/automatico) e entregas simultaneas por pessoa. */
+export async function saveOperationSettingsAction(formData: FormData): Promise<void> {
+  const { manager } = await requireCatalogWriter();
+  const parsed = operationSettingsSchema.safeParse({
+    autoAssign: formCheckbox(formData, "auto_assign"),
+    kitchenFlow: formText(formData, "kitchen_flow"),
+    maxSimultaneous: formInt(formData, "max_simultaneous", 1),
+  });
+  if (!parsed.success) redirect("/manager/settings?error=invalid");
+  try {
+    await saveOperationSettings(createServiceRoleClient(), manager.tenantId, manager.user.id, parsed.data);
+  } catch {
+    redirect("/manager/settings?error=save");
+  }
+  revalidatePath("/manager/settings");
+  revalidatePath("/manager/kitchen");
   redirect("/manager/settings?saved=1");
 }

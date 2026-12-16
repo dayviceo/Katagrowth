@@ -1,9 +1,11 @@
 import { redirect } from "next/navigation";
-import { createSessionClient } from "@/lib/supabase/server";
+import { createServiceRoleClient, createSessionClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import type { User } from "@supabase/supabase-js";
-import type { MemberRole } from "@/lib/auth/roles";
+import { isMemberRole, type MemberRole } from "@/lib/auth/roles";
 import type { Tenant, TenantMember, TenantStatus } from "@/modules/tenancy/types";
+import { activatePendingInvites } from "@/modules/team/service";
+import type { TeamMember } from "@/modules/team/types";
 
 /**
  * Status do tenant que BLOQUEIAM o acesso ao Manager (auditoria gap 2):
@@ -33,6 +35,8 @@ export interface ManagerSession {
   tenantId: string;
   member: TenantMember;
   role: MemberRole;
+  /** Membro completo (equipe/operacao); campos novos tem padrao seguro. */
+  teamMember: TeamMember;
 }
 
 /**
@@ -53,13 +57,39 @@ export async function getCurrentManager(): Promise<ManagerSession | null> {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const { data: members } = await supabase
-    .from("tenant_members")
-    .select("id, tenant_id, user_id, role, created_at")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: true });
-  if (!members || members.length === 0) return null;
-  const member = members[0] as TenantMember;
+  const MEMBER_COLUMNS =
+    "id, tenant_id, user_id, role, display_name, invited_email, status, availability, last_assigned_at, created_at";
+  const loadMembers = async () => {
+    let { data, error }: { data: unknown; error: { message: string } | null } = await supabase
+      .from("tenant_members")
+      .select(MEMBER_COLUMNS)
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: true });
+    if (error && /display_name|invited_email|availability|last_assigned_at/.test(error.message)) {
+      // Deploy antes da 0020: colunas de equipe ainda nao existem.
+      ({ data, error } = await supabase
+        .from("tenant_members")
+        .select("id, tenant_id, user_id, role, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: true }));
+    }
+    return (data ?? []) as unknown as TenantMember[];
+  };
+  let members = await loadMembers();
+  if (members.length === 0 && user.email) {
+    // Primeiro acesso do funcionario: convite pendente com este e-mail
+    // ativa sozinho (service_role no servidor, apos o login provar o
+    // e-mail). Sem chave de servico, segue sem vinculo (erro honesto).
+    try {
+      const activated = await activatePendingInvites(createServiceRoleClient(), user);
+      if (activated > 0) members = await loadMembers();
+    } catch {
+      /* convite nao ativado: login mostra erro=notenant */
+    }
+  }
+  const activeMembers = members.filter((m) => (m.status ?? "active") === "active");
+  if (activeMembers.length === 0) return null;
+  const member = activeMembers[0];
 
   const { data: tenant } = await supabase
     .from("tenants")
@@ -75,13 +105,30 @@ export async function getCurrentManager(): Promise<ManagerSession | null> {
     .eq("user_id", user.id)
     .single();
 
+  const role: MemberRole = isMemberRole(member.role) ? member.role : "staff";
   return {
     user,
-    name: (profile as { name?: string } | null)?.name ?? user.email ?? "Restaurante",
+    name:
+      member.display_name ??
+      (profile as { name?: string } | null)?.name ??
+      user.email ??
+      "Restaurante",
     tenant: tenant as Tenant,
     tenantId: member.tenant_id,
     member,
-    role: member.role as MemberRole,
+    role,
+    teamMember: {
+      id: member.id,
+      tenant_id: member.tenant_id,
+      user_id: member.user_id,
+      role,
+      display_name: member.display_name ?? null,
+      invited_email: member.invited_email ?? null,
+      status: member.status ?? "active",
+      availability: member.availability ?? "offline",
+      last_assigned_at: member.last_assigned_at ?? null,
+      created_at: member.created_at,
+    },
   };
 }
 

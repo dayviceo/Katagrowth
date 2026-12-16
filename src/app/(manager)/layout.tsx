@@ -1,31 +1,13 @@
 import Link from "next/link";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { requireManager } from "@/lib/auth/manager";
+import { MEMBER_ROLE_LABELS, canAccessManagerPath, navForRole, roleHomePath } from "@/lib/auth/roles";
 import { signOutManager } from "@/app/manager/login/actions";
 import { Button } from "@/components/ui/button";
 
 /** Rotas do Manager nunca sao pre-renderizadas: dependem da sessao do membro. */
 export const dynamic = "force-dynamic";
-
-const NAV = [
-  { href: "/manager", label: "Dashboard" },
-  { href: "/manager/orders", label: "Pedidos" },
-  { href: "/manager/finance", label: "Financeiro" },
-  { href: "/manager/catalog", label: "Cardapio" },
-  { href: "/manager/addons", label: "Adicionais" },
-  { href: "/manager/identity", label: "Identidade" },
-  { href: "/manager/qr", label: "QR Codes" },
-  { href: "/manager/domains", label: "Dominios" },
-  { href: "/manager/settings", label: "Configuracoes" },
-  { href: "/manager/subscription", label: "Assinatura" },
-  { href: "/manager/support", label: "Suporte" },
-  { href: "/manager/stats", label: "Estatisticas" },
-];
-
-const ROLE_LABELS: Record<string, string> = {
-  owner: "Dono",
-  manager: "Gerente",
-  staff: "Equipe",
-};
 
 /**
  * Layout do FOOD MANAGER (Fase 4): o portao de membro vale para TODAS
@@ -35,15 +17,22 @@ const ROLE_LABELS: Record<string, string> = {
  */
 export default async function ManagerLayout({ children }: { children: React.ReactNode }) {
   const manager = await requireManager();
+  // Acesso por funcao: garcom/cozinha/entregador so veem suas telas
+  // (validado aqui e nas actions, nao so escondendo o menu).
+  const pathname = headers().get("x-pathname") ?? "/manager";
+  if (!canAccessManagerPath(manager.role, pathname)) {
+    redirect(roleHomePath(manager.role));
+  }
+  const nav = navForRole(manager.role);
   return (
     <div className="min-h-screen bg-neutral-50">
       <header className="border-b border-neutral-200 bg-white">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <Link href="/manager" className="text-lg font-bold">
+          <Link href={roleHomePath(manager.role)} className="text-lg font-bold">
             {manager.tenant.name}
           </Link>
           <nav className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-            {NAV.map((item) => (
+            {nav.map((item) => (
               <Link key={item.href} href={item.href} className="text-neutral-700 underline-offset-4 hover:underline">
                 {item.label}
               </Link>
@@ -51,7 +40,7 @@ export default async function ManagerLayout({ children }: { children: React.Reac
           </nav>
           <div className="ml-auto flex items-center gap-3">
             <span className="hidden text-xs text-neutral-500 sm:inline">
-              {manager.name} · {ROLE_LABELS[manager.role] ?? manager.role}
+              {manager.name} · {MEMBER_ROLE_LABELS[manager.role]}
             </span>
             <form action={signOutManager}>
               <Button type="submit" variant="secondary" className="px-3 py-1 text-xs">
@@ -61,7 +50,7 @@ export default async function ManagerLayout({ children }: { children: React.Reac
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-6">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
     </div>
   );
 }

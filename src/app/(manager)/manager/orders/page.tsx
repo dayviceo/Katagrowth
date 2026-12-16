@@ -16,7 +16,10 @@ import {
 } from "@/modules/orders/types";
 import { OrdersAutoRefresh } from "@/modules/orders/components/OrdersAutoRefresh";
 import { ManagerCancelOrder } from "@/modules/orders/components/ManagerCancelOrder";
-import { updateOrderStatusAction } from "@/app/(manager)/manager/orders/actions";
+import { reassignOrderAction, updateOrderStatusAction } from "@/app/(manager)/manager/orders/actions";
+import { canAdvanceKitchen, canCancelOrders } from "@/lib/auth/roles";
+import { listTeamMembers } from "@/modules/team/service";
+import { deliveryRoleFor, type TeamMember } from "@/modules/team/types";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
@@ -25,6 +28,7 @@ const FILTERS: { value: OrderStatus | null; label: string }[] = [
   { value: "received", label: "Novos" },
   { value: "accepted", label: "Aceitos" },
   { value: "preparing", label: "Preparando" },
+  { value: "ready", label: "Prontos" },
   { value: "completed", label: "Concluidos" },
   { value: "cancelled", label: "Cancelados" },
 ];
@@ -32,10 +36,30 @@ const FILTERS: { value: OrderStatus | null; label: string }[] = [
 const NEXT_LABEL: Partial<Record<OrderStatus, string>> = {
   received: "Aceitar pedido",
   accepted: "Comecar preparo",
-  preparing: "Concluir / entregar",
+  preparing: "Marcar pronto",
+  ready: "Concluir / entregar",
 };
 
-function OrderCard({ order }: { order: OrderWithItems }) {
+function OrderCard({
+  order,
+  members,
+  canAdvance,
+  canCancel,
+  canReassign,
+}: {
+  order: OrderWithItems;
+  members: TeamMember[];
+  canAdvance: boolean;
+  canCancel: boolean;
+  canReassign: boolean;
+}) {
+  const assignee = order.assigned_member_id
+    ? members.find((m) => m.id === order.assigned_member_id)
+    : null;
+  const neededRole = deliveryRoleFor(order.fulfillment);
+  const candidates = neededRole
+    ? members.filter((m) => m.role === neededRole && m.status === "active")
+    : [];
   const next = NEXT_ORDER_STATUS[order.status];
   const isNew = order.status === "received";
   return (
@@ -52,7 +76,7 @@ function OrderCard({ order }: { order: OrderWithItems }) {
           </p>
           <p className="mt-1 text-sm font-semibold">
             {order.fulfillment === "table"
-              ? `MESA ${order.table_number ?? "?"} — entregar na mesa`
+              ? `MESA ${order.table_number ?? "?"} — entregar na mesa${order.table_selection === "manual" ? " (mesa escolhida pelo cliente — conferir)" : ""}`
               : order.fulfillment === "delivery"
                 ? "DELIVERY"
                 : "RETIRADA NO BALCAO"}
@@ -101,6 +125,23 @@ function OrderCard({ order }: { order: OrderWithItems }) {
           {` · subtotal ${formatBRL(order.subtotal_cents)}`}
         </div>
         {order.notes && <div className="italic">Obs. do pedido: {order.notes}</div>}
+        {order.status === "ready" && order.fulfillment !== "pickup" && (
+          <div>
+            {assignee ? (
+              <>
+                Responsavel: <strong>{assignee.display_name ?? assignee.invited_email ?? "Equipe"}</strong>
+                {order.delivery_started_at ? " · ja saiu para entregar" : " · aguardando sair"}
+              </>
+            ) : (
+              <strong className="text-amber-700">
+                Aguardando {neededRole === "waiter" ? "garcom" : "entregador"} disponivel
+              </strong>
+            )}
+          </div>
+        )}
+        {order.status === "ready" && order.fulfillment === "pickup" && (
+          <div className="text-orange-800">Cliente avisado: pronto para retirar no balcao.</div>
+        )}
         {order.status === "cancelled" && (
           <div className="text-red-700">
             Cancelado{" "}
@@ -124,17 +165,40 @@ function OrderCard({ order }: { order: OrderWithItems }) {
         )}
       </dl>
 
-      {(next || order.status !== "completed") && order.status !== "cancelled" && (
+      {order.status !== "completed" && order.status !== "cancelled" && (canAdvance || canCancel) && (
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          {next && (
+          {next && canAdvance && (
             <form action={updateOrderStatusAction}>
               <input type="hidden" name="order_id" value={order.id} />
               <input type="hidden" name="to_status" value={next} />
               <Button type="submit">{NEXT_LABEL[order.status]}</Button>
             </form>
           )}
-          <ManagerCancelOrder orderId={order.id} shortCode={order.short_code} />
+          {canCancel && <ManagerCancelOrder orderId={order.id} shortCode={order.short_code} />}
         </div>
+      )}
+      {order.status === "ready" && neededRole && canReassign && !order.delivery_started_at && (
+        <form action={reassignOrderAction} className="mt-3 flex flex-wrap items-end gap-2">
+          <input type="hidden" name="order_id" value={order.id} />
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            {neededRole === "waiter" ? "Garcom responsavel" : "Entregador responsavel"}
+            <select
+              name="member_id"
+              defaultValue={order.assigned_member_id ?? ""}
+              className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm"
+            >
+              <option value="">Aguardando (sem responsavel)</option>
+              {candidates.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.display_name ?? m.invited_email ?? "Equipe"} ({m.availability})
+                </option>
+              ))}
+            </select>
+          </label>
+          <Button type="submit" variant="secondary">
+            Reatribuir
+          </Button>
+        </form>
       )}
     </Card>
   );
@@ -162,8 +226,12 @@ export default async function ManagerOrdersPage({
     orders = await listOrders(client, manager.tenantId, status);
   } catch {
     loadError =
-      "Nao foi possivel carregar os pedidos. Se as migrations 0016/0019 ainda nao foram aplicadas ao vivo, aplique-as no SQL Editor do Supabase.";
+      "Nao foi possivel carregar os pedidos. Se as migrations 0016/0019/0020 ainda nao foram aplicadas ao vivo, aplique-as no SQL Editor do Supabase.";
   }
+  const members = await listTeamMembers(client, manager.tenantId).catch(() => [] as TeamMember[]);
+  const canAdvance = canAdvanceKitchen(manager.role);
+  const canCancel = canCancelOrders(manager.role);
+  const canReassign = canCancel;
   const newCount = orders.filter((o) => o.status === "received").length;
 
   return (
@@ -172,7 +240,7 @@ export default async function ManagerOrdersPage({
         <div>
           <h1 className="text-2xl font-bold">Pedidos</h1>
           <p className="mt-1 text-sm text-neutral-600">
-            Delivery, retirada e mesa pelo QR Code. Atualiza sozinho a cada 10 segundos.
+            Delivery, retirada e mesa (QR ou escolhida). Pronto chama garcom/entregador disponivel. Atualiza sozinho a cada 10 segundos.
             {newCount > 0 ? ` ${newCount} novo(s) aguardando aceite.` : ""}
           </p>
         </div>
@@ -204,7 +272,9 @@ export default async function ManagerOrdersPage({
         <Card className="border-red-300 bg-red-50">
           <p className="text-sm text-red-900">
             {searchParams.error === "transition"
-                ? "Essa mudanca de status nao e permitida a partir do estado atual."
+              ? "Essa mudanca de status nao e permitida a partir do estado atual."
+              : searchParams.error === "role"
+                ? "Sua funcao nao pode fazer essa acao aqui. Use a sua tela de operacao."
                 : "Nao foi possivel atualizar o pedido. Tente de novo."}
           </p>
         </Card>
@@ -223,7 +293,9 @@ export default async function ManagerOrdersPage({
           </p>
         </Card>
       ) : (
-        orders.map((order) => <OrderCard key={order.id} order={order} />)
+        orders.map((order) => (
+          <OrderCard key={order.id} order={order} members={members} canAdvance={canAdvance} canCancel={canCancel} canReassign={canReassign} />
+        ))
       )}
       <p className="text-xs text-neutral-500">
         Tipos: {Object.values(FULFILLMENT_LABELS).join(" · ")}. Pagamento e registrado, cobrado direto com o cliente.

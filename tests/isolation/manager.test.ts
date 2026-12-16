@@ -86,12 +86,15 @@ describe("FOOD MANAGER - limites de plano e cargos", () => {
     expect(isWithinLimit(9, PROPOSED_LIMITS.start.max_categories)).toBe(true);
     expect(isWithinLimit(10, PROPOSED_LIMITS.start.max_categories)).toBe(false);
   });
-  it("staff e somente leitura; manager e owner escrevem; so owner gerencia membros", () => {
+  it("staff e somente leitura; manager e owner escrevem e gerenciam equipe", () => {
     expect(canManageCatalog("staff")).toBe(false);
     expect(canManageCatalog("manager")).toBe(true);
     expect(canManageCatalog("owner")).toBe(true);
-    expect(canManageMembers("manager")).toBe(false);
+    // Equipe (2026-12-16): dono ou gerente cadastram funcionarios;
+    // gerente nao mexe em dono (trava no servico de equipe).
+    expect(canManageMembers("manager")).toBe(true);
     expect(canManageMembers("owner")).toBe(true);
+    expect(canManageMembers("staff")).toBe(false);
   });
 });
 

@@ -106,7 +106,7 @@ export function summarizeFinance(
 
   const orderRevenueCents = completed.reduce((n, o) => n + o.total_cents, 0);
   const ordersByStatus: Record<OrderStatus, number> = {
-    received: 0, accepted: 0, preparing: 0, completed: 0, cancelled: 0,
+    received: 0, accepted: 0, preparing: 0, ready: 0, completed: 0, cancelled: 0,
   };
   for (const o of periodOrders) ordersByStatus[o.status] += 1;
 

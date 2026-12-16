@@ -32,7 +32,13 @@ export interface TenantDomain {
 export interface TenantMember {
   id: string;
   tenant_id: string;
-  user_id: string;
+  /** Null enquanto o convite esta pendente (0020). */
+  user_id: string | null;
   role: string;
+  display_name?: string | null;
+  invited_email?: string | null;
+  status?: "pending" | "active" | "inactive";
+  availability?: "available" | "busy" | "offline";
+  last_assigned_at?: string | null;
   created_at: string;
 }

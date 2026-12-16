@@ -31,6 +31,7 @@ export const createOrderSchema = z
     tenantSlug: slugSchema,
     fulfillment: z.enum(["table", "delivery", "pickup"]),
     qrToken: optionalText(128),
+    tableId: z.string().uuid().nullable().optional().transform((v) => v ?? null),
     customerName: optionalText(80),
     customerPhone: optionalText(30),
     deliveryAddress: optionalText(300),
@@ -41,8 +42,11 @@ export const createOrderSchema = z
     items: z.array(cartItemSchema).min(1).max(50),
   })
   .superRefine((input, ctx) => {
-    if (input.fulfillment === "table" && !input.qrToken) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Pedido de mesa exige o QR Code da mesa." });
+    if (input.fulfillment === "table" && !input.qrToken && !input.tableId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Pedido de mesa exige o QR Code da mesa ou escolher a mesa na lista.",
+      });
     }
     if (input.fulfillment === "delivery") {
       if (!input.customerName) {

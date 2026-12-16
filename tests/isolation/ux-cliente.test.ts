@@ -243,7 +243,9 @@ describe("UX cliente - cancelamento e avaliacao (regras)", () => {
 
   it("acompanhamento: conclusao, avaliacao, voltar, pedir de novo, modal", () => {
     const tracking = read("src/modules/orders/components/OrderTracking.tsx");
-    expect(tracking).toContain("Pedido concluido. Obrigado!");
+    // Mensagens por status/modo vivem em customer.ts (equipe/operacao).
+    expect(read("src/modules/orders/customer.ts")).toContain("Pedido concluido. Obrigado!");
+    expect(tracking).toContain("trackingMessage");
     expect(tracking).toContain("Como foi seu pedido?");
     expect(tracking).toContain("Voltar ao cardapio");
     expect(tracking).toContain("Pedir de novo");

@@ -1,0 +1,80 @@
+// Edge Runtime (Cloudflare Pages / next-on-pages).
+export const runtime = "edge";
+
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getCurrentManager } from "@/lib/auth/manager";
+import { roleHomePath } from "@/lib/auth/roles";
+import { isSupabaseConfigured } from "@/lib/env";
+import { signUpManager } from "@/app/manager/signup/actions";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
+/**
+ * EQUIPE E OPERACAO - criar conta do funcionario.
+ * Use o MESMO e-mail que o dono cadastrou na tela Equipe: ao entrar,
+ * o acesso a tela da sua funcao (garcom, cozinha, entregador) ativa
+ * sozinho. A senha e sua; o dono nao ve nem define.
+ */
+export default async function ManagerSignupPage({
+  searchParams,
+}: {
+  searchParams: { error?: string };
+}) {
+  const manager = await getCurrentManager();
+  if (manager) redirect(roleHomePath(manager.role));
+  const configured = isSupabaseConfigured();
+
+  return (
+    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-16">
+      <h1 className="text-2xl font-bold">Criar minha conta</h1>
+      <p className="mt-2 text-sm text-neutral-600">
+        Para funcionarios do restaurante. Use o mesmo e-mail que o dono cadastrou na Equipe — ao
+        entrar, sua tela de trabalho (garcom, cozinha ou entregas) abre sozinha.
+      </p>
+
+      {!configured && (
+        <Card className="mt-6 border-amber-300 bg-amber-50">
+          <p className="text-sm text-amber-900">Supabase nao configurado neste ambiente.</p>
+        </Card>
+      )}
+      {searchParams.error && (
+        <Card className="mt-6 border-red-300 bg-red-50">
+          <p className="text-sm text-red-900">{decodeURIComponent(searchParams.error)}</p>
+        </Card>
+      )}
+
+      <Card className="mt-6">
+        <form action={signUpManager} className="flex flex-col gap-4">
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            Seu nome
+            <Input name="name" required autoComplete="name" placeholder="Ex.: Maria" maxLength={80} />
+          </label>
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            E-mail (o mesmo do cadastro na Equipe)
+            <Input name="email" type="email" required autoComplete="email" placeholder="voce@email.com" />
+          </label>
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            Crie sua senha (minimo 8 caracteres)
+            <Input name="password" type="password" required autoComplete="new-password" placeholder="Sua senha" />
+          </label>
+          <Button type="submit" disabled={!configured}>
+            Criar conta e entrar
+          </Button>
+          <p className="text-sm">
+            Ja tem conta?{" "}
+            <Link href="/manager/login" className="text-neutral-700 underline underline-offset-4">
+              Entrar
+            </Link>
+          </p>
+        </form>
+      </Card>
+
+      <p className="mt-6 text-xs leading-relaxed text-neutral-500">
+        Se o dono ainda nao cadastrou seu e-mail, a conta e criada mas o painel nao abre ate ele
+        cadastrar voce em Equipe com este mesmo e-mail. Depois e so entrar de novo.
+      </p>
+    </main>
+  );
+}

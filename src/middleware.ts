@@ -20,6 +20,8 @@ export async function middleware(request: NextRequest) {
   // Host cantina.katagrowth.com.br resolvia "qualquer", nao "cantina").
   // Os mesmos valores seguem tambem na resposta, para observabilidade.
   const requestHeaders = new Headers(request.headers);
+  // Caminho atual para o layout do Manager filtrar acesso por funcao.
+  requestHeaders.set("x-pathname", request.nextUrl.pathname);
   if (parsed.kind === "tenant-subdomain") {
     requestHeaders.set("x-tenant-slug", parsed.slug);
     requestHeaders.set("x-tenant-domain", host);

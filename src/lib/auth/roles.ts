@@ -1,11 +1,127 @@
+/**
+ * Papeis do restaurante (tenant_members.role).
+ * Base (0001): owner, manager, staff. Equipe e operacao (0020):
+ * waiter (garcom), kitchen (cozinha), courier (entregador).
+ * Cada funcao operacional tem sua tela propria; owner/manager veem
+ * tudo; staff mantem o comportamento historico (opera pedidos,
+ * leitura de catalogo/configuracoes).
+ */
 export type GlobalRole = "platform_admin" | "tenant_user";
-export type MemberRole = "owner" | "manager" | "staff";
+export type MemberRole = "owner" | "manager" | "staff" | "waiter" | "kitchen" | "courier";
 
-export const MEMBER_ROLE_RANK: Record<MemberRole, number> = { staff: 1, manager: 2, owner: 3 };
+export const MEMBER_ROLES: MemberRole[] = ["owner", "manager", "staff", "waiter", "kitchen", "courier"];
 
-export function canManageCatalog(role: MemberRole): boolean {
-  return MEMBER_ROLE_RANK[role] >= MEMBER_ROLE_RANK.manager;
+export const MEMBER_ROLE_LABELS: Record<MemberRole, string> = {
+  owner: "Dono",
+  manager: "Gerente",
+  staff: "Atendente / equipe",
+  waiter: "Garcom",
+  kitchen: "Cozinha",
+  courier: "Entregador",
+};
+
+export const MEMBER_ROLE_RANK: Record<MemberRole, number> = {
+  waiter: 1,
+  kitchen: 1,
+  courier: 1,
+  staff: 1,
+  manager: 2,
+  owner: 3,
+};
+
+export function isMemberRole(value: string): value is MemberRole {
+  return (MEMBER_ROLES as string[]).includes(value);
 }
+
+/** Escrever catalogo/configuracoes: somente dono ou gerente. */
+export function canManageCatalog(role: MemberRole): boolean {
+  return role === "owner" || role === "manager";
+}
+
+/**
+ * Cadastrar/editar funcionarios: dono ou gerente (ideia do Dayvidson
+ * 2026-12-16). Gerente nao cria, edita nem desativa DONO — essa trava
+ * fica nas actions/servico de equipe.
+ */
+export function canManageTeam(role: MemberRole): boolean {
+  return role === "owner" || role === "manager";
+}
+
 export function canManageMembers(role: MemberRole): boolean {
-  return role === "owner";
+  return canManageTeam(role);
+}
+
+/** Avancar status na cozinha/pedidos: dono, gerente, atendente ou cozinha. */
+export function canAdvanceKitchen(role: MemberRole): boolean {
+  return role === "owner" || role === "manager" || role === "staff" || role === "kitchen";
+}
+
+/** Cancelar pedido pelo restaurante: dono, gerente ou atendente. */
+export function canCancelOrders(role: MemberRole): boolean {
+  return role === "owner" || role === "manager" || role === "staff";
+}
+
+/** Tela inicial de cada funcao apos o login. */
+export function roleHomePath(role: MemberRole): string {
+  switch (role) {
+    case "waiter":
+      return "/manager/waiter";
+    case "kitchen":
+      return "/manager/kitchen";
+    case "courier":
+      return "/manager/courier";
+    default:
+      return "/manager";
+  }
+}
+
+/**
+ * Acesso por rota do Manager (validado no layout E nas actions, nao
+ * so esconder menu):
+ * - owner/manager/staff: tudo (staff mantem o comportamento atual;
+ *   escrita continua barrada nas actions por canManageCatalog).
+ * - waiter: Garcom + Pedidos (leitura).
+ * - kitchen: Cozinha + Pedidos (operacao da cozinha).
+ * - courier: Entregas + Pedidos (leitura).
+ */
+export function canAccessManagerPath(role: MemberRole, pathname: string): boolean {
+  if (role === "owner" || role === "manager" || role === "staff") return true;
+  const path = pathname.replace(/\/+$/, "") || "/manager";
+  const allowed: Record<string, string[]> = {
+    waiter: ["/manager/waiter", "/manager/orders"],
+    kitchen: ["/manager/kitchen", "/manager/orders"],
+    courier: ["/manager/courier", "/manager/orders"],
+  };
+  return (allowed[role] ?? []).some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+}
+
+/** Itens de navegacao visiveis por funcao (ordem de exibicao). */
+export interface ManagerNavItem {
+  href: string;
+  label: string;
+  roles: MemberRole[] | "all";
+}
+
+const BACK_OFFICE: MemberRole[] = ["owner", "manager", "staff"];
+export const MANAGER_NAV: ManagerNavItem[] = [
+  { href: "/manager", label: "Dashboard", roles: BACK_OFFICE },
+  { href: "/manager/orders", label: "Pedidos", roles: "all" },
+  { href: "/manager/kitchen", label: "Cozinha", roles: ["owner", "manager", "staff", "kitchen"] },
+  { href: "/manager/waiter", label: "Garcom", roles: ["owner", "manager", "waiter"] },
+  { href: "/manager/courier", label: "Entregas", roles: ["owner", "manager", "courier"] },
+  { href: "/manager/team", label: "Equipe", roles: ["owner", "manager"] },
+  { href: "/manager/finance", label: "Financeiro", roles: BACK_OFFICE },
+  { href: "/manager/catalog", label: "Cardapio", roles: BACK_OFFICE },
+  { href: "/manager/addons", label: "Adicionais", roles: BACK_OFFICE },
+  { href: "/manager/identity", label: "Identidade", roles: BACK_OFFICE },
+  { href: "/manager/qr", label: "QR Codes", roles: BACK_OFFICE },
+  { href: "/manager/domains", label: "Dominios", roles: BACK_OFFICE },
+  { href: "/manager/settings", label: "Configuracoes", roles: BACK_OFFICE },
+  { href: "/manager/subscription", label: "Assinatura", roles: BACK_OFFICE },
+  { href: "/manager/support", label: "Suporte", roles: BACK_OFFICE },
+  { href: "/manager/stats", label: "Estatisticas", roles: BACK_OFFICE },
+];
+
+export function navForRole(role: MemberRole): ManagerNavItem[] {
+  return MANAGER_NAV.filter((item) => item.roles === "all" || item.roles.includes(role));
 }

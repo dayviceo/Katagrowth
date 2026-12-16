@@ -2,8 +2,11 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { createSessionClient } from "@/lib/supabase/server";
+import { createServiceRoleClient, createSessionClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
+import { getCurrentManager } from "@/lib/auth/manager";
+import { roleHomePath } from "@/lib/auth/roles";
+import { activatePendingInvites } from "@/modules/team/service";
 
 const loginSchema = z.object({
   email: z.string().email("E-mail invalido"),
@@ -24,11 +27,18 @@ export async function signInManager(formData: FormData): Promise<void> {
     redirect("/manager/login?error=invalid");
   }
   const supabase = createSessionClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
-  if (error) {
+  const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
+  if (error || !data.user) {
     redirect("/manager/login?error=auth");
   }
-  redirect("/manager");
+  // Convite pendente com este e-mail ativa no primeiro acesso.
+  try {
+    await activatePendingInvites(createServiceRoleClient(), data.user);
+  } catch {
+    /* portao do Manager tenta de novo */
+  }
+  const manager = await getCurrentManager();
+  redirect(manager ? roleHomePath(manager.role) : "/manager");
 }
 
 export async function signOutManager(): Promise<void> {

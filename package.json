@@ -1,6 +1,6 @@
 {
   "name": "dayvi-food",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "description": "KataGrowth - SaaS multi-tenant para restaurantes. Pedidos mesa/delivery/retirada + Financeiro do Manager.",
   "scripts": {

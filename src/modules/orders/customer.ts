@@ -85,6 +85,8 @@ export function serializeCustomerProfile(profile: CustomerProfile): string {
 
 export interface CheckoutDraft {
   fulfillment: Fulfillment;
+  /** Mesa escolhida manualmente (troca de modo sem perder o carrinho). */
+  tableId: string;
   name: string;
   phone: string;
   address: string;
@@ -122,6 +124,7 @@ export function parseCheckoutDraft(raw: string | null | undefined): CheckoutDraf
     const idempotencyKey = clean(data.idempotencyKey, 80);
     return {
       fulfillment,
+      tableId: clean(data.tableId, 64),
       name: clean(data.name, 80),
       phone: clean(data.phone, 30),
       address: clean(data.address, 300),
@@ -218,4 +221,54 @@ export function isValidRating(value: unknown): value is number {
 /** Avalia uma unica vez, somente depois de concluido. */
 export function canRateOrder(status: OrderStatus, currentRating: number | null | undefined): boolean {
   return status === "completed" && (currentRating === null || currentRating === undefined);
+}
+
+/* ---------------- mensagem de acompanhamento por status/modo ---------------- */
+
+export interface TrackingMessage {
+  title: string;
+  text: string;
+}
+
+/**
+ * Mensagem do acompanhamento do cliente. "ready" muda por modo:
+ * retirada = pronto no balcao; mesa = garcom a caminho (se ja saiu)
+ * ou pronto para levar; delivery = saiu para entrega (se ja saiu).
+ */
+export function trackingMessage(order: {
+  status: OrderStatus;
+  fulfillment: Fulfillment;
+  table_number?: number | null;
+  delivery_started_at?: string | null;
+}): TrackingMessage {
+  switch (order.status) {
+    case "received":
+      return { title: "Pedido recebido", text: "O restaurante ja ve seu pedido e vai confirmar em instantes." };
+    case "accepted":
+      return { title: "Pedido aceito", text: "O restaurante aceitou seu pedido. Ja ja comeca o preparo." };
+    case "preparing":
+      return { title: "Preparando", text: "Seu pedido esta sendo preparado com capricho." };
+    case "ready":
+      if (order.fulfillment === "pickup") {
+        return {
+          title: "Pronto para retirada!",
+          text: "Seu pedido esta pronto. Retire no balcao informando seu nome ou o codigo do pedido.",
+        };
+      }
+      if (order.fulfillment === "table") {
+        return order.delivery_started_at
+          ? {
+              title: "A caminho da sua mesa",
+              text: `O garcom esta levando seu pedido para a Mesa ${order.table_number ?? ""}.`.trim(),
+            }
+          : { title: "Pedido pronto", text: "Seu pedido ficou pronto e ja sera levado para a sua mesa." };
+      }
+      return order.delivery_started_at
+        ? { title: "Saiu para entrega", text: "O entregador ja saiu com seu pedido. Fique de olho no telefone." }
+        : { title: "Pedido pronto", text: "Seu pedido ficou pronto e ja sai para entrega." };
+    case "completed":
+      return { title: "Pedido concluido. Obrigado!", text: "Esperamos que tenha gostado. Volte sempre!" };
+    case "cancelled":
+      return { title: "Pedido cancelado", text: "Este pedido foi cancelado e nao sera preparado." };
+  }
 }

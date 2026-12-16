@@ -9,7 +9,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatBRL } from "@/lib/format";
-import type { MenuAddonGroup, MenuProduct } from "@/modules/menu/types";
+import type { MenuAddonGroup, MenuProduct, MenuTable } from "@/modules/menu/types";
 import type { Fulfillment, OrderSettings, PaymentMethod } from "@/modules/orders/types";
 import { FULFILLMENT_LABELS, PAYMENT_LABELS } from "@/modules/orders/types";
 import {
@@ -244,6 +244,7 @@ export function CartDrawer({
   tenantSlug,
   tableNumber,
   qrToken,
+  tables = [],
   onClose,
   onSetQuantity,
   onRemove,
@@ -255,13 +256,16 @@ export function CartDrawer({
   tenantSlug: string;
   tableNumber: number | null;
   qrToken: string | null;
+  /** Mesas ativas para escolha manual (troca de modo sem perder nada). */
+  tables?: MenuTable[];
   onClose: () => void;
   onSetQuantity: (key: string, quantity: number) => void;
   onRemove: (key: string) => void;
   onPlaced: (publicToken: string) => void;
 }) {
-  const isTable = tableNumber !== null && !!qrToken;
-  const [fulfillment, setFulfillment] = useState<Fulfillment>(isTable ? "table" : "delivery");
+  const hasQrTable = tableNumber !== null && !!qrToken;
+  const [fulfillment, setFulfillment] = useState<Fulfillment>(hasQrTable ? "table" : "delivery");
+  const [selectedTableId, setSelectedTableId] = useState<string>("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
@@ -288,7 +292,10 @@ export function CartDrawer({
       const profile = parseCustomerProfile(window.localStorage.getItem(CUSTOMER_PROFILE_KEY));
       setHasSavedProfile(profile !== null);
       if (draft) {
-        if (!isTable && draft.fulfillment !== "table") setFulfillment(draft.fulfillment);
+        // Troca de modo preservada: rascunho manda (QR continua valido
+        // se voltar para mesa; mesa manual restaura a escolhida).
+        setFulfillment(draft.fulfillment);
+        if (draft.tableId) setSelectedTableId(draft.tableId);
         setName(draft.name || profile?.name || "");
         setPhone(draft.phone ? formatPhoneBR(draft.phone) : profile ? formatPhoneBR(profile.phone) : "");
         setAddress(draft.address || profile?.address || "");
@@ -315,6 +322,7 @@ export function CartDrawer({
     if (!hydratedRef.current) return;
     const draft: CheckoutDraft = {
       fulfillment,
+      tableId: selectedTableId,
       name,
       phone,
       address,
@@ -328,7 +336,7 @@ export function CartDrawer({
     } catch {
       /* sem storage */
     }
-  }, [tenantSlug, fulfillment, name, phone, address, reference, payment, notes]);
+  }, [tenantSlug, fulfillment, selectedTableId, name, phone, address, reference, payment, notes]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -366,6 +374,10 @@ export function CartDrawer({
 
   async function submit() {
     setError(null);
+    if (fulfillment === "table" && !hasQrTable && !selectedTableId) {
+      setError("Escolha a mesa em que voce esta (ou escaneie o QR Code da mesa).");
+      return;
+    }
     const errors = refreshFieldErrors();
     setTouched({ name: true, phone: true, address: true });
     if (Object.keys(errors).length > 0) {
@@ -380,7 +392,8 @@ export function CartDrawer({
         body: JSON.stringify({
           tenantSlug,
           fulfillment,
-          qrToken: fulfillment === "table" ? qrToken : null,
+          qrToken: fulfillment === "table" && hasQrTable ? qrToken : null,
+          tableId: fulfillment === "table" && !hasQrTable ? selectedTableId || null : null,
           customerName: name.trim() || null,
           customerPhone: phone.trim() || null,
           deliveryAddress: fulfillment === "delivery" ? address.trim() : null,
@@ -423,17 +436,23 @@ export function CartDrawer({
 
   const inputClass = "mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2.5 text-base font-normal";
   const inputErrorClass = "mt-1 w-full rounded-xl border border-red-400 px-3 py-2.5 text-base font-normal";
-  const modeLabel = isTable
-    ? `Mesa ${tableNumber} — pedido para esta mesa`
-    : fulfillment === "delivery"
-      ? "Delivery — entrega no seu endereco"
-      : "Retirada no balcao";
+  const manualTable = tables.find((t) => t.id === selectedTableId) ?? null;
+  const modeLabel =
+    fulfillment === "table"
+      ? hasQrTable
+        ? `Mesa ${tableNumber} — pedido para esta mesa (QR)`
+        : manualTable
+          ? `Mesa ${manualTable.number} — escolhida por voce, o restaurante confere`
+          : "Mesa — escolha a sua mesa abaixo"
+      : fulfillment === "delivery"
+        ? "Delivery — entrega no seu endereco"
+        : "Retirada no balcao";
 
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/50 sm:items-center" role="dialog" aria-modal="true" aria-label="Seu pedido">
       <div className="max-h-[94vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 text-neutral-900 sm:rounded-3xl">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="text-lg font-bold">Seu pedido{isTable ? ` · Mesa ${tableNumber}` : ""}</h3>
+          <h3 className="text-lg font-bold">Seu pedido{fulfillment === "table" && (hasQrTable || manualTable) ? ` · Mesa ${hasQrTable ? tableNumber : manualTable?.number}` : ""}</h3>
           <button
             type="button"
             ref={closeButtonRef}
@@ -494,12 +513,14 @@ export function CartDrawer({
               ))}
             </ul>
 
-            {!isTable && (
-              <div className="mt-5 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Como quer receber">
+            <div className="mt-5">
+              <p className="text-sm font-semibold">Como quer receber? Pode trocar sem perder o carrinho.</p>
+              <div className="mt-2 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Como quer receber">
                 {(
                   [
                     ["delivery", "Delivery"],
                     ["pickup", "Retirada"],
+                    ["table", "Na mesa"],
                   ] as [Fulfillment, string][]
                 ).map(([value, label]) => (
                   <button
@@ -511,13 +532,49 @@ export function CartDrawer({
                       setFulfillment(value);
                       refreshFieldErrors({ fulfillment: value });
                     }}
-                    className={`rounded-full border px-4 py-2.5 text-sm font-semibold ${fulfillment === value ? "border-[var(--menu-primary)] bg-[var(--menu-primary)] text-white" : "border-neutral-300"}`}
+                    className={`rounded-full border px-3 py-2.5 text-sm font-semibold ${fulfillment === value ? "border-[var(--menu-primary)] bg-[var(--menu-primary)] text-white" : "border-neutral-300"}`}
                   >
                     {label}
                   </button>
                 ))}
               </div>
-            )}
+              {fulfillment === "table" && !hasQrTable && (
+                <label className="mt-3 block text-sm font-semibold">
+                  Qual e a sua mesa?
+                  {tables.length > 0 ? (
+                    <select
+                      value={selectedTableId}
+                      onChange={(e) => setSelectedTableId(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2.5 text-base font-normal"
+                      aria-label="Escolher mesa"
+                    >
+                      <option value="">Escolher mesa...</option>
+                      {tables.map((table) => (
+                        <option key={table.id} value={table.id}>
+                          Mesa {table.number}
+                          {table.label ? ` — ${table.label}` : ""}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <span className="mt-1 block rounded-xl bg-amber-50 px-3 py-2.5 text-sm font-normal text-amber-900">
+                      A escolha manual de mesa nao esta disponivel agora. Escaneie o QR Code da sua mesa ou
+                      peca por delivery/retirada.
+                    </span>
+                  )}
+                  <span className="mt-1 block text-xs font-normal text-neutral-500">
+                    Comecou em casa e veio para o restaurante? Seu carrinho e seus dados continuam aqui; a
+                    taxa de entrega sai do total. O restaurante confere a mesa ao receber.
+                  </span>
+                </label>
+              )}
+              {fulfillment === "table" && hasQrTable && (
+                <p className="mt-2 text-xs text-neutral-500">
+                  Mesa {tableNumber} pelo QR Code. Se mudar de ideia, troque para delivery/retirada sem
+                  perder o carrinho.
+                </p>
+              )}
+            </div>
 
             <div className="mt-4 flex flex-col gap-3">
               <label className="text-sm font-semibold">

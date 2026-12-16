@@ -184,7 +184,9 @@ describe("Fase 6 - Identidade no FOOD MANAGER", () => {
     expect(page).toContain("uploadBannerAction");
     expect(page).toContain("Disponivel nos planos Grow e Pro");
     expect(page).toContain("/menu/${manager.tenant.slug}");
-    expect(read("src/app/(manager)/layout.tsx")).toContain('"/manager/identity"');
+    // Navegacao por funcao vive em roles.ts (equipe/operacao 2026-12-16).
+    expect(read("src/lib/auth/roles.ts")).toContain('"/manager/identity"');
+    expect(read("src/app/(manager)/layout.tsx")).toContain("navForRole");
   });
   it("actions validam no backend: portao de plano, Zod, upsert e auditoria", () => {
     const actions = stripComments(read("src/app/(manager)/manager/identity/actions.ts"));
