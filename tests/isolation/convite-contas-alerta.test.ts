@@ -98,13 +98,13 @@ describe("escala e turno", () => {
     expect(schedule).toEqual([{ weekday: 2, start: "18:00", end: "23:00" }]);
   });
   it("turno proximo, em turno, terminado e sem escala", () => {
-    // 2026-12-15 e terca (weekday 2).
-    expect(scheduleForDay(schedule, new Date(2026, 11, 15))?.start).toBe("18:00");
-    expect(shiftState(schedule, new Date(2026, 11, 15, 17, 30)).state).toBe("starting_soon");
-    expect(shiftState(schedule, new Date(2026, 11, 15, 19, 0)).state).toBe("in_shift");
-    expect(shiftState(schedule, new Date(2026, 11, 15, 23, 30)).state).toBe("finished");
-    expect(shiftState(schedule, new Date(2026, 11, 16, 19, 0)).state).toBe("none");
-    expect(shiftState(schedule, new Date(2026, 11, 15, 10, 0)).state).toBe("upcoming");
+    // 2026-12-15 e terca (weekday 2); horarios em Sao Paulo (UTC-3).
+    expect(scheduleForDay(schedule, new Date("2026-12-15T15:00:00Z"))?.start).toBe("18:00");
+    expect(shiftState(schedule, new Date("2026-12-15T20:30:00Z")).state).toBe("starting_soon"); // 17:30 SP
+    expect(shiftState(schedule, new Date("2026-12-15T22:00:00Z")).state).toBe("in_shift"); // 19:00 SP
+    expect(shiftState(schedule, new Date("2026-12-16T02:30:00Z")).state).toBe("finished"); // 23:30 SP
+    expect(shiftState(schedule, new Date("2026-12-16T22:00:00Z")).state).toBe("none"); // quarta 19:00 SP
+    expect(shiftState(schedule, new Date("2026-12-15T13:00:00Z")).state).toBe("upcoming"); // 10:00 SP
   });
 });
 

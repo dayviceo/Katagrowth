@@ -15,14 +15,17 @@ import type { Fulfillment, OrderSettings, PaymentMethod } from "@/modules/orders
 import { FULFILLMENT_LABELS, PAYMENT_LABELS } from "@/modules/orders/types";
 import {
   CUSTOMER_PROFILE_KEY,
+  checkoutBlockingErrors,
   checkoutDraftStorageKey,
+  checkoutMissingLabels,
+  firstCheckoutErrorField,
   formatPhoneBR,
   parseCheckoutDraft,
   parseCustomerProfile,
   serializeCustomerProfile,
   validateCheckoutFields,
   type CheckoutDraft,
-  type CheckoutFieldErrors,
+  type CheckoutField,
 } from "@/modules/orders/customer";
 import {
   addressNumberIndex,
@@ -277,7 +280,12 @@ export function ProductOrderModal({
 }
 
 /* ---------------- carrinho + checkout ---------------- */
-/* ---------------- carrinho + checkout ---------------- */
+
+/** "seu nome, telefone/WhatsApp válido e endereço completo" */
+function joinMissing(labels: string[]): string {
+  if (labels.length <= 1) return labels[0] ?? "";
+  return `${labels.slice(0, -1).join(", ")} e ${labels[labels.length - 1]}`;
+}
 
 export function CartDrawer({
   lines,
@@ -318,15 +326,23 @@ export function CartDrawer({
   const [payment, setPayment] = useState<PaymentMethod>("pix");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<CheckoutFieldErrors>({});
-  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  // Erro aparece junto do campo depois que ele foi tocado (onBlur) ou
+  // numa tentativa de envio; corrigir apaga na hora porque o erro é
+  // derivado dos valores atuais a cada render (liveErrors abaixo).
+  const [touched, setTouched] = useState<Partial<Record<CheckoutField, boolean>>>({});
   const [sending, setSending] = useState(false);
   const [hasSavedProfile, setHasSavedProfile] = useState(false);
   const [profileNotice, setProfileNotice] = useState<string | null>(null);
   const idempotencyRef = useRef<string>(crypto.randomUUID());
   const hydratedRef = useRef(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const modeSectionRef = useRef<HTMLDivElement>(null);
+  const tableSelectRef = useRef<HTMLSelectElement>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const phoneInputRef = useRef<HTMLInputElement>(null);
+  const cepInputRef = useRef<HTMLInputElement>(null);
   const addressInputRef = useRef<HTMLInputElement>(null);
+  const minimumWarnRef = useRef<HTMLParagraphElement>(null);
   // Espelho do endereço para a busca de CEP decidir sem closure velha,
   // e o último texto que a própria busca colocou no campo. Regra:
   // a busca só preenche se o campo estiver vazio ou igual a esse texto;
@@ -414,15 +430,42 @@ export function CartDrawer({
   const belowMinimum = settings.minOrderCents > 0 && subtotalCents < settings.minOrderCents;
   const missingForMinimum = belowMinimum ? settings.minOrderCents - subtotalCents : 0;
 
-  function refreshFieldErrors(next?: Partial<{ name: string; phone: string; address: string; fulfillment: Fulfillment }>) {
-    const errors = validateCheckoutFields({
-      fulfillment: next?.fulfillment ?? fulfillment,
-      name: next?.name ?? name,
-      phone: next?.phone ?? phone,
-      address: next?.address ?? address,
-    });
-    setFieldErrors(errors);
-    return errors;
+  // Validacao ao vivo: mesma regra pura dos testes. O que falta para
+  // enviar fica visivel junto do botao desde a abertura (sem pintar
+  // campo de vermelho antes de tocar); o erro junto do campo so
+  // aparece apos onBlur/tentativa e some assim que corrigir.
+  const liveErrors = validateCheckoutFields({
+    fulfillment,
+    name,
+    phone,
+    cep,
+    address,
+    // Mesa do rascunho que nao existe mais na lista nao conta como escolhida.
+    tableChosen: hasQrTable || tables.some((t) => t.id === selectedTableId),
+  });
+  const missingLabels = checkoutMissingLabels(liveErrors);
+  const fieldError = (field: CheckoutField) => (touched[field] ? liveErrors[field] : undefined);
+
+  function markTouched(field: CheckoutField) {
+    setTouched((t) => (t[field] ? t : { ...t, [field]: true }));
+  }
+
+  /** Rola ate o campo e foca nele (primeiro problema da tentativa). */
+  function focusField(field: CheckoutField) {
+    const el =
+      field === "table"
+        ? (tableSelectRef.current ?? modeSectionRef.current)
+        : field === "name"
+          ? nameInputRef.current
+          : field === "phone"
+            ? phoneInputRef.current
+            : field === "cep"
+              ? cepInputRef.current
+              : addressInputRef.current;
+    window.setTimeout(() => {
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      el?.focus({ preventScroll: true });
+    }, 0);
   }
 
   function clearSavedProfile() {
@@ -452,7 +495,6 @@ export function CartDrawer({
         lastAutoAddressRef.current = composed;
         addressValueRef.current = composed;
         setAddress(composed);
-        if (touched.address) refreshFieldErrors({ address: composed });
         setCepMessage({
           tone: "success",
           text: "Endereço encontrado! Confira e complete o número da casa/prédio.",
@@ -507,27 +549,26 @@ export function CartDrawer({
     void searchCep(digits);
   }
 
-  function onCepBlur() {
-    if (cep.trim() && !isValidCep(cep)) {
-      setCepMessage({
-        tone: "error",
-        text: "CEP incompleto: são 8 dígitos. Ou preencha o endereço manualmente abaixo.",
-      });
-    }
-  }
 
   async function submit() {
     setError(null);
-    if (fulfillment === "table" && !hasQrTable && !selectedTableId) {
-      setError("Escolha a mesa em que você está (ou escaneie o QR Code da mesa).");
+    // Tentativa de envio revela todos os erros junto dos campos e
+    // leva o cliente ao primeiro problema (ordem da tela). CEP
+    // incompleto avisa mas nao bloqueia (endereco manual vale).
+    setTouched({ table: true, name: true, phone: true, cep: true, address: true });
+    if (Object.keys(checkoutBlockingErrors(liveErrors)).length > 0) {
+      const first = firstCheckoutErrorField(liveErrors);
+      if (first) focusField(first);
       return;
     }
-    const errors = refreshFieldErrors();
-    setTouched({ name: true, phone: true, address: true });
-    if (Object.keys(errors).length > 0) {
-      setError("Confira os campos destacados antes de enviar.");
+    if (belowMinimum) {
+      window.setTimeout(() => {
+        minimumWarnRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+        minimumWarnRef.current?.focus({ preventScroll: true });
+      }, 0);
       return;
     }
+    if (!settings.accepting) return;
     setSending(true);
     try {
       const res = await fetch("/api/orders", {
@@ -703,7 +744,7 @@ export function CartDrawer({
               ))}
             </ul>
 
-            <div className="mt-5 rounded-2xl border border-ink-200 bg-white p-4 shadow-soft">
+            <div ref={modeSectionRef} tabIndex={-1} className="mt-5 rounded-2xl border border-ink-200 bg-white p-4 shadow-soft focus:outline-none">
               <p className="flex items-center gap-2 text-base font-extrabold tracking-tight text-ink-950">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--menu-primary-strong,#146c3e)] text-xs font-black text-white" aria-hidden="true">2</span>
                 Como quer receber?
@@ -724,7 +765,7 @@ export function CartDrawer({
                     aria-checked={fulfillment === value}
                     onClick={() => {
                       setFulfillment(value);
-                      refreshFieldErrors({ fulfillment: value });
+                      setError(null);
                     }}
                     className={`min-h-12 rounded-2xl border px-2 py-2.5 text-base font-bold transition-colors ${fulfillment === value ? "border-[var(--menu-primary-strong,#146c3e)] bg-[var(--menu-primary-strong,#146c3e)] text-white shadow-soft" : "border-ink-300 bg-white text-ink-800 hover:border-ink-600"}`}
                   >
@@ -737,10 +778,17 @@ export function CartDrawer({
                   Qual é a sua mesa?
                   {tables.length > 0 ? (
                     <select
+                      ref={tableSelectRef}
                       value={selectedTableId}
-                      onChange={(e) => setSelectedTableId(e.target.value)}
-                      className="kg-input mt-1 font-normal"
+                      onChange={(e) => {
+                        setSelectedTableId(e.target.value);
+                        setError(null);
+                      }}
+                      onBlur={() => markTouched("table")}
+                      className={fieldError("table") ? inputErrorClass : inputClass}
                       aria-label="Escolher mesa"
+                      aria-invalid={!!fieldError("table")}
+                      aria-describedby={fieldError("table") ? "checkout-erro-table" : undefined}
                     >
                       <option value="">Escolher mesa...</option>
                       {tables.map((table) => (
@@ -754,6 +802,11 @@ export function CartDrawer({
                     <span className="mt-1 block rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-sm font-normal text-amber-900">
                       A escolha manual de mesa não está disponível agora. Escaneie o QR Code da sua mesa ou
                       peça por delivery/retirada.
+                    </span>
+                  )}
+                  {fieldError("table") && (
+                    <span id="checkout-erro-table" className="mt-1 block text-sm font-semibold text-red-800">
+                      {fieldError("table")}
                     </span>
                   )}
                   <span className="mt-1 block text-sm font-normal text-ink-700">
@@ -778,65 +831,63 @@ export function CartDrawer({
               <label className="text-base font-semibold text-ink-950">
                 Seu nome{fulfillment === "table" ? " (opcional)" : ""}
                 <input
+                  ref={nameInputRef}
                   value={name}
-                  onChange={(e) => {
-                    setName(e.target.value);
-                    if (touched.name) refreshFieldErrors({ name: e.target.value });
-                  }}
-                  onBlur={() => {
-                    setTouched((t) => ({ ...t, name: true }));
-                    refreshFieldErrors();
-                  }}
+                  onChange={(e) => setName(e.target.value)}
+                  onBlur={() => markTouched("name")}
                   maxLength={80}
-                  className={touched.name && fieldErrors.name ? inputErrorClass : inputClass}
+                  className={fieldError("name") ? inputErrorClass : inputClass}
                   autoComplete="name"
-                  aria-invalid={touched.name && !!fieldErrors.name}
+                  aria-invalid={!!fieldError("name")}
+                  aria-describedby={fieldError("name") ? "checkout-erro-name" : undefined}
                 />
-                {touched.name && fieldErrors.name && (
-                  <span className="mt-1 block text-sm font-semibold text-red-800">{fieldErrors.name}</span>
+                {fieldError("name") && (
+                  <span id="checkout-erro-name" className="mt-1 block text-sm font-semibold text-red-800">{fieldError("name")}</span>
                 )}
               </label>
               {fulfillment !== "table" && (
                 <label className="text-base font-semibold text-ink-950">
                   Telefone / WhatsApp{fulfillment === "pickup" ? " (opcional)" : ""}
                   <input
+                    ref={phoneInputRef}
                     value={phone}
-                    onChange={(e) => {
-                      const masked = formatPhoneBR(e.target.value);
-                      setPhone(masked);
-                      if (touched.phone) refreshFieldErrors({ phone: masked });
-                    }}
-                    onBlur={() => {
-                      setTouched((t) => ({ ...t, phone: true }));
-                      refreshFieldErrors();
-                    }}
+                    onChange={(e) => setPhone(formatPhoneBR(e.target.value))}
+                    onBlur={() => markTouched("phone")}
                     maxLength={20}
-                    className={touched.phone && fieldErrors.phone ? inputErrorClass : inputClass}
+                    className={fieldError("phone") ? inputErrorClass : inputClass}
                     inputMode="tel"
                     autoComplete="tel"
                     placeholder="(47) 99999-1234"
-                    aria-invalid={touched.phone && !!fieldErrors.phone}
+                    aria-invalid={!!fieldError("phone")}
+                    aria-describedby={fieldError("phone") ? "checkout-erro-phone" : undefined}
                   />
-                  {touched.phone && fieldErrors.phone && (
-                    <span className="mt-1 block text-sm font-semibold text-red-800">{fieldErrors.phone}</span>
+                  {fieldError("phone") && (
+                    <span id="checkout-erro-phone" className="mt-1 block text-sm font-semibold text-red-800">{fieldError("phone")}</span>
                   )}
                 </label>
               )}
               {fulfillment === "delivery" && (
                 <>
+                  {/* CEP incompleto avisa junto do campo (validacao em
+                      customer.ts), mas nao trava: endereco manual vale. */}
                   <label className="text-base font-semibold text-ink-950">
                     CEP
                     <input
+                      ref={cepInputRef}
                       value={cep}
                       onChange={(e) => onCepChange(e.target.value)}
-                      onBlur={onCepBlur}
+                      onBlur={() => markTouched("cep")}
                       maxLength={9}
-                      className={inputClass}
+                      className={fieldError("cep") ? inputErrorClass : inputClass}
                       inputMode="numeric"
                       autoComplete="postal-code"
                       placeholder="00000-000"
-                      aria-describedby="cep-ajuda"
+                      aria-invalid={!!fieldError("cep")}
+                      aria-describedby={fieldError("cep") ? "cep-ajuda checkout-erro-cep" : "cep-ajuda"}
                     />
+                    {fieldError("cep") && (
+                      <span id="checkout-erro-cep" className="mt-1 block text-sm font-semibold text-red-800">{fieldError("cep")}</span>
+                    )}
                     <span id="cep-ajuda" className="mt-1 block text-sm font-normal text-ink-700" role="status" aria-live="polite">
                       {cepMessage ? (
                         <span
@@ -866,20 +917,17 @@ export function CartDrawer({
                       onChange={(e) => {
                         setAddress(e.target.value);
                         addressValueRef.current = e.target.value;
-                        if (touched.address) refreshFieldErrors({ address: e.target.value });
                       }}
-                      onBlur={() => {
-                        setTouched((t) => ({ ...t, address: true }));
-                        refreshFieldErrors();
-                      }}
+                      onBlur={() => markTouched("address")}
                       maxLength={300}
-                      className={touched.address && fieldErrors.address ? inputErrorClass : inputClass}
+                      className={fieldError("address") ? inputErrorClass : inputClass}
                       placeholder="Rua, número, bairro"
                       autoComplete="street-address"
-                      aria-invalid={touched.address && !!fieldErrors.address}
+                      aria-invalid={!!fieldError("address")}
+                      aria-describedby={fieldError("address") ? "checkout-erro-address" : undefined}
                     />
-                    {touched.address && fieldErrors.address && (
-                      <span className="mt-1 block text-sm font-semibold text-red-800">{fieldErrors.address}</span>
+                    {fieldError("address") && (
+                      <span id="checkout-erro-address" className="mt-1 block text-sm font-semibold text-red-800">{fieldError("address")}</span>
                     )}
                   </label>
                   <label className="text-base font-semibold text-ink-950">
@@ -955,7 +1003,7 @@ export function CartDrawer({
             </dl>
 
             {belowMinimum && (
-              <p className="kg-alert-warn mt-3" role="status">
+              <p ref={minimumWarnRef} tabIndex={-1} className="kg-alert-warn mt-3 focus:outline-none" role="status">
                 Faltam {formatBRL(missingForMinimum)} para o pedido mínimo de {formatBRL(settings.minOrderCents)}.
                 Toque em &ldquo;Continuar comprando&rdquo; para adicionar itens sem perder seus dados.
               </p>
@@ -969,8 +1017,13 @@ export function CartDrawer({
             <div className="sticky bottom-0 -mx-5 mt-5 border-t border-ink-200 bg-cream-50 px-5 pb-5 pt-3">
               <button
                 type="button"
-                disabled={sending || belowMinimum || !settings.accepting}
+                disabled={sending || !settings.accepting}
                 onClick={submit}
+                aria-describedby={
+                  settings.accepting && (missingLabels.length > 0 || belowMinimum)
+                    ? "checkout-falta"
+                    : undefined
+                }
                 className="flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[var(--menu-primary-strong,#146c3e)] px-4 py-3.5 text-base font-extrabold text-white shadow-soft transition-transform active:scale-[0.99] disabled:opacity-60"
               >
                 {sending ? (
@@ -978,12 +1031,23 @@ export function CartDrawer({
                     <span className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-white border-t-transparent" aria-hidden="true" />
                     Enviando pedido…
                   </>
-                ) : settings.accepting ? (
-                  `Enviar pedido (${FULFILLMENT_LABELS[fulfillment]}) · ${formatBRL(total)}`
-                ) : (
+                ) : !settings.accepting ? (
                   "Restaurante não está aceitando pedidos"
+                ) : belowMinimum && missingLabels.length === 0 ? (
+                  `Faltam ${formatBRL(missingForMinimum)} para o pedido mínimo`
+                ) : (
+                  `Enviar pedido (${FULFILLMENT_LABELS[fulfillment]}) · ${formatBRL(total)}`
                 )}
               </button>
+              {settings.accepting && (missingLabels.length > 0 || belowMinimum) && (
+                <p id="checkout-falta" className="mt-2 text-center text-sm font-semibold text-red-800" aria-live="polite">
+                  {missingLabels.length > 0 &&
+                    `Para enviar, falta: ${joinMissing(missingLabels)}. Toque em enviar para ir direto ao campo.`}
+                  {missingLabels.length > 0 && belowMinimum ? " " : ""}
+                  {belowMinimum &&
+                    `Faltam ${formatBRL(missingForMinimum)} para o pedido mínimo de ${formatBRL(settings.minOrderCents)}.`}
+                </p>
+              )}
               <button
                 type="button"
                 onClick={onClose}

@@ -23,7 +23,7 @@
  *   mesmo lugar, com a mesa certa.
  */
 import type { Fulfillment, OrderStatus, PaymentMethod } from "@/modules/orders/types";
-import { formatCep } from "@/modules/orders/cep";
+import { formatCep, isValidCep } from "@/modules/orders/cep";
 
 /* ---------------- visualizacao do cardapio ---------------- */
 
@@ -187,28 +187,102 @@ export interface CheckoutFields {
   name: string;
   phone: string;
   address: string;
+  /**
+   * CEP digitado (delivery). Opcional: vazio = endereço manual, válido.
+   * Preenchido e incompleto gera aviso junto do campo, mas NÃO trava o
+   * pedido (regra do ViaCEP em cep.ts: CEP é conveniência, quem manda
+   * é o endereço). Ver `checkoutBlockingErrors`.
+   */
+  cep?: string;
+  /**
+   * Mesa definida (QR escaneado ou escolha manual). Só importa em
+   * fulfillment "table"; `false` = nenhuma mesa escolhida. Ausente
+   * (chamadores antigos) não gera erro de mesa.
+   */
+  tableChosen?: boolean;
 }
 
-export type CheckoutFieldErrors = Partial<Record<"name" | "phone" | "address", string>>;
+/** Campos do checkout na ordem em que aparecem na tela (foco/rolagem). */
+export type CheckoutField = "table" | "name" | "phone" | "cep" | "address";
 
-/** Erros por campo, mensagens claras para exibir sob cada input. */
+export const CHECKOUT_FIELD_ORDER: CheckoutField[] = ["table", "name", "phone", "cep", "address"];
+
+export type CheckoutFieldErrors = Partial<Record<CheckoutField, string>>;
+
+/**
+ * Erros por campo, mensagens claras para exibir junto de cada input
+ * (ao sair do campo e ao tentar enviar). Falta e inválido têm
+ * mensagens diferentes: o cliente sabe se precisa preencher ou corrigir.
+ */
 export function validateCheckoutFields(fields: CheckoutFields): CheckoutFieldErrors {
   const errors: CheckoutFieldErrors = {};
+  if (fields.fulfillment === "table" && fields.tableChosen === false) {
+    errors.table = "Escolha a mesa em que você está (ou escaneie o QR Code da mesa).";
+  }
   if (fields.fulfillment !== "table" && fields.name.trim().length < 2) {
-    errors.name = "Informe seu nome para o restaurante identificar o pedido.";
+    errors.name =
+      fields.name.trim().length === 0
+        ? "Informe seu nome para o restaurante identificar o pedido."
+        : "Nome muito curto — confira se digitou o nome todo.";
   }
   if (fields.fulfillment === "delivery") {
-    if (!isValidPhoneBR(fields.phone)) {
-      errors.phone = "Informe um telefone/WhatsApp valido com DDD, ex.: (47) 99999-1234.";
+    if (!fields.phone.trim()) {
+      errors.phone = "Informe seu telefone/WhatsApp com DDD para o entregador falar com você.";
+    } else if (!isValidPhoneBR(fields.phone)) {
+      errors.phone = "Telefone inválido: confira o DDD e o número, ex.: (47) 99999-1234.";
+    }
+    if (fields.cep?.trim() && !isValidCep(fields.cep)) {
+      errors.cep =
+        "CEP incompleto: são 8 dígitos. Complete, apague ou siga com o endereço manual abaixo.";
     }
     if (fields.address.trim().length < 8) {
-      errors.address = "Informe o endereco completo: rua, numero e bairro.";
+      errors.address =
+        fields.address.trim().length === 0
+          ? "Informe o endereço completo: rua, número e bairro."
+          : "Endereço muito curto: inclua rua, número e bairro.";
     }
   }
   if (fields.fulfillment === "pickup" && fields.phone.trim() && !isValidPhoneBR(fields.phone)) {
-    errors.phone = "Telefone invalido. Confira o DDD e o numero, ou deixe em branco.";
+    errors.phone = "Telefone inválido: confira o DDD e o número, ou deixe em branco.";
   }
   return errors;
+}
+
+/**
+ * Erros que impedem o envio. O CEP incompleto fica de fora de
+ * propósito: com o endereço preenchido o pedido vai do mesmo jeito
+ * (o aviso continua junto do campo para o cliente corrigir se quiser).
+ */
+export function checkoutBlockingErrors(errors: CheckoutFieldErrors): CheckoutFieldErrors {
+  const blocking: CheckoutFieldErrors = {};
+  for (const field of CHECKOUT_FIELD_ORDER) {
+    if (field !== "cep" && errors[field]) blocking[field] = errors[field];
+  }
+  return blocking;
+}
+
+/** Primeiro campo com problema na ordem da tela (destino do foco). */
+export function firstCheckoutErrorField(errors: CheckoutFieldErrors): CheckoutField | null {
+  return CHECKOUT_FIELD_ORDER.find((field) => errors[field]) ?? null;
+}
+
+const CHECKOUT_MISSING_LABELS: Partial<Record<CheckoutField, string>> = {
+  table: "escolher a mesa",
+  name: "seu nome",
+  phone: "telefone/WhatsApp válido",
+  address: "endereço completo",
+};
+
+/**
+ * O que falta para enviar, em linguagem curta e na ordem da tela —
+ * alimenta o texto junto do botão (nunca botão morto sem explicação).
+ * CEP incompleto não entra: não bloqueia o envio.
+ */
+export function checkoutMissingLabels(errors: CheckoutFieldErrors): string[] {
+  return CHECKOUT_FIELD_ORDER.flatMap((field) => {
+    const label = CHECKOUT_MISSING_LABELS[field];
+    return errors[field] && label ? [label] : [];
+  });
 }
 
 /* ---------------- cancelamento e avaliacao ---------------- */

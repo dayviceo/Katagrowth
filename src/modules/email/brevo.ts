@@ -12,6 +12,8 @@
  * nunca quebra o fluxo principal: retorna "failed" com motivo curto.
  */
 
+import { formatDate } from "@/lib/format";
+
 export type EmailSendStatus = "sent" | "failed" | "not_configured";
 
 export interface EmailSendResult {
@@ -70,9 +72,8 @@ function escapeHtml(value: string): string {
 
 function formatExpiry(expiresAt: string | null | undefined): string {
   if (!expiresAt) return "7 dias";
-  const date = new Date(expiresAt);
-  if (Number.isNaN(date.getTime())) return "7 dias";
-  return date.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+  const formatted = formatDate(expiresAt);
+  return formatted === "—" ? "7 dias" : formatted;
 }
 
 /** E-mail de convite do funcionario (pt-BR, HTML + texto). Puro. */

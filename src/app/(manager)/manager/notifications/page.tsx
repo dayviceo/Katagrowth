@@ -3,7 +3,7 @@ export const runtime = "edge";
 
 import Link from "next/link";
 import { requireManager } from "@/lib/auth/manager";
-import { formatDateTime } from "@/lib/format";
+import { dateKeyInAppTimeZone, formatDateTime } from "@/lib/format";
 import { createServiceRoleClient, createSessionClient } from "@/lib/supabase/server";
 import {
   createNotification,
@@ -27,7 +27,7 @@ export default async function NotificationsPage() {
   const shift = shiftState(manager.teamMember.schedule);
 
   if (shift.entry && (shift.state === "starting_soon" || shift.state === "in_shift")) {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = dateKeyInAppTimeZone(new Date());
     try {
       await createNotification(createServiceRoleClient(), {
         tenantId: manager.tenantId,

@@ -5,6 +5,7 @@
  * inventado. Datas de pedido agrupadas no fuso America/Sao_Paulo.
  */
 import type { Fulfillment, OrderStatus } from "@/modules/orders/types";
+import { dateKeyInAppTimeZone } from "@/lib/format";
 
 export type FinancePeriod = "today" | "7d" | "30d" | "month";
 export const FINANCE_PERIODS: { value: FinancePeriod; label: string }[] = [
@@ -51,14 +52,9 @@ export interface FinanceEntry {
   amount_cents: number;
 }
 
-/** Data (YYYY-MM-DD) de um instante no fuso de Sao Paulo. */
+/** Data (YYYY-MM-DD) de um instante no fuso do app (America/Sao_Paulo). */
 export function spDateKey(instant: Date): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Sao_Paulo",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(instant);
+  return dateKeyInAppTimeZone(instant);
 }
 
 function addDaysKey(key: string, days: number): string {

@@ -25,7 +25,7 @@ import {
   type OrderAction,
 } from "@/modules/orders/operation";
 import { listTeamMembers } from "@/modules/team/service";
-import { deliveryRoleFor, type TeamMember } from "@/modules/team/types";
+import { AVAILABILITY_LABELS, deliveryRoleFor, type TeamMember } from "@/modules/team/types";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
@@ -239,7 +239,7 @@ function OrderCard({
               <option value="">Aguardando (sem responsável)</option>
               {candidates.map((m) => (
                 <option key={m.id} value={m.id}>
-                  {m.display_name ?? m.invited_email ?? "Equipe"} ({m.availability})
+                  {m.display_name ?? m.invited_email ?? "Equipe"} ({AVAILABILITY_LABELS[m.availability]})
                 </option>
               ))}
             </select>

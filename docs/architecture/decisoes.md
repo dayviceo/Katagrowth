@@ -420,3 +420,26 @@ planos de IA para otimizar a operacao e evoluir para operacao 100% automatica.
   atribuicao so com vencida na consulta, lista focada em abertos +
   fechados recentes. Numeros antes/depois no relatorio.
 - Relatorio: docs/estabilidade-p0-relatorio.md.
+
+## Confianca P1 (2026-12-16)
+
+- Aprovado pelo Dayvidson (Sprint 2 da analise do video). Versao
+  0.19.0, local aguardando aprovacao para subir. Sem migration.
+- Fuso unico America/Sao_Paulo em src/lib/format.ts
+  (APP_TIME_ZONE); data pura YYYY-MM-DD exibida como calendario sem
+  deslocar o dia. Escala da equipe, horario de hoje do cardapio,
+  dedupe de aviso e janela financeira tambem pelo dia de Sao Paulo.
+- Menu do painel marca a tela atual no cliente (usePathname,
+  sub-rotas marcam a dona, /manager so exato); permissao continua
+  no servidor.
+- Cozinha legivel de longe (fontes maiores, contraste medido) e
+  service worker v3 com update forcado: aba de operacao pega CSS
+  novo sem cache velho; nunca cacheia rota autenticada/API.
+- Carregamento visivel: esqueleto nas 16 areas do painel,
+  indicador imediato de navegacao e botao de envio com estado
+  pendente anti clique-duplo.
+- Checkout valida no campo (mesa, nome, telefone, CEP, endereco)
+  ao sair do campo e ao enviar, com foco/rolagem ao primeiro
+  problema e botao comunicando o que falta. CEP incompleto avisa
+  mas nao bloqueia endereco manual completo (CEP e conveniencia).
+- Relatorio: docs/confianca-p1-relatorio.md.

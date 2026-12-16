@@ -257,7 +257,7 @@ export function GlobalOrderAlert({
             </button>
           )}
         </div>
-        <p className="mt-3 text-center text-sm leading-relaxed text-white">
+        <p className="mt-4 rounded-2xl bg-white px-4 py-3.5 text-center text-base font-semibold leading-relaxed text-red-900">
           O badge em Pedidos continua enquanto houver pendencia. Com a aba fechada nao ha som —
           mantenha o KataGrowth aberto ou instalado durante o turno.
         </p>

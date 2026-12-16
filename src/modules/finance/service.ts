@@ -6,7 +6,7 @@
  */
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, type FinanceEntry, type FinanceOrder } from "./calc";
+import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, spDateKey, type FinanceEntry, type FinanceOrder } from "./calc";
 
 export const financeEntrySchema = z
   .object({
@@ -79,7 +79,7 @@ export async function listFinanceOrders(client: SupabaseClient, tenantId: string
 }
 
 export async function listFinanceEntries(client: SupabaseClient, tenantId: string): Promise<FinanceEntry[]> {
-  const since = new Date(Date.now() - 40 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const since = spDateKey(new Date(Date.now() - 40 * 24 * 60 * 60 * 1000));
   const { data, error } = await client
     .from("finance_entries")
     .select(ENTRY_COLS)

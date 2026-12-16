@@ -3,8 +3,10 @@
  * Dono define dias da semana + inicio/fim em Equipe; funcionario ve a
  * propria escala, recebe aviso no app quando o turno esta proximo ou
  * comecou (com o app aberto; push depende de configuracao VAPID).
- * Logica pura e testavel; horario local do aparelho/servidor.
+ * Logica pura e testavel; dia/hora sempre no fuso do app
+ * (America/Sao_Paulo), nunca no do servidor (UTC) ou do aparelho.
  */
+import { minutesInAppTimeZone, weekdayInAppTimeZone } from "@/lib/format";
 
 export interface ScheduleEntry {
   /** 0=domingo ... 6=sabado (getDay). */
@@ -52,7 +54,7 @@ export function parseSchedule(raw: unknown): ScheduleEntry[] {
 }
 
 export function scheduleForDay(schedule: ScheduleEntry[], date: Date): ScheduleEntry | null {
-  return schedule.find((e) => e.weekday === date.getDay()) ?? null;
+  return schedule.find((e) => e.weekday === weekdayInAppTimeZone(date)) ?? null;
 }
 
 function minutesOf(time: string): number {
@@ -74,7 +76,7 @@ export function shiftState(schedule: ScheduleEntry[], now: Date = new Date()): {
 } {
   const entry = scheduleForDay(schedule, now);
   if (!entry) return { state: "none", entry: null, minutesToStart: null };
-  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const nowMinutes = minutesInAppTimeZone(now);
   const start = minutesOf(entry.start);
   const end = minutesOf(entry.end);
   if (nowMinutes >= end) return { state: "finished", entry, minutesToStart: null };

@@ -235,7 +235,10 @@ describe("PRIORIDADE - fiacao no servidor e nas telas (estatico)", () => {
   it("alerta global montado no layout com badge, polling e dispensa que volta", () => {
     const layout = read("src/app/(manager)/layout.tsx");
     expect(layout).toContain("GlobalOrderAlert");
-    expect(layout).toContain("data-orders-badge");
+    // Parte B: badge mora na navegacao cliente (ManagerNav), montada
+    // pelo layout; o atributo que o alerta atualiza segue o mesmo.
+    expect(layout).toContain("ManagerNav");
+    expect(read("src/components/manager/ManagerNav.tsx")).toContain("data-orders-badge");
     const alert = read("src/modules/orders/components/GlobalOrderAlert.tsx");
     expect(alert).toContain("/api/manager/order-alerts");
     expect(alert).toContain("ALERT_POLL_MS");

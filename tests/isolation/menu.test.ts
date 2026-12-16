@@ -159,10 +159,10 @@ describe("FOOD MENU - contatos so aparecem quando configurados", () => {
   });
   it("horario de hoje usa as chaves seg..dom da Fase 4", () => {
     const hours = { seg: { open: "09:00", close: "18:00" }, sab: { open: "10:00", close: "15:00" } };
-    // 2026-12-05 e sabado; 2026-12-07 e segunda.
-    expect(todayHours(hours, new Date(2026, 11, 5))).toEqual({ open: "10:00", close: "15:00" });
-    expect(todayHours(hours, new Date(2026, 11, 7))).toEqual({ open: "09:00", close: "18:00" });
-    expect(todayHours(hours, new Date(2026, 11, 6))).toBeNull();
+    // 2026-12-05 e sabado; 2026-12-07 e segunda (meio-dia em Sao Paulo).
+    expect(todayHours(hours, new Date("2026-12-05T15:00:00Z"))).toEqual({ open: "10:00", close: "15:00" });
+    expect(todayHours(hours, new Date("2026-12-07T15:00:00Z"))).toEqual({ open: "09:00", close: "18:00" });
+    expect(todayHours(hours, new Date("2026-12-06T15:00:00Z"))).toBeNull();
     expect(todayHours(null)).toBeNull();
   });
 });

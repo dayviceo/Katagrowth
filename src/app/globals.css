@@ -54,14 +54,16 @@
   .kg-id-title { @apply mt-0.5 text-[24px] font-extrabold leading-tight tracking-tight text-ink-950 sm:text-[28px]; }
   .kg-id-subtitle { @apply mt-1 max-w-2xl text-base leading-relaxed text-ink-600; }
 
-  /* Cozinha (TV): escuro simples de alto contraste, sem enfeite */
+  /* Cozinha (TV): escuro simples de alto contraste, sem enfeite.
+     Leitura de longe (Parte B): titulo 30-36px e descricao 18px,
+     brancos sobre ink-950 = 18.52:1; rotulo brand-200 = 12.00:1. */
   .kg-id-tv { @apply border-ink-900 bg-ink-950; }
   .kg-id-tv .kg-id-icon { @apply bg-white text-ink-950; }
-  .kg-id-tv .kg-id-eyebrow { @apply text-brand-300; }
-  .kg-id-tv .kg-id-title { @apply text-white; }
-  .kg-id-tv .kg-id-subtitle { @apply text-ink-100; }
+  .kg-id-tv .kg-id-eyebrow { @apply text-sm font-extrabold text-brand-200; }
+  .kg-id-tv .kg-id-title { @apply text-[30px] text-white sm:text-[36px]; }
+  .kg-id-tv .kg-id-subtitle { @apply max-w-3xl text-lg font-medium leading-relaxed text-white; }
   .kg-page-tv { @apply rounded-2xl bg-ink-950 p-3 sm:p-4; }
-  .kg-page-tv .kg-card { @apply border-ink-700 bg-ink-900 text-white shadow-none; }
+  .kg-page-tv .kg-card { @apply border-ink-600 bg-ink-900 text-white shadow-none; }
   .kg-page-tv .kg-section-title { @apply text-white; }
   .kg-page-tv .kg-help { @apply text-ink-100; }
 

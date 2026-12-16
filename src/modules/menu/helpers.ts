@@ -7,6 +7,7 @@
  * contacts.address e external_links.delivery_url.
  */
 import type { MenuCategoryWithProducts, MenuProduct, TemplateVariant } from "@/modules/menu/types";
+import { weekdayInAppTimeZone } from "@/lib/format";
 
 const WEEKDAY_KEYS = ["dom", "seg", "ter", "qua", "qui", "sex", "sab"] as const;
 
@@ -81,13 +82,13 @@ export function getContactAddress(contacts: Record<string, unknown> | null | und
 }
 
 /** Horario de hoje a partir de opening_hours (chaves seg..dom da Fase 4).
- * `now` e injetavel para teste. */
+ * "Hoje" e o dia no fuso do app (America/Sao_Paulo). `now` injetavel p/ teste. */
 export function todayHours(
   openingHours: Record<string, { open: string; close: string }> | null | undefined,
   now: Date = new Date(),
 ): { open: string; close: string } | null {
   if (!openingHours) return null;
-  return openingHours[WEEKDAY_KEYS[now.getDay()]] ?? null;
+  return openingHours[WEEKDAY_KEYS[weekdayInAppTimeZone(now)]] ?? null;
 }
 
 /** Primeira imagem aprovada por sort_order (a visao ja filtra approved). */

@@ -20,6 +20,7 @@ import {
 import { InviteLinkActions } from "@/modules/team/components/InviteLinkActions";
 import { inviteUrl, inviteWhatsAppUrl } from "@/modules/team/invite";
 import { WEEKDAY_LABELS, describeSchedule } from "@/modules/team/schedule";
+import { formatDateTime } from "@/lib/format";
 import { MEMBER_ROLE_LABELS as ROLE_LABELS } from "@/lib/auth/roles";
 import { Badge, Card, EmptyState } from "@/components/ui/card";
 import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
@@ -250,7 +251,7 @@ export default async function TeamPage({
       created_at: string;
     }[]) {
       if (!row.entity_id || emailNotes.has(row.entity_id)) continue;
-      const when = new Date(row.created_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
+      const when = formatDateTime(row.created_at);
       emailNotes.set(
         row.entity_id,
         row.action.endsWith("email_sent")
