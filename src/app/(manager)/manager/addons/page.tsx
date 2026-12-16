@@ -10,8 +10,8 @@ import { formatBRL } from "@/lib/format";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AddonGroupForm } from "@/app/(manager)/manager/addons/AddonGroupForm";
 import {
-  createAddonGroupAction,
   createAddonOptionAction,
   deleteAddonGroupAction,
   deleteAddonOptionAction,
@@ -56,6 +56,21 @@ export default async function AddonsPage({
           {planInfo.planName ? ` (${planInfo.planName})` : " (plano a confirmar)"}
         </p>
       </div>
+
+      <Card className="border-green-200 bg-green-50">
+        <h2 className="font-semibold">O que e um grupo de adicionais?</h2>
+        <p className="mt-1 text-sm text-neutral-700">
+          Sao as escolhas extras que o cliente faz ao pedir um produto. Exemplo: grupo
+          &quot;Adicionais do lanche&quot; com opcoes Bacon +R$ 5,00 e Ovo +R$ 3,00 — o cliente
+          marca o que quer e o preco entra no pedido. Depois de criar o grupo, vincule ele ao
+          produto em Cardapio &gt; produto &gt; Grupos de adicionais vinculados.
+        </p>
+        <p className="mt-2 text-sm text-neutral-700">
+          <strong>Combo nao e adicional:</strong> combo e um produto com preco fechado. Crie a
+          categoria &quot;Combos&quot; no Cardapio e um produto como &quot;Combo X-Burger + refrigerante&quot;
+          pelo preco do conjunto.
+        </p>
+      </Card>
 
       {errorMessage && (
         <Card className="border-red-300 bg-red-50">
@@ -120,11 +135,11 @@ export default async function AddonsPage({
                   <input type="hidden" name="group_id" value={g.id} />
                   <label className="flex flex-col gap-1 text-sm font-medium">
                     Nova opcao
-                    <Input name="name" required maxLength={80} placeholder="Ex.: Queijo extra" className="w-48" />
+                    <Input name="name" required maxLength={80} placeholder="Ex.: Bacon" className="w-48" />
                   </label>
                   <label className="flex flex-col gap-1 text-sm font-medium">
                     Preco extra (R$)
-                    <Input name="extra_price" required inputMode="decimal" placeholder="0,00" defaultValue="0,00" className="w-24" />
+                    <Input name="extra_price" required inputMode="decimal" placeholder="Ex.: 5,00" defaultValue="0,00" className="w-24" />
                   </label>
                   <label className="flex items-center gap-1 text-sm">
                     <input type="checkbox" name="is_available" defaultChecked /> Disponivel
@@ -142,24 +157,7 @@ export default async function AddonsPage({
       {canWrite && (
         <Card>
           <h2 className="font-semibold">Novo grupo de adicionais</h2>
-          <form action={createAddonGroupAction} className="mt-3 flex flex-wrap items-end gap-2">
-            <label className="flex flex-col gap-1 text-sm font-medium">
-              Nome
-              <Input name="name" required maxLength={80} placeholder="Ex.: Adicionais" className="w-56" />
-            </label>
-            <label className="flex flex-col gap-1 text-sm font-medium">
-              Min. escolhas
-              <Input name="min_choices" type="number" min={0} defaultValue={0} className="w-20" />
-            </label>
-            <label className="flex flex-col gap-1 text-sm font-medium">
-              Max. escolhas
-              <Input name="max_choices" type="number" min={1} defaultValue={1} className="w-20" />
-            </label>
-            <label className="flex items-center gap-1 text-sm">
-              <input type="checkbox" name="is_required" /> Obrigatorio
-            </label>
-            <Button type="submit">Criar grupo</Button>
-          </form>
+          <AddonGroupForm />
         </Card>
       )}
     </div>

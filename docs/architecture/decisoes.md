@@ -117,3 +117,27 @@ planos de IA para otimizar a operacao e evoluir para operacao 100% automatica.
 - Migration 0016: colunas de pedido, snapshots, visoes publicas de
   adicionais, politicas service_role que faltavam (FORCE RLS) e
   GRANTs authenticated. Aplicar ao vivo antes do teste de pedidos.
+
+## Correcoes do video + Financeiro (2026-12-15 20:54)
+
+- Causa dos erros de Editar produto e Estatisticas: grants
+  `authenticated` faltando (product_addon_groups, domain_events) —
+  existiam so no 0014 nao aplicado. Auditoria completa achou tambem
+  billing_events, leads e studio_assets sem grant, e service_role sem
+  grant em leads/domain_events/audit_logs/tenants(insert,update).
+  Migration 0018 corrige tudo, idempotente.
+- Paginas do Manager defensivas: consulta que falha vira aviso na
+  tela (Promise.allSettled), nunca Application error.
+- Som de pedido novo persistente por restaurante no localStorage do
+  aparelho; recarregar nao desliga. Limite honesto: navegador exige
+  um gesto para liberar audio apos reload; aba fechada nao toca.
+- Adicionais: validacao minimo<=maximo no cliente e no servidor com
+  mensagem especifica; tela explica grupo de adicionais com exemplo
+  e que combo e produto/categoria de preco fechado, nao adicional.
+- Financeiro (/manager/finance): receita so de pedidos concluidos,
+  ticket medio, por tipo/status, mais vendidos, grafico diario CSS,
+  lancamentos manuais de despesas/outras receitas (finance_entries),
+  resultado e margem do periodo, meta mensal com progresso em
+  finance_settings (dado interno; NAO em menu_options, que e publico
+  no Menu). Estimativa operacional, nao contabilidade. Estatisticas
+  linka para o Financeiro sem duplicar numeros.

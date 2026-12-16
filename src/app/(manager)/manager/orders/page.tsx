@@ -164,6 +164,7 @@ export default async function ManagerOrdersPage({
           </p>
         </div>
         <OrdersAutoRefresh
+          tenantId={manager.tenantId}
           orderIds={orders.map((o) => o.id)}
           newOrderIds={orders.filter((o) => o.status === "received").map((o) => o.id)}
         />

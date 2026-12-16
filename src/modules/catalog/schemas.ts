@@ -29,12 +29,12 @@ export const updateProductSchema = productSchema.extend({
 
 export const addonGroupSchema = z.object({
   tenant_id: tenantIdSchema,
-  name: z.string().min(1).max(80),
+  name: z.string().trim().min(1, "De um nome ao grupo, ex.: Adicionais do lanche.").max(80),
   is_required: z.boolean().default(false),
-  min_choices: z.number().int().min(0).default(0),
-  max_choices: z.number().int().min(1).default(1),
+  min_choices: z.number().int().min(0, "O minimo de escolhas nao pode ser negativo.").max(50).default(0),
+  max_choices: z.number().int().min(1, "O maximo de escolhas precisa ser pelo menos 1.").max(50).default(1),
 }).refine((v) => v.max_choices >= v.min_choices, {
-  message: "max_choices precisa ser maior ou igual a min_choices",
+  message: "O minimo de escolhas nao pode ser maior que o maximo. Ex.: minimo 0 e maximo 3, ou minimo 1 e maximo 1 para escolha unica obrigatoria.",
 });
 
 export const addonOptionSchema = z.object({

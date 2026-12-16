@@ -1,6 +1,7 @@
 // Edge Runtime (Cloudflare Pages / next-on-pages).
 export const runtime = "edge";
 
+import Link from "next/link";
 import { requireManager } from "@/lib/auth/manager";
 import { createSessionClient } from "@/lib/supabase/server";
 import { countBy, listRecentDomainEvents } from "@/modules/analytics/service";
@@ -9,21 +10,36 @@ import { listCategories, listProducts } from "@/modules/catalog/service";
 import { Card } from "@/components/ui/card";
 
 /**
- * FOOD MANAGER - Estatisticas basicas (Fase 4).
- * Somente contagens de dados que ja existem (catalogo, eventos
- * internos). Nenhum numero de trafego, visita ou venda e inventado:
- * essas metricas chegam com eventos do Menu (Fase 5) e Pedidos (Fase 9).
+ * FOOD MANAGER - Estatisticas basicas (Fase 4, defensiva desde o
+ * video de 2026-12-15: consulta que falha vira aviso, nunca tela de
+ * erro; causa raiz era grant faltando, migration 0018).
+ * Receita/resultado vivem no Financeiro — aqui so contagens, para
+ * nao duplicar numeros divergentes.
  */
 export default async function StatsPage() {
   const manager = await requireManager();
   const client = createSessionClient();
-  const [categories, products, imageCount, addonGroupCount, events] = await Promise.all([
+  const warnings: string[] = [];
+  const settled = await Promise.allSettled([
     listCategories(client, manager.tenantId),
     listProducts(client, manager.tenantId),
     countTenantRows(client, "product_images", manager.tenantId),
     countTenantRows(client, "addon_groups", manager.tenantId),
     listRecentDomainEvents(client, 100),
   ]);
+  const pick = <T,>(i: number, fallback: T, label: string): T => {
+    const r = settled[i];
+    if (r.status === "fulfilled") return r.value as T;
+    warnings.push(label);
+    return fallback;
+  };
+  const categories = pick<Awaited<ReturnType<typeof listCategories>>>(0, [], "Nao foi possivel carregar as categorias.");
+  const products = pick<Awaited<ReturnType<typeof listProducts>>>(1, [], "Nao foi possivel carregar os produtos.");
+  const imageCount = pick<number>(2, 0, "Nao foi possivel contar as imagens.");
+  const addonGroupCount = pick<number>(3, 0, "Nao foi possivel contar os grupos de adicionais.");
+  const events = pick<Awaited<ReturnType<typeof listRecentDomainEvents>>>(
+    4, [], "Eventos internos indisponiveis (migration 0018 pendente?).",
+  );
   const productsByCategory = countBy(products, "category_id");
   const availableCount = products.filter((p) => p.is_available).length;
   const featuredCount = products.filter((p) => p.is_featured).length;
@@ -37,9 +53,16 @@ export default async function StatsPage() {
       <div>
         <h1 className="text-2xl font-bold">Estatisticas</h1>
         <p className="mt-1 text-sm text-neutral-600">
-          Contagens do catalogo e dos eventos internos do restaurante. Sem dados de trafego ou vendas nesta fase.
+          Contagens do catalogo e dos eventos internos. Receita, despesas e resultado ficam no{" "}
+          <Link href="/manager/finance" className="font-medium underline underline-offset-4">Financeiro</Link>.
         </p>
       </div>
+
+      {warnings.map((w) => (
+        <Card key={w} className="border-amber-300 bg-amber-50">
+          <p className="text-sm text-amber-900">{w} O restante da pagina continua utilizavel.</p>
+        </Card>
+      ))}
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Card>
@@ -94,7 +117,8 @@ export default async function StatsPage() {
           </ul>
         )}
         <p className="mt-3 text-xs text-neutral-500">
-          Metricas de acesso ao Menu e de pedidos chegam nas Fases 5 e 9.
+          Pedidos, ticket medio e produtos mais vendidos:{" "}
+          <Link href="/manager/finance" className="underline underline-offset-4">abrir o Financeiro</Link>.
         </p>
       </Card>
     </div>

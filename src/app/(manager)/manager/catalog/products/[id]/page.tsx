@@ -52,14 +52,52 @@ export default async function ProductDetailPage({
   const manager = await requireManager();
   const client = createSessionClient();
   const canWrite = canManageCatalog(manager.role);
-  const product = await getProduct(client, manager.tenantId, params.id);
+  // Defensivo (video 2026-12-15): uma consulta que falha vira aviso na
+  // tela, nunca Application error. Causa raiz era grant faltando
+  // (migration 0018), mas a pagina nao pode quebrar por isso de novo.
+  let product = null;
+  try {
+    product = await getProduct(client, manager.tenantId, params.id);
+  } catch {
+    return (
+      <div className="flex flex-col gap-6">
+        <Link href="/manager/catalog" className="text-sm underline underline-offset-4">
+          ← Voltar ao cardapio
+        </Link>
+        <Card className="border-amber-300 bg-amber-50">
+          <p className="text-sm text-amber-900">
+            Nao foi possivel carregar este produto agora. Se a migration 0018 ainda nao foi aplicada ao vivo,
+            aplique-a no SQL Editor do Supabase e recarregue esta pagina.
+          </p>
+        </Card>
+      </div>
+    );
+  }
   if (!product) notFound();
-  const [categories, images, addonGroups, linked] = await Promise.all([
+  const warnings: string[] = [];
+  const settled = await Promise.allSettled([
     listCategories(client, manager.tenantId),
     listProductImages(client, manager.tenantId, product.id),
     listAddonGroups(client, manager.tenantId),
     listProductAddonGroups(client, manager.tenantId, product.id),
   ]);
+  const [categories, images, addonGroups, linked] = settled.map((r, i) => {
+    if (r.status === "fulfilled") return r.value;
+    warnings.push(
+      [
+        "Nao foi possivel carregar as categorias.",
+        "Nao foi possivel carregar as imagens deste produto.",
+        "Nao foi possivel carregar os grupos de adicionais.",
+        "Nao foi possivel carregar os adicionais vinculados (migration 0018 pendente?).",
+      ][i],
+    );
+    return [];
+  }) as [
+    Awaited<ReturnType<typeof listCategories>>,
+    Awaited<ReturnType<typeof listProductImages>>,
+    Awaited<ReturnType<typeof listAddonGroups>>,
+    Awaited<ReturnType<typeof listProductAddonGroups>>,
+  ];
   const errorMessage = searchParams.error
     ? ERROR_MESSAGES[searchParams.error] ?? decodeURIComponent(searchParams.error)
     : null;
@@ -81,6 +119,11 @@ export default async function ProductDetailPage({
           <p className="text-sm text-red-900">{errorMessage}</p>
         </Card>
       )}
+      {warnings.map((w) => (
+        <Card key={w} className="border-amber-300 bg-amber-50">
+          <p className="text-sm text-amber-900">{w} O restante da pagina continua utilizavel.</p>
+        </Card>
+      ))}
       {!canWrite && (
         <Card className="border-amber-300 bg-amber-50">
           <p className="text-sm text-amber-900">Seu cargo ({manager.role}) e somente leitura nesta pagina.</p>

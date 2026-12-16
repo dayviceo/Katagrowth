@@ -9,6 +9,7 @@ export const dynamic = "force-dynamic";
 const NAV = [
   { href: "/manager", label: "Dashboard" },
   { href: "/manager/orders", label: "Pedidos" },
+  { href: "/manager/finance", label: "Financeiro" },
   { href: "/manager/catalog", label: "Cardapio" },
   { href: "/manager/addons", label: "Adicionais" },
   { href: "/manager/identity", label: "Identidade" },

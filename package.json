@@ -1,8 +1,8 @@
 {
   "name": "dayvi-food",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
-  "description": "KataGrowth - SaaS multi-tenant para restaurantes. FOOD ORDER: pedidos delivery, retirada e mesa por QR.",
+  "description": "KataGrowth - SaaS multi-tenant para restaurantes. Pedidos mesa/delivery/retirada + Financeiro do Manager.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

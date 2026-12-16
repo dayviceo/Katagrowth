@@ -1,0 +1,102 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { recordManagerAudit } from "@/lib/manager/audit";
+import { formText, parsePriceBRL, requireCatalogWriter } from "@/lib/manager/forms";
+import {
+  createFinanceEntry,
+  deleteFinanceEntry,
+  financeEntrySchema,
+  setMonthlyGoal,
+  updateFinanceEntry,
+} from "@/modules/finance/service";
+
+function parseEntry(formData: FormData) {
+  return financeEntrySchema.safeParse({
+    kind: formText(formData, "kind"),
+    entry_date: formText(formData, "entry_date"),
+    description: formText(formData, "description"),
+    category: formText(formData, "category"),
+    amount_cents: parsePriceBRL(formData.get("amount")) ?? -1,
+  });
+}
+
+export async function createFinanceEntryAction(formData: FormData): Promise<void> {
+  const { manager, client } = await requireCatalogWriter();
+  const parsed = parseEntry(formData);
+  if (!parsed.success) {
+    redirect(`/manager/finance?error=${encodeURIComponent(parsed.error.issues[0]?.message ?? "Confira os campos do lancamento.")}`);
+  }
+  try {
+    const entry = await createFinanceEntry(client, manager.tenantId, manager.user.id, parsed.data);
+    await recordManagerAudit(client, {
+      actorId: manager.user.id, tenantId: manager.tenantId,
+      action: "finance.entry.create", entity: "finance_entries", entityId: entry.id,
+      after: { ...parsed.data },
+    });
+  } catch {
+    redirect("/manager/finance?error=save");
+  }
+  revalidatePath("/manager/finance");
+  redirect("/manager/finance?saved=1");
+}
+
+export async function updateFinanceEntryAction(formData: FormData): Promise<void> {
+  const { manager, client } = await requireCatalogWriter();
+  const parsed = parseEntry(formData);
+  const id = formText(formData, "id");
+  if (!parsed.success || !id) {
+    redirect(`/manager/finance?error=${encodeURIComponent(parsed.success ? "Lancamento invalido." : parsed.error.issues[0]?.message ?? "Confira os campos.")}`);
+  }
+  try {
+    await updateFinanceEntry(client, manager.tenantId, id, parsed.data);
+    await recordManagerAudit(client, {
+      actorId: manager.user.id, tenantId: manager.tenantId,
+      action: "finance.entry.update", entity: "finance_entries", entityId: id,
+      after: { ...parsed.data },
+    });
+  } catch {
+    redirect("/manager/finance?error=save");
+  }
+  revalidatePath("/manager/finance");
+  redirect("/manager/finance?saved=1");
+}
+
+export async function deleteFinanceEntryAction(formData: FormData): Promise<void> {
+  const { manager, client } = await requireCatalogWriter();
+  if (formData.get("confirm_delete") !== "on") redirect("/manager/finance?error=confirm");
+  const id = formText(formData, "id");
+  try {
+    await deleteFinanceEntry(client, manager.tenantId, id);
+    await recordManagerAudit(client, {
+      actorId: manager.user.id, tenantId: manager.tenantId,
+      action: "finance.entry.delete", entity: "finance_entries", entityId: id,
+    });
+  } catch {
+    redirect("/manager/finance?error=save");
+  }
+  revalidatePath("/manager/finance");
+  redirect("/manager/finance?saved=1");
+}
+
+export async function setMonthlyGoalAction(formData: FormData): Promise<void> {
+  const { manager, client } = await requireCatalogWriter();
+  const raw = formText(formData, "monthly_goal");
+  const goal = raw === "" ? null : parsePriceBRL(formData.get("monthly_goal"));
+  if (raw !== "" && (goal === null || goal <= 0)) {
+    redirect("/manager/finance?error=goal");
+  }
+  try {
+    await setMonthlyGoal(client, manager.tenantId, goal);
+    await recordManagerAudit(client, {
+      actorId: manager.user.id, tenantId: manager.tenantId,
+      action: "finance.goal.update", entity: "finance_settings", entityId: manager.tenantId,
+      after: { monthly_goal_cents: goal },
+    });
+  } catch {
+    redirect("/manager/finance?error=save");
+  }
+  revalidatePath("/manager/finance");
+  redirect("/manager/finance?saved=1");
+}
