@@ -80,6 +80,11 @@ export default async function ManagerLayout({ children }: { children: React.Reac
           <p className="mt-0.5 truncate text-sm text-ink-100">
             {manager.name} · {MEMBER_ROLE_LABELS[manager.role]}
           </p>
+          {manager.user.email && (
+            <p className="truncate text-xs text-ink-100" title={manager.user.email}>
+              {manager.user.email}
+            </p>
+          )}
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-4" aria-label="Painel do restaurante">
           {nav.map((item) => (
@@ -122,6 +127,11 @@ export default async function ManagerLayout({ children }: { children: React.Reac
             <Link href={roleHomePath(manager.role)} className="flex min-h-11 items-center truncate text-lg font-extrabold tracking-tight text-ink-950">
               {manager.tenant.name}
             </Link>
+            {manager.user.email && (
+              <p className="truncate text-xs text-ink-600" title={manager.user.email}>
+                {manager.user.email}
+              </p>
+            )}
           </div>
           <Link
             href="/manager/notifications"

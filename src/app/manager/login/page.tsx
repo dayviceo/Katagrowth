@@ -3,10 +3,10 @@ export const runtime = "edge";
 
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getCurrentManager, isTenantBlocked } from "@/lib/auth/manager";
+import { getManagerSessionState, validateManagerReturnTo } from "@/lib/auth/manager";
 import { roleHomePath } from "@/lib/auth/roles";
 import { isSupabaseConfigured } from "@/lib/env";
-import { signInManager } from "@/app/manager/login/actions";
+import { signInManager, switchManagerAccount } from "@/app/manager/login/actions";
 import { resendConfirmation } from "@/app/manager/signup/actions";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -14,8 +14,10 @@ import { GoogleButton } from "@/components/auth/GoogleButton";
 import { Input } from "@/components/ui/input";
 
 const ERROR_MESSAGES: Record<string, string> = {
-  config: "Supabase não configurado: defina NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_ANON_KEY no ambiente.",
-  notenant: "Este e-mail ainda não está vinculado a nenhum restaurante. Peça ao dono para cadastrar você em Equipe com este mesmo e-mail e entre de novo.",
+  config: "O painel ainda não está configurado neste ambiente. Avise o suporte da KataGrowth e tente mais tarde.",
+  session: "Sua sessão terminou. Entre de novo para continuar de onde parou.",
+  notenant: "Este e-mail ainda não está vinculado a nenhum restaurante. Peça ao dono para cadastrar você em Equipe com este mesmo e-mail e entre de novo — ou troque de conta, se entrou com o e-mail errado.",
+  transient: "Não conseguimos confirmar seu acesso agora — parece uma falha temporária, não um problema com a sua conta. Tente de novo em alguns instantes.",
   auth: "E-mail ou senha inválidos.",
   invalid: "Preencha um e-mail válido e a senha.",
 };
@@ -32,26 +34,44 @@ const PANEL_POINTS = [
  * (no celular, faixa escura no topo) para reconhecer de relance que
  * aqui é o painel do restaurante, não a conta do cliente.
  * Supabase Auth (e-mail/senha). O acesso ao painel exige vínculo em
- * tenant_members (ver src/lib/auth/manager.ts): sem vínculo, o login
- * até autentica, mas o portão devolve para cá com erro=notenant.
+ * tenant_members (ver src/lib/auth/manager.ts). Cada causa de queda
+ * tem mensagem própria (P0-3): sessão terminada, conta sem vínculo
+ * (mostrando qual e-mail está logado, com trocar de conta) ou falha
+ * temporária (com tentar de novo). O returnTo validado leva a pessoa
+ * de volta à tela de onde caiu (ex.: Cozinha) depois de logar.
  */
 export default async function ManagerLoginPage({
   searchParams,
 }: {
-  searchParams: { error?: string; message?: string; email?: string };
+  searchParams: { error?: string; message?: string; email?: string; returnTo?: string; next?: string };
 }) {
-  const manager = await getCurrentManager();
-  if (manager && isTenantBlocked(manager.tenant.status)) {
+  // next vem do retorno do Google (auth/callback); returnTo, do portão.
+  const returnTo = validateManagerReturnTo(searchParams.returnTo ?? searchParams.next);
+  const state = await getManagerSessionState();
+  if (state.kind === "blocked") {
     // Sessão válida, mas o restaurante está suspenso/cancelado:
     // página própria explica o bloqueio (fora do grupo com layout,
     // para não entrar em loop com o portão do Manager).
     redirect("/manager/suspended");
   }
-  if (manager) {
-    redirect(roleHomePath(manager.role));
+  if (state.kind === "ok") {
+    redirect(returnTo ?? roleHomePath(state.manager.role));
   }
-  const errorMessage = searchParams.error
-    ? (ERROR_MESSAGES[searchParams.error] ?? decodeURIComponent(searchParams.error))
+  // E-mail REALMENTE logado agora (não o parâmetro da URL): é ele que
+  // a pessoa precisa conferir quando tem várias contas Google.
+  const loggedEmail =
+    state.kind === "no-tenant" ? state.email : state.kind === "transient" ? state.email : undefined;
+  const stateError =
+    state.kind === "no-tenant"
+      ? "notenant"
+      : state.kind === "transient"
+        ? "transient"
+        : state.kind === "config"
+          ? "config"
+          : null;
+  const errorKey = stateError ?? searchParams.error;
+  const errorMessage = errorKey
+    ? (ERROR_MESSAGES[errorKey] ?? decodeURIComponent(errorKey))
     : null;
   const configured = isSupabaseConfigured();
 
@@ -101,28 +121,55 @@ export default async function ManagerLoginPage({
           Use o e-mail cadastrado no restaurante.
         </p>
 
-        {!configured && (
+        {!configured && !errorMessage && (
           <div className="kg-alert-warn mt-6" role="alert">
-            Supabase não configurado neste ambiente. O login só funciona com
-            as variáveis do projeto katagrowth-food definidas.
+            O painel ainda não está configurado neste ambiente. Avise o suporte da KataGrowth.
           </div>
         )}
 
         {errorMessage && (
-          <div className="kg-alert-error mt-6" role="alert">{errorMessage}</div>
+          <div className="kg-alert-error mt-6" role="alert">
+            <p>{errorMessage}</p>
+            {loggedEmail && (
+              <p className="mt-2">
+                Conta logada agora: <strong className="break-all">{loggedEmail}</strong>
+              </p>
+            )}
+            {(errorKey === "transient" || loggedEmail) && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {errorKey === "transient" && (
+                  <Link
+                    href={returnTo ?? "/manager"}
+                    className="inline-flex min-h-11 items-center rounded-full bg-brand-600 px-4 py-2 text-base font-bold text-white transition-colors hover:bg-brand-700"
+                  >
+                    Tentar de novo
+                  </Link>
+                )}
+                {loggedEmail && (
+                  <form action={switchManagerAccount}>
+                    {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
+                    <Button type="submit" variant="secondary" className="min-h-11 text-base">
+                      Trocar de conta
+                    </Button>
+                  </form>
+                )}
+              </div>
+            )}
+          </div>
         )}
 
         <Card className="mt-6">
-          <GoogleButton next="/manager" />
+          <GoogleButton next={returnTo ?? "/manager"} />
           <p className="my-4 flex items-center gap-3 text-center text-sm font-medium text-ink-600" aria-hidden="true">
             <span className="h-px flex-1 bg-ink-100" />
             ou entre com e-mail e senha
             <span className="h-px flex-1 bg-ink-100" />
           </p>
           <form action={signInManager} className="flex flex-col gap-4">
+            {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
             <label className="kg-label">
               E-mail
-              <Input name="email" type="email" required autoComplete="email" placeholder="voce@restaurante.com.br" defaultValue={searchParams.email ?? ""} />
+              <Input name="email" type="email" required autoComplete="email" placeholder="voce@restaurante.com.br" defaultValue={searchParams.email ?? loggedEmail ?? ""} />
             </label>
             <label className="kg-label">
               Senha

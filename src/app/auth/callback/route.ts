@@ -14,6 +14,7 @@ import { activatePendingInvites } from "@/modules/team/service";
 
 function safeNext(raw: string | null): string {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/manager";
+  if (raw.includes("\\") || /[\u0000-\u0020\u007f]/.test(raw)) return "/manager";
   return raw.slice(0, 500);
 }
 
@@ -37,8 +38,11 @@ export async function GET(request: Request) {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (error) {
       const mapped = mapAuthError(error);
+      const loginPath = next.startsWith("/menu") || next.startsWith("/cliente")
+        ? "/cliente/login"
+        : "/manager/login";
       return NextResponse.redirect(
-        new URL(`/manager/login?error=${encodeURIComponent(mapped.message)}`, url.origin),
+        new URL(`${loginPath}?error=${encodeURIComponent(mapped.message)}&next=${encodeURIComponent(next)}`, url.origin),
       );
     }
     if (data.user) {

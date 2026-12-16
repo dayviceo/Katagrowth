@@ -14,6 +14,7 @@ import {
   type OrderWithItems,
 } from "@/modules/orders/types";
 import { OrdersAutoRefresh } from "@/modules/orders/components/OrdersAutoRefresh";
+import { openOrdersSignature } from "@/modules/orders/polling";
 import { ManagerCancelOrder } from "@/modules/orders/components/ManagerCancelOrder";
 import { operateOrderAction, reassignOrderAction } from "@/app/(manager)/manager/orders/actions";
 import type { MemberRole } from "@/lib/auth/roles";
@@ -285,7 +286,7 @@ export default async function ManagerOrdersPage({
       <IdentityHeader
         identity="queue"
         title="Pedidos"
-        subtitle="Delivery, retirada e mesa (QR ou escolhida). Cada função opera o que é dela: garçom aceita e leva à mesa, entregador aceita e entrega o delivery, cozinha prepara. Pedido novo apita em qualquer aba. Atualiza sozinho a cada 10 segundos."
+        subtitle="Delivery, retirada e mesa (QR ou escolhida). Cada função opera o que é dela: garçom aceita e leva à mesa, entregador aceita e entrega o delivery, cozinha prepara. Pedido novo apita em qualquer aba. Atualiza sozinho quando algo muda."
       >
         <div className="flex max-w-sm flex-col items-stretch gap-2">
           {newCount > 0 && (
@@ -298,6 +299,7 @@ export default async function ManagerOrdersPage({
               tenantId={manager.tenantId}
               orderIds={orders.map((o) => o.id)}
               newOrderIds={orders.filter((o) => o.status === "received").map((o) => o.id)}
+              initialSignature={status === null ? openOrdersSignature(orders, Date.now()) : null}
             />
           </div>
         </div>

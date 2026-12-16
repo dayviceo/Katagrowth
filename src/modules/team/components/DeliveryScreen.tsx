@@ -15,6 +15,7 @@ import { createServiceRoleClient } from "@/lib/supabase/server";
 import { AssignmentAlert, ShiftScreenLock } from "@/modules/team/components/AssignmentAlert";
 import { AVAILABILITY_LABELS, type MemberAvailability } from "@/modules/team/types";
 import { OperationAutoRefresh } from "@/modules/team/components/OperationAutoRefresh";
+import { openOrdersSignature } from "@/modules/orders/polling";
 import { operateOrderAction } from "@/app/(manager)/manager/orders/actions";
 import {
   allowedOrderActions,
@@ -152,6 +153,7 @@ export async function DeliveryScreen({
               tenantId={manager.tenantId}
               watchIds={mine.map((o) => o.id)}
               label={isWaiter ? "Novo pedido para você levar à mesa!" : "Nova entrega para você!"}
+              initialSignature={openOrdersSignature(orders, Date.now())}
             />
           </div>
         </div>

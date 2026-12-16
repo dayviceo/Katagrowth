@@ -25,6 +25,7 @@ import {
   type OrderWithItems,
   type ReorderLine,
 } from "@/modules/orders/types";
+import { useAdaptivePoll } from "@/modules/orders/components/useAdaptivePolling";
 
 const STATUS_FLOW: OrderStatus[] = ["received", "accepted", "preparing", "ready", "completed"];
 
@@ -72,28 +73,33 @@ export function OrderTracking({ token }: { token: string }) {
   const [reorderNotice, setReorderNotice] = useState<string | null>(null);
   const cancelConfirmRef = useRef<HTMLButtonElement>(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (): Promise<boolean> => {
     try {
       const res = await fetch(`/api/orders/${token}`, { cache: "no-store" });
       if (!res.ok) {
         setError("Pedido não encontrado. Confira o link.");
-        return;
+        return false;
       }
-      setOrder((await res.json()) as OrderWithItems);
+      const next = (await res.json()) as OrderWithItems;
+      // Sem mudanca (status/updated_at iguais), nao re-renderiza.
+      setOrder((prev) =>
+        prev && prev.status === next.status && prev.updated_at === next.updated_at
+          ? prev
+          : next,
+      );
       setError(null);
+      return true;
     } catch {
       setError("Sem conexão para atualizar o status.");
+      return false;
     }
   }, [token]);
 
   const isFinal = order?.status === "completed" || order?.status === "cancelled";
 
-  useEffect(() => {
-    load();
-    if (isFinal) return;
-    const timer = window.setInterval(load, 8000);
-    return () => window.clearInterval(timer);
-  }, [load, isFinal]);
+  // Adaptativo: aba oculta pausa, volta com poll imediato, erro com
+  // backoff (8s -> 16s -> 30s); status final para de vez (P0-1).
+  useAdaptivePoll(load, 8000, !isFinal);
 
   useEffect(() => {
     if (confirmCancel) cancelConfirmRef.current?.focus();

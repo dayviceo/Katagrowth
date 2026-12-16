@@ -2,25 +2,29 @@
 
 /**
  * FOOD ORDER - atualização quase em tempo real no Manager.
- * Polling curto via router.refresh; pedido novo ganha destaque e bip.
+ * Polling leve de versao (orders-version); router.refresh() so quando
+ * a assinatura dos pedidos abertos muda (Sprint Estabilidade P0-1).
+ * Pedido novo ganha destaque e bip.
  * A preferência de som é PERSISTENTE por restaurante (localStorage):
  * recarregar, cair a internet ou reiniciar o navegador não desliga.
  * Limite honesto: o navegador exige um gesto para liberar áudio
  * (autoplay) — o primeiro clique/toque libera; aba fechada, sem som.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useOrdersVersionRefresh } from "@/modules/orders/components/useAdaptivePolling";
 
 export function OrdersAutoRefresh({
   tenantId,
   orderIds,
   newOrderIds,
+  initialSignature,
 }: {
   tenantId: string;
   orderIds: string[];
   newOrderIds: string[];
+  /** Assinatura dos abertos ja renderizados; null = base no 1o poll. */
+  initialSignature: string | null;
 }) {
-  const router = useRouter();
   const storageKey = `katagrowth:orders-sound:${tenantId}`;
   const [sound, setSound] = useState(false);
   const [audioReady, setAudioReady] = useState(false);
@@ -57,10 +61,7 @@ export function OrdersAutoRefresh({
     };
   }, [sound, audioReady, unlockAudio]);
 
-  useEffect(() => {
-    const timer = window.setInterval(() => router.refresh(), 10000);
-    return () => window.clearInterval(timer);
-  }, [router]);
+  useOrdersVersionRefresh(initialSignature, 8000);
 
   useEffect(() => {
     if (seen.current === null) {

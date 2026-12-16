@@ -9,21 +9,23 @@
  * o navegador nao entrega push aqui.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useOrdersVersionRefresh } from "@/modules/orders/components/useAdaptivePolling";
 
 export function OperationAutoRefresh({
   tenantId,
   watchIds,
   label,
   intervalMs = 8000,
+  initialSignature,
 }: {
   tenantId: string;
   /** Ids que, ao aparecerem, disparam o bip (novos/atribuidos). */
   watchIds: string[];
   label: string;
   intervalMs?: number;
+  /** Assinatura dos abertos ja renderizados; null = base no 1o poll. */
+  initialSignature: string | null;
 }) {
-  const router = useRouter();
   const storageKey = `katagrowth:orders-sound:${tenantId}`;
   const [sound, setSound] = useState(false);
   const [audioReady, setAudioReady] = useState(false);
@@ -61,10 +63,9 @@ export function OperationAutoRefresh({
     };
   }, [sound, audioReady, unlockAudio]);
 
-  useEffect(() => {
-    const timer = window.setInterval(() => router.refresh(), intervalMs);
-    return () => window.clearInterval(timer);
-  }, [router, intervalMs]);
+  // Refresh total so quando a versao dos pedidos abertos muda;
+  // aba oculta pausa e erro entra em backoff (P0-1, Erro 1102).
+  useOrdersVersionRefresh(initialSignature, intervalMs);
 
   useEffect(() => {
     if (seen.current === null) {

@@ -401,3 +401,22 @@ planos de IA para otimizar a operacao e evoluir para operacao 100% automatica.
   dispensavel no painel; iOS com instrucao manual.
 - Relatorio: docs/viacep-push-pwa-relatorio.md (ativacao VAPID passo
   a passo, roteiro de teste no celular, limites honestos).
+
+## Estabilidade P0 (2026-12-16)
+
+- Aprovado pelo Dayvidson a partir da analise do video de teste
+  (docs/analise-video-teste-2026-12-16.md). Versao 0.18.0, local
+  aguardando aprovacao para subir. Sem migration, sem dependencia
+  nova, sem Realtime (fica para depois do primeiro cliente).
+- Error boundaries pt-BR por area (global, painel, cardapio, pedido)
+  com tentar de novo e voltar; nunca tela padrao do Next em ingles.
+- Sessao diagnosticavel: sem sessao, logado sem vinculo (mostra o
+  e-mail), falha transitoria (nunca vira "sem vinculo") e bloqueado
+  sao estados distintos; retorno a tela de origem apos login; e-mail
+  da conta visivel discreto no painel; trocar de conta explicito.
+- Polling leve contra o Erro 1102: sessao enxuta (auth + 1 consulta),
+  endpoint de versao com 1 consulta, refresh de pagina so quando a
+  assinatura muda, aba oculta pausa, backoff em erro, expiracao de
+  atribuicao so com vencida na consulta, lista focada em abertos +
+  fechados recentes. Numeros antes/depois no relatorio.
+- Relatorio: docs/estabilidade-p0-relatorio.md.

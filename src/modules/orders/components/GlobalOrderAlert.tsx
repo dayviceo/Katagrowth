@@ -26,6 +26,7 @@ import {
   type OrderAction,
 } from "@/modules/orders/operation";
 import { operateOrderAction } from "@/app/(manager)/manager/orders/actions";
+import { useAdaptivePoll } from "@/modules/orders/components/useAdaptivePolling";
 
 interface AlertOrder {
   id: string;
@@ -74,31 +75,23 @@ export function GlobalOrderAlert({
     }
   }, [storageKey, dismissKey]);
 
-  const poll = useCallback(async () => {
+  // Polling adaptativo: aba oculta pausa, volta com poll imediato,
+  // erro entra em backoff (8s -> 16s -> 30s) sem apagar o alerta atual.
+  const poll = useCallback(async (): Promise<boolean> => {
     try {
       const res = await fetch("/api/manager/order-alerts", { cache: "no-store" });
-      if (!res.ok) return;
+      if (!res.ok) return false;
       const data = (await res.json()) as { orders: AlertOrder[]; pending: number };
       setOrders(data.orders ?? []);
       setPending(data.pending ?? 0);
       setNow(Date.now());
+      return true;
     } catch {
-      /* rede caiu: proximo polling tenta de novo */
+      return false;
     }
   }, []);
 
-  useEffect(() => {
-    void poll();
-    const timer = window.setInterval(() => void poll(), ALERT_POLL_MS);
-    const onVisible = () => {
-      if (document.visibilityState === "visible") void poll();
-    };
-    document.addEventListener("visibilitychange", onVisible);
-    return () => {
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", onVisible);
-    };
-  }, [poll]);
+  useAdaptivePoll(poll, ALERT_POLL_MS);
 
   // Badge no topo (link Pedidos) + titulo da aba enquanto houver pendente.
   useEffect(() => {

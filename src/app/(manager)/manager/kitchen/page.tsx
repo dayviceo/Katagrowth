@@ -11,6 +11,7 @@ import { ORDER_STATUS_LABELS, type OrderWithItems } from "@/modules/orders/types
 import { nextStepLabel } from "@/modules/orders/operation";
 import { getOperationSettings, listTeamMembers } from "@/modules/team/service";
 import { OperationAutoRefresh } from "@/modules/team/components/OperationAutoRefresh";
+import { openOrdersSignature } from "@/modules/orders/polling";
 import { advanceKitchenAction } from "@/app/(manager)/manager/kitchen/actions";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -200,6 +201,7 @@ export default async function KitchenPage({
               watchIds={orders.filter((o) => o.status === "received").map((o) => o.id)}
               label="Pedido novo na cozinha!"
               intervalMs={8000}
+              initialSignature={openOrdersSignature(orders, Date.now())}
             />
           </div>
         </div>

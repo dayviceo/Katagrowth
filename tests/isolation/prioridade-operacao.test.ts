@@ -246,7 +246,9 @@ describe("PRIORIDADE - fiacao no servidor e nas telas (estatico)", () => {
     expect(alert).toContain('pathname === "/manager/kitchen"');
     const route = read("src/app/api/manager/order-alerts/route.ts");
     expect(route).toContain('export const runtime = "edge"');
-    expect(route).toContain("getCurrentManager");
+    // Sessao enxuta de polling (P0-1): tenant/funcao do vinculo, sem
+    // getCurrentManager completo a cada 8s.
+    expect(route).toContain("getPollingMember");
     expect(route).toContain("isOrderRelevantForAlert");
   });
 

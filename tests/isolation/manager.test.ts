@@ -140,8 +140,11 @@ describe("FOOD MANAGER - tenant suspenso/cancelado bloqueado (auditoria gap 2)",
   });
   it("requireManager redireciona tenant bloqueado para /manager/suspended", () => {
     const guard = read("src/lib/auth/manager.ts");
-    expect(guard).toContain("isTenantBlocked(manager.tenant.status)");
-    expect(guard).toContain('redirect("/manager/suspended")');
+    // P0-3: estado diagnosticavel — blocked nasce de isTenantBlocked e
+    // o destino do portao e a pagina de suspenso.
+    expect(guard).toContain("isTenantBlocked(facts.manager.tenant.status)");
+    expect(guard).toContain('return "/manager/suspended"');
+    expect(guard).toContain("managerLoginRedirectPath(state");
     // o status vem da leitura do tenant no banco, nunca do cliente
     expect(guard).toContain('.from("tenants")');
   });

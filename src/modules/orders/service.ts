@@ -18,6 +18,13 @@ import {
 } from "@/modules/orders/pricing";
 import { assertCustomerCanCancel, canRateOrder, isValidRating } from "@/modules/orders/customer";
 import { newOrderPushRoles, orderDestinationLabel } from "@/modules/orders/operation";
+import {
+  CLOSED_ORDER_STATUSES,
+  FILTERED_ORDERS_LIMIT,
+  OPEN_ORDERS_LIMIT,
+  OPEN_ORDER_STATUSES,
+  RECENT_CLOSED_ORDERS_LIMIT,
+} from "@/modules/orders/polling";
 import { isPushConfigured, sendWebPushToRoles } from "@/modules/notifications/push";
 import type {
   CreateOrderInput,
@@ -614,25 +621,55 @@ export async function buildReorderLines(
 
 /* ---------------- Manager (sessao do membro, RLS) ---------------- */
 
+/**
+ * Lista focada de operacao (Sprint Estabilidade P0-1): antes eram ate
+ * 100 pedidos + itens a cada refresh de 8-10s. Agora:
+ * - sem filtro: abertos sempre (ate OPEN_ORDERS_LIMIT, mais recentes)
+ *   + fechados recentes limitados (RECENT_CLOSED_ORDERS_LIMIT);
+ * - com filtro de status: ate FILTERED_ORDERS_LIMIT daquele status.
+ * Itens acompanham os retornados (a tela Pedidos mostra itens tambem
+ * dos fechados recentes); o teto total cai de 100 para 70 e, no uso
+ * real (poucos abertos), a lista e so a operacao do momento.
+ * As actions que procuram um pedido aqui operam sobre abertos, que
+ * continuam sempre presentes.
+ */
 export async function listOrders(
   client: SupabaseClient,
   tenantId: string,
   status?: OrderStatus | null,
 ): Promise<OrderWithItems[]> {
-  const run = (columns: string) => {
-    let query = client
+  const run = (columns: string, statuses: readonly string[], limit: number) =>
+    client
       .from("orders")
       .select(columns)
       .eq("tenant_id", tenantId)
+      .in("status", [...statuses])
       .is("deleted_at", null)
       .order("created_at", { ascending: false })
-      .limit(100);
-    if (status) query = query.eq("status", status);
-    return query;
-  };
-  const { data, error } = await withOrderColumns(run);
-  if (error) throw new Error(`Falha ao listar pedidos: ${error.message}`);
-  const orders = ((data ?? []) as unknown as Record<string, unknown>[]).map(withUxDefaults);
+      .limit(limit);
+
+  let rows: Record<string, unknown>[];
+  if (status) {
+    const { data, error } = await withOrderColumns((columns) =>
+      run(columns, [status], FILTERED_ORDERS_LIMIT),
+    );
+    if (error) throw new Error(`Falha ao listar pedidos: ${error.message}`);
+    rows = (data ?? []) as unknown as Record<string, unknown>[];
+  } else {
+    const [open, closed] = await Promise.all([
+      withOrderColumns((columns) => run(columns, OPEN_ORDER_STATUSES, OPEN_ORDERS_LIMIT)),
+      withOrderColumns((columns) =>
+        run(columns, CLOSED_ORDER_STATUSES, RECENT_CLOSED_ORDERS_LIMIT),
+      ),
+    ]);
+    if (open.error) throw new Error(`Falha ao listar pedidos: ${open.error.message}`);
+    if (closed.error) throw new Error(`Falha ao listar pedidos: ${closed.error.message}`);
+    rows = [
+      ...((open.data ?? []) as unknown as Record<string, unknown>[]),
+      ...((closed.data ?? []) as unknown as Record<string, unknown>[]),
+    ].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  }
+  const orders = rows.map(withUxDefaults);
   const items = await loadItems(client, orders.map((o) => o.id));
   return orders.map((o) => ({ ...o, items: items.get(o.id) ?? [] }));
 }

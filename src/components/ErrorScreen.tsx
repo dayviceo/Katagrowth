@@ -1,0 +1,124 @@
+"use client";
+
+/**
+ * Tela de erro recuperavel (P0-2, video 2026-12-16): nenhuma falha
+ * vira a tela padrao em ingles do Next nem tela branca em operacao.
+ * Minimalista, pt-BR, sem jargao: explica em uma frase, oferece
+ * "Tentar de novo" (reset do trecho que falhou) e um caminho de
+ * volta. O erro vai para o console com o codigo (digest) para
+ * diagnostico — a tela mostra o codigo discreto para o suporte.
+ */
+import { useEffect, useState } from "react";
+
+export interface ErrorScreenProps {
+  error: Error & { digest?: string };
+  reset: () => void;
+  title: string;
+  description: string;
+  /** Caminho de volta; sem ele, deduz da tela atual. */
+  backHref?: string;
+  backLabel?: string;
+  /**
+   * Acompanhamento do pedido: se houver cardapio salvo neste aparelho
+   * (ultimo cardapio aberto), voltar para ele; senao, inicio.
+   */
+  savedMenuBack?: boolean;
+}
+
+const LAST_MENU_PREFIX = "katagrowth-last-menu-";
+
+function savedMenuPath(): string | null {
+  try {
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const key = window.localStorage.key(i);
+      if (!key || !key.startsWith(LAST_MENU_PREFIX)) continue;
+      const value = window.localStorage.getItem(key);
+      if (value && value.startsWith("/menu/") && !value.startsWith("//") && !value.includes("\\")) {
+        return value.slice(0, 500);
+      }
+    }
+  } catch {
+    /* armazenamento indisponivel: volta ao inicio */
+  }
+  return null;
+}
+
+function defaultBack(pathname: string): { href: string; label: string } {
+  if (pathname === "/manager" || pathname.startsWith("/manager/")) {
+    return { href: "/manager", label: "Voltar ao painel" };
+  }
+  if (pathname.startsWith("/menu/")) {
+    const domain = pathname.split("/")[2];
+    if (domain) return { href: `/menu/${domain}`, label: "Voltar ao cardápio" };
+  }
+  return { href: "/", label: "Voltar ao início" };
+}
+
+export function ErrorScreen({
+  error,
+  reset,
+  title,
+  description,
+  backHref,
+  backLabel,
+  savedMenuBack = false,
+}: ErrorScreenProps) {
+  const [back, setBack] = useState<{ href: string; label: string }>(() => {
+    if (backHref) return { href: backHref, label: backLabel ?? "Voltar" };
+    if (typeof window !== "undefined") return defaultBack(window.location.pathname);
+    return { href: "/", label: "Voltar ao início" };
+  });
+
+  useEffect(() => {
+    console.error("[KataGrowth] Erro de tela", {
+      digest: error.digest ?? null,
+      message: error.message,
+      name: error.name,
+    });
+  }, [error]);
+
+  useEffect(() => {
+    if (savedMenuBack) {
+      const menu = savedMenuPath();
+      if (menu) {
+        setBack({ href: menu, label: "Voltar ao cardápio" });
+        return;
+      }
+    }
+    if (!backHref) setBack(defaultBack(window.location.pathname));
+  }, [backHref, savedMenuBack]);
+
+  return (
+    <main className="flex min-h-[70vh] items-center justify-center bg-cream-50 px-5 py-12">
+      <section
+        role="alert"
+        className="w-full max-w-md rounded-2xl border border-ink-200 bg-white p-6 text-center shadow-soft sm:p-8"
+      >
+        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-700">KataGrowth</p>
+        <h1 className="kg-title mt-3">{title}</h1>
+        <p className="mt-2 text-base leading-relaxed text-ink-700">{description}</p>
+        <div className="mt-6 flex flex-col gap-3">
+          <button
+            type="button"
+            onClick={() => reset()}
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-brand-600 px-5 py-3 text-base font-bold text-white transition-colors hover:bg-brand-700 active:scale-[0.99]"
+          >
+            Tentar de novo
+          </button>
+          <a
+            href={back.href}
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-ink-300 bg-white px-5 py-3 text-base font-bold text-ink-900 transition-colors hover:bg-cream-100"
+          >
+            {back.label}
+          </a>
+        </div>
+        {error.digest && (
+          <p className="mt-5 text-sm text-ink-600">
+            Se precisar de ajuda, informe este código:{" "}
+            <span className="font-semibold text-ink-900">{error.digest}</span>
+          </p>
+        )}
+      </section>
+    </main>
+  );
+}
