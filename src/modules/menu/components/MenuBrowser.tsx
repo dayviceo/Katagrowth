@@ -1,18 +1,18 @@
 "use client";
 
 /**
- * FOOD MENU - navegador do cardapio + FOOD ORDER.
- * Delega a renderizacao ao template do restaurante e concentra o
- * carrinho/checkout (OrderCart): botao Pedir nos 4 templates, modal
+ * FOOD MENU - navegador do cardápio + FOOD ORDER.
+ * Delega a renderização ao template do restaurante e concentra o
+ * carrinho/checkout (OrderCart): botão Pedir nos 4 templates, modal
  * de adicionais, carrinho persistente e envio do pedido ao servidor,
- * que recalcula precos do banco. Modo mesa quando a URL traz
- * ?mesa=N&qr=TOKEN (validacao do token e no servidor).
+ * que recalcula preços do banco. Modo mesa quando a URL traz
+ * ?mesa=N&qr=TOKEN (validação do token é no servidor).
  *
  * UX do cliente (2026-12-15): faixa de mesa FIXA durante toda a compra
- * (menu, carrinho e checkout), visualizacao lista/grade salva no
+ * (menu, carrinho e checkout), visualização lista/grade salva no
  * aparelho, voltar do navegador fecha o modal em vez de sair do site,
- * e o ultimo cardapio (com mesa/QR) fica salvo para o acompanhamento
- * voltar exatamente para ca.
+ * e o último cardápio (com mesa/QR) fica salvo para o acompanhamento
+ * voltar exatamente para cá.
  */
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { formatBRL } from "@/lib/format";
@@ -40,7 +40,7 @@ const TEMPLATE_COMPONENTS: Record<TemplateVariant, (props: TemplateProps) => Rea
   natural: NaturalMenu,
 };
 
-/** Padrao de visualizacao por template; a escolha do cliente vence. */
+/** Padrão de visualização por template; a escolha do cliente vence. */
 const DEFAULT_VIEW: Record<TemplateVariant, MenuViewMode> = {
   minimal: "list",
   premium: "list",
@@ -51,8 +51,8 @@ const DEFAULT_VIEW: Record<TemplateVariant, MenuViewMode> = {
 /**
  * Voltar do navegador/celular fecha o modal aberto em vez de sair do
  * site (o cliente perdia o checkout e ia parar em outra aba). Ao abrir,
- * empilha um estado no historico; popstate fecha; fechar pelo botao
- * consome esse estado sem deixar lixo no historico.
+ * empilha um estado no histórico; popstate fecha; fechar pelo botão
+ * consome esse estado sem deixar lixo no histórico.
  */
 function useBackButtonClose(open: boolean, onClose: () => void) {
   const pushedRef = useRef(false);
@@ -116,13 +116,13 @@ export function MenuBrowser({
         window.localStorage.getItem(menuViewStorageKey(data.tenant.slug)),
       );
       if (saved) setViewMode(saved);
-      // Ultimo cardapio (com mesa/QR) para voltar do acompanhamento.
+      // Último cardápio (com mesa/QR) para voltar do acompanhamento.
       window.localStorage.setItem(
         lastMenuStorageKey(data.tenant.slug),
         window.location.pathname + window.location.search,
       );
     } catch {
-      /* sem storage: padrao do template */
+      /* sem storage: padrão do template */
     }
   }, [data.tenant.slug]);
 
@@ -131,7 +131,7 @@ export function MenuBrowser({
     try {
       window.localStorage.setItem(menuViewStorageKey(data.tenant.slug), mode);
     } catch {
-      /* preferencia so nesta visita */
+      /* preferência só nesta visita */
     }
   }
 
@@ -143,12 +143,15 @@ export function MenuBrowser({
 
   return (
     <div style={style}>
-      <CustomerAccountBar tenantSlug={data.tenant.slug} />
+      <CustomerAccountBar tenantSlug={data.tenant.slug} tone={variant === "premium" ? "dark" : "light"} />
       {isTable && (
         <div
-          className="sticky top-0 z-40 flex h-9 items-center justify-center bg-ink-950 px-4 text-sm font-bold text-white"
+          className="sticky top-0 z-40 flex h-9 items-center justify-center gap-2 bg-ink-950 px-4 text-sm font-bold text-white"
           role="status"
         >
+          <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[var(--menu-primary)] text-[11px] font-black" aria-hidden="true">
+            {tableNumber}
+          </span>
           Mesa {tableNumber} — pedido para esta mesa
         </div>
       )}
@@ -163,7 +166,8 @@ export function MenuBrowser({
         onViewModeChange={changeViewMode}
       />
       {!orderSettings.accepting && (
-        <p className="fixed inset-x-0 bottom-20 z-20 mx-auto w-fit rounded-full bg-ink-950 px-4 py-2.5 text-sm font-bold text-white shadow-pop">
+        <p className="fixed inset-x-0 bottom-20 z-20 mx-auto flex w-fit items-center gap-2 rounded-full bg-ink-950 px-4 py-2.5 text-sm font-bold text-white shadow-pop" role="status">
+          <span className="h-2 w-2 rounded-full bg-accent-400" aria-hidden="true" />
           Pedidos pausados no momento
         </p>
       )}
@@ -171,13 +175,18 @@ export function MenuBrowser({
         <button
           type="button"
           onClick={() => setCartOpen(true)}
-          className="fixed inset-x-4 bottom-24 z-30 mx-auto flex min-h-14 max-w-lg items-center justify-between rounded-full bg-[var(--menu-primary)] px-6 py-3.5 font-extrabold text-white shadow-pop transition-transform active:scale-[0.99]"
+          className="fixed inset-x-4 bottom-24 z-30 mx-auto flex min-h-14 max-w-lg items-center justify-between gap-3 rounded-full bg-[var(--menu-primary)] py-2 pl-5 pr-2 font-extrabold text-white shadow-pop transition-transform active:scale-[0.99]"
         >
-          <span>
-            Ver pedido · {cart.count} {cart.count === 1 ? "item" : "itens"}
-            {isTable ? ` · Mesa ${tableNumber}` : ""}
+          <span className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/25 text-sm font-black" aria-hidden="true">
+              {cart.count}
+            </span>
+            <span>
+              Ver pedido · {cart.count} {cart.count === 1 ? "item" : "itens"}
+              {isTable ? ` · Mesa ${tableNumber}` : ""}
+            </span>
           </span>
-          <span>{formatBRL(cart.subtotalCents)}</span>
+          <span className="rounded-full bg-ink-950/25 px-3.5 py-2 tabular-nums">{formatBRL(cart.subtotalCents)}</span>
         </button>
       )}
       {selected && (

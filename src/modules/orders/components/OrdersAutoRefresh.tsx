@@ -1,11 +1,11 @@
 "use client";
 
 /**
- * FOOD ORDER - atualizacao quase em tempo real no Manager.
+ * FOOD ORDER - atualização quase em tempo real no Manager.
  * Polling curto via router.refresh; pedido novo ganha destaque e bip.
- * A preferencia de som e PERSISTENTE por restaurante (localStorage):
- * recarregar, cair a internet ou reiniciar o navegador nao desliga.
- * Limite honesto: o navegador exige um gesto para liberar audio
+ * A preferência de som é PERSISTENTE por restaurante (localStorage):
+ * recarregar, cair a internet ou reiniciar o navegador não desliga.
+ * Limite honesto: o navegador exige um gesto para liberar áudio
  * (autoplay) — o primeiro clique/toque libera; aba fechada, sem som.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -31,7 +31,7 @@ export function OrdersAutoRefresh({
     try {
       setSound(window.localStorage.getItem(storageKey) === "on");
     } catch {
-      /* localStorage indisponivel: som comeca desligado */
+      /* localStorage indisponível: som começa desligado */
     }
   }, [storageKey]);
 
@@ -85,7 +85,7 @@ export function OrdersAutoRefresh({
         beep(ctx.currentTime + 0.3);
         setAudioReady(ctx.state === "running");
       } catch {
-        /* audio indisponivel: destaque visual continua */
+        /* áudio indisponível: destaque visual continua */
       }
     }
   }, [orderIds, newOrderIds, sound]);
@@ -95,23 +95,29 @@ export function OrdersAutoRefresh({
     try {
       window.localStorage.setItem(storageKey, on ? "on" : "off");
     } catch {
-      /* sem localStorage: vale so nesta sessao */
+      /* sem localStorage: vale só nesta sessão */
     }
     if (on) unlockAudio();
   }
 
   return (
     <div className="flex flex-col gap-1">
-      <label className="flex items-center gap-2 text-sm text-ink-700">
-        <input type="checkbox" checked={sound} onChange={(e) => toggleSound(e.target.checked)} />
-        Som ao chegar pedido novo (fica ligado mesmo recarregando, com esta tela aberta)
+      <label className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-2xl border border-ink-100 bg-white px-3.5 py-2 text-sm font-semibold text-ink-800 shadow-soft">
+        <input
+          type="checkbox"
+          checked={sound}
+          onChange={(e) => toggleSound(e.target.checked)}
+          className="h-5 w-5 shrink-0 accent-brand-600"
+        />
+        Som ao chegar pedido novo
+        <span className="font-normal text-ink-500">(fica ligado mesmo recarregando, com esta tela aberta)</span>
       </label>
       {sound && !audioReady && (
-        <p className="text-xs font-medium text-amber-700">
-          Som ligado — toque ou clique uma vez na tela para o navegador liberar o audio.
+        <p className="text-xs font-semibold text-amber-700" role="status">
+          Som ligado — toque ou clique uma vez na tela para o navegador liberar o áudio.
         </p>
       )}
-      {sound && audioReady && <p className="text-xs text-brand-700">Som ligado e liberado neste aparelho.</p>}
+      {sound && audioReady && <p className="flex items-center gap-1.5 text-xs font-semibold text-brand-700" role="status"><span className="h-1.5 w-1.5 rounded-full bg-brand-500" aria-hidden="true" />Som ligado e liberado neste aparelho.</p>}
     </div>
   );
 }

@@ -1,11 +1,12 @@
 "use client";
 
 /**
- * Escolha discreta e nao bloqueante no cardapio: continuar como
- * convidado (padrao, pedido igual) ou entrar/criar conta opcional.
- * Logado: mostra o nome, pre-preenche o checkout a partir do perfil
+ * Escolha discreta e não bloqueante no cardápio: continuar como
+ * convidado (padrão, pedido igual) ou entrar/criar conta opcional.
+ * Logado: mostra o nome, pré-preenche o checkout a partir do perfil
  * da conta (customer_profiles) gravando no perfil do aparelho que o
- * OrderCart ja usa, e permite sair.
+ * OrderCart já usa, e permite sair. `tone="dark"` acompanha o
+ * template Premium (fundo escuro).
  */
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -17,7 +18,7 @@ import {
 } from "@/modules/orders/customer";
 import { signOutCustomer } from "@/app/cliente/actions";
 
-export function CustomerAccountBar({ tenantSlug }: { tenantSlug: string }) {
+export function CustomerAccountBar({ tenantSlug, tone = "light" }: { tenantSlug: string; tone?: "light" | "dark" }) {
   const [name, setName] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
   const menuPath = `/menu/${tenantSlug}`;
@@ -47,8 +48,8 @@ export function CustomerAccountBar({ tenantSlug }: { tenantSlug: string }) {
           user.email ??
           "Cliente";
         setName(accountName);
-        // Pre-preenchimento: perfil da conta completa o do aparelho
-        // sem apagar o que o cliente ja digitou neste aparelho.
+        // Pré-preenchimento: perfil da conta completa o do aparelho
+        // sem apagar o que o cliente já digitou neste aparelho.
         const saved = parseCustomerProfile(window.localStorage.getItem(CUSTOMER_PROFILE_KEY));
         window.localStorage.setItem(
           CUSTOMER_PROFILE_KEY,
@@ -60,7 +61,7 @@ export function CustomerAccountBar({ tenantSlug }: { tenantSlug: string }) {
           }),
         );
       } catch {
-        /* sem sessao/configuracao: segue como convidado */
+        /* sem sessão/configuração: segue como convidado */
       } finally {
         if (!cancelled) setChecked(true);
       }
@@ -72,15 +73,28 @@ export function CustomerAccountBar({ tenantSlug }: { tenantSlug: string }) {
 
   if (!checked) return null;
 
+  const dark = tone === "dark";
+  const shell = dark
+    ? "border-b border-white/10 bg-[#121110] text-white/80"
+    : "border-b border-ink-100 bg-cream-100 text-ink-700";
+  const linkClass = dark
+    ? "inline-flex min-h-9 items-center rounded-full border border-white/20 px-3.5 py-1 font-bold text-white transition-colors hover:bg-white/10"
+    : "inline-flex min-h-9 items-center rounded-full border border-ink-200 bg-white px-3.5 py-1 font-bold text-ink-800 transition-colors hover:border-[var(--menu-primary)] hover:text-[var(--menu-primary)]";
+
   if (name) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink-100 bg-cream-100 px-4 py-2 text-sm">
-        <span>
-          Ola, <strong>{name}</strong> — seu checkout ja vem preenchido.
+      <div className={`flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm ${shell}`}>
+        <span className="flex items-center gap-2">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--menu-primary)] text-xs font-extrabold text-white" aria-hidden="true">
+            {name.trim().charAt(0).toUpperCase() || "C"}
+          </span>
+          <span>
+            Olá, <strong>{name}</strong> — seu checkout já vem preenchido.
+          </span>
         </span>
         <form action={signOutCustomer}>
           <input type="hidden" name="next" value={menuPath} />
-          <button type="submit" className="font-semibold underline underline-offset-4">
+          <button type="submit" className={linkClass}>
             Sair da conta
           </button>
         </form>
@@ -89,19 +103,15 @@ export function CustomerAccountBar({ tenantSlug }: { tenantSlug: string }) {
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink-100 bg-cream-100 px-4 py-2 text-sm">
-      <span className="text-ink-600">Pedindo como convidado — conta e opcional.</span>
-      <span className="flex gap-3">
-        <Link
-          href={`/cliente/login?next=${encodeURIComponent(menuPath)}`}
-          className="font-semibold underline underline-offset-4"
-        >
+    <div className={`flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm ${shell}`}>
+      <span className={dark ? "text-white/65" : "text-ink-600"}>
+        Pedindo como convidado — conta é opcional.
+      </span>
+      <span className="flex gap-2">
+        <Link href={`/cliente/login?next=${encodeURIComponent(menuPath)}`} className={linkClass}>
           Entrar
         </Link>
-        <Link
-          href={`/cliente/cadastro?next=${encodeURIComponent(menuPath)}`}
-          className="font-semibold underline underline-offset-4"
-        >
+        <Link href={`/cliente/cadastro?next=${encodeURIComponent(menuPath)}`} className={linkClass}>
           Criar conta
         </Link>
       </span>

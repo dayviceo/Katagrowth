@@ -256,7 +256,7 @@ describe("PRIORIDADE - fiacao no servidor e nas telas (estatico)", () => {
     expect(screen).toContain("queuePreparing");
     expect(screen).toContain("Aceitar pedido da mesa");
     expect(screen).toContain("Aceitar delivery");
-    expect(screen).toContain("Chamar atencao da cozinha");
+    expect(screen).toContain("Chamar atenção da cozinha");
     expect(screen).toContain("nextStepLabel");
     const ordersPage = read("src/app/(manager)/manager/orders/page.tsx");
     expect(ordersPage).toContain("allowedOrderActions(role, order, memberId)");

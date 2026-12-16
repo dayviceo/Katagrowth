@@ -199,7 +199,7 @@ describe("FOOD MENU - indisponivel esmaecido, sem botao de pedido", () => {
     expect(shared).toContain("Indisponível");
     expect(shared).toContain("Destaque");
     expect(shared).toContain("Sem foto");
-    expect(shared).toContain("Este restaurante ainda nao publicou itens no cardapio");
+    expect(shared).toContain("Este restaurante ainda não publicou itens no cardápio");
     expect(shared).toContain("Nenhum item encontrado para");
     expect(shared).not.toMatch(/Adicionar ao pedido|carrinho|Pedir agora/i);
     expect(shared).not.toContain("login");

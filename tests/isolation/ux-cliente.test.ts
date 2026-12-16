@@ -89,7 +89,7 @@ describe("UX cliente - menu organizado (categorias, lista/grade)", () => {
     const premium = read("src/modules/menu/components/templates/premium.tsx");
     expect(premium).not.toContain("absolute inset-x-0 bottom-0");
     expect(premium).not.toContain("drop-shadow");
-    expect(premium).toContain("text-ink-950");
+    expect(premium).toContain("text-[#f5efe4]"); // Premium escuro: texto creme, sem sobrepor banner
   });
 });
 
@@ -247,7 +247,7 @@ describe("UX cliente - cancelamento e avaliacao (regras)", () => {
     expect(read("src/modules/orders/customer.ts")).toContain("Pedido concluido. Obrigado!");
     expect(tracking).toContain("trackingMessage");
     expect(tracking).toContain("Como foi seu pedido?");
-    expect(tracking).toContain("Voltar ao cardapio");
+    expect(tracking).toContain("Voltar ao cardápio");
     expect(tracking).toContain("Pedir de novo");
     expect(tracking).toContain("Cancelar este pedido?");
     expect(tracking).toContain('aria-modal="true"');

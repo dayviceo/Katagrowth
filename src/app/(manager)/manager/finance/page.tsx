@@ -7,6 +7,7 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { canManageCatalog } from "@/lib/auth/roles";
 import { formatBRL, formatDate } from "@/lib/format";
 import { Card } from "@/components/ui/card";
+import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
 import { ResettableForm } from "@/components/ui/resettable-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,9 +36,9 @@ import {
 } from "@/app/(manager)/manager/finance/actions";
 
 const ERROR_MESSAGES: Record<string, string> = {
-  save: "Nao foi possivel salvar. Se a migration 0018 ainda nao foi aplicada ao vivo, aplique-a no SQL Editor do Supabase.",
-  confirm: "Para excluir um lancamento, marque a confirmacao ao lado do botao.",
-  goal: "Meta invalida. Use o formato 10000,00 ou deixe vazio para remover a meta.",
+  save: "Não foi possível salvar. Se a migration 0018 ainda não foi aplicada ao vivo, aplique-a no SQL Editor do Supabase.",
+  confirm: "Para excluir um lançamento, marque a confirmação ao lado do botao.",
+  goal: "Meta inválida. Use o formato 10000,00 ou deixe vazio para remover a meta.",
 };
 
 function EntryFields({ entry, today }: { entry?: FinanceEntry; today: string }) {
@@ -55,7 +56,7 @@ function EntryFields({ entry, today }: { entry?: FinanceEntry; today: string }) 
         <Input name="entry_date" type="date" required defaultValue={entry?.entry_date ?? today} className="w-40" />
       </label>
       <label className="kg-label">
-        Descricao
+        Descrição
         <Input name="description" required maxLength={160} defaultValue={entry?.description ?? ""} placeholder="Ex.: Compra de insumos" className="w-56" />
       </label>
       <label className="kg-label">
@@ -86,9 +87,9 @@ function EntryFields({ entry, today }: { entry?: FinanceEntry; today: string }) 
 
 /**
  * FOOD MANAGER - Financeiro (2026-12-15).
- * Orcamento e resultado da operacao com dados reais: receita de
- * pedidos concluidos + lancamentos manuais. Estimativa operacional,
- * nao contabilidade.
+ * Orcamento e resultado da operação com dados reais: receita de
+ * pedidos concluídos + lançamentos manuais. Estimativa operacional,
+ * não contabilidade.
  */
 export default async function FinancePage({
   searchParams,
@@ -114,9 +115,9 @@ export default async function FinancePage({
     getMonthlyGoal(client, manager.tenantId),
   ]);
   if (ordersRes.status === "fulfilled") orders = ordersRes.value;
-  else warnings.push("Nao foi possivel carregar os pedidos para o financeiro agora.");
+  else warnings.push("Não foi possível carregar os pedidos para o financeiro agora.");
   if (entriesRes.status === "fulfilled") entries = entriesRes.value;
-  else warnings.push("Lancamentos indisponiveis: aplique a migration 0018 no SQL Editor do Supabase para liberar despesas e meta.");
+  else warnings.push("Lançamentos indisponíveis: aplique a migration 0018 no SQL Editor do Supabase para liberar despesas e meta.");
   if (goalRes.status === "fulfilled") goal = goalRes.value;
 
   const s = summarizeFinance(orders, entries, period, now);
@@ -128,86 +129,83 @@ export default async function FinancePage({
     : null;
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="kg-title">Financeiro</h1>
-        <p className="mt-1 text-sm text-ink-600">
-          Receita dos pedidos concluidos, despesas lancadas a mao e resultado do periodo.
-          E uma estimativa a partir dos pedidos registrados e dos lancamentos manuais — nao e contabilidade.
-        </p>
-      </div>
+    <div className={`${pageIdentityClass("bank")} flex flex-col gap-5 tabular-nums`}>
+      <IdentityHeader
+        identity="bank"
+        title="Financeiro"
+        subtitle="Receita dos pedidos concluídos, despesas lançadas à mão e resultado do período. É uma estimativa a partir dos pedidos registrados e dos lançamentos manuais — não é contabilidade."
+      >
+        <div className={`rounded-2xl px-4 py-3 text-right text-white shadow-soft ${s.resultCents >= 0 ? "bg-teal-700" : "bg-red-700"}`}>
+          <p className="text-[11px] font-bold uppercase tracking-wide text-white/75">Resultado do período</p>
+          <p className="text-xl font-extrabold tabular-nums">{formatBRL(s.resultCents)}</p>
+        </div>
+      </IdentityHeader>
 
-      <nav className="flex flex-wrap gap-2" aria-label="Periodo">
+      <nav className="flex flex-wrap gap-2" aria-label="Período">
         {FINANCE_PERIODS.map((p) => (
           <Link
             key={p.value}
             href={`/manager/finance?period=${p.value}`}
-            className={`kg-chip ${period === p.value ? "border-ink-950 bg-ink-950 text-white" : "border-ink-200 bg-white text-ink-700"}`}
+            className={`kg-chip shadow-soft ${period === p.value ? "border-teal-700 bg-teal-700 text-white" : "border-teal-900/15 bg-white text-ink-700 hover:border-teal-600 hover:text-teal-800"}`}
           >
             {p.label}
           </Link>
         ))}
       </nav>
 
-      {searchParams.saved && !errorMessage && (
-        <Card className="border-brand-200 bg-brand-50"><p className="text-sm text-brand-900">Salvo.</p></Card>
-      )}
-      {errorMessage && (
-        <Card className="border-red-200 bg-red-50"><p className="text-sm text-red-900">{errorMessage}</p></Card>
-      )}
+      {searchParams.saved && !errorMessage && <p className="kg-alert-ok" role="status">Salvo.</p>}
+      {errorMessage && <p className="kg-alert-error" role="alert">{errorMessage}</p>}
       {warnings.map((w) => (
-        <Card key={w} className="border-amber-200 bg-amber-50"><p className="text-sm text-amber-900">{w}</p></Card>
+        <p key={w} className="kg-alert-warn" role="alert">{w}</p>
       ))}
       {!canWrite && (
-        <Card className="border-amber-200 bg-amber-50">
-          <p className="text-sm text-amber-900">Seu cargo ({manager.role}) e somente leitura no Financeiro.</p>
-        </Card>
+        <p className="kg-alert-warn" role="alert">Seu cargo ({manager.role}) é somente leitura no Financeiro.</p>
       )}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Card>
-          <p className="text-xs text-ink-500">Receita de pedidos concluidos</p>
+        <Card className="border-t-4 border-t-teal-600">
+          <p className="text-[11px] font-bold uppercase tracking-wide text-teal-800/70">Receita de pedidos concluídos</p>
           <p className="mt-1 text-[28px] font-extrabold tracking-tight text-ink-950">{formatBRL(s.orderRevenueCents)}</p>
-          <p className="text-xs text-ink-500">{s.completedOrders} pedido(s) · ticket medio {formatBRL(s.ticketMedioCents)}</p>
+          <p className="text-xs text-ink-500">{s.completedOrders} pedido(s) · ticket médio {formatBRL(s.ticketMedioCents)}</p>
         </Card>
-        <Card>
-          <p className="text-xs text-ink-500">Outras receitas</p>
+        <Card className="border-t-4 border-t-teal-400">
+          <p className="text-[11px] font-bold uppercase tracking-wide text-teal-800/70">Outras receitas</p>
           <p className="mt-1 text-[28px] font-extrabold tracking-tight text-ink-950">{formatBRL(s.otherIncomeCents)}</p>
         </Card>
-        <Card>
-          <p className="text-xs text-ink-500">Despesas lancadas</p>
+        <Card className="border-t-4 border-t-red-400">
+          <p className="text-[11px] font-bold uppercase tracking-wide text-red-800/60">Despesas lançadas</p>
           <p className="mt-1 text-[28px] font-extrabold tracking-tight text-ink-950">{formatBRL(s.expensesCents)}</p>
         </Card>
-        <Card className={s.resultCents >= 0 ? "border-green-300" : "border-red-300"}>
-          <p className="text-xs text-ink-500">Resultado do periodo</p>
-          <p className={`mt-1 text-2xl font-bold ${s.resultCents >= 0 ? "text-brand-700" : "text-red-700"}`}>
+        <Card className={s.resultCents >= 0 ? "border-teal-700 bg-teal-900 text-white" : "border-red-700 bg-red-900 text-white"}>
+          <p className="text-[11px] font-bold uppercase tracking-wide text-white/70">Resultado do período</p>
+          <p className="mt-1 text-[28px] font-extrabold tracking-tight tabular-nums">
             {formatBRL(s.resultCents)}
           </p>
-          <p className="text-xs text-ink-500">
-            {s.marginPercent === null ? "sem receita no periodo" : `margem de ${String(s.marginPercent).replace(".", ",")}% sobre a receita`}
+          <p className="text-xs text-white/70">
+            {s.marginPercent === null ? "sem receita no período" : `margem de ${String(s.marginPercent).replace(".", ",")}% sobre a receita`}
           </p>
         </Card>
       </div>
 
       <Card>
-        <h2 className="font-semibold">Meta mensal de receita</h2>
+        <h2 className="kg-section-title">Meta mensal de receita</h2>
         {goal ? (
           <>
             <p className="mt-1 text-sm text-ink-600">
-              {formatBRL(monthRevenue)} de {formatBRL(goal)} neste mes ({String(progress ?? 0).replace(".", ",")}%)
+              {formatBRL(monthRevenue)} de {formatBRL(goal)} neste mês ({String(progress ?? 0).replace(".", ",")}%)
             </p>
-            <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-ink-100">
-              <div className="h-full rounded-full bg-brand-600" style={{ width: `${progress ?? 0}%` }} />
+            <div className="mt-3 h-3.5 w-full overflow-hidden rounded-full bg-teal-900/10">
+              <div className="h-full rounded-full bg-gradient-to-r from-teal-700 to-teal-500" style={{ width: `${progress ?? 0}%` }} />
             </div>
           </>
         ) : (
-          <p className="mt-1 text-sm text-ink-600">Nenhuma meta definida ainda. Receita do mes ate agora: {formatBRL(monthRevenue)}.</p>
+          <p className="mt-1 text-sm text-ink-600">Nenhuma meta definida ainda. Receita do mês até agora: {formatBRL(monthRevenue)}.</p>
         )}
         {canWrite && (
           <form action={setMonthlyGoalAction} className="mt-3 flex flex-wrap items-end gap-2">
             <input type="hidden" name="period" value={period} />
             <label className="kg-label">
-              Meta do mes (R$)
+              Meta do mês (R$)
               <Input name="monthly_goal" inputMode="decimal" placeholder="Ex.: 20000,00" className="w-40"
                 defaultValue={goal ? (goal / 100).toFixed(2).replace(".", ",") : ""} />
             </label>
@@ -217,13 +215,13 @@ export default async function FinancePage({
         )}
       </Card>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <h2 className="font-semibold">Receita de pedidos por dia</h2>
+      <div className="flex flex-col gap-4">
+        <Card className="border-teal-900/15">
+          <h2 className="kg-section-title">Receita de pedidos por dia</h2>
           {s.dailyRevenue.every((d) => d.revenueCents === 0) ? (
-            <p className="mt-2 text-sm text-ink-600">Nenhum pedido concluido no periodo.</p>
+            <p className="kg-empty mt-3">Nenhum pedido concluído no período.</p>
           ) : (
-            <div className="mt-3 flex items-end gap-1">
+            <div className="mt-4 flex items-end gap-1.5 rounded-2xl bg-teal-50/70 px-3 pb-2 pt-3">
               {s.dailyRevenue.map((d) => {
                 const showValue =
                   d.revenueCents > 0 &&
@@ -233,9 +231,9 @@ export default async function FinancePage({
                     <span className="h-4 text-[10px] font-medium whitespace-nowrap text-ink-700">
                       {showValue ? formatBRL(d.revenueCents) : ""}
                     </span>
-                    <div className="flex h-24 w-full items-end rounded-t bg-ink-50">
+                    <div className="flex h-40 w-full items-end rounded-t-lg bg-white/70 sm:h-48">
                       <div
-                        className="w-full rounded-t bg-brand-600"
+                        className="w-full rounded-t-lg bg-gradient-to-t from-teal-700 to-teal-400"
                         style={{ height: `${dailyBarHeightPercent(d.revenueCents, maxDaily)}%` }}
                       />
                     </div>
@@ -245,52 +243,61 @@ export default async function FinancePage({
               })}
             </div>
           )}
-          <h3 className="mt-4 font-semibold">Por tipo de pedido</h3>
+          <div className="mt-5 grid gap-5 border-t border-teal-900/10 pt-4 sm:grid-cols-2">
+          <div>
+          <h3 className="font-semibold">Por tipo de pedido</h3>
           <ul className="mt-1 flex flex-col gap-1 text-sm">
             {(Object.keys(FULFILLMENT_LABELS) as (keyof typeof FULFILLMENT_LABELS)[]).map((f) => (
               <li key={f} className="flex justify-between gap-3">
                 <span>{FULFILLMENT_LABELS[f]}</span>
-                <span className="font-medium">{formatBRL(s.revenueByFulfillment[f])}</span>
+                <span className="font-semibold tabular-nums">{formatBRL(s.revenueByFulfillment[f])}</span>
               </li>
             ))}
           </ul>
-          <h3 className="mt-4 font-semibold">Pedidos por status</h3>
+          </div>
+          <div>
+          <h3 className="font-semibold">Pedidos por status</h3>
           <ul className="mt-1 flex flex-col gap-1 text-sm">
             {(Object.keys(ORDER_STATUS_LABELS) as (keyof typeof ORDER_STATUS_LABELS)[]).map((st) => (
               <li key={st} className="flex justify-between gap-3">
                 <span>{ORDER_STATUS_LABELS[st]}</span>
-                <span className="font-medium">{s.ordersByStatus[st]}</span>
+                <span className="font-semibold tabular-nums">{s.ordersByStatus[st]}</span>
               </li>
             ))}
           </ul>
+          </div>
+          </div>
         </Card>
 
-        <div className="flex flex-col gap-4">
+        <div className="grid gap-4 md:grid-cols-2">
           <Card>
-            <h2 className="font-semibold">Produtos mais vendidos (concluidos)</h2>
+            <h2 className="kg-section-title">Produtos mais vendidos (concluídos)</h2>
             {s.topProducts.length === 0 ? (
-              <p className="mt-2 text-sm text-ink-600">Sem vendas concluidas no periodo.</p>
+              <p className="kg-empty mt-3">Sem vendas concluídas no período.</p>
             ) : (
               <ul className="mt-2 flex flex-col gap-1 text-sm">
-                {s.topProducts.map((p) => (
-                  <li key={p.name} className="flex justify-between gap-3">
-                    <span>{p.name} <span className="text-ink-500">({p.quantity}x)</span></span>
-                    <span className="font-medium">{formatBRL(p.revenueCents)}</span>
+                {s.topProducts.map((p, i) => (
+                  <li key={p.name} className="flex items-center justify-between gap-3 border-b border-ink-50 py-1.5 last:border-0">
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-700 text-[11px] font-extrabold text-white">{i + 1}</span>
+                      <span className="truncate">{p.name} <span className="text-ink-500">({p.quantity}x)</span></span>
+                    </span>
+                    <span className="font-semibold tabular-nums">{formatBRL(p.revenueCents)}</span>
                   </li>
                 ))}
               </ul>
             )}
           </Card>
           <Card>
-            <h2 className="font-semibold">Despesas por categoria</h2>
+            <h2 className="kg-section-title">Despesas por categoria</h2>
             {s.expensesByCategory.length === 0 ? (
-              <p className="mt-2 text-sm text-ink-600">Nenhuma despesa lancada no periodo.</p>
+              <p className="kg-empty mt-3">Nenhuma despesa lançada no período.</p>
             ) : (
               <ul className="mt-2 flex flex-col gap-1 text-sm">
                 {s.expensesByCategory.map((c) => (
                   <li key={c.category} className="flex justify-between gap-3">
                     <span>{CATEGORY_LABELS[c.category] ?? c.category}</span>
-                    <span className="font-medium">{formatBRL(c.totalCents)}</span>
+                    <span className="font-semibold tabular-nums">{formatBRL(c.totalCents)}</span>
                   </li>
                 ))}
               </ul>
@@ -300,15 +307,15 @@ export default async function FinancePage({
       </div>
 
       {canWrite && (
-        <Card>
-          <h2 className="font-semibold">Novo lancamento</h2>
+        <Card className="border-l-4 border-l-teal-600">
+          <h2 className="kg-section-title">Novo lançamento</h2>
           <p className="mt-1 text-xs text-ink-500">
-            Despesa: insumos, aluguel, equipe, taxas... Outra receita: venda fora do cardapio, por exemplo.
+            Despesa: insumos, aluguel, equipe, taxas... Outra receita: venda fora do cardápio, por exemplo.
             A categoria precisa combinar com o tipo.
           </p>
           <ResettableForm
             action={createFinanceEntryAction}
-            savedToken={searchParams.saved?.startsWith("lancamento-") ? searchParams.saved : undefined}
+            savedToken={searchParams.saved?.startsWith("lançamento-") ? searchParams.saved : undefined}
             className="mt-3 flex flex-wrap items-end gap-2"
           >
             <input type="hidden" name="period" value={period} />
@@ -319,16 +326,16 @@ export default async function FinancePage({
       )}
 
       <Card>
-        <h2 className="font-semibold">Lancamentos recentes</h2>
+        <h2 className="kg-section-title">Lançamentos recentes</h2>
         {entries.length === 0 ? (
-          <p className="mt-2 text-sm text-ink-600">Nenhum lancamento manual ainda.</p>
+          <p className="kg-empty mt-3">Nenhum lançamento manual ainda. Use o formulário acima para lançar a primeira despesa ou receita.</p>
         ) : (
           <ul className="mt-2 flex flex-col gap-3">
             {entries.slice(0, 50).map((e) => (
               <li key={e.id} className="border-b border-ink-50 pb-3 text-sm last:border-0">
                 <div className="flex flex-wrap justify-between gap-3">
                   <span>
-                    <strong className={e.kind === "expense" ? "text-red-700" : "text-brand-700"}>
+                    <strong className={`rounded-full px-2.5 py-0.5 tabular-nums ${e.kind === "expense" ? "bg-red-50 text-red-700" : "bg-teal-50 text-teal-800"}`}>
                       {e.kind === "expense" ? "−" : "+"} {formatBRL(e.amount_cents)}
                     </strong>{" "}
                     {e.description}{" "}
@@ -342,13 +349,13 @@ export default async function FinancePage({
                       <input type="hidden" name="id" value={e.id} />
                       <input type="hidden" name="period" value={period} />
                       <EntryFields entry={e} today={today} />
-                      <Button type="submit" variant="secondary" className="px-3 py-1 text-xs">Salvar edicao</Button>
+                      <Button type="submit" variant="secondary" className="px-3 py-1 text-xs">Salvar edição</Button>
                     </form>
                     <form action={deleteFinanceEntryAction} className="mt-2 flex items-center gap-2">
                       <input type="hidden" name="id" value={e.id} />
                       <input type="hidden" name="period" value={period} />
                       <label className="flex items-center gap-1 text-xs text-ink-600">
-                        <input type="checkbox" name="confirm_delete" required /> confirmo a exclusao
+                        <input type="checkbox" name="confirm_delete" required /> confirmo a exclusão
                       </label>
                       <Button type="submit" variant="secondary" className="px-3 py-1 text-xs text-red-700">Excluir</Button>
                     </form>

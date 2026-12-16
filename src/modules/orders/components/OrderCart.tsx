@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * FOOD ORDER - carrinho + checkout no menu publico.
- * Totais aqui sao EXIBICAO: o servidor recalcula tudo a partir do
- * banco (preco do cliente nunca e confiavel). Pagamento apenas
- * registrado (Pix/dinheiro/cartao na entrega ou mesa), sem gateway.
+ * FOOD ORDER - carrinho + checkout no menu público.
+ * Totais aqui são EXIBIÇÃO: o servidor recalcula tudo a partir do
+ * banco (preço do cliente nunca é confiável). Pagamento apenas
+ * registrado (Pix/dinheiro/cartão na entrega ou mesa), sem gateway.
  * Carrinho persiste no aparelho (localStorage por restaurante).
  */
 import { createClient } from "@/lib/supabase/client";
@@ -49,7 +49,7 @@ export function useCart(tenantSlug: string) {
       const raw = window.localStorage.getItem(storageKey);
       if (raw) setLines(JSON.parse(raw) as CartLine[]);
     } catch {
-      /* carrinho corrompido: comeca vazio */
+      /* carrinho corrompido: começa vazio */
     }
     setLoaded(true);
   }, [storageKey]);
@@ -59,7 +59,7 @@ export function useCart(tenantSlug: string) {
     try {
       window.localStorage.setItem(storageKey, JSON.stringify(lines));
     } catch {
-      /* sem storage: carrinho so em memoria */
+      /* sem storage: carrinho só em memória */
     }
   }, [lines, loaded, storageKey]);
 
@@ -137,7 +137,7 @@ export function ProductOrderModal({
     for (const group of groups) {
       const min = group.is_required ? Math.max(1, group.min_choices) : group.min_choices;
       if ((chosen[group.id]?.length ?? 0) < min) {
-        setError(`Escolha ${min} opcao(oes) em "${group.name}".`);
+        setError(`Escolha ${min} opção(ões) em "${group.name}".`);
         return;
       }
     }
@@ -152,26 +152,56 @@ export function ProductOrderModal({
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink-950/60 backdrop-blur-[2px] sm:items-center" role="dialog" aria-modal="true" aria-label={product.name}>
-      <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 text-ink-950 sm:rounded-3xl">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h3 className="text-lg font-bold leading-snug">{product.name}</h3>
-            {product.description && <p className="mt-1 text-sm text-ink-600">{product.description}</p>}
-            <p className="mt-1 font-bold text-[var(--menu-primary)]">{formatBRL(product.price_cents)}</p>
+    <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink-950/60 backdrop-blur-[2px] sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={product.name}>
+      <div className="max-h-[92vh] w-full max-w-lg animate-fade-up overflow-y-auto rounded-t-[28px] bg-white text-ink-950 shadow-pop sm:rounded-[28px]">
+        {product.image_url ? (
+          <div className="relative">
+            {/* Foto real aprovada do produto — nunca imagem gerada. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={product.image_url} alt={product.name} className="h-52 w-full object-cover" />
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Fechar"
+              className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-ink-950/55 text-lg font-bold text-white backdrop-blur transition-transform active:scale-95"
+            >
+              ✕
+            </button>
           </div>
-          <button type="button" onClick={onClose} aria-label="Fechar" className="rounded-full border border-ink-200 px-3 py-1 text-sm">
-            Fechar
-          </button>
+        ) : (
+          <div className="flex justify-center pt-3" aria-hidden="true">
+            <span className="h-1.5 w-12 rounded-full bg-ink-100" />
+          </div>
+        )}
+        <div className="p-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="text-xl font-extrabold leading-snug tracking-tight">{product.name}</h3>
+            {product.description && <p className="mt-1 text-sm leading-relaxed text-ink-600">{product.description}</p>}
+            <p className="mt-2.5 inline-block rounded-full bg-[color-mix(in_srgb,var(--menu-primary)_12%,transparent)] px-3 py-1 text-[15px] font-extrabold tabular-nums text-[var(--menu-primary)]">
+              {formatBRL(product.price_cents)}
+            </p>
+          </div>
+          {!product.image_url && (
+            <button type="button" onClick={onClose} aria-label="Fechar" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-ink-200 text-base font-bold transition-transform active:scale-95">
+              ✕
+            </button>
+          )}
         </div>
 
         {groups.map((group) => (
-          <fieldset key={group.id} className="mt-5">
-            <legend className="font-semibold">
-              {group.name}{" "}
-              <span className="text-xs font-normal text-ink-500">
-                {group.is_required || group.min_choices > 0 ? "obrigatorio" : "opcional"}
-                {group.max_choices > 1 ? ` · ate ${group.max_choices}` : ""}
+          <fieldset key={group.id} className="mt-6">
+            <legend className="flex flex-wrap items-center gap-2 font-extrabold tracking-tight">
+              {group.name}
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide ${
+                  group.is_required || group.min_choices > 0
+                    ? "bg-accent-500/15 text-accent-600"
+                    : "bg-ink-50 text-ink-500"
+                }`}
+              >
+                {group.is_required || group.min_choices > 0 ? "obrigatório" : "opcional"}
+                {group.max_choices > 1 ? ` · até ${group.max_choices}` : ""}
               </span>
             </legend>
             <div className="mt-2 flex flex-col gap-2">
@@ -180,7 +210,7 @@ export function ProductOrderModal({
                 return (
                   <label
                     key={option.id}
-                    className={`flex cursor-pointer items-center justify-between gap-3 rounded-3xl border px-3 py-2.5 text-sm ${active ? "border-[var(--menu-primary)] bg-cream-100" : "border-ink-100"}`}
+                    className={`flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 text-sm transition-colors ${active ? "border-[var(--menu-primary)] bg-[color-mix(in_srgb,var(--menu-primary)_8%,transparent)] font-semibold" : "border-ink-100 hover:border-ink-200"}`}
                   >
                     <span className="flex items-center gap-2">
                       <input
@@ -191,7 +221,7 @@ export function ProductOrderModal({
                       />
                       {option.name}
                     </span>
-                    <span className="font-medium">{option.extra_price_cents > 0 ? `+ ${formatBRL(option.extra_price_cents)}` : "Gratis"}</span>
+                    <span className={`tabular-nums ${option.extra_price_cents > 0 ? "font-bold text-[var(--menu-primary)]" : "font-semibold text-brand-700"}`}>{option.extra_price_cents > 0 ? `+ ${formatBRL(option.extra_price_cents)}` : "Grátis"}</span>
                   </label>
                 );
               })}
@@ -200,7 +230,7 @@ export function ProductOrderModal({
         ))}
 
         <label className="mt-5 block text-sm font-semibold">
-          Observacao
+          Observação
           <input
             value={note}
             onChange={(e) => setNote(e.target.value)}
@@ -210,25 +240,26 @@ export function ProductOrderModal({
           />
         </label>
 
-        {error && <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
+        {error && <p className="kg-alert-error mt-4" role="alert">{error}</p>}
 
         <div className="mt-5 flex items-center gap-3">
           <div className="flex items-center gap-2" aria-label="Quantidade">
-            <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} className="h-10 w-10 rounded-full border border-ink-200 text-lg" aria-label="Diminuir">
+            <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} className="flex h-12 w-12 items-center justify-center rounded-full border border-ink-200 text-xl font-bold transition-transform active:scale-95" aria-label="Diminuir">
               −
             </button>
-            <span className="w-6 text-center font-bold">{quantity}</span>
-            <button type="button" onClick={() => setQuantity((q) => Math.min(50, q + 1))} className="h-10 w-10 rounded-full border border-ink-200 text-lg" aria-label="Aumentar">
+            <span className="w-7 text-center text-lg font-extrabold tabular-nums">{quantity}</span>
+            <button type="button" onClick={() => setQuantity((q) => Math.min(50, q + 1))} className="flex h-12 w-12 items-center justify-center rounded-full border border-ink-200 text-xl font-bold transition-transform active:scale-95" aria-label="Aumentar">
               +
             </button>
           </div>
           <button
             type="button"
             onClick={confirm}
-            className="flex-1 rounded-full bg-[var(--menu-primary)] px-4 py-3 font-semibold text-white"
+            className="min-h-12 flex-1 rounded-full bg-[var(--menu-primary)] px-4 py-3 font-extrabold text-white shadow-soft transition-transform active:scale-[0.98]"
           >
             Adicionar · {formatBRL(total)}
           </button>
+        </div>
         </div>
       </div>
     </div>
@@ -284,7 +315,7 @@ export function CartDrawer({
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   // Rascunho (por restaurante) vence; perfil salvo (global no aparelho)
-  // pre-preenche o que estiver vazio. Voltar/recarregar nao perde nada.
+  // pré-preenche o que estiver vazio. Voltar/recarregar não perde nada.
   useEffect(() => {
     try {
       const draft = parseCheckoutDraft(
@@ -293,7 +324,7 @@ export function CartDrawer({
       const profile = parseCustomerProfile(window.localStorage.getItem(CUSTOMER_PROFILE_KEY));
       setHasSavedProfile(profile !== null);
       if (draft) {
-        // Troca de modo preservada: rascunho manda (QR continua valido
+        // Troca de modo preservada: rascunho manda (QR continua válido
         // se voltar para mesa; mesa manual restaura a escolhida).
         setFulfillment(draft.fulfillment);
         if (draft.tableId) setSelectedTableId(draft.tableId);
@@ -311,14 +342,14 @@ export function CartDrawer({
         setReference(profile.reference);
       }
     } catch {
-      /* sem storage: checkout so em memoria */
+      /* sem storage: checkout só em memória */
     }
     hydratedRef.current = true;
     closeButtonRef.current?.focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tenantSlug]);
 
-  // Persiste o rascunho a cada digitacao (apos hidratar).
+  // Persiste o rascunho a cada digitação (após hidratar).
   useEffect(() => {
     if (!hydratedRef.current) return;
     const draft: CheckoutDraft = {
@@ -370,13 +401,13 @@ export function CartDrawer({
       /* sem storage */
     }
     setHasSavedProfile(false);
-    setProfileNotice("Dados salvos apagados deste aparelho. O que esta digitado agora continua aqui.");
+    setProfileNotice("Dados salvos apagados deste aparelho. O que está digitado agora continua aqui.");
   }
 
   async function submit() {
     setError(null);
     if (fulfillment === "table" && !hasQrTable && !selectedTableId) {
-      setError("Escolha a mesa em que voce esta (ou escaneie o QR Code da mesa).");
+      setError("Escolha a mesa em que você está (ou escaneie o QR Code da mesa).");
       return;
     }
     const errors = refreshFieldErrors();
@@ -412,7 +443,7 @@ export function CartDrawer({
       });
       const payload = (await res.json().catch(() => null)) as { publicToken?: string; error?: string } | null;
       if (!res.ok || !payload?.publicToken) {
-        setError(payload?.error ?? "Nao foi possivel enviar o pedido. Tente de novo.");
+        setError(payload?.error ?? "Não foi possível enviar o pedido. Tente de novo.");
         return;
       }
       // Pedido feito: salva perfil no aparelho e limpa o rascunho.
@@ -427,8 +458,8 @@ export function CartDrawer({
       } catch {
         /* sem storage */
       }
-      // Conta opcional do cliente: guarda o perfil para o proximo
-      // checkout. Convidado nao grava nada no servidor alem do pedido.
+      // Conta opcional do cliente: guarda o perfil para o próximo
+      // checkout. Convidado não grava nada no servidor além do pedido.
       try {
         const supabase = createClient();
         const {
@@ -441,66 +472,96 @@ export function CartDrawer({
           );
         }
       } catch {
-        /* perfil e conveniencia; pedido ja foi feito */
+        /* perfil é conveniência; pedido já foi feito */
       }
       onPlaced(payload.publicToken);
     } catch {
-      setError("Sem conexao para enviar o pedido. Confira a internet e tente de novo.");
+      setError("Sem conexão para enviar o pedido. Confira a internet e tente de novo.");
     } finally {
       setSending(false);
     }
   }
 
-  const inputClass = "mt-1 w-full rounded-3xl border border-ink-200 px-3 py-2.5 text-base font-normal";
-  const inputErrorClass = "mt-1 w-full rounded-3xl border border-red-400 px-3 py-2.5 text-base font-normal";
+  const inputClass = "kg-input mt-1 font-normal";
+  const inputErrorClass = "kg-input mt-1 border-red-400 font-normal focus:border-red-500 focus:ring-red-500/25";
   const manualTable = tables.find((t) => t.id === selectedTableId) ?? null;
   const modeLabel =
     fulfillment === "table"
       ? hasQrTable
         ? `Mesa ${tableNumber} — pedido para esta mesa (QR)`
         : manualTable
-          ? `Mesa ${manualTable.number} — escolhida por voce, o restaurante confere`
+          ? `Mesa ${manualTable.number} — escolhida por você, o restaurante confere`
           : "Mesa — escolha a sua mesa abaixo"
       : fulfillment === "delivery"
-        ? "Delivery — entrega no seu endereco"
-        : "Retirada no balcao";
+        ? "Delivery — entrega no seu endereço"
+        : "Retirada no balcão";
 
+  const checkoutSteps = ["Seus itens", "Como receber", "Pagamento"];
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink-950/60 backdrop-blur-[2px] sm:items-center" role="dialog" aria-modal="true" aria-label="Seu pedido">
-      <div className="max-h-[94vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 text-ink-950 sm:rounded-3xl">
+    <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink-950/60 backdrop-blur-[2px] sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Seu pedido">
+      <div className="max-h-[94vh] w-full max-w-lg animate-fade-up overflow-y-auto rounded-t-[28px] bg-cream-50 px-5 pt-5 text-ink-950 shadow-pop sm:rounded-[28px]">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="kg-section-title">Seu pedido{fulfillment === "table" && (hasQrTable || manualTable) ? ` · Mesa ${hasQrTable ? tableNumber : manualTable?.number}` : ""}</h3>
+          <div>
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[var(--menu-primary)]">
+              Finalizar pedido
+            </p>
+            <h3 className="mt-1 text-[26px] font-extrabold leading-tight tracking-tight">Seu pedido{fulfillment === "table" && (hasQrTable || manualTable) ? ` · Mesa ${hasQrTable ? tableNumber : manualTable?.number}` : ""}</h3>
+          </div>
           <button
             type="button"
             ref={closeButtonRef}
             onClick={onClose}
-            aria-label="Voltar ao cardapio"
-            className="rounded-full border border-ink-200 px-3 py-1 text-sm"
+            aria-label="Voltar ao cardápio"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-ink-200 bg-white text-base font-bold transition-transform active:scale-95"
           >
-            Fechar
+            ✕
           </button>
         </div>
-        <p className="mt-2 rounded-full bg-ink-950 px-3 py-1.5 text-center text-sm font-semibold text-white" role="status">
+
+        {/* Progresso do checkout (indicador visual das seções abaixo) */}
+        <ol className="mt-4 flex items-center gap-1.5" aria-label="Etapas do pedido">
+          {checkoutSteps.map((step, i) => (
+            <li key={step} className="flex flex-1 items-center gap-1.5">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--menu-primary)] text-[11px] font-black text-white" aria-hidden="true">
+                {i + 1}
+              </span>
+              <span className="truncate text-xs font-bold text-ink-800">{step}</span>
+              {i < checkoutSteps.length - 1 && <span className="h-px min-w-2 flex-1 bg-ink-200" aria-hidden="true" />}
+            </li>
+          ))}
+        </ol>
+
+        <p className="mt-4 rounded-full bg-ink-950 px-3 py-2 text-center text-sm font-bold text-white" role="status">
           {modeLabel}
         </p>
         <button
           type="button"
           onClick={onClose}
-          className="mt-3 w-full rounded-full border border-ink-200 px-4 py-2.5 text-sm font-semibold"
+          className="mt-3 min-h-11 w-full rounded-full border border-ink-200 bg-white px-4 py-2.5 text-sm font-bold transition-transform active:scale-[0.99]"
         >
-          Continuar comprando — voltar ao cardapio
+          ← Continuar comprando — voltar ao cardápio
         </button>
-        <p className="mt-1.5 text-center text-xs text-ink-500">
+        <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-xs text-ink-500">
+          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current text-brand-600" aria-hidden="true">
+            <path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z" />
+          </svg>
           Seu carrinho e os dados digitados ficam salvos neste aparelho.
         </p>
 
         {lines.length === 0 ? (
-          <p className="mt-4 text-sm text-ink-600">Carrinho vazio. Adicione itens do cardapio.</p>
+          <div className="kg-empty mt-5 mb-6">
+            <p className="font-bold text-ink-800">Carrinho vazio</p>
+            <p className="mt-1">Adicione itens do cardápio para montar seu pedido.</p>
+          </div>
         ) : (
           <>
-            <ul className="mt-4 flex flex-col gap-3">
+            <p className="mt-5 flex items-center gap-2 text-[15px] font-extrabold tracking-tight">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--menu-primary)] text-[11px] font-black text-white" aria-hidden="true">1</span>
+              Seus itens
+            </p>
+            <ul className="mt-3 flex flex-col gap-3">
               {lines.map((line) => (
-                <li key={line.key} className="rounded-3xl border border-ink-100 p-3">
+                <li key={line.key} className="rounded-[22px] border border-ink-100/80 bg-white p-3.5 shadow-soft">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-semibold leading-snug">{line.name}</p>
@@ -512,14 +573,14 @@ export function CartDrawer({
                       ))}
                       {line.note && <p className="text-xs italic text-ink-500">Obs.: {line.note}</p>}
                     </div>
-                    <p className="font-bold">{formatBRL(lineTotalCents(line))}</p>
+                    <p className="font-extrabold tabular-nums text-[var(--menu-primary)]">{formatBRL(lineTotalCents(line))}</p>
                   </div>
                   <div className="mt-2 flex items-center gap-2">
-                    <button type="button" onClick={() => onSetQuantity(line.key, line.quantity - 1)} className="h-8 w-8 rounded-full border border-ink-200" aria-label="Diminuir">
+                    <button type="button" onClick={() => onSetQuantity(line.key, line.quantity - 1)} className="flex h-10 w-10 items-center justify-center rounded-full border border-ink-200 text-lg font-bold transition-transform active:scale-95" aria-label="Diminuir">
                       −
                     </button>
-                    <span className="w-6 text-center text-sm font-bold">{line.quantity}</span>
-                    <button type="button" onClick={() => onSetQuantity(line.key, Math.min(50, line.quantity + 1))} className="h-8 w-8 rounded-full border border-ink-200" aria-label="Aumentar">
+                    <span className="w-7 text-center font-extrabold tabular-nums">{line.quantity}</span>
+                    <button type="button" onClick={() => onSetQuantity(line.key, Math.min(50, line.quantity + 1))} className="flex h-10 w-10 items-center justify-center rounded-full border border-ink-200 text-lg font-bold transition-transform active:scale-95" aria-label="Aumentar">
                       +
                     </button>
                     <button type="button" onClick={() => onRemove(line.key)} className="ml-auto text-sm text-red-700 underline underline-offset-2">
@@ -530,8 +591,12 @@ export function CartDrawer({
               ))}
             </ul>
 
-            <div className="mt-5">
-              <p className="text-sm font-semibold">Como quer receber? Pode trocar sem perder o carrinho.</p>
+            <div className="mt-5 rounded-[22px] border border-ink-100/80 bg-white p-4 shadow-soft">
+              <p className="flex items-center gap-2 text-[15px] font-extrabold tracking-tight">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--menu-primary)] text-[11px] font-black text-white" aria-hidden="true">2</span>
+                Como quer receber?
+              </p>
+              <p className="mt-1 text-xs text-ink-500">Pode trocar sem perder o carrinho nem os dados digitados.</p>
               <div className="mt-2 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Como quer receber">
                 {(
                   [
@@ -549,7 +614,7 @@ export function CartDrawer({
                       setFulfillment(value);
                       refreshFieldErrors({ fulfillment: value });
                     }}
-                    className={`rounded-full border px-3 py-2.5 text-sm font-semibold ${fulfillment === value ? "border-[var(--menu-primary)] bg-[var(--menu-primary)] text-white" : "border-ink-200"}`}
+                    className={`min-h-12 rounded-2xl border px-3 py-2.5 text-sm font-bold transition-colors ${fulfillment === value ? "border-[var(--menu-primary)] bg-[var(--menu-primary)] text-white shadow-soft" : "border-ink-200 bg-white text-ink-700 hover:border-ink-300"}`}
                   >
                     {label}
                   </button>
@@ -557,7 +622,7 @@ export function CartDrawer({
               </div>
               {fulfillment === "table" && !hasQrTable && (
                 <label className="mt-3 block text-sm font-semibold">
-                  Qual e a sua mesa?
+                  Qual é a sua mesa?
                   {tables.length > 0 ? (
                     <select
                       value={selectedTableId}
@@ -575,12 +640,12 @@ export function CartDrawer({
                     </select>
                   ) : (
                     <span className="mt-1 block rounded-xl bg-amber-50 px-3 py-2.5 text-sm font-normal text-amber-900">
-                      A escolha manual de mesa nao esta disponivel agora. Escaneie o QR Code da sua mesa ou
-                      peca por delivery/retirada.
+                      A escolha manual de mesa não está disponível agora. Escaneie o QR Code da sua mesa ou
+                      peça por delivery/retirada.
                     </span>
                   )}
                   <span className="mt-1 block text-xs font-normal text-ink-500">
-                    Comecou em casa e veio para o restaurante? Seu carrinho e seus dados continuam aqui; a
+                    Começou em casa e veio para o restaurante? Seu carrinho e seus dados continuam aqui; a
                     taxa de entrega sai do total. O restaurante confere a mesa ao receber.
                   </span>
                 </label>
@@ -593,7 +658,11 @@ export function CartDrawer({
               )}
             </div>
 
-            <div className="mt-4 flex flex-col gap-3">
+            <div className="mt-4 flex flex-col gap-3 rounded-[22px] border border-ink-100/80 bg-white p-4 shadow-soft">
+              <p className="flex items-center gap-2 text-[15px] font-extrabold tracking-tight">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--menu-primary)] text-[11px] font-black text-white" aria-hidden="true">3</span>
+                Seus dados e pagamento
+              </p>
               <label className="text-sm font-semibold">
                 Seu nome{fulfillment === "table" ? " (opcional)" : ""}
                 <input
@@ -644,7 +713,7 @@ export function CartDrawer({
               {fulfillment === "delivery" && (
                 <>
                   <label className="text-sm font-semibold">
-                    Endereco completo
+                    Endereço completo
                     <input
                       value={address}
                       onChange={(e) => {
@@ -657,7 +726,7 @@ export function CartDrawer({
                       }}
                       maxLength={300}
                       className={touched.address && fieldErrors.address ? inputErrorClass : inputClass}
-                      placeholder="Rua, numero, bairro"
+                      placeholder="Rua, número, bairro"
                       autoComplete="street-address"
                       aria-invalid={touched.address && !!fieldErrors.address}
                     />
@@ -666,7 +735,7 @@ export function CartDrawer({
                     )}
                   </label>
                   <label className="text-sm font-semibold">
-                    Referencia (opcional)
+                    Referência (opcional)
                     <input value={reference} onChange={(e) => setReference(e.target.value)} maxLength={200} className={inputClass} />
                   </label>
                 </>
@@ -674,7 +743,7 @@ export function CartDrawer({
               {(hasSavedProfile || profileNotice) && (
                 <p className="text-xs text-ink-500">
                   {profileNotice ??
-                    "Nome, telefone e endereco ficam salvos so neste aparelho para o proximo pedido."}{" "}
+                    "Nome, telefone e endereço ficam salvos só neste aparelho para o próximo pedido."}{" "}
                   {hasSavedProfile && (
                     <button type="button" onClick={clearSavedProfile} className="font-semibold text-red-700 underline underline-offset-2">
                       Apagar meus dados salvos
@@ -683,11 +752,11 @@ export function CartDrawer({
                 </p>
               )}
               <label className="text-sm font-semibold">
-                Observacao do pedido (opcional)
+                Observação do pedido (opcional)
                 <input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={300} className={inputClass} />
               </label>
               <fieldset>
-                <legend className="text-sm font-semibold">Pagamento</legend>
+                <legend className="text-sm font-semibold">Pagamento — direto com o restaurante</legend>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {(Object.keys(PAYMENT_LABELS) as PaymentMethod[]).map((method) => (
                     <button
@@ -695,19 +764,19 @@ export function CartDrawer({
                       type="button"
                       aria-pressed={payment === method}
                       onClick={() => setPayment(method)}
-                      className={`rounded-full border px-3 py-2 text-sm font-medium ${payment === method ? "border-[var(--menu-primary)] bg-[var(--menu-primary)] text-white" : "border-ink-200"}`}
+                      className={`min-h-11 rounded-full border px-4 py-2 text-sm font-bold transition-colors ${payment === method ? "border-[var(--menu-primary)] bg-[var(--menu-primary)] text-white shadow-soft" : "border-ink-200 bg-white text-ink-700 hover:border-ink-300"}`}
                     >
                       {PAYMENT_LABELS[method]}
                     </button>
                   ))}
                 </div>
                 <p className="mt-2 text-xs text-ink-500">
-                  Pagamento feito direto com o restaurante (na entrega, na retirada ou na mesa). Nenhuma cobranca online aqui.
+                  Pagamento feito direto com o restaurante (na entrega, na retirada ou na mesa). Nenhuma cobrança online aqui.
                 </p>
               </fieldset>
             </div>
 
-            <dl className="mt-5 space-y-1 border-t border-ink-100 pt-4 text-sm">
+            <dl className="mt-4 space-y-1.5 rounded-[22px] border border-dashed border-ink-200 bg-white p-4 text-sm shadow-soft">
               <div className="flex justify-between">
                 <dt>Subtotal</dt>
                 <dd>{formatBRL(subtotalCents)}</dd>
@@ -715,12 +784,12 @@ export function CartDrawer({
               {fulfillment === "delivery" && (
                 <div className="flex justify-between">
                   <dt>Taxa de entrega</dt>
-                  <dd>{fee > 0 ? formatBRL(fee) : "Gratis"}</dd>
+                  <dd>{fee > 0 ? formatBRL(fee) : "Grátis"}</dd>
                 </div>
               )}
               {settings.minOrderCents > 0 && (
                 <div className="flex justify-between text-ink-600">
-                  <dt>Pedido minimo</dt>
+                  <dt>Pedido mínimo</dt>
                   <dd>{formatBRL(settings.minOrderCents)}</dd>
                 </div>
               )}
@@ -730,44 +799,51 @@ export function CartDrawer({
                   <dd>{settings.etaMinutes} min</dd>
                 </div>
               )}
-              <div className="flex justify-between text-base font-bold">
+              <div className="flex items-baseline justify-between border-t border-ink-100 pt-2.5 text-lg font-extrabold">
                 <dt>Total</dt>
-                <dd>{formatBRL(total)}</dd>
+                <dd className="tabular-nums text-[var(--menu-primary)]">{formatBRL(total)}</dd>
               </div>
-              <p className="text-xs text-ink-500">Valores confirmados pelo restaurante ao receber o pedido.</p>
+              <p className="flex items-center gap-1.5 pt-1 text-xs text-ink-500"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" aria-hidden="true" />Valores confirmados pelo restaurante ao receber o pedido. Sem cobrança online aqui.</p>
             </dl>
 
             {belowMinimum && (
-              <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">
-                Faltam {formatBRL(missingForMinimum)} para o pedido minimo de {formatBRL(settings.minOrderCents)}.
+              <p className="kg-alert-warn mt-3" role="status">
+                Faltam {formatBRL(missingForMinimum)} para o pedido mínimo de {formatBRL(settings.minOrderCents)}.
                 Toque em &ldquo;Continuar comprando&rdquo; para adicionar itens sem perder seus dados.
               </p>
             )}
             {error && (
-              <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">
+              <p className="kg-alert-error mt-3" role="alert">
                 {error}
               </p>
             )}
 
-            <button
-              type="button"
-              disabled={sending || belowMinimum || !settings.accepting}
-              onClick={submit}
-              className="mt-4 w-full rounded-full bg-[var(--menu-primary)] px-4 py-3.5 font-semibold text-white disabled:opacity-50"
-            >
-              {sending
-                ? "Enviando pedido..."
-                : settings.accepting
-                  ? `Enviar pedido (${FULFILLMENT_LABELS[fulfillment]}) · ${formatBRL(total)}`
-                  : "Restaurante nao esta aceitando pedidos"}
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="mt-2 w-full rounded-full border border-ink-200 px-4 py-3 text-sm font-semibold"
-            >
-              Continuar comprando
-            </button>
+            <div className="sticky bottom-0 -mx-5 mt-5 border-t border-ink-100 bg-cream-50/95 px-5 pb-5 pt-3 backdrop-blur">
+              <button
+                type="button"
+                disabled={sending || belowMinimum || !settings.accepting}
+                onClick={submit}
+                className="flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[var(--menu-primary)] px-4 py-3.5 text-base font-extrabold text-white shadow-pop transition-transform active:scale-[0.99] disabled:opacity-50"
+              >
+                {sending ? (
+                  <>
+                    <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />
+                    Enviando pedido…
+                  </>
+                ) : settings.accepting ? (
+                  `Enviar pedido (${FULFILLMENT_LABELS[fulfillment]}) · ${formatBRL(total)}`
+                ) : (
+                  "Restaurante não está aceitando pedidos"
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="mt-2 min-h-11 w-full rounded-full border border-ink-200 bg-white px-4 py-3 text-sm font-bold"
+              >
+                Continuar comprando
+              </button>
+            </div>
           </>
         )}
       </div>

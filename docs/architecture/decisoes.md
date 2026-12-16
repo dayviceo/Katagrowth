@@ -335,3 +335,21 @@ planos de IA para otimizar a operacao e evoluir para operacao 100% automatica.
   (badge agora em todos os lugares de navegacao via
   data-orders-badge), convite, Google, e-mail, operacao por funcao
   e fluxo de pedido intactos. Sem migration. Versao 0.14.0.
+
+## Redesign pagina por pagina (UX/UI Evolution Engine, 2026-12-16)
+
+- Pedido do Dayvidson apos aprovar o retrabalho 0.14.0: cada pagina/aba/
+  funcao com estetica e layout proprios. Auditoria da skill: media 7,8/10,
+  sem P0/P1; P2 principal era uniformidade visual entre contextos.
+- Sistema de identidade: IdentityHeader + kg-id-*/kg-page-* (18 identidades:
+  command, queue, tv, action, route, bank, people, catalog, extras, studio,
+  print, technical, settings, plan, chat, analysis, inbox, platform), cada
+  uma com conceito, acento, padrao, densidade e cards proprios dentro dos
+  tokens comuns. Cozinha vira painel TV escuro; garcom alvos enormes;
+  entregas endereco protagonista; financeiro grafico protagonista.
+- Portas de entrada cada uma reconhecivel (dono, equipe, cliente, Master,
+  convite-cracha, recuperacao em passos); 4 templates do cliente bem mais
+  distintos (Minimal editorial numerado, Premium escuro dourado, Fast Food
+  vibrante denso, Natural organico folha).
+- Nenhuma regra alterada; sem migration. Versao 0.15.0, local aguardando
+  aprovacao visual dele. Relatorio: docs/ux-ui-evolution-pagina-por-pagina.md.

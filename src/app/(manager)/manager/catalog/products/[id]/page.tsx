@@ -15,7 +15,8 @@ import {
   listProductImages,
 } from "@/modules/catalog/service";
 import { formatBRL } from "@/lib/format";
-import { Card } from "@/components/ui/card";
+import { Badge, Card, EmptyState } from "@/components/ui/card";
+import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -28,19 +29,19 @@ import {
 } from "@/app/(manager)/manager/catalog/products/[id]/actions";
 
 const ERROR_MESSAGES: Record<string, string> = {
-  save: "Nao foi possivel salvar. Confira os campos e tente de novo.",
-  price: "Preco invalido. Use o formato 12,50.",
+  save: "Não foi possível salvar. Confira os campos e tente de novo.",
+  price: "Preço inválido. Use o formato 12,50.",
   file: "Escolha um arquivo de imagem para enviar.",
   filetype: "O arquivo precisa ser uma imagem (JPG, PNG ou WebP).",
-  filesize: "A imagem pode ter no maximo 5 MB.",
+  filesize: "A imagem pode ter no máximo 5 MB.",
   nobucket:
-    "O bucket de imagens (product-images) ainda nao foi criado no Supabase. Pecao ao operador para criar o bucket em Storage (passo documentado no relatorio da Fase 4). Nenhuma imagem foi enviada.",
+    "O bucket de imagens (product-images) ainda não foi criado no Supabase. Peça ao operador para criar o bucket em Storage (passo documentado no relatório da Fase 4). Nenhuma imagem foi enviada.",
 };
 
 /**
  * FOOD MANAGER - detalhe do produto (Fase 4).
- * Edicao, imagens (upload para o Storage, com aprovacao pelo Studio
- * nas fases seguintes) e vinculo de grupos de adicionais.
+ * Edicao, imagens (upload para o Storage, com aprovação pelo Studio
+ * nas fases seguintes) e vínculo de grupos de adicionais.
  */
 export default async function ProductDetailPage({
   params,
@@ -52,24 +53,23 @@ export default async function ProductDetailPage({
   const manager = await requireManager();
   const client = createSessionClient();
   const canWrite = canManageCatalog(manager.role);
-  // Defensivo (video 2026-12-15): uma consulta que falha vira aviso na
+  // Defensivo (vídeo 2026-12-15): uma consulta que falha vira aviso na
   // tela, nunca Application error. Causa raiz era grant faltando
-  // (migration 0018), mas a pagina nao pode quebrar por isso de novo.
+  // (migration 0018), mas a página não pode quebrar por isso de novo.
   let product = null;
   try {
     product = await getProduct(client, manager.tenantId, params.id);
   } catch {
     return (
-      <div className="flex flex-col gap-6">
-        <Link href="/manager/catalog" className="text-sm underline underline-offset-4">
-          ← Voltar ao cardapio
-        </Link>
-        <Card className="border-amber-200 bg-amber-50">
-          <p className="text-sm text-amber-900">
-            Nao foi possivel carregar este produto agora. Se a migration 0018 ainda nao foi aplicada ao vivo,
-            aplique-a no SQL Editor do Supabase e recarregue esta pagina.
-          </p>
-        </Card>
+      <div className={`${pageIdentityClass("catalog")} flex flex-col gap-5`}>
+        <IdentityHeader identity="catalog" title="Produto" subtitle="Não foi possível carregar este produto agora.">
+          <Link href="/manager/catalog" className="kg-chip border-orange-200 bg-orange-50 font-bold text-orange-800">
+            ← Voltar ao cardápio
+          </Link>
+        </IdentityHeader>
+        <p className="kg-alert-warn" role="alert">
+          Se a migration 0018 ainda não foi aplicada ao vivo, aplique-a no SQL Editor do Supabase e recarregue esta página.
+        </p>
       </div>
     );
   }
@@ -85,10 +85,10 @@ export default async function ProductDetailPage({
     if (r.status === "fulfilled") return r.value;
     warnings.push(
       [
-        "Nao foi possivel carregar as categorias.",
-        "Nao foi possivel carregar as imagens deste produto.",
-        "Nao foi possivel carregar os grupos de adicionais.",
-        "Nao foi possivel carregar os adicionais vinculados (migration 0018 pendente?).",
+        "Não foi possível carregar as categorias.",
+        "Não foi possível carregar as imagens deste produto.",
+        "Não foi possível carregar os grupos de adicionais.",
+        "Não foi possível carregar os adicionais vinculados (migration 0018 pendente?).",
       ][i],
     );
     return [];
@@ -105,34 +105,40 @@ export default async function ProductDetailPage({
   const unlinkedGroups = addonGroups.filter((g) => !linkedIds.has(g.id));
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <Link href="/manager/catalog" className="text-sm underline underline-offset-4">
-          ← Voltar ao cardapio
-        </Link>
-        <h1 className="mt-2 text-2xl font-bold">{product.name}</h1>
-        <p className="mt-1 text-sm text-ink-600">{formatBRL(product.price_cents)}</p>
-      </div>
+    <div className={`${pageIdentityClass("catalog")} flex flex-col gap-5`}>
+      <IdentityHeader
+        identity="catalog"
+        title={product.name}
+        subtitle={
+          <>
+            {categories.find((c) => c.id === product.category_id)?.name ?? "Sem categoria"} ·{" "}
+            <strong className="tabular-nums text-ink-800">{formatBRL(product.price_cents)}</strong>
+            {product.description ? ` · ${product.description}` : ""}
+          </>
+        }
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          {product.is_featured && <Badge tone="amber">Destaque</Badge>}
+          <Badge tone={product.is_available ? "brand" : "neutral"}>
+            {product.is_available ? "Disponível" : "Indisponível"}
+          </Badge>
+          <Link href="/manager/catalog" className="kg-chip border-orange-200 bg-orange-50 font-bold text-orange-800">
+            ← Voltar ao cardápio
+          </Link>
+        </div>
+      </IdentityHeader>
 
-      {errorMessage && (
-        <Card className="border-red-200 bg-red-50">
-          <p className="text-sm text-red-900">{errorMessage}</p>
-        </Card>
-      )}
+      {errorMessage && <p className="kg-alert-error" role="alert">{errorMessage}</p>}
       {warnings.map((w) => (
-        <Card key={w} className="border-amber-200 bg-amber-50">
-          <p className="text-sm text-amber-900">{w} O restante da pagina continua utilizavel.</p>
-        </Card>
+        <p key={w} className="kg-alert-warn" role="alert">{w} O restante da página continua utilizável.</p>
       ))}
       {!canWrite && (
-        <Card className="border-amber-200 bg-amber-50">
-          <p className="text-sm text-amber-900">Seu cargo ({manager.role}) e somente leitura nesta pagina.</p>
-        </Card>
+        <p className="kg-alert-warn" role="alert">Seu cargo ({manager.role}) é somente leitura nesta página.</p>
       )}
 
       {canWrite && (
-        <Card>
-          <h2 className="font-semibold">Editar produto</h2>
+        <Card className="border-l-4 border-l-orange-500">
+          <h2 className="kg-section-title">Editar produto</h2>
           <form action={updateProductAction} className="mt-3 flex flex-wrap items-end gap-2">
             <input type="hidden" name="id" value={product.id} />
             <label className="kg-label">
@@ -150,11 +156,11 @@ export default async function ProductDetailPage({
               <Input name="name" required maxLength={120} defaultValue={product.name} className="w-56" />
             </label>
             <label className="kg-label">
-              Preco (R$)
+              Preço (R$)
               <Input name="price" required inputMode="decimal" defaultValue={(product.price_cents / 100).toFixed(2).replace(".", ",")} className="w-28" />
             </label>
             <label className="kg-label">
-              Descricao
+              Descrição
               <Input name="description" maxLength={500} defaultValue={product.description ?? ""} className="w-56" />
             </label>
             <label className="kg-label">
@@ -162,7 +168,7 @@ export default async function ProductDetailPage({
               <Input name="sort_order" type="number" min={0} defaultValue={product.sort_order} className="w-20" />
             </label>
             <label className="flex items-center gap-1 text-sm">
-              <input type="checkbox" name="is_available" defaultChecked={product.is_available} /> Disponivel
+              <input type="checkbox" name="is_available" defaultChecked={product.is_available} /> Disponível
             </label>
             <label className="flex items-center gap-1 text-sm">
               <input type="checkbox" name="is_featured" defaultChecked={product.is_featured} /> Destaque
@@ -173,17 +179,22 @@ export default async function ProductDetailPage({
       )}
 
       <Card>
-        <h2 className="font-semibold">Imagens</h2>
+        <h2 className="kg-section-title">Imagens</h2>
         {images.length === 0 ? (
-          <p className="mt-2 text-sm text-ink-600">Nenhuma imagem vinculada a este produto.</p>
+          <div className="mt-3"><EmptyState>Nenhuma imagem vinculada a este produto. Envie a primeira foto abaixo.</EmptyState></div>
         ) : (
-          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-3">
             {images.map((img) => (
-              <div key={img.id} className="overflow-hidden rounded-2xl border border-ink-100 shadow-soft">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={publicImageUrl(img.storage_path)} alt={product.name} className="h-32 w-full object-cover" />
-                <div className="flex items-center justify-between gap-2 p-2">
-                  <span className="text-xs text-ink-500">{img.approved ? "Aprovada" : "Aguardando aprovacao (Studio)"}</span>
+              <div key={img.id} className="overflow-hidden rounded-3xl border border-orange-100 shadow-soft">
+                <div className="relative">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={publicImageUrl(img.storage_path)} alt={product.name} className="aspect-[4/3] w-full object-cover" />
+                  <span className={`kg-badge absolute left-2.5 top-2.5 ${img.approved ? "bg-brand-100 text-brand-800" : "bg-amber-100 text-amber-900"}`}>
+                    {img.approved ? "Aprovada" : "Aguardando aprovação"}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2 p-2.5">
+                  <span className="text-xs text-ink-500">{img.approved ? "No cardápio público" : "Aguardando aprovação (Studio)"}</span>
                   {canWrite && (
                     <form action={deleteProductImageAction}>
                       <input type="hidden" name="id" value={img.id} />
@@ -202,29 +213,30 @@ export default async function ProductDetailPage({
           <form action={uploadProductImageAction} className="mt-4 flex flex-wrap items-end gap-2" encType="multipart/form-data">
             <input type="hidden" name="product_id" value={product.id} />
             <label className="kg-label">
-              Nova imagem (JPG, PNG ou WebP, ate 5 MB)
+              Nova imagem (JPG, PNG ou WebP, até 5 MB)
               <Input name="file" type="file" accept="image/*" required />
             </label>
             <Button type="submit">Enviar imagem</Button>
           </form>
         )}
         <p className="mt-3 text-xs text-ink-500">
-          Imagens enviadas entram como nao aprovadas e so aparecem no Menu publico depois da aprovacao no FOOD STUDIO
+          Imagens enviadas entram como não aprovadas e só aparecem no Menu público depois da aprovação no FOOD STUDIO
           (fases seguintes). Nunca apresente uma imagem gerada por IA como foto real do restaurante.
         </p>
       </Card>
 
       <Card>
-        <h2 className="font-semibold">Grupos de adicionais vinculados</h2>
+        <h2 className="kg-section-title">Grupos de adicionais vinculados</h2>
         {linked.length === 0 ? (
-          <p className="mt-2 text-sm text-ink-600">Nenhum grupo vinculado a este produto.</p>
+          <div className="mt-3"><EmptyState>Nenhum grupo vinculado a este produto. Vincule um grupo abaixo para o cliente escolher extras neste item.</EmptyState></div>
         ) : (
           <ul className="mt-2 flex flex-col gap-2">
             {linked.map((l) => {
               const group = addonGroups.find((g) => g.id === l.group_id);
               return (
-                <li key={l.id} className="flex items-center gap-3 text-sm">
-                  <span className="flex-1">{group?.name ?? l.group_id}</span>
+                <li key={l.id} className="flex items-center gap-3 rounded-2xl border border-orange-100 bg-orange-50/60 px-3.5 py-2.5 text-sm">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-orange-600 text-sm font-extrabold text-white" aria-hidden="true">+</span>
+                  <span className="flex-1 font-semibold">{group?.name ?? l.group_id}</span>
                   {canWrite && (
                     <form action={unlinkAddonGroupAction}>
                       <input type="hidden" name="product_id" value={product.id} />
@@ -257,7 +269,7 @@ export default async function ProductDetailPage({
         )}
         {addonGroups.length === 0 && (
           <p className="mt-2 text-sm text-ink-600">
-            Nenhum grupo de adicionais criado ainda. Crie grupos na pagina <Link href="/manager/addons" className="underline underline-offset-4">Adicionais</Link>.
+            Nenhum grupo de adicionais criado ainda. Crie grupos na página <Link href="/manager/addons" className="underline underline-offset-4">Adicionais</Link>.
           </p>
         )}
       </Card>

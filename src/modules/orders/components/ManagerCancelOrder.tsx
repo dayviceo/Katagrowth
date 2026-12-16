@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * FOOD MANAGER - cancelar pedido com confirmacao de verdade (modal).
- * UX 2026-12-15: nada de checkbox "confirmo" ao lado do botao; clicar
+ * FOOD MANAGER - cancelar pedido com confirmação de verdade (modal).
+ * UX 2026-12-15: nada de checkbox "confirmo" ao lado do botão; clicar
  * em Cancelar abre o modal "Tem certeza?" com motivo opcional, igual
- * ao lado do cliente. Avancar status continua direto, sem modal.
+ * ao lado do cliente. Avançar status continua direto, sem modal.
  */
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -45,23 +45,26 @@ export function ManagerCancelOrder({
           aria-modal="true"
           aria-labelledby={`cancel-order-${orderId}`}
         >
-          <div className="w-full max-w-md rounded-t-3xl bg-white p-5 text-ink-950 sm:rounded-3xl">
-            <h2 id={`cancel-order-${orderId}`} className="kg-section-title">
+          <div className="w-full max-w-md animate-fade-up rounded-t-[28px] bg-white p-5 text-ink-950 shadow-pop sm:rounded-[28px]">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-xl font-extrabold text-red-700" aria-hidden="true">
+              !
+            </span>
+            <h2 id={`cancel-order-${orderId}`} className="kg-section-title mt-3">
               Cancelar o pedido {shortCode ?? ""}?
             </h2>
             <p className="mt-2 text-sm text-ink-600">
-              O cliente vera o pedido como cancelado na tela de acompanhamento. Essa acao nao pode
+              O cliente verá o pedido como cancelado na tela de acompanhamento. Essa ação não pode
               ser desfeita.
             </p>
             <form action={updateOrderStatusAction} className="mt-4">
               <input type="hidden" name="order_id" value={orderId} />
               <input type="hidden" name="to_status" value="cancelled" />
               <label className="block text-sm font-semibold">
-                Motivo (opcional, o cliente ve)
+                Motivo (opcional, o cliente vê)
                 <input
                   name="cancel_reason"
                   maxLength={200}
-                  placeholder="Ex.: item acabou, cozinha fechando..."
+                  placeholder="Ex.: item acabou, cozinha fechando…"
                   className="kg-input mt-1 font-normal"
                 />
               </label>
@@ -69,16 +72,16 @@ export function ManagerCancelOrder({
                 <button
                   type="submit"
                   ref={confirmRef}
-                  className="w-full rounded-full bg-red-600 px-4 py-3 font-semibold text-white"
+                  className="min-h-12 w-full rounded-full bg-red-600 px-4 py-3 font-extrabold text-white transition-transform active:scale-[0.99]"
                 >
                   Sim, cancelar pedido
                 </button>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="w-full rounded-full border border-ink-200 px-4 py-3 font-semibold"
+                  className="min-h-12 w-full rounded-full border border-ink-200 px-4 py-3 font-bold"
                 >
-                  Nao, manter pedido
+                  Não, manter pedido
                 </button>
               </div>
             </form>

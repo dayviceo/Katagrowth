@@ -39,3 +39,75 @@
   .kg-nav-link { @apply flex min-h-11 items-center gap-2.5 rounded-2xl px-3.5 py-2 text-sm font-semibold text-ink-100/80 transition-colors hover:bg-white/10 hover:text-white; }
   .kg-bottom-link { @apply relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-semibold text-ink-500; }
 }
+
+/* ===== Identidade propria por pagina (UX/UI Evolution 2026-12-16) =====
+   Cada tela: acento, padrao, densidade e tratamento de card proprios,
+   dentro dos tokens comuns. Reconhecivel de relance, coerente no todo. */
+@layer components {
+  .kg-id-header { @apply relative overflow-hidden rounded-[28px] border border-ink-100/70 bg-white px-5 py-5 shadow-soft sm:px-6; }
+  .kg-id-header::before { content: ""; position: absolute; inset: 0; pointer-events: none; }
+  .kg-id-icon { @apply flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white shadow-soft; background: var(--kg-accent, #15824c); }
+  .kg-id-eyebrow { @apply text-[11px] font-extrabold uppercase tracking-[0.14em]; color: var(--kg-accent, #15824c); }
+  .kg-id-title { @apply mt-0.5 text-[26px] font-extrabold leading-tight tracking-tight text-ink-950 sm:text-[30px]; }
+  .kg-id-subtitle { @apply mt-1 max-w-2xl text-sm leading-relaxed text-ink-500; }
+
+  /* Acentos por identidade */
+  .kg-id-command { --kg-accent: #15824c; }
+  .kg-id-queue { --kg-accent: #d97706; }
+  .kg-id-tv { --kg-accent: #f59e0b; }
+  .kg-id-action { --kg-accent: #e11d48; }
+  .kg-id-route { --kg-accent: #0284c7; }
+  .kg-id-bank { --kg-accent: #0f766e; }
+  .kg-id-people { --kg-accent: #7c3aed; }
+  .kg-id-catalog { --kg-accent: #ea580c; }
+  .kg-id-extras { --kg-accent: #db2777; }
+  .kg-id-studio { --kg-accent: #9333ea; }
+  .kg-id-print { --kg-accent: #334155; }
+  .kg-id-technical { --kg-accent: #0369a1; }
+  .kg-id-settings { --kg-accent: #475569; }
+  .kg-id-plan { --kg-accent: #b45309; }
+  .kg-id-chat { --kg-accent: #0891b2; }
+  .kg-id-analysis { --kg-accent: #4f46e5; }
+  .kg-id-inbox { --kg-accent: #be185d; }
+  .kg-id-platform { --kg-accent: #0d442b; }
+
+  /* Padroes de fundo proprios (sutis, nunca atras de texto denso) */
+  .kg-id-command::before { background: radial-gradient(420px 180px at 95% -40%, rgb(21 130 76 / .16), transparent 65%); }
+  .kg-id-queue::before { background: repeating-linear-gradient(-45deg, rgb(217 119 6 / .07) 0 10px, transparent 10px 22px); mask-image: linear-gradient(90deg, transparent 55%, black); }
+  .kg-id-action::before { background: radial-gradient(380px 200px at 100% 0%, rgb(225 29 72 / .15), transparent 65%); }
+  .kg-id-route::before { background-image: radial-gradient(rgb(2 132 199 / .22) 1.6px, transparent 1.7px); background-size: 18px 18px; mask-image: linear-gradient(90deg, transparent 60%, black); }
+  .kg-id-bank::before { background: linear-gradient(105deg, transparent 60%, rgb(15 118 110 / .12) 60%, rgb(15 118 110 / .12) 72%, transparent 72%); }
+  .kg-id-people::before { background: radial-gradient(90px 90px at 92% 20%, rgb(124 58 237 / .14), transparent 70%), radial-gradient(60px 60px at 84% 85%, rgb(124 58 237 / .10), transparent 70%); }
+  .kg-id-catalog::before { background: radial-gradient(420px 190px at 98% -30%, rgb(234 88 12 / .16), transparent 65%); }
+  .kg-id-extras::before { background-image: radial-gradient(rgb(219 39 119 / .20) 1.6px, transparent 1.7px); background-size: 16px 16px; mask-image: linear-gradient(90deg, transparent 62%, black); }
+  .kg-id-studio::before { background: conic-gradient(from 210deg at 96% 0%, rgb(147 51 234 / .18), rgb(219 39 119 / .10), transparent 42%); }
+  .kg-id-print::before { background-image: linear-gradient(rgb(51 65 85 / .10) 1px, transparent 1px), linear-gradient(90deg, rgb(51 65 85 / .10) 1px, transparent 1px); background-size: 22px 22px; mask-image: linear-gradient(90deg, transparent 58%, black); }
+  .kg-id-technical::before { background-image: linear-gradient(rgb(3 105 161 / .12) 1px, transparent 1px), linear-gradient(90deg, rgb(3 105 161 / .12) 1px, transparent 1px); background-size: 26px 26px; mask-image: linear-gradient(90deg, transparent 55%, black); }
+  .kg-id-settings::before { background: radial-gradient(360px 170px at 100% -30%, rgb(71 85 105 / .13), transparent 65%); }
+  .kg-id-plan::before { background: linear-gradient(115deg, transparent 58%, rgb(180 83 9 / .14) 58%, rgb(180 83 9 / .14) 74%, transparent 74%); }
+  .kg-id-chat::before { background: radial-gradient(90px 60px at 94% 25%, rgb(8 145 178 / .15), transparent 70%); }
+  .kg-id-analysis::before { background: repeating-linear-gradient(90deg, rgb(79 70 229 / .10) 0 14px, transparent 14px 30px); mask-image: linear-gradient(0deg, black, transparent 85%); background-position: bottom right; background-size: 240px 70px; background-repeat: no-repeat; }
+  .kg-id-inbox::before { background: radial-gradient(380px 180px at 100% -20%, rgb(190 24 93 / .13), transparent 65%); }
+  .kg-id-platform::before { background: radial-gradient(460px 200px at 95% -40%, rgb(13 68 43 / .18), transparent 65%); }
+
+  /* Cozinha TV: cabecalho escuro de alto contraste */
+  .kg-id-tv { @apply border-ink-900 bg-ink-950; }
+  .kg-id-tv .kg-id-title { @apply text-white; }
+  .kg-id-tv .kg-id-subtitle { @apply text-ink-200; }
+  .kg-id-tv::before { background: radial-gradient(520px 220px at 95% -40%, rgb(245 158 11 / .28), transparent 65%); }
+
+  /* Densidade e cards por pagina */
+  .kg-page-queue .kg-card, .kg-page-tv .kg-card { @apply rounded-2xl p-4; }
+  .kg-page-action .kg-card, .kg-page-route .kg-card { @apply rounded-[28px] p-5; }
+  .kg-page-action button, .kg-page-route button { min-height: 3.25rem; }
+  .kg-page-bank .kg-card { @apply rounded-2xl border-teal-900/10; }
+  .kg-page-people .kg-card { @apply rounded-[28px]; }
+  .kg-page-catalog .kg-card { @apply rounded-[26px]; }
+  .kg-page-print .kg-card { @apply rounded-xl border-dashed; }
+  .kg-page-technical .kg-card, .kg-page-settings .kg-card { @apply rounded-2xl; }
+  .kg-page-chat .kg-card { @apply rounded-[26px]; }
+  .kg-page-inbox .kg-card { @apply rounded-2xl; }
+  .kg-page-tv { @apply rounded-[28px] bg-ink-950 p-3 sm:p-4; }
+  .kg-page-tv .kg-card { @apply border-ink-800 bg-ink-900 text-white shadow-none; }
+  .kg-page-tv .kg-section-title, .kg-page-tv .kg-help { @apply text-ink-100; }
+}

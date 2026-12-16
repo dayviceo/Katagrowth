@@ -4,12 +4,13 @@ export const runtime = "edge";
 import { createSessionClient } from "@/lib/supabase/server";
 import { listTemplates, listAllTenantDomains } from "@/modules/branding/service";
 import { listTenants } from "@/modules/tenancy/service";
-import { Card } from "@/components/ui/card";
+import { Badge, Card, EmptyState } from "@/components/ui/card";
+import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
 import { formatDateTime } from "@/lib/format";
 
 /**
- * DAYVI MASTER - templates e dominios (Fase 3): somente leitura.
- * Nenhuma ativacao de dominio ou mudanca no Cloudflare acontece aqui.
+ * DAYVI MASTER - templates e domínios (Fase 3): somente leitura.
+ * Nenhuma ativação de domínio ou mudança no Cloudflare acontece aqui.
  */
 export default async function TemplatesPage() {
   const supabase = createSessionClient();
@@ -21,53 +22,65 @@ export default async function TemplatesPage() {
   const tenantNameById = new Map(tenants.map((t) => [t.id, t.name]));
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-bold">Templates e dominios</h1>
-        <p className="mt-1 text-sm text-ink-600">Catalogo de templates e dominios dos clientes. Somente leitura nesta fase.</p>
-      </div>
+    <div className={`${pageIdentityClass("platform")} flex flex-col gap-4`}>
+      <IdentityHeader
+        identity="platform"
+        title="Templates e domínios"
+        subtitle="Catálogo de templates e domínios dos clientes. Somente leitura nesta fase — nada é ativado por esta tela."
+      >
+        <div className="flex flex-wrap gap-2">
+          <span className="kg-chip border-brand-200 bg-brand-50 text-brand-900">{templates.length} template(s)</span>
+          <span className="kg-chip border-brand-200 bg-brand-50 text-brand-900">{domains.length} domínio(s)</span>
+        </div>
+      </IdentityHeader>
 
-      <Card>
-        <h2 className="font-semibold">Templates ({templates.length})</h2>
+      <Card className="p-4">
+        <h2 className="kg-section-title">Templates ({templates.length})</h2>
         {templates.length === 0 ? (
-          <p className="mt-2 text-sm text-ink-500">Nenhum template cadastrado no banco.</p>
+          <div className="mt-3"><EmptyState>Nenhum template cadastrado no banco.</EmptyState></div>
         ) : (
-          <ul className="mt-2 grid gap-3 sm:grid-cols-2">
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2">
             {templates.map((template) => (
               <li key={template.id} className="rounded-2xl border border-ink-100 bg-cream-50 p-4">
-                <p className="font-medium">{template.name}</p>
-                <p className="text-xs text-ink-500">slug: {template.slug}</p>
-                <p className="mt-1 text-sm text-ink-600">
-                  {(template.base_config as { description?: string }).description ?? "Sem descricao."}
+                <p className="flex flex-wrap items-center gap-2 font-bold text-ink-950">
+                  {template.name}
+                  {template.is_active ? <Badge tone="brand">Ativo</Badge> : <Badge>Inativo</Badge>}
                 </p>
-                <p className="mt-1 text-xs text-ink-500">{template.is_active ? "Ativo" : "Inativo"}</p>
+                <p className="mt-1 font-mono text-xs text-ink-500">slug: {template.slug}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-ink-600">
+                  {(template.base_config as { description?: string }).description ?? "Sem descrição."}
+                </p>
               </li>
             ))}
           </ul>
         )}
       </Card>
 
-      <Card>
-        <h2 className="font-semibold">Dominios dos clientes ({domains.length})</h2>
+      <Card className="p-4">
+        <h2 className="kg-section-title">Domínios dos clientes ({domains.length})</h2>
         {domains.length === 0 ? (
-          <p className="mt-2 text-sm text-ink-500">Nenhum dominio cadastrado.</p>
+          <div className="mt-3"><EmptyState>Nenhum domínio cadastrado.</EmptyState></div>
         ) : (
-          <ul className="mt-2 divide-y divide-neutral-100 text-sm">
+          <ul className="mt-2 divide-y divide-ink-50 text-sm">
             {domains.map((d) => (
-              <li key={d.id} className="flex flex-wrap gap-x-4 py-2">
-                <span className="font-medium">{d.domain}</span>
-                <span className="text-ink-600">{tenantNameById.get(d.tenant_id) ?? "Cliente removido"}</span>
-                <span className="text-ink-600">tipo: {d.type}</span>
-                <span className="text-ink-600">{d.verified_at ? `verificado em ${formatDateTime(d.verified_at)}` : "nao verificado"}</span>
+              <li key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
+                <span className="break-all font-mono text-[13px] font-semibold text-ink-800">{d.domain}</span>
+                <span className="font-medium text-ink-700">{tenantNameById.get(d.tenant_id) ?? "Cliente removido"}</span>
+                <Badge>{d.type}</Badge>
+                {d.verified_at ? (
+                  <Badge tone="brand">verificado em {formatDateTime(d.verified_at)}</Badge>
+                ) : (
+                  <Badge tone="amber">não verificado</Badge>
+                )}
               </li>
             ))}
           </ul>
         )}
         <p className="mt-3 text-xs leading-relaxed text-ink-500">
-          Fase 7: o restaurante solicita dominio personalizado no Manager
-          (type=custom, nao verificado). A ativacao continua manual e
-          futura — DNS/Cloudflare nao sao configurados por esta tela, e
-          subdominio katagrowth.com.br ainda nao resolve. Nada e alterado
+          Fase 7: o restaurante solicita domínio personalizado no Manager
+          (type=custom, não verificado). A ativação continua manual e
+          futura — DNS/Cloudflare não são configurados por esta tela, e
+          subdomínio katagrowth.com.br ainda não resolve. Nada é alterado
           por esta tela.
         </p>
       </Card>

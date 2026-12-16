@@ -7,58 +7,96 @@ import { MenuBrowser } from "@/modules/menu/components/MenuBrowser";
 import { loadMenu, resolveTenantIdentifier } from "@/modules/menu/service";
 
 /**
- * FOOD MENU - pagina publica do cardapio (Fase 5).
+ * FOOD MENU - página pública do cardápio (Fase 5).
  * Sem login de consumidor: le somente as visoes public_menu_* com a
- * anon key (ver src/modules/menu/service.ts). O restaurante e resolvido
+ * anon key (ver src/modules/menu/service.ts). O restaurante é resolvido
  * pelo slug do subdominio (header x-tenant-slug do middleware) ou pelo
- * parametro /menu/[domain] (slug ou dominio). Dominio desconhecido ou
- * restaurante nao publicado -> pagina "nao encontrado", nunca 500.
- * Falha de leitura no banco -> pagina "indisponivel", nunca 500.
+ * parâmetro /menu/[domain] (slug ou dominio). Domínio desconhecido ou
+ * restaurante não publicado -> página "não encontrado", nunca 500.
+ * Falha de leitura no banco -> página "indisponível", nunca 500.
  *
- * Cache: a pagina e revalidada a cada 5 minutos por tenant. A
- * revalidacao sob demanda quando o catalogo muda NAO existe ainda
- * (fase posterior) - uma mudanca no Manager pode levar ate 5 minutos
+ * Cache: a página é revalidada a cada 5 minutos por tenant. A
+ * revalidação sob demanda quando o catálogo muda NÃO existe ainda
+ * (fase posterior) - uma mudança no Manager pode levar até 5 minutos
  * para aparecer no Menu.
  */
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Cardapio | KataGrowth",
-  description: "Cardapio digital do restaurante - veja categorias, produtos e precos.",
+  title: "Cardápio | KataGrowth",
+  description: "Cardápio digital do restaurante — veja categorias, produtos e preços e peça pelo celular.",
 };
+
+function MenuStateShell({
+  icon,
+  title,
+  children,
+}: {
+  icon: string;
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <main className="relative min-h-screen overflow-hidden bg-cream-50">
+      <div
+        className="pointer-events-none absolute inset-0"
+        aria-hidden="true"
+        style={{
+          background:
+            "radial-gradient(540px 300px at 50% -12%, rgb(34 163 95 / .18), transparent 65%)",
+        }}
+      />
+      <div className="relative mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col items-center justify-center px-5 py-16 text-center">
+        <span className="flex h-20 w-20 items-center justify-center rounded-full bg-white text-ink-400 shadow-soft ring-8 ring-white/60" aria-hidden="true">
+          <svg viewBox="0 0 24 24" className="h-9 w-9 fill-current">
+            <path d={icon} />
+          </svg>
+        </span>
+        <h1 className="kg-title mt-6">{title}</h1>
+        {children}
+        <p className="mt-7">
+          <a
+            href="/"
+            className="inline-flex min-h-12 items-center rounded-full bg-gradient-to-b from-brand-400 to-brand-600 px-6 text-sm font-extrabold text-white shadow-glow transition-transform active:scale-[0.98]"
+          >
+            Voltar para a KataGrowth
+          </a>
+        </p>
+      </div>
+    </main>
+  );
+}
 
 function MenuNotFound({ identifier }: { identifier: string }) {
   return (
-    <main className="mx-auto max-w-2xl px-6 py-16 text-center">
-      <h1 className="kg-title">Restaurante não encontrado</h1>
-      <p className="mt-4 text-ink-600">
-        Nao encontramos um restaurante publicado para &ldquo;<span className="font-mono">{identifier}</span>&rdquo;.
+    <MenuStateShell
+      icon="M11 4a7 7 0 1 0 4.9 12.3l4.4 4.4 1.7-1.7-4.4-4.4A7 7 0 0 0 11 4Zm0 2.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Z"
+      title="Restaurante não encontrado"
+    >
+      <p className="mt-3 text-sm leading-relaxed text-ink-600">
+        Não encontramos um restaurante publicado para{" "}
+        <span className="rounded-md bg-cream-100 px-1.5 py-0.5 font-mono text-[13px] font-semibold text-ink-800">
+          {identifier}
+        </span>
+        .
       </p>
       <p className="mt-2 text-sm text-ink-500">
-        Confira o endereco ou volte para a plataforma.
+        Confira o endereço digitado — ou o QR Code escaneado — e tente de novo.
       </p>
-      <p className="mt-6">
-        <a href="/" className="font-semibold text-ink-950 underline">
-          Voltar para KataGrowth
-        </a>
-      </p>
-    </main>
+    </MenuStateShell>
   );
 }
 
 function MenuUnavailable() {
   return (
-    <main className="mx-auto max-w-2xl px-6 py-16 text-center">
-      <h1 className="kg-title">Cardápio indisponível no momento</h1>
-      <p className="mt-4 text-ink-600">
-        Nao foi possivel carregar o cardapio agora. Tente de novo em alguns instantes.
+    <MenuStateShell
+      icon="M12 2a10 10 0 1 0 10 10h-2.2A7.8 7.8 0 1 1 12 4.2c2 0 3.8.8 5.2 2L15 8.4h7V1.4l-2.6 2.6A10 10 0 0 0 12 2Z"
+      title="Cardápio indisponível no momento"
+    >
+      <p className="mt-3 text-sm leading-relaxed text-ink-600">
+        Não foi possível carregar o cardápio agora. Aguarde alguns instantes e recarregue a página.
       </p>
-      <p className="mt-6">
-        <a href="/" className="font-semibold text-ink-950 underline">
-          Voltar para KataGrowth
-        </a>
-      </p>
-    </main>
+    </MenuStateShell>
   );
 }
 
@@ -72,7 +110,7 @@ export default async function MenuPage({
   const headerSlug = headers().get("x-tenant-slug");
   const identifier = resolveTenantIdentifier(headerSlug, params.domain);
   // QR de mesa: ?mesa=N&qr=TOKEN. Exibimos a mesa e o checkout nasce
-  // em modo mesa; a validacao do token e no servidor, ao criar o pedido.
+  // em modo mesa; a validação do token é no servidor, ao criar o pedido.
   const mesaNumber = Number.parseInt(searchParams.mesa ?? "", 10);
   const tableNumber =
     Number.isInteger(mesaNumber) && mesaNumber >= 1 && mesaNumber <= 9999 ? mesaNumber : null;
@@ -87,7 +125,7 @@ export default async function MenuPage({
     return loadFailed ? <MenuUnavailable /> : <MenuNotFound identifier={identifier} />;
   }
   // A faixa "Mesa N" e fixa no MenuBrowser (menu, carrinho e checkout),
-  // nao so no topo ao abrir.
+  // não só no topo ao abrir.
   return (
     <MenuBrowser data={data} tableNumber={tableNumber} qrToken={typeof searchParams.qr === "string" ? searchParams.qr : null} />
   );

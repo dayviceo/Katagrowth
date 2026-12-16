@@ -6,11 +6,25 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { listTenants } from "@/modules/tenancy/service";
 import { listPlans } from "@/modules/billing/service";
 import { TENANT_STATUS_LABELS } from "@/modules/tenancy/types";
-import { Card } from "@/components/ui/card";
+import { Card, EmptyState } from "@/components/ui/card";
+import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
 import { formatDate } from "@/lib/format";
 
+
+/** Selo de status do Master: cor pelo significado, texto original. */
+function statusBadgeClass(status: string): string {
+  const s = status.toLowerCase();
+  if (s.includes("activ") || s.includes("ativ") || s === "paid" || s === "delivered")
+    return "bg-brand-100 text-brand-800";
+  if (s.includes("trial") || s.includes("pend") || s.includes("past_due") || s.includes("grace"))
+    return "bg-amber-100 text-amber-900";
+  if (s.includes("suspend") || s.includes("cancel") || s.includes("fail") || s.includes("overdue"))
+    return "bg-red-100 text-red-800";
+  return "bg-ink-50 text-ink-700";
+}
+
 /**
- * DAYVI MASTER - gestao de clientes (Fase 3): lista de tenants.
+ * DAYVI MASTER - gestão de clientes (Fase 3): lista de tenants.
  */
 export default async function TenantsPage() {
   const supabase = createSessionClient();
@@ -18,31 +32,38 @@ export default async function TenantsPage() {
   const planNameById = new Map(plans.map((p) => [p.id, p.name]));
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="kg-title">Clientes</h1>
-          <p className="mt-1 text-sm text-ink-600">Restaurantes cadastrados na plataforma.</p>
-        </div>
-        <Link href="/master/tenants/new" className="inline-flex items-center justify-center rounded-full bg-gradient-to-b from-brand-500 to-brand-600 px-5 py-2.5 text-sm font-bold shadow-glow min-h-11 text-white">
+    <div className={`${pageIdentityClass("platform")} flex flex-col gap-4`}>
+      <IdentityHeader
+        identity="platform"
+        title="Clientes"
+        subtitle={`Restaurantes cadastrados na plataforma (${tenants.length}). Abra um cliente para ver domínios, membros e assinaturas.`}
+      >
+        <Link href="/master/tenants/new" className="inline-flex min-h-11 items-center justify-center rounded-full bg-gradient-to-b from-brand-500 to-brand-600 px-5 py-2.5 text-sm font-bold text-white shadow-glow">
           Novo cliente
         </Link>
-      </div>
+      </IdentityHeader>
 
-      <Card>
+      <Card className="p-4">
         {tenants.length === 0 ? (
-          <p className="text-sm text-ink-500">Nenhum restaurante cadastrado ainda.</p>
+          <EmptyState>Nenhum restaurante cadastrado ainda. Use &quot;Novo cliente&quot; para cadastrar o primeiro.</EmptyState>
         ) : (
-          <ul className="divide-y divide-neutral-100">
+          <ul className="divide-y divide-ink-50">
             {tenants.map((tenant) => (
-              <li key={tenant.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
-                <Link href={`/master/tenants/${tenant.id}`} className="font-medium underline-offset-4 hover:underline">
-                  {tenant.name}
-                </Link>
-                <span className="text-sm text-ink-600">{tenant.slug}.katagrowth.com.br</span>
-                <span className="text-sm">{TENANT_STATUS_LABELS[tenant.status]}</span>
-                <span className="text-sm text-ink-600">Plano: {tenant.current_plan_id ? (planNameById.get(tenant.current_plan_id) ?? "—") : "nenhum"}</span>
-                <span className="ml-auto text-xs text-ink-500">desde {formatDate(tenant.created_at)}</span>
+              <li key={tenant.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-3">
+                <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-900 text-sm font-extrabold text-white">
+                  {tenant.name.trim().charAt(0).toUpperCase() || "?"}
+                </span>
+                <span className="min-w-0">
+                  <Link href={`/master/tenants/${tenant.id}`} className="font-bold text-ink-950 underline-offset-4 hover:underline">
+                    {tenant.name}
+                  </Link>
+                  <span className="block break-all font-mono text-xs text-ink-500">{tenant.slug}.katagrowth.com.br</span>
+                </span>
+                <span className={`kg-badge ${statusBadgeClass(tenant.status)}`}>{TENANT_STATUS_LABELS[tenant.status]}</span>
+                <span className="rounded-full border border-ink-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-ink-700">
+                  Plano: {tenant.current_plan_id ? (planNameById.get(tenant.current_plan_id) ?? "—") : "nenhum"}
+                </span>
+                <span className="ml-auto text-xs tabular-nums text-ink-500">desde {formatDate(tenant.created_at)}</span>
               </li>
             ))}
           </ul>

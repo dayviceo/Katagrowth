@@ -6,7 +6,7 @@ import { requireManager } from "@/lib/auth/manager";
 import { roleHomePath } from "@/lib/auth/roles";
 import { DeliveryScreen } from "@/modules/team/components/DeliveryScreen";
 
-/** EQUIPE E OPERACAO - tela do entregador (pedidos delivery prontos). */
+/** EQUIPE E OPERAÇÃO — tela do entregador (pedidos delivery prontos); identidade "route" via DeliveryScreen. */
 export default async function CourierPage({
   searchParams,
 }: {

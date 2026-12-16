@@ -5,7 +5,8 @@ import { requireManager } from "@/lib/auth/manager";
 import { createSessionClient } from "@/lib/supabase/server";
 import { listOwnTickets } from "@/modules/support/service";
 import { formatDateTime } from "@/lib/format";
-import { Card } from "@/components/ui/card";
+import { Badge, Card, EmptyState } from "@/components/ui/card";
+import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createTicketAction } from "@/app/(manager)/manager/support/actions";
@@ -13,7 +14,7 @@ import { createTicketAction } from "@/app/(manager)/manager/support/actions";
 /**
  * FOOD MANAGER - Suporte (Fase 4).
  * Abrir chamado e listar os chamados do restaurante. A resposta do
- * operador chega pelo Master (Fase 3 ja lista os chamados); nao ha
+ * operador chega pelo Master (Fase 3 já lista os chamados); não ha
  * chat em tempo real nesta fase.
  */
 export default async function SupportPage({
@@ -26,24 +27,26 @@ export default async function SupportPage({
   const tickets = await listOwnTickets(client, manager.tenantId);
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="kg-title">Suporte</h1>
-        <p className="mt-1 text-sm text-ink-600">Abra um chamado para o operador da plataforma.</p>
-      </div>
+    <div className={`${pageIdentityClass("chat")} flex flex-col gap-5`}>
+      <IdentityHeader
+        identity="chat"
+        title="Suporte"
+        subtitle="Abra um chamado para o operador da plataforma e acompanhe suas conversas aqui."
+      >
+        <span className="kg-chip border-cyan-200 bg-cyan-50 text-cyan-900">{tickets.length} chamado(s)</span>
+      </IdentityHeader>
 
       {searchParams.error && (
-        <Card className="border-red-200 bg-red-50">
-          <p className="text-sm text-red-900">Nao foi possivel abrir o chamado. Confira os campos e tente de novo.</p>
-        </Card>
+        <p className="kg-alert-error" role="alert">Não foi possível abrir o chamado. Confira os campos e tente de novo.</p>
       )}
 
-      <Card>
-        <h2 className="font-semibold">Novo chamado</h2>
+      <div className="grid items-start gap-5 lg:grid-cols-5">
+      <Card className="border-l-4 border-l-cyan-600 lg:col-span-2">
+        <h2 className="kg-section-title">Novo chamado</h2>
         <form action={createTicketAction} className="mt-3 flex flex-col gap-3">
           <label className="kg-label">
             Assunto
-            <Input name="subject" required minLength={3} maxLength={160} placeholder="Ex.: Nao consigo subir foto do produto" />
+            <Input name="subject" required minLength={3} maxLength={160} placeholder="Ex.: Não consigo subir foto do produto" />
           </label>
           <label className="kg-label">
             Mensagem
@@ -53,7 +56,7 @@ export default async function SupportPage({
               minLength={3}
               maxLength={2000}
               rows={4}
-              placeholder="Descreva o problema com o maximo de detalhes."
+              placeholder="Descreva o problema com o máximo de detalhes."
               className="w-full kg-input"
             />
           </label>
@@ -63,24 +66,35 @@ export default async function SupportPage({
         </form>
       </Card>
 
-      <Card>
-        <h2 className="font-semibold">Meus chamados ({tickets.length})</h2>
+      <Card className="lg:col-span-3">
+        <h2 className="kg-section-title">Meus chamados ({tickets.length})</h2>
         {tickets.length === 0 ? (
-          <p className="mt-2 text-sm text-ink-600">Nenhum chamado aberto ainda.</p>
+          <div className="mt-3">
+            <EmptyState>Nenhum chamado aberto ainda. Precisou de ajuda? Escreva no formulário ao lado e o operador da plataforma responde por aqui.</EmptyState>
+          </div>
         ) : (
-          <ul className="mt-2 flex flex-col gap-3">
+          <ul className="mt-4 flex flex-col gap-4">
             {tickets.map((t) => (
-              <li key={t.id} className="border-b border-ink-50 pb-3 last:border-0 last:pb-0">
-                <p className="text-sm font-medium">
-                  {t.subject} <span className="ml-1 rounded bg-ink-50 px-2 py-0.5 text-xs font-normal text-ink-600">{t.status}</span>
-                </p>
-                <p className="mt-1 text-sm text-ink-600">{t.message}</p>
-                <p className="mt-1 text-xs text-ink-500">{formatDateTime(t.created_at)}</p>
+              <li key={t.id} className="flex items-start gap-3">
+                <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-cyan-500 to-cyan-700 text-sm font-extrabold text-white shadow-soft">
+                  {t.subject.trim().charAt(0).toUpperCase() || "?"}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="flex flex-wrap items-center gap-2 font-bold text-ink-950">
+                    {t.subject}
+                    <Badge tone="blue">{t.status}</Badge>
+                  </p>
+                  <p className="mt-1.5 whitespace-pre-wrap rounded-3xl rounded-tl-md bg-cyan-50 px-4 py-3 text-sm leading-relaxed text-ink-800">
+                    {t.message}
+                  </p>
+                  <p className="mt-1.5 text-xs tabular-nums text-ink-500">{formatDateTime(t.created_at)}</p>
+                </div>
               </li>
             ))}
           </ul>
         )}
       </Card>
+      </div>
     </div>
   );
 }

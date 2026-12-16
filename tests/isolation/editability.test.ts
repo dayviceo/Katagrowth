@@ -96,7 +96,7 @@ describe("Adicionais editaveis - isolamento estatico", () => {
 
   it("tela mostra vinculo e proximo passo para vincular ao produto", () => {
     expect(page).toContain("Vinculado a:");
-    expect(page).toContain("vincular em Cardapio");
+    expect(page).toContain("vincular em Cardápio");
     expect(page).toContain('href="/manager/catalog"');
   });
 });
@@ -140,7 +140,7 @@ describe("Grafico do Financeiro - barras visiveis", () => {
   it("pagina usa area fixa de grafico e rotulo de valor", () => {
     const page = read("src/app/(manager)/manager/finance/page.tsx");
     expect(page).toContain("dailyBarHeightPercent(d.revenueCents, maxDaily)");
-    expect(page).toContain("h-24 w-full items-end");
+    expect(page).toContain("h-40 w-full items-end");
     expect(page).toContain("showValue ? formatBRL(d.revenueCents)");
   });
 });

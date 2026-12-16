@@ -118,7 +118,7 @@ describe("Fase 6 - 4 templates realmente distintos no menu publico", () => {
     expect(shared).toContain("Sem foto");
     expect(shared).toContain("Destaque");
     expect(shared).toContain("Indisponível");
-    expect(shared).toContain("Este restaurante ainda nao publicou itens no cardapio");
+    expect(shared).toContain("Este restaurante ainda não publicou itens no cardápio");
     expect(shared).toContain("Nenhum item encontrado para");
     expect(shared).toContain("WhatsApp");
     expect(shared).toContain("Instagram");
@@ -133,25 +133,25 @@ describe("Fase 6 - 4 templates realmente distintos no menu publico", () => {
     expect(minimal).toContain("h-24 w-24");
     expect(minimal).toContain("flex gap-3");
     const premium = read("src/modules/menu/components/templates/premium.tsx");
-    expect(premium).toContain("h-64");
+    expect(premium).toContain("h-72"); // Premium escuro (redesign pagina por pagina)
     expect(premium).toContain("text-center");
-    expect(premium).toContain("h-44 w-full");
-    expect(premium).toContain("ring-2 ring-[var(--menu-primary)]");
+    expect(premium).toContain("bg-[#121110]");
+    expect(premium).toContain("ring-2 ring-accent-500/70");
     const fastFood = read("src/modules/menu/components/templates/fastFood.tsx");
     expect(fastFood).toContain("grid-cols-2");
     expect(fastFood).toContain("uppercase");
-    expect(fastFood).toContain("aspect-square");
+    expect(fastFood).toContain("aspect-[4/3]");
     expect(fastFood).toContain("bg-[var(--menu-primary)]");
     const natural = read("src/modules/menu/components/templates/natural.tsx");
-    expect(natural).toContain("rounded-3xl");
-    expect(natural).toContain("bg-[#f6f3ea]");
-    expect(natural).toContain("h-36 w-full rounded-2xl");
+    expect(natural).toContain("rounded-[36px]");
+    expect(natural).toContain("bg-[#f4f1e4]");
+    expect(natural).toContain("h-44 w-full rounded-[22px]");
     // Grade e escolha do cliente (lista/grade) em todos os templates;
     // a identidade de cada um continua propria.
     expect(minimal).toContain("grid-cols-2");
     // Retrabalho UX/UI 2026-12-16: raio grande virou sistema comum;
     // a distincao fica no layout/identidade de cada template.
-    expect(minimal).not.toContain("uppercase");
+    expect(minimal).toContain("padStart(2"); // categorias numeradas editoriais
     expect(fastFood).toContain("border-2 border-ink-950");
   });
   it("MenuBrowser delega por variante e aplica cores e tipografia validas", () => {
@@ -184,7 +184,7 @@ describe("Fase 6 - Identidade no FOOD MANAGER", () => {
     expect(page).toContain('name="remove_banner"');
     expect(page).toContain("uploadLogoAction");
     expect(page).toContain("uploadBannerAction");
-    expect(page).toContain("Disponivel nos planos Grow e Pro");
+    expect(page).toContain("Disponível nos planos Grow e Pro");
     expect(page).toContain("/menu/${manager.tenant.slug}");
     // Navegacao por funcao vive em roles.ts (equipe/operacao 2026-12-16).
     expect(read("src/lib/auth/roles.ts")).toContain('"/manager/identity"');

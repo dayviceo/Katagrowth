@@ -21,18 +21,19 @@ import { InviteLinkActions } from "@/modules/team/components/InviteLinkActions";
 import { inviteUrl, inviteWhatsAppUrl } from "@/modules/team/invite";
 import { WEEKDAY_LABELS, describeSchedule } from "@/modules/team/schedule";
 import { MEMBER_ROLE_LABELS as ROLE_LABELS } from "@/lib/auth/roles";
-import { Card } from "@/components/ui/card";
+import { Badge, Card, EmptyState } from "@/components/ui/card";
+import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 
 const ROLE_HELP: Record<string, string> = {
   owner: "Acesso total, incluindo equipe e financeiro.",
-  manager: "Gerencia catalogo, pedidos e equipe (menos o dono).",
-  staff: "Atendente: opera pedidos e ve o painel, sem editar configuracoes.",
-  waiter: "Garcom: tela propria, recebe pedidos de mesa prontos.",
+  manager: "Gerencia catálogo, pedidos e equipe (menos o dono).",
+  staff: "Atendente: opera pedidos e vê o painel, sem editar configurações.",
+  waiter: "Garçom: tela própria, recebe pedidos de mesa prontos.",
   kitchen: "Cozinha: painel de preparo (TV/notebook/celular).",
-  courier: "Entregador: tela propria, recebe delivery pronto.",
+  courier: "Entregador: tela própria, recebe delivery pronto.",
 };
 
 function MemberCard({
@@ -52,19 +53,34 @@ function MemberCard({
 }) {
   const isSelf = member.user_id !== null && member.user_id === actorId;
   const canEdit = !(member.role === "owner" && actorRole !== "owner");
+  const personName = member.display_name ?? member.invited_email ?? "Funcionário";
+  const initials = personName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
   return (
     <Card className={member.status === "inactive" ? "opacity-60" : ""}>
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <p className="font-bold">
-            {member.display_name ?? member.invited_email ?? "Funcionario"}
-            {isSelf ? " (voce)" : ""}
+      <div className="flex flex-wrap items-start gap-3.5">
+        <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-violet-700 text-lg font-extrabold text-white shadow-soft">
+          {initials || "?"}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-lg font-extrabold tracking-tight text-ink-950">
+            {personName}
+            {isSelf ? " (você)" : ""}
           </p>
-          <p className="text-sm text-ink-600">
-            {MEMBER_ROLE_LABELS[member.role]} · {MEMBER_STATUS_LABELS[member.status]}
-            {member.status === "active" && (member.role === "waiter" || member.role === "courier")
-              ? ` · ${AVAILABILITY_LABELS[member.availability]}`
-              : ""}
+          <p className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            <span className="kg-badge bg-violet-100 text-violet-800">{MEMBER_ROLE_LABELS[member.role]}</span>
+            <Badge tone={member.status === "active" ? "brand" : member.status === "pending" ? "amber" : "neutral"}>
+              {MEMBER_STATUS_LABELS[member.status]}
+            </Badge>
+            {member.status === "active" && (member.role === "waiter" || member.role === "courier") && (
+              <Badge tone={member.availability === "available" ? "brand" : "neutral"}>
+                {AVAILABILITY_LABELS[member.availability]}
+              </Badge>
+            )}
           </p>
           {member.invited_email && <p className="text-sm text-ink-500">{member.invited_email}</p>}
           {member.phone && <p className="text-sm text-ink-500">WhatsApp: {member.phone}</p>}
@@ -72,7 +88,7 @@ function MemberCard({
           {member.status === "pending" && (
             <p className="mt-1 text-xs text-amber-700">
               Aguardando a pessoa abrir o link do convite, confirmar os dados e criar a senha (ou
-              entrar com Google). Sem o link, ela tambem pode criar a conta com este e-mail.
+              entrar com Google). Sem o link, ela também pode criar a conta com este e-mail.
             </p>
           )}
           {member.status === "pending" && emailNote && (
@@ -83,7 +99,7 @@ function MemberCard({
               url={inviteLink}
               whatsAppUrl={inviteWhatsAppUrl({
                 phone: member.phone,
-                employeeName: member.display_name ?? "funcionario",
+                employeeName: member.display_name ?? "funcionário",
                 restaurantName,
                 roleLabel: ROLE_LABELS[member.role],
                 url: inviteLink,
@@ -105,7 +121,7 @@ function MemberCard({
             <Input name="phone" defaultValue={member.phone ?? ""} maxLength={30} placeholder="(47) 99999-1234" />
           </label>
           <label className="kg-label">
-            Funcao
+            Função
             <Select name="role" defaultValue={member.role}>
               {MEMBER_ROLES.filter((role) => role !== "owner" || actorRole === "owner").map((role) => (
                 <option key={role} value={role}>
@@ -121,17 +137,18 @@ function MemberCard({
       )}
 
       {canEdit && member.status !== "inactive" && (
-        <form action={saveMemberScheduleAction} className="mt-4 rounded-2xl border border-ink-100 bg-cream-50 p-4">
+        <form action={saveMemberScheduleAction} className="mt-4 rounded-3xl border border-violet-100 bg-violet-50/60 p-4">
           <input type="hidden" name="member_id" value={member.id} />
           <p className="text-sm font-semibold">Escala de trabalho</p>
           <div className="mt-2 flex flex-wrap gap-3 text-sm">
             {WEEKDAY_LABELS.map((label, weekday) => (
-              <label key={label} className="flex items-center gap-1">
+              <label key={label} className="flex cursor-pointer items-center gap-1.5 rounded-full border border-violet-200 bg-white px-3 py-1.5 font-medium transition-colors has-[:checked]:border-violet-600 has-[:checked]:bg-violet-600 has-[:checked]:text-white">
                 <input
                   type="checkbox"
                   name="schedule_day"
                   value={weekday}
                   defaultChecked={member.schedule.some((e) => e.weekday === weekday)}
+                  className="accent-violet-600"
                 />
                 {label}
               </label>
@@ -139,7 +156,7 @@ function MemberCard({
           </div>
           <div className="mt-3 flex flex-wrap items-end gap-3">
             <label className="kg-label">
-              Inicio
+              Início
               <Input name="schedule_start" type="time" defaultValue={member.schedule[0]?.start ?? "18:00"} />
             </label>
             <label className="kg-label">
@@ -149,7 +166,7 @@ function MemberCard({
             <Button type="submit" variant="secondary">Salvar escala</Button>
           </div>
           <p className="mt-2 text-xs text-ink-500">
-            O funcionario ve a escala e recebe aviso no app quando o turno esta proximo (com o app
+            O funcionário vê a escala e recebe aviso no app quando o turno está próximo (com o app
             aberto). Desmarque todos os dias para limpar.
           </p>
         </form>
@@ -196,8 +213,8 @@ function MemberCard({
 }
 
 /**
- * EQUIPE E OPERACAO - cadastro de funcionarios (dono/gerente).
- * Cada funcao tem sua tela: garcom, cozinha, entregador, atendente.
+ * EQUIPE E OPERACAO - cadastro de funcionários (dono/gerente).
+ * Cada função tem sua tela: garçom, cozinha, entregador, atendente.
  */
 export default async function TeamPage({
   searchParams,
@@ -214,7 +231,7 @@ export default async function TeamPage({
   let members: TeamMember[] = [];
   let loadError: string | null = null;
   const emailOn = emailConfigured();
-  // Ultimo resultado do e-mail automatico por funcionario (audit_logs,
+  // Último resultado do e-mail automático por funcionário (audit_logs,
   // gravado nas actions). Sem migration nova; erro aqui so esconde a nota.
   const emailNotes = new Map<string, string>();
   try {
@@ -237,10 +254,10 @@ export default async function TeamPage({
       emailNotes.set(
         row.entity_id,
         row.action.endsWith("email_sent")
-          ? `E-mail automatico: enviado em ${when}.`
+          ? `E-mail automático: enviado em ${when}.`
           : row.action.endsWith("email_failed")
-            ? `E-mail automatico: falhou em ${when}. ${row.after_data?.reason ?? ""} Use o link/WhatsApp ou gere um novo link.`
-            : "E-mail automatico: desligado (Brevo nao configurado). Use copiar link ou WhatsApp.",
+            ? `E-mail automático: falhou em ${when}. ${row.after_data?.reason ?? ""} Use o link/WhatsApp ou gere um novo link.`
+            : "E-mail automático: desligado (Brevo não configurado). Use copiar link ou WhatsApp.",
       );
     }
   } catch {
@@ -249,61 +266,58 @@ export default async function TeamPage({
   try {
     members = await listTeamMembers(client, manager.tenantId);
   } catch {
-    loadError = "Nao foi possivel carregar a equipe. Se a migration 0020 ainda nao foi aplicada, aplique-a no SQL Editor.";
+    loadError = "Não foi possível carregar a equipe. Se a migration 0020 ainda não foi aplicada, aplique-a no SQL Editor.";
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="kg-title">Equipe</h1>
-        <p className="mt-1 text-sm text-ink-600">
-          Cadastre cada funcionario com a funcao dele. Garcom, cozinha e entregador tem telas proprias de operacao;
-          voce continua vendo tudo. O funcionario cria a propria senha — voce nunca ve nem define a senha dele.
-        </p>
-      </div>
+    <div className={`${pageIdentityClass("people")} flex flex-col gap-5`}>
+      <IdentityHeader
+        identity="people"
+        title="Equipe"
+        subtitle="Cadastre cada funcionário com a função dele. Garçom, cozinha e entregador têm telas próprias de operação; você continua vendo tudo. O funcionário cria a própria senha — você nunca vê nem define a senha dele."
+      >
+        <div className="flex flex-wrap gap-2">
+          <span className="kg-chip border-violet-200 bg-violet-50 text-violet-800">
+            {members.filter((m) => m.status === "active").length} ativo(s)
+          </span>
+          <span className="kg-chip border-amber-200 bg-amber-50 text-amber-900">
+            {members.filter((m) => m.status === "pending").length} convite(s) pendente(s)
+          </span>
+        </div>
+      </IdentityHeader>
 
       {searchParams.saved && (
-        <Card className="border-brand-200 bg-brand-50">
-          <p className="text-sm text-brand-900">
+        <p className="kg-alert-ok" role="status">
             {searchParams.saved === "invite" || searchParams.saved === "invite-link"
               ? searchParams.email_status === "sent"
-                ? "Convite pronto e e-mail enviado automaticamente para o funcionario. O link abaixo tambem funciona (copiar ou WhatsApp)."
+                ? "Convite pronto e e-mail enviado automaticamente para o funcionário. O link abaixo também funciona (copiar ou WhatsApp)."
                 : searchParams.email_status === "failed"
-                  ? "Convite pronto, mas o e-mail automatico falhou (veja a nota no funcionario). Copie o link abaixo ou envie no WhatsApp."
-                  : "Convite pronto: copie o link abaixo ou envie no WhatsApp. E-mail automatico esta desligado (Brevo nao configurado)."
+                  ? "Convite pronto, mas o e-mail automático falhou (veja a nota no funcionário). Copie o link abaixo ou envie no WhatsApp."
+                  : "Convite pronto: copie o link abaixo ou envie no WhatsApp. E-mail automático está desligado (Brevo não configurado)."
               : searchParams.saved === "invite-no-link"
-                ? "Funcionario cadastrado, mas o link de convite exige a migration 0021 aplicada. Por enquanto, peca para ele criar a conta com o mesmo e-mail."
+                ? "Funcionário cadastrado, mas o link de convite exige a migration 0021 aplicada. Por enquanto, peca para ele criar a conta com o mesmo e-mail."
                 : searchParams.saved === "schedule"
                   ? "Escala salva."
                   : "Equipe atualizada."}
-          </p>
-        </Card>
+        </p>
       )}
       {searchParams.error && (
-        <Card className="border-red-200 bg-red-50">
-          <p className="text-sm text-red-900">{decodeURIComponent(searchParams.error)}</p>
-        </Card>
+        <p className="kg-alert-error" role="alert">{decodeURIComponent(searchParams.error)}</p>
       )}
-      {loadError && (
-        <Card className="border-amber-200 bg-amber-50">
-          <p className="text-sm text-amber-900">{loadError}</p>
-        </Card>
-      )}
+      {loadError && <p className="kg-alert-warn" role="alert">{loadError}</p>}
 
-      <Card className={emailOn ? "border-brand-200 bg-brand-50" : "border-amber-200 bg-amber-50"}>
-        <p className="text-sm text-ink-800">
+      <p className={emailOn ? "kg-alert-ok" : "kg-alert-warn"} role="status">
           {emailOn
-            ? "E-mail automatico do convite: LIGADO (Brevo). Ao cadastrar ou gerar novo link, o funcionario recebe o convite por e-mail; o link e o WhatsApp continuam disponiveis."
-            : "E-mail automatico do convite: DESLIGADO. Para ligar gratis: crie a conta no Brevo, verifique o remetente e configure BREVO_API_KEY e EMAIL_FROM nas variaveis do Cloudflare Pages (passo a passo no relatorio de e-mail automatico). Ate la, envie pelo link/WhatsApp."}
-        </p>
-      </Card>
+            ? "E-mail automático do convite: LIGADO (Brevo). Ao cadastrar ou gerar novo link, o funcionário recebe o convite por e-mail; o link e o WhatsApp continuam disponíveis."
+            : "E-mail automático do convite: DESLIGADO. Para ligar grátis: crie a conta no Brevo, verifique o remetente e configure BREVO_API_KEY e EMAIL_FROM nas variáveis do Cloudflare Pages (passo a passo no relatório de e-mail automático). Até lá, envie pelo link/WhatsApp."}
+      </p>
 
-      <Card>
-        <h2 className="font-semibold">Cadastrar funcionario</h2>
+      <Card className="border-l-4 border-l-violet-600">
+        <h2 className="kg-section-title">Cadastrar funcionário</h2>
         <form action={inviteTeamMemberAction} className="mt-4 grid gap-3 sm:grid-cols-2">
           <label className="kg-label">
             Nome
-            <Input name="display_name" required maxLength={80} placeholder="Ex.: Maria Garcom" />
+            <Input name="display_name" required maxLength={80} placeholder="Ex.: Maria Garçom" />
           </label>
           <label className="kg-label">
             E-mail (o mesmo que ele vai usar para entrar)
@@ -314,7 +328,7 @@ export default async function TeamPage({
             <Input name="phone" maxLength={30} placeholder="(47) 99999-1234" />
           </label>
           <label className="kg-label">
-            Funcao
+            Função
             <Select name="role" defaultValue="waiter">
               {MEMBER_ROLES.filter((role) => role !== "owner" || manager.role === "owner").map((role) => (
                 <option key={role} value={role}>
@@ -327,17 +341,22 @@ export default async function TeamPage({
             <Button type="submit">Cadastrar e convidar</Button>
           </div>
         </form>
-        <ul className="mt-4 space-y-1 text-xs text-ink-500">
+        <ul className="mt-5 grid gap-2 text-xs text-ink-600 sm:grid-cols-2 lg:grid-cols-3">
           {MEMBER_ROLES.map((role) => (
-            <li key={role}>
-              <strong>{MEMBER_ROLE_LABELS[role]}:</strong> {ROLE_HELP[role]}
+            <li key={role} className="rounded-2xl border border-violet-100 bg-violet-50/50 px-3.5 py-3 leading-relaxed">
+              <strong className="text-violet-800">{MEMBER_ROLE_LABELS[role]}</strong>
+              <br />
+              {ROLE_HELP[role]}
             </li>
           ))}
         </ul>
       </Card>
 
-      <section aria-label="Funcionarios" className="flex flex-col gap-4">
-        <h2 className="kg-section-title">Funcionarios ({members.length})</h2>
+      <section aria-label="Funcionários" className="flex flex-col gap-4">
+        <h2 className="kg-section-title">Funcionários ({members.length})</h2>
+        {members.length === 0 && !loadError && (
+          <EmptyState>Nenhum funcionário cadastrado ainda. Cadastre a primeira pessoa no formulário acima e ela recebe o convite para criar a própria senha.</EmptyState>
+        )}
         {members.map((member) => (
           <MemberCard
             key={member.id}

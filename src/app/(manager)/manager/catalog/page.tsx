@@ -8,7 +8,8 @@ import { canManageCatalog } from "@/lib/auth/roles";
 import { getTenantPlanLimits } from "@/lib/manager/limits";
 import { listCategories, listDeletedCategories, listProducts } from "@/modules/catalog/service";
 import { formatBRL } from "@/lib/format";
-import { Card } from "@/components/ui/card";
+import { Badge, Card, EmptyState } from "@/components/ui/card";
+import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -22,13 +23,13 @@ import {
 } from "@/app/(manager)/manager/catalog/actions";
 
 const ERROR_MESSAGES: Record<string, string> = {
-  save: "Nao foi possivel salvar. Confira os campos e tente de novo.",
-  price: "Preco invalido. Use o formato 12,50.",
+  save: "Não foi possível salvar. Confira os campos e tente de novo.",
+  price: "Preço inválido. Use o formato 12,50.",
   has_products: "Esta categoria ainda tem produtos. Remova ou mova os produtos antes de excluir a categoria.",
 };
 
 /**
- * FOOD MANAGER - Cardapio (Fase 4).
+ * FOOD MANAGER - Cardápio (Fase 4).
  * CRUD de categorias e produtos do tenant. Limites do plano sao
  * mostrados e aplicados na criacao (ver actions.ts). Staff ve tudo,
  * mas so owner/manager escrevem.
@@ -59,42 +60,44 @@ export default async function CatalogPage({
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="kg-title">Cardapio</h1>
-        <p className="mt-1 text-sm text-ink-600">
-          {categories.length} categorias · {products.length} produtos · limite do plano: {planInfo.limits.max_categories} categorias /{" "}
-          {planInfo.limits.max_products} produtos{planInfo.planName ? ` (${planInfo.planName})` : " (plano a confirmar)"}
-        </p>
-      </div>
+    <div className={`${pageIdentityClass("catalog")} flex flex-col gap-5`}>
+      <IdentityHeader
+        identity="catalog"
+        title="Cardápio"
+        subtitle="Categorias e produtos que o cliente vê no cardápio público. Foto, preço e adicionais de cada produto ficam em Editar."
+      >
+        <div className="flex flex-wrap gap-2">
+          <span className="kg-chip border-orange-200 bg-orange-50 text-orange-800">{categories.length} categoria(s)</span>
+          <span className="kg-chip border-orange-200 bg-orange-50 text-orange-800">{products.length} produto(s)</span>
+          <span className="kg-chip border-ink-200 bg-white text-ink-600">
+            Limite: {planInfo.limits.max_categories} categorias / {planInfo.limits.max_products} produtos
+            {planInfo.planName ? ` (${planInfo.planName})` : " (plano a confirmar)"}
+          </span>
+        </div>
+      </IdentityHeader>
 
-      {errorMessage && (
-        <Card className="border-red-200 bg-red-50">
-          <p className="text-sm text-red-900">{errorMessage}</p>
-        </Card>
-      )}
+      {errorMessage && <p className="kg-alert-error" role="alert">{errorMessage}</p>}
       {!canWrite && (
-        <Card className="border-amber-200 bg-amber-50">
-          <p className="text-sm text-amber-900">
-            Seu cargo ({manager.role}) e somente leitura. Apenas o dono ou o gerente editam o cardapio.
-          </p>
-        </Card>
+        <p className="kg-alert-warn" role="alert">
+          Seu cargo ({manager.role}) é somente leitura. Apenas o dono ou o gerente editam o cardápio.
+        </p>
       )}
 
       <section>
-        <h2 className="font-semibold">Categorias</h2>
+        <h2 className="kg-section-title">Categorias</h2>
         {categories.length === 0 ? (
-          <Card className="mt-3">
-            <p className="text-sm text-ink-600">Nenhuma categoria ainda. Crie a primeira abaixo.</p>
-          </Card>
+          <div className="mt-3">
+            <EmptyState>Nenhuma categoria ainda. Crie a primeira abaixo — os produtos vivem dentro das categorias.</EmptyState>
+          </div>
         ) : (
-          <div className="mt-3 flex flex-col gap-3">
+          <div className="mt-3 grid gap-3 lg:grid-cols-2">
             {categories.map((c) => (
               <Card key={c.id}>
                 <div className="flex flex-wrap items-center gap-3">
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium">
-                      {c.name} {!c.is_active && <span className="text-xs text-ink-500">(inativa)</span>}
+                    <p className="flex flex-wrap items-center gap-2 font-bold text-ink-950">
+                      {c.name}
+                      {c.is_active ? <Badge tone="brand">Ativa</Badge> : <Badge>Inativa</Badge>}
                     </p>
                     <p className="text-xs text-ink-500">
                       Ordem {c.sort_order} · {productsByCategory.get(c.id)?.length ?? 0} produto(s)
@@ -110,7 +113,7 @@ export default async function CatalogPage({
                   )}
                 </div>
                 {canWrite && (
-                  <form action={updateCategoryAction} className="mt-3 flex flex-wrap items-end gap-2">
+                  <form action={updateCategoryAction} className="mt-3 flex flex-wrap items-end gap-2 rounded-2xl border border-dashed border-orange-200 bg-orange-50/50 p-3">
                     <input type="hidden" name="id" value={c.id} />
                     <label className="flex flex-col gap-1 text-xs font-medium">
                       Nome
@@ -134,7 +137,7 @@ export default async function CatalogPage({
         )}
         {deletedCategories.length > 0 && canWrite && (
           <div className="mt-3">
-            <p className="text-xs text-ink-500">Removidas (restauraveis):</p>
+            <p className="text-xs text-ink-500">Removidas (restauráveis):</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {deletedCategories.map((c) => (
                 <form key={c.id} action={restoreCategoryAction}>
@@ -148,10 +151,11 @@ export default async function CatalogPage({
           </div>
         )}
         {canWrite && (
-          <Card className="mt-4">
-            <form action={createCategoryAction} className="flex flex-wrap items-end gap-2">
+          <Card className="mt-4 border-l-4 border-l-orange-500">
+            <h3 className="kg-section-title">Nova categoria</h3>
+            <form action={createCategoryAction} className="mt-3 flex flex-wrap items-end gap-2">
               <label className="kg-label">
-                Nova categoria
+                Nome da categoria
                 <Input name="name" required maxLength={80} placeholder="Ex.: Lanches" className="w-56" />
               </label>
               <label className="kg-label">
@@ -168,41 +172,49 @@ export default async function CatalogPage({
       </section>
 
       <section>
-        <h2 className="font-semibold">Produtos</h2>
+        <h2 className="kg-section-title">Produtos</h2>
         {products.length === 0 ? (
-          <Card className="mt-3">
-            <p className="text-sm text-ink-600">
-              Nenhum produto ainda. {categories.length === 0 ? "Crie uma categoria primeiro." : "Use o formulario abaixo."}
-            </p>
-          </Card>
+          <div className="mt-3">
+            <EmptyState>
+              Nenhum produto ainda. {categories.length === 0 ? "Crie uma categoria primeiro." : "Use o formulário abaixo para criar o primeiro."}
+            </EmptyState>
+          </div>
         ) : (
-          <div className="mt-3 flex flex-col gap-2">
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {products.map((p) => {
               const category = categories.find((c) => c.id === p.category_id);
               return (
-                <Card key={p.id}>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="font-medium">
-                        {p.name} {p.is_featured && <span className="text-xs text-amber-700">(destaque)</span>}
-                        {!p.is_available && <span className="text-xs text-ink-500"> (indisponivel)</span>}
-                      </p>
-                      <p className="text-xs text-ink-500">
-                        {category?.name ?? "Sem categoria"} · {formatBRL(p.price_cents)}
-                        {p.description ? ` · ${p.description}` : ""}
-                      </p>
+                <Card key={p.id} className={`overflow-hidden p-0 ${p.is_available ? "" : "opacity-70"}`}>
+                  <div aria-hidden="true" className="relative flex h-28 items-center justify-center bg-gradient-to-br from-orange-500 via-orange-400 to-amber-300">
+                    <span className="text-5xl font-extrabold text-white/90">{p.name.trim().charAt(0).toUpperCase() || "?"}</span>
+                    <span className="absolute left-3 top-3 flex gap-1.5">
+                      {p.is_featured && <span className="kg-badge bg-amber-100 text-amber-900">Destaque</span>}
+                      {!p.is_available && <span className="kg-badge bg-ink-950/70 text-white">Indisponível</span>}
+                    </span>
+                  </div>
+                  <div className="p-4">
+                    <p className="font-bold text-ink-950">{p.name}</p>
+                    <p className="mt-0.5 text-xs font-semibold uppercase tracking-wide text-orange-700">
+                      {category?.name ?? "Sem categoria"}
+                    </p>
+                    {p.description && <p className="mt-1.5 line-clamp-2 text-sm text-ink-600">{p.description}</p>}
+                    <p className="mt-2 text-xl font-extrabold tabular-nums text-ink-950">{formatBRL(p.price_cents)}</p>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <Link
+                        href={`/manager/catalog/products/${p.id}`}
+                        className="inline-flex min-h-9 items-center rounded-full bg-orange-600 px-3.5 py-1.5 text-sm font-bold text-white shadow-soft transition-colors hover:bg-orange-500"
+                      >
+                        Editar / imagens / adicionais
+                      </Link>
+                      {canWrite && (
+                        <form action={deleteProductAction}>
+                          <input type="hidden" name="id" value={p.id} />
+                          <Button type="submit" variant="secondary" className="min-h-9 px-3 py-1 text-xs">
+                            Remover
+                          </Button>
+                        </form>
+                      )}
                     </div>
-                    <Link href={`/manager/catalog/products/${p.id}`} className="text-sm underline underline-offset-4">
-                      Editar / imagens / adicionais
-                    </Link>
-                    {canWrite && (
-                      <form action={deleteProductAction}>
-                        <input type="hidden" name="id" value={p.id} />
-                        <Button type="submit" variant="secondary" className="px-3 py-1 text-xs">
-                          Remover
-                        </Button>
-                      </form>
-                    )}
                   </div>
                 </Card>
               );
@@ -210,8 +222,9 @@ export default async function CatalogPage({
           </div>
         )}
         {canWrite && categories.length > 0 && (
-          <Card className="mt-4">
-            <form action={createProductAction} className="flex flex-wrap items-end gap-2">
+          <Card className="mt-4 border-l-4 border-l-orange-500">
+            <h3 className="kg-section-title">Novo produto</h3>
+            <form action={createProductAction} className="mt-3 flex flex-wrap items-end gap-2">
               <label className="kg-label">
                 Categoria
                 <Select name="category_id" required className="w-48" defaultValue={categories[0].id}>
@@ -227,11 +240,11 @@ export default async function CatalogPage({
                 <Input name="name" required maxLength={120} placeholder="Ex.: X-Burger" className="w-56" />
               </label>
               <label className="kg-label">
-                Preco (R$)
+                Preço (R$)
                 <Input name="price" required inputMode="decimal" placeholder="12,50" className="w-28" />
               </label>
               <label className="kg-label">
-                Descricao
+                Descrição
                 <Input name="description" maxLength={500} placeholder="Opcional" className="w-56" />
               </label>
               <label className="kg-label">
@@ -239,7 +252,7 @@ export default async function CatalogPage({
                 <Input name="sort_order" type="number" min={0} defaultValue={0} className="w-20" />
               </label>
               <label className="flex items-center gap-1 text-sm">
-                <input type="checkbox" name="is_available" defaultChecked /> Disponivel
+                <input type="checkbox" name="is_available" defaultChecked /> Disponível
               </label>
               <label className="flex items-center gap-1 text-sm">
                 <input type="checkbox" name="is_featured" /> Destaque

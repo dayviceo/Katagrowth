@@ -1,11 +1,13 @@
 "use client";
 
 /**
- * FOOD MENU - template Premium (Fase 6).
- * Editorial: banner em destaque com o nome sobre a foto, logo
- * centralizada sobrepondo o banner, titulos de categoria centralizados
- * com divisores, foto grande no topo do cartao e espacamento generoso.
- * O produto em destaque ganha contorno na cor da marca.
+ * FOOD MENU — template Premium.
+ * Escuro e sofisticado: fundo quase-preto quente, texto creme,
+ * filetes dourados, categorias centralizadas entre divisores, foto
+ * grande e espaçamento generoso. A cor do restaurante
+ * (--menu-primary) manda em preço, botão e destaques; o dourado é só
+ * filete/ornamento. Sem banner, o topo é um degradê escuro na cor do
+ * restaurante (nunca foto falsa).
  */
 import { formatBRL } from "@/lib/format";
 import { getContactAddress, todayHours } from "@/modules/menu/helpers";
@@ -29,73 +31,108 @@ export function PremiumMenu({ data, categories, query, onQueryChange, onAddProdu
   const address = getContactAddress(settings?.contacts);
   const hours = todayHours(settings?.opening_hours);
   return (
-    <div className="min-h-screen bg-cream-50 pb-32 text-ink-950">
-      {branding?.banner_url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={branding.banner_url} alt="" aria-hidden="true" className="h-64 w-full object-cover" />
-      ) : (
-        <div className="h-64 w-full bg-[var(--menu-primary)]" aria-hidden="true" />
-      )}
-
-      <header className="mx-auto max-w-2xl px-4">
-        {branding?.logo_url && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={branding.logo_url}
-            alt={`Logo de ${data.tenant.name}`}
-            className="-mt-10 relative mx-auto h-20 w-20 rounded-full bg-white object-cover ring-4 ring-white"
+    <div className="min-h-screen bg-[#121110] pb-32 text-[#f5efe4]">
+      <div className="relative">
+        {branding?.banner_url ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={branding.banner_url} alt="" aria-hidden="true" className="h-72 w-full object-cover" />
+            <div
+              className="pointer-events-none absolute inset-0"
+              aria-hidden="true"
+              style={{
+                background:
+                  "linear-gradient(180deg, rgb(18 17 16 / .25), rgb(18 17 16 / .55) 60%, #121110)",
+              }}
+            />
+          </>
+        ) : (
+          <div
+            className="h-72 w-full"
+            aria-hidden="true"
+            style={{
+              background:
+                "radial-gradient(560px 300px at 50% -20%, var(--menu-primary), transparent 70%), linear-gradient(180deg, #1d1a16, #121110)",
+              opacity: 0.92,
+            }}
           />
         )}
-        <div className="mt-3 text-center">
-          <h1 className="text-3xl font-bold leading-tight text-ink-950 sm:text-4xl">{data.tenant.name}</h1>
-          <p className="mt-1 text-sm text-ink-500">Cardápio digital</p>
-          {address && <p className="text-sm text-ink-600">{address}</p>}
+        <header className="relative mx-auto -mt-36 max-w-2xl px-4 pb-2 text-center">
+          {branding?.logo_url && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={branding.logo_url}
+              alt={`Logo de ${data.tenant.name}`}
+              className="mx-auto h-24 w-24 rounded-full bg-[#1d1a16] object-cover shadow-pop ring-2 ring-accent-500/70"
+            />
+          )}
+          <p className="mt-5 text-[11px] font-extrabold uppercase tracking-[0.34em] text-accent-400">
+            Cardápio
+          </p>
+          <h1 className="mt-2 text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl">
+            {data.tenant.name}
+          </h1>
+          <div className="mx-auto mt-5 flex max-w-[220px] items-center gap-3" aria-hidden="true">
+            <span className="h-px flex-1 bg-gradient-to-r from-transparent to-accent-500/80" />
+            <span className="h-1.5 w-1.5 rotate-45 bg-accent-400" />
+            <span className="h-px flex-1 bg-gradient-to-l from-transparent to-accent-500/80" />
+          </div>
+          {address && <p className="mt-4 text-sm text-white/65">{address}</p>}
           {hours && (
-            <p className="mt-1 text-sm text-ink-600">
-              Hoje: {hours.open} - {hours.close}
+            <p className="mt-1 text-sm text-white/65">
+              Hoje: <strong className="font-semibold text-white/90">{hours.open} – {hours.close}</strong>
             </p>
           )}
-        </div>
-      </header>
+        </header>
+      </div>
 
       <main className="mx-auto max-w-2xl px-4 pt-6">
         {totalProducts === 0 ? (
-          <EmptyMenuNotice />
+          <EmptyMenuNotice tone="dark" />
         ) : (
           <>
-            <MenuToolbar categories={categories} query={query} onQueryChange={onQueryChange} viewMode={viewMode} onViewModeChange={onViewModeChange} />
+            <MenuToolbar categories={categories} query={query} onQueryChange={onQueryChange} viewMode={viewMode} onViewModeChange={onViewModeChange} tone="dark" />
             {categories.length === 0 ? (
-              <NoResultsNotice query={query} />
+              <NoResultsNotice query={query} tone="dark" />
             ) : (
               categories.map((category) => (
-                <section key={category.id} id={categoryAnchorId(category.id)} className="mt-10 scroll-mt-36" aria-label={category.name}>
-                  <div className="flex items-center gap-3">
-                    <span className="h-px flex-1 bg-ink-100" aria-hidden="true" />
-                    <h2 className="text-center text-2xl font-bold tracking-tight text-[var(--menu-primary)]">{category.name}</h2>
-                    <span className="h-px flex-1 bg-ink-100" aria-hidden="true" />
+                <section key={category.id} id={categoryAnchorId(category.id)} className="mt-12 scroll-mt-36" aria-label={category.name}>
+                  <div className="flex items-center gap-4">
+                    <span className="h-px flex-1 bg-gradient-to-r from-transparent to-accent-500/60" aria-hidden="true" />
+                    <h2 className="text-center text-[13px] font-extrabold uppercase tracking-[0.3em] text-accent-400">
+                      {category.name}
+                    </h2>
+                    <span className="h-px flex-1 bg-gradient-to-l from-transparent to-accent-500/60" aria-hidden="true" />
                   </div>
-                  <div className={viewMode === "grid" ? "mt-5 grid grid-cols-2 gap-3" : "mt-5 flex flex-col gap-5"}>
+                  <div className={viewMode === "grid" ? "mt-7 grid grid-cols-2 gap-4" : "mt-7 flex flex-col gap-6"}>
                     {category.products.map((product) => (
                       <article
                         key={product.id}
-                        className={`overflow-hidden rounded-[28px] border border-ink-100/80 bg-white shadow-soft transition-shadow hover:shadow-pop ${
-                          product.is_featured ? "ring-2 ring-[var(--menu-primary)]" : ""
+                        className={`overflow-hidden rounded-[26px] border bg-white/[0.04] transition-colors ${
+                          product.is_featured
+                            ? "border-accent-500/60 shadow-[0_0_0_1px_rgb(245_158_11_/_0.35),0_18px_40px_-18px_rgb(0_0_0_/_0.8)]"
+                            : "border-white/10"
                         } ${product.is_available ? "" : "opacity-60"}`}
-                        aria-label={product.is_available ? product.name : `${product.name} (indisponivel)`}
+                        aria-label={product.is_available ? product.name : `${product.name} (indisponível)`}
                       >
                         <ProductPhoto
                           product={product}
-                          className={viewMode === "grid" ? "h-28 w-full" : "h-44 w-full"}
+                          tone="dark"
+                          className={viewMode === "grid" ? "aspect-[4/3] w-full" : "h-52 w-full"}
                           emptyClassName={viewMode === "grid" ? "h-14 w-full" : "h-20 w-full"}
                         />
-                        <div className="flex flex-col gap-1 p-4">
+                        <div className="flex flex-col gap-1.5 p-5">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="text-lg font-semibold leading-snug">{product.name}</h3>
-                            <ProductBadges product={product} />
+                            <h3 className="text-lg font-bold leading-snug tracking-tight text-white">{product.name}</h3>
+                            <ProductBadges product={product} tone="dark" />
                           </div>
-                          {product.description && <p className="text-sm leading-snug text-ink-600">{product.description}</p>}
-                          <div className="mt-2 flex items-center justify-between gap-2">
-                            <p className="text-xl font-extrabold tracking-tight text-[var(--menu-primary)]">{formatBRL(product.price_cents)}</p>
+                          {product.description && (
+                            <p className="text-sm leading-relaxed text-white/60">{product.description}</p>
+                          )}
+                          <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/10 pt-3.5">
+                            <p className="text-xl font-extrabold tabular-nums tracking-tight text-[color-mix(in_srgb,var(--menu-primary)_55%,#ffffff)]">
+                              {formatBRL(product.price_cents)}
+                            </p>
                             <AddToCartButton product={product} orderingEnabled={orderingEnabled} onAddProduct={onAddProduct} />
                           </div>
                         </div>
@@ -109,8 +146,8 @@ export function PremiumMenu({ data, categories, query, onQueryChange, onAddProdu
         )}
       </main>
 
-      <MenuFooterNote templateName={branding?.template_name ?? null} />
-      <ContactBar settings={settings} />
+      <MenuFooterNote templateName={branding?.template_name ?? null} tone="dark" />
+      <ContactBar settings={settings} tone="dark" />
     </div>
   );
 }

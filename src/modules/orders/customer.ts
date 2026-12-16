@@ -205,7 +205,7 @@ export function canCustomerCancel(status: OrderStatus): boolean {
 
 export function assertCustomerCanCancel(status: OrderStatus): void {
   if (status === "cancelled") throw new Error("Este pedido ja esta cancelado.");
-  if (status === "completed") throw new Error("Pedido concluido nao pode ser cancelado.");
+  if (status === "completed") throw new Error("Pedido concluído não pode ser cancelado.");
   if (!canCustomerCancel(status)) {
     throw new Error(
       "O restaurante ja aceitou seu pedido. Para cancelar agora, fale direto com o restaurante.",
@@ -252,14 +252,14 @@ export function trackingMessage(order: {
       if (order.fulfillment === "pickup") {
         return {
           title: "Pronto para retirada!",
-          text: "Seu pedido esta pronto. Retire no balcao informando seu nome ou o codigo do pedido.",
+          text: "Seu pedido está pronto. Retire no balcão informando seu nome ou o código do pedido.",
         };
       }
       if (order.fulfillment === "table") {
         return order.delivery_started_at
           ? {
               title: "A caminho da sua mesa",
-              text: `O garcom esta levando seu pedido para a Mesa ${order.table_number ?? ""}.`.trim(),
+              text: `O garçom está levando seu pedido para a Mesa ${order.table_number ?? ""}.`.trim(),
             }
           : { title: "Pedido pronto", text: "Seu pedido ficou pronto e ja sera levado para a sua mesa." };
       }
@@ -267,7 +267,7 @@ export function trackingMessage(order: {
         ? { title: "Saiu para entrega", text: "O entregador ja saiu com seu pedido. Fique de olho no telefone." }
         : { title: "Pedido pronto", text: "Seu pedido ficou pronto e ja sai para entrega." };
     case "completed":
-      return { title: "Pedido concluido. Obrigado!", text: "Esperamos que tenha gostado. Volte sempre!" };
+      return { title: "Pedido concluído. Obrigado!", text: "Esperamos que tenha gostado. Volte sempre!" };
     case "cancelled":
       return { title: "Pedido cancelado", text: "Este pedido foi cancelado e nao sera preparado." };
   }

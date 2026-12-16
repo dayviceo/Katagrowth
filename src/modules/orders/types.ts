@@ -18,20 +18,20 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   accepted: "Aceito",
   preparing: "Preparando",
   ready: "Pronto",
-  completed: "Concluido / entregue",
+  completed: "Concluído / entregue",
   cancelled: "Cancelado",
 };
 
 export const FULFILLMENT_LABELS: Record<Fulfillment, string> = {
   table: "Mesa (presencial)",
   delivery: "Delivery",
-  pickup: "Retirada no balcao",
+  pickup: "Retirada no balcão",
 };
 
 export const PAYMENT_LABELS: Record<PaymentMethod, string> = {
   pix: "Pix",
   cash: "Dinheiro",
-  card: "Cartao na entrega/mesa",
+  card: "Cartão na entrega/mesa",
 };
 
 /** Configuracao de pedidos do restaurante (tenant_settings.menu_options.orders). */

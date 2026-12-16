@@ -151,8 +151,8 @@ describe("integracao na tela Equipe (estatico)", () => {
   it("pagina mostra ligado/desligado e ultimo resultado", () => {
     const page = read("src/app/(manager)/manager/team/page.tsx");
     expect(page).toContain("emailConfigured");
-    expect(page).toContain("E-mail automatico do convite: LIGADO");
-    expect(page).toContain("E-mail automatico do convite: DESLIGADO");
+    expect(page).toContain("E-mail automático do convite: LIGADO");
+    expect(page).toContain("E-mail automático do convite: DESLIGADO");
     expect(page).toContain("emailNotes");
   });
 

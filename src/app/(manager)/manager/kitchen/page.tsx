@@ -14,6 +14,7 @@ import { OperationAutoRefresh } from "@/modules/team/components/OperationAutoRef
 import { advanceKitchenAction } from "@/app/(manager)/manager/kitchen/actions";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
 
 /**
  * EQUIPE E OPERACAO - painel da cozinha (TV/notebook/celular).
@@ -23,11 +24,15 @@ import { Button } from "@/components/ui/button";
  * e atribuido automaticamente; retirada avisa o cliente no balcao.
  */
 
+function elapsedMinutes(createdAt: string): number {
+  return Math.max(0, Math.floor((Date.now() - Date.parse(createdAt)) / 60000));
+}
+
 function elapsedLabel(createdAt: string): string {
-  const minutes = Math.max(0, Math.floor((Date.now() - Date.parse(createdAt)) / 60000));
+  const minutes = elapsedMinutes(createdAt);
   if (minutes < 1) return "agora";
-  if (minutes < 60) return `ha ${minutes} min`;
-  return `ha ${Math.floor(minutes / 60)}h${String(minutes % 60).padStart(2, "0")}`;
+  if (minutes < 60) return `há ${minutes} min`;
+  return `há ${Math.floor(minutes / 60)}h${String(minutes % 60).padStart(2, "0")}`;
 }
 
 function typeLabel(order: OrderWithItems): { text: string; className: string } {
@@ -55,64 +60,76 @@ function KitchenCard({
     order.status === "received"
       ? { value: "accept", label: kitchenFlow === "auto" ? "Aceitar e preparar" : "Aceitar" }
       : order.status === "accepted"
-        ? { value: "prepare", label: "Comecar preparo" }
+        ? { value: "prepare", label: "Começar preparo" }
         : order.status === "preparing"
           ? { value: "ready", label: "Pronto!" }
           : order.status === "ready" && order.fulfillment === "pickup"
-            ? { value: "pickup_done", label: "Entregue no balcao" }
+            ? { value: "pickup_done", label: "Entregue no balcão" }
             : null;
+  const waiting = elapsedMinutes(order.created_at);
   return (
-    <Card className={order.status === "received" ? "border-brand-500 ring-2 ring-brand-200" : ""}>
+    <Card className={order.status === "received" ? "border-amber-400 ring-2 ring-amber-400/40" : ""}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className={`rounded-full px-3 py-1 text-base font-bold ${type.className}`}>{type.text}</span>
-        <span className="text-sm font-semibold text-ink-500">
-          {order.short_code ?? ""} · {ORDER_STATUS_LABELS[order.status]} · {elapsedLabel(order.created_at)}
+        <span className={`rounded-full px-4 py-1.5 text-lg font-extrabold tracking-wide ${type.className}`}>{type.text}</span>
+        <span
+          className={`rounded-full px-3 py-1 text-base font-extrabold tabular-nums ${
+            waiting >= 20
+              ? "bg-red-600 text-white"
+              : waiting >= 10
+                ? "bg-amber-400 text-ink-950"
+                : "bg-ink-800 text-ink-100"
+          }`}
+        >
+          {elapsedLabel(order.created_at)}
         </span>
       </div>
-      <ul className="mt-3 flex flex-col gap-1.5 text-lg">
+      <p className="mt-2 text-base font-semibold text-ink-300">
+        {order.short_code ?? ""} · {ORDER_STATUS_LABELS[order.status]}
+      </p>
+      <ul className="mt-3 flex flex-col gap-2 text-xl leading-snug">
         {order.items.map((item) => (
           <li key={item.id}>
             <span className="font-bold">
               {item.quantity}x {item.product_name ?? "Item"}
             </span>
             {item.addons.map((a) => (
-              <span key={a.id} className="block pl-5 text-base text-ink-600">
+              <span key={a.id} className="block pl-6 text-lg text-ink-300">
                 + {a.addon_name ?? "Adicional"}
               </span>
             ))}
-            {item.note && <span className="block pl-5 text-base font-semibold italic text-amber-800">Obs.: {item.note}</span>}
+            {item.note && <span className="block pl-6 text-lg font-bold italic text-amber-300">Obs.: {item.note}</span>}
           </li>
         ))}
       </ul>
-      {order.notes && <p className="mt-2 text-base italic text-amber-800">Obs. do pedido: {order.notes}</p>}
-      <p className="mt-2 text-sm text-ink-500">
+      {order.notes && <p className="mt-2 text-lg font-semibold italic text-amber-300">Obs. do pedido: {order.notes}</p>}
+      <p className="mt-2 text-base text-ink-300">
         {order.customer_name ? `${order.customer_name} · ` : ""}
         {formatDateTime(order.created_at)}
       </p>
       {order.status === "ready" && order.fulfillment !== "pickup" && (
-        <p className="mt-3 rounded-xl bg-ink-50 px-3 py-2 text-base font-semibold">
+        <p className="mt-3 rounded-xl bg-ink-800 px-3 py-2.5 text-lg font-bold text-white">
           {assigneeName
             ? order.delivery_started_at
-              ? `${assigneeName} esta levando.`
+              ? `${assigneeName} está levando.`
               : `${assigneeName} foi chamado para levar.`
             : order.fulfillment === "table"
-              ? "Aguardando garcom disponivel..."
-              : "Aguardando entregador disponivel..."}
+              ? "Aguardando garçom disponível…"
+              : "Aguardando entregador disponível…"}
         </p>
       )}
       {order.status === "ready" && order.fulfillment === "pickup" && (
-        <p className="mt-3 rounded-xl bg-orange-50 px-3 py-2 text-base font-semibold text-orange-900">
-          Cliente avisado: pronto para retirar no balcao.
+        <p className="mt-3 rounded-xl bg-orange-500/20 px-3 py-2.5 text-lg font-bold text-orange-200">
+          Cliente avisado: pronto para retirar no balcão.
         </p>
       )}
-      <p className="mt-3 rounded-xl bg-ink-50 px-3 py-2 text-base font-semibold">
+      <p className="mt-3 rounded-xl bg-amber-400/15 px-3 py-2.5 text-lg font-bold text-amber-200">
         {nextStepLabel(order, assigneeName)}
       </p>
       {intent && (
         <form action={advanceKitchenAction} className="mt-4">
           <input type="hidden" name="order_id" value={order.id} />
           <input type="hidden" name="intent" value={intent.value} />
-          <Button type="submit" className="w-full px-5 py-3.5 text-lg">
+          <Button type="submit" className="min-h-14 w-full px-5 py-4 text-xl">
             {intent.label}
           </Button>
         </form>
@@ -134,81 +151,85 @@ export default async function KitchenPage({
   try {
     orders = await listOrders(client, manager.tenantId);
   } catch {
-    loadError = "Nao foi possivel carregar os pedidos. Se a migration 0020 ainda nao foi aplicada, aplique-a no SQL Editor.";
+    loadError = "Não foi possível carregar os pedidos. Se a migration 0020 ainda não foi aplicada, aplique-a no SQL Editor.";
   }
   const settings = await getOperationSettings(client, manager.tenantId).catch(() => null);
   const kitchenFlow = settings?.kitchenFlow ?? "manual";
   const members = await listTeamMembers(client, manager.tenantId).catch(() => []);
   const memberName = new Map(members.map((m) => [m.id, m.display_name ?? m.invited_email ?? "Equipe"]));
 
-  const columns: { title: string; orders: OrderWithItems[]; empty: string }[] = [
+  const columns: { title: string; dot: string; orders: OrderWithItems[]; empty: string }[] = [
     {
       title: "Novos",
+      dot: "bg-amber-400",
       orders: orders.filter((o) => o.status === "received" || o.status === "accepted"),
       empty: "Nenhum pedido novo.",
     },
     {
       title: "Preparando",
+      dot: "bg-sky-400",
       orders: orders.filter((o) => o.status === "preparing"),
       empty: "Nada no preparo.",
     },
     {
       title: "Prontos",
+      dot: "bg-brand-400",
       orders: orders.filter((o) => o.status === "ready"),
-      empty: "Nenhum pedido pronto aguardando.",
+      empty: "Nenhum pedido pronto aguardando retirada.",
     },
   ];
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-bold">Cozinha</h1>
-          <p className="mt-1 text-sm text-ink-600">
-            Fluxo {kitchenFlow === "auto" ? "automatico (aceitar ja prepara)" : "manual (aceitar, preparando, pronto)"}.
-            Ao marcar pronto, {settings?.autoAssign === false ? "a atribuicao automatica esta desligada." : "garcom/entregador disponivel e chamado automaticamente."}{" "}
-            Atualiza sozinho; ideal para TV ou notebook na cozinha.
+    <div className={`${pageIdentityClass("tv")} flex flex-col gap-5`}>
+      <IdentityHeader
+        identity="tv"
+        title="Cozinha"
+        subtitle={`Fluxo ${kitchenFlow === "auto" ? "automático (aceitar já prepara)" : "manual (aceitar, preparando, pronto)"}. Ao marcar pronto, ${
+          settings?.autoAssign === false
+            ? "a atribuição automática está desligada."
+            : "garçom/entregador disponível é chamado automaticamente."
+        } Atualiza sozinho; ideal para TV ou notebook na cozinha.`}
+      >
+        <div className="flex max-w-sm flex-col items-stretch gap-2">
+          <p className="rounded-full bg-amber-400 px-4 py-2 text-center text-sm font-extrabold text-ink-950" role="status">
+            {columns[0].orders.length} novo(s) · {columns[1].orders.length} preparando · {columns[2].orders.length} pronto(s)
           </p>
+          <div className="rounded-2xl bg-white px-3 py-2">
+            <OperationAutoRefresh
+              tenantId={manager.tenantId}
+              watchIds={orders.filter((o) => o.status === "received").map((o) => o.id)}
+              label="Pedido novo na cozinha!"
+              intervalMs={8000}
+            />
+          </div>
         </div>
-        <OperationAutoRefresh
-          tenantId={manager.tenantId}
-          watchIds={orders.filter((o) => o.status === "received").map((o) => o.id)}
-          label="Pedido novo na cozinha!"
-          intervalMs={8000}
-        />
-      </div>
+      </IdentityHeader>
 
-      {searchParams.saved === "1" && (
-        <Card className="border-brand-200 bg-brand-50">
-          <p className="text-sm text-brand-900">Pedido atualizado.</p>
-        </Card>
-      )}
+      {searchParams.saved === "1" && <div className="kg-alert-ok text-base" role="status">Pedido atualizado.</div>}
       {searchParams.error && (
-        <Card className="border-red-200 bg-red-50">
-          <p className="text-sm text-red-900">
-            {searchParams.error === "transition"
-              ? "Esse pedido mudou de estado. O painel ja foi atualizado."
-              : "Nao foi possivel atualizar. Se for ao marcar pronto, confira se a migration 0020 foi aplicada."}
-          </p>
-        </Card>
+        <div className="kg-alert-error text-base" role="alert">
+          {searchParams.error === "transition"
+            ? "Esse pedido mudou de estado. O painel já foi atualizado."
+            : "Não foi possível atualizar. Se for ao marcar pronto, confira se a migration 0020 foi aplicada."}
+        </div>
       )}
-      {loadError && (
-        <Card className="border-amber-200 bg-amber-50">
-          <p className="text-sm text-amber-900">{loadError}</p>
-        </Card>
-      )}
+      {loadError && <div className="kg-alert-warn text-base" role="alert">{loadError}</div>}
 
       <div className="grid gap-5 lg:grid-cols-3">
         {columns.map((column) => (
           <section key={column.title} aria-label={column.title}>
-            <h2 className="text-xl font-bold">
-              {column.title} <span className="text-ink-400">({column.orders.length})</span>
+            <h2 className="flex items-center gap-2.5 text-2xl font-extrabold tracking-tight text-white">
+              <span className={`h-3.5 w-3.5 rounded-full ${column.dot}`} aria-hidden="true" />
+              {column.title}
+              <span className="rounded-full bg-ink-800 px-2.5 py-0.5 text-base font-extrabold tabular-nums text-ink-100">
+                {column.orders.length}
+              </span>
             </h2>
             <div className="mt-3 flex flex-col gap-4">
               {column.orders.length === 0 ? (
-                <Card>
-                  <p className="text-sm text-ink-600">{column.empty}</p>
-                </Card>
+                <div className="rounded-2xl border border-dashed border-ink-700 px-5 py-8 text-center text-lg font-semibold text-ink-300">
+                  {column.empty}
+                </div>
               ) : (
                 column.orders.map((order) => (
                   <KitchenCard

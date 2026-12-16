@@ -29,6 +29,7 @@ import {
 } from "@/app/(manager)/manager/waiter/actions";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
 
 const AVAILABILITY_STYLES: Record<MemberAvailability, string> = {
   available: "bg-brand-600 text-white border-green-600",
@@ -40,8 +41,32 @@ function destination(order: OrderWithItems): string {
   if (order.fulfillment === "table") {
     return `MESA ${order.table_number ?? "?"}${order.table_selection === "manual" ? " (escolhida pelo cliente — conferir)" : ""}`;
   }
-  if (order.fulfillment === "delivery") return `DELIVERY — ${order.delivery_address ?? "endereco nao informado"}`;
-  return "RETIRADA NO BALCAO";
+  if (order.fulfillment === "delivery") return `DELIVERY — ${order.delivery_address ?? "endereço não informado"}`;
+  return "RETIRADA NO BALCÃO";
+}
+
+/**
+ * Destino em destaque conforme a função: garçom lê a mesa de relance;
+ * entregador lê o endereço como rota (rótulo + endereço grande +
+ * referência em caixa própria).
+ */
+function DestinationBlock({ order, isWaiter }: { order: OrderWithItems; isWaiter: boolean }) {
+  if (!isWaiter && order.fulfillment === "delivery") {
+    return (
+      <div className="rounded-2xl border-l-4 border-l-sky-600 bg-sky-50 px-4 py-3">
+        <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-sky-700">Endereço de entrega</p>
+        <p className="mt-1 text-2xl font-extrabold leading-snug tracking-tight text-ink-950">
+          {order.delivery_address ?? "Endereço não informado"}
+        </p>
+        {order.address_reference && (
+          <p className="mt-1.5 text-base font-semibold text-sky-900">Referência: {order.address_reference}</p>
+        )}
+      </div>
+    );
+  }
+  return (
+    <p className="text-3xl font-extrabold leading-tight tracking-tight text-ink-950">{destination(order)}</p>
+  );
 }
 
 export async function DeliveryScreen({
@@ -61,14 +86,16 @@ export async function DeliveryScreen({
     /* sem 0021/servico: lista segue como esta */
   }
   const isWaiter = kind === "waiter";
-  const title = isWaiter ? "Garcom" : "Entregas";
+  const title = isWaiter ? "Garçom" : "Entregas";
+  const identity = isWaiter ? "action" : "route";
+  const accentRing = isWaiter ? "border-rose-500 ring-rose-200" : "border-sky-500 ring-sky-200";
   const fulfillment = isWaiter ? "table" : "delivery";
   let orders: OrderWithItems[] = [];
   let loadError: string | null = null;
   try {
     orders = await listOrders(client, manager.tenantId);
   } catch {
-    loadError = "Nao foi possivel carregar os pedidos. Se a migration 0020 ainda nao foi aplicada, aplique-a no SQL Editor.";
+    loadError = "Não foi possível carregar os pedidos. Se a migration 0020 ainda não foi aplicada, aplique-a no SQL Editor.";
   }
   const settings = await getOperationSettings(client, manager.tenantId).catch(() => null);
   const maxSimultaneous = settings?.maxSimultaneous ?? 1;
@@ -85,7 +112,7 @@ export async function DeliveryScreen({
   );
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className={`${pageIdentityClass(identity)} flex flex-col gap-5`}>
       {alertOrder && (
         <AssignmentAlert
           order={{
@@ -101,38 +128,50 @@ export async function DeliveryScreen({
           declineAction={declineAssignmentAction}
         />
       )}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="kg-title">{title}</h1>
-          <p className="mt-1 text-sm text-ink-600">
-            {isWaiter
-              ? "Fila completa das mesas: aceite o pedido novo, acompanhe o preparo e leve quando ficar pronto."
-              : "Fila completa do delivery: aceite o pedido novo, acompanhe o preparo, retire no balcao e entregue."}{" "}
-            Pedido novo apita em qualquer aba do Manager. Atualiza sozinho; com a aba fechada nao ha aviso.
+      <IdentityHeader
+        identity={identity}
+        title={title}
+        subtitle={
+          isWaiter
+            ? "Fila completa das mesas: aceite o pedido novo, acompanhe o preparo e leve quando ficar pronto. Pedido novo apita em qualquer aba do Manager. Atualiza sozinho; com a aba fechada não há aviso."
+            : "Fila completa do delivery: aceite o pedido novo, acompanhe o preparo, retire no balcão e entregue. Pedido novo apita em qualquer aba do Manager. Atualiza sozinho; com a aba fechada não há aviso."
+        }
+      >
+        <div className="flex max-w-sm flex-col items-stretch gap-2">
+          <p
+            className={`rounded-full px-4 py-2 text-center text-sm font-extrabold text-white ${
+              availability === "available" ? "bg-brand-600" : availability === "busy" ? "bg-amber-500" : "bg-neutral-700"
+            }`}
+            role="status"
+          >
+            {AVAILABILITY_LABELS[availability]}
+            {mine.length > 0 ? ` · ${mine.length} entrega(s) com você` : ""}
           </p>
+          <div className={`rounded-2xl px-3 py-2 ${isWaiter ? "bg-rose-50" : "bg-sky-50"}`}>
+            <OperationAutoRefresh
+              tenantId={manager.tenantId}
+              watchIds={mine.map((o) => o.id)}
+              label={isWaiter ? "Novo pedido para você levar à mesa!" : "Nova entrega para você!"}
+            />
+          </div>
         </div>
-        <OperationAutoRefresh
-          tenantId={manager.tenantId}
-          watchIds={mine.map((o) => o.id)}
-          label={isWaiter ? "Novo pedido para voce levar a mesa!" : "Nova entrega para voce!"}
-        />
-      </div>
+      </IdentityHeader>
 
-      <Card>
-        <p className="text-sm font-semibold">
+      <Card className={`border-l-4 ${isWaiter ? "border-l-rose-500" : "border-l-sky-600"}`}>
+        <p className="text-base font-bold text-ink-950">
           Minha disponibilidade: {AVAILABILITY_LABELS[availability]}
-          {availability === "busy" ? " — o sistema nao atribui outro pedido para voce agora." : ""}
-          {availability === "offline" ? " — voce nao recebe pedidos automaticos." : ""}
+          {availability === "busy" ? " — o sistema não atribui outro pedido para você agora." : ""}
+          {availability === "offline" ? " — você não recebe pedidos automáticos." : ""}
         </p>
-        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Minha disponibilidade">
+        <div className="mt-3 flex flex-wrap gap-2.5" role="group" aria-label="Minha disponibilidade">
           {(Object.keys(AVAILABILITY_LABELS) as MemberAvailability[]).map((value) => (
-            <form key={value} action={setAvailabilityAction}>
+            <form key={value} action={setAvailabilityAction} className="min-w-32 flex-1">
               <input type="hidden" name="availability" value={value} />
               <button
                 type="submit"
                 aria-pressed={availability === value}
-                className={`rounded-full border px-4 py-2.5 text-sm font-semibold ${
-                  availability === value ? AVAILABILITY_STYLES[value] : "border-ink-200 bg-white"
+                className={`min-h-14 w-full rounded-2xl border px-4 py-3 text-base font-extrabold transition-transform active:scale-[0.98] ${
+                  availability === value ? AVAILABILITY_STYLES[value] : "border-ink-200 bg-white text-ink-800"
                 }`}
               >
                 {AVAILABILITY_LABELS[value]}
@@ -140,59 +179,54 @@ export async function DeliveryScreen({
             </form>
           ))}
         </div>
-        <p className="mt-2 text-xs text-ink-500">
-          Ao clicar &ldquo;{isWaiter ? "Indo levar" : "Indo entregar"}&rdquo; voce fica ocupado automaticamente;
-          ao concluir a entrega, volta a disponivel. Pedido atribuido abre alerta em tela cheia com
-          som e vibracao ate aceitar ou recusar.
+        <p className="mt-2.5 text-sm leading-relaxed text-ink-500">
+          Ao tocar &ldquo;{isWaiter ? "Indo levar" : "Indo entregar"}&rdquo; você fica ocupado automaticamente;
+          ao concluir a entrega, volta a disponível. Pedido atribuído abre alerta em tela cheia com
+          som e vibração até aceitar ou recusar.
         </p>
         <div className="mt-3">
           <ShiftScreenLock />
         </div>
       </Card>
 
-      {searchParams.saved === "1" && (
-        <Card className="border-brand-200 bg-brand-50">
-          <p className="text-sm text-brand-900">Atualizado.</p>
-        </Card>
-      )}
+      {searchParams.saved === "1" && <div className="kg-alert-ok" role="status">Atualizado.</div>}
       {searchParams.saved === "nudged" && (
-        <Card className="border-brand-200 bg-brand-50">
-          <p className="text-sm text-brand-900">Cozinha e atendimento avisados. Aguarde o pedido ficar pronto.</p>
-        </Card>
+        <div className="kg-alert-ok" role="status">Cozinha e atendimento avisados. Aguarde o pedido ficar pronto.</div>
       )}
       {searchParams.error && (
-        <Card className="border-red-200 bg-red-50">
-          <p className="text-sm text-red-900">
-            {searchParams.error === "transition"
-              ? "Esse pedido mudou de estado ou nao esta mais com voce. A lista ja foi atualizada."
-              : searchParams.error === "role"
-                ? isWaiter
-                  ? "Garcom so opera pedidos de mesa. Delivery e retirada sao de outra funcao."
-                  : "Entregador so opera pedidos delivery. Mesa e retirada sao de outra funcao."
-                : "Nao foi possivel atualizar. Tente de novo."}
-          </p>
-        </Card>
+        <div className="kg-alert-error" role="alert">
+          {searchParams.error === "transition"
+            ? "Esse pedido mudou de estado ou não está mais com você. A lista já foi atualizada."
+            : searchParams.error === "role"
+              ? isWaiter
+                ? "Garçom só opera pedidos de mesa. Delivery e retirada são de outra função."
+                : "Entregador só opera pedidos delivery. Mesa e retirada são de outra função."
+              : "Não foi possível atualizar. Tente de novo."}
+        </div>
       )}
-      {loadError && (
-        <Card className="border-amber-200 bg-amber-50">
-          <p className="text-sm text-amber-900">{loadError}</p>
-        </Card>
-      )}
+      {loadError && <div className="kg-alert-warn" role="alert">{loadError}</div>}
 
 
       {(queueNew.length > 0 || queuePreparing.length > 0) && (
         <section aria-label={isWaiter ? "Fila das mesas" : "Fila do delivery"}>
-          <h2 className="kg-section-title">
-            {isWaiter ? "Fila das mesas" : "Fila do delivery"} ({queueNew.length + queuePreparing.length})
+          <h2 className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-ink-950">
+            {isWaiter ? "Fila das mesas" : "Fila do delivery"}
+            <span className={`rounded-full px-2.5 py-0.5 text-sm font-extrabold tabular-nums text-white ${isWaiter ? "bg-rose-600" : "bg-sky-600"}`}>
+              {queueNew.length + queuePreparing.length}
+            </span>
           </h2>
           <div className="mt-3 grid gap-4 md:grid-cols-2">
             {[...queueNew, ...queuePreparing].map((order) => {
               const actions = allowedOrderActions(manager.role, order, manager.member.id);
               return (
-                <Card key={order.id} className={order.status === "received" ? "border-brand-500 ring-2 ring-brand-200" : ""}>
-                  <p className="text-xl font-bold">{destination(order)}</p>
+                <Card key={order.id} className={order.status === "received" ? `ring-2 ${accentRing}` : ""}>
+                  <DestinationBlock order={order} isWaiter={isWaiter} />
                   <p className="mt-1 text-sm text-ink-600">
-                    {order.short_code ?? "Pedido"} · {order.status === "received" ? "novo" : order.status === "accepted" ? "aceito" : "preparando"} · {formatDateTime(order.created_at)} · {formatBRL(order.total_cents)}
+                    {order.short_code ?? "Pedido"} ·{" "}
+                    <span className={`kg-badge ${order.status === "received" ? "bg-amber-600 text-white" : order.status === "accepted" ? "bg-sky-100 text-sky-900" : "bg-amber-100 text-amber-900"}`}>
+                      {order.status === "received" ? "novo" : order.status === "accepted" ? "aceito" : "preparando"}
+                    </span>{" "}
+                    · {formatDateTime(order.created_at)} · <strong className="tabular-nums text-ink-900">{formatBRL(order.total_cents)}</strong>
                   </p>
                   <ul className="mt-3 flex flex-col gap-1 border-t border-ink-50 pt-3 text-sm">
                     {order.items.map((item) => (
@@ -209,29 +243,28 @@ export async function DeliveryScreen({
                     {order.customer_name && (
                       <div>Cliente: <strong>{order.customer_name}</strong>{order.customer_contact ? ` · ${order.customer_contact}` : ""}</div>
                     )}
-                    {!isWaiter && order.address_reference && <div>Referencia: {order.address_reference}</div>}
                     <div>Pagamento: <strong>{order.payment_method ? PAYMENT_LABELS[order.payment_method] : "—"}</strong></div>
                     {order.notes && <div className="italic">Obs. do pedido: {order.notes}</div>}
                   </dl>
-                  <p className="mt-3 rounded-xl bg-ink-50 px-3 py-2 text-sm font-semibold">{nextStepLabel(order)}</p>
-                  <div className="mt-4 flex flex-wrap gap-2">
+                  <p className={`mt-3 rounded-xl px-3 py-2.5 text-base font-bold ${isWaiter ? "bg-rose-50 text-rose-950" : "bg-sky-50 text-sky-950"}`}>{nextStepLabel(order)}</p>
+                  <div className="mt-4 flex flex-wrap gap-2.5">
                     {actions.includes("accept") && (
-                      <form action={operateOrderAction}>
+                      <form action={operateOrderAction} className="min-w-48 flex-1">
                         <input type="hidden" name="order_id" value={order.id} />
                         <input type="hidden" name="action" value="accept" />
                         <input type="hidden" name="back_to" value={isWaiter ? "/manager/waiter" : "/manager/courier"} />
-                        <Button type="submit" className="px-5 py-3 text-base">
+                        <Button type="submit" className="min-h-14 w-full px-6 py-3.5 text-lg">
                           {isWaiter ? "Aceitar pedido da mesa" : "Aceitar delivery"}
                         </Button>
                       </form>
                     )}
                     {actions.includes("nudge") && (
-                      <form action={operateOrderAction}>
+                      <form action={operateOrderAction} className="min-w-48 flex-1">
                         <input type="hidden" name="order_id" value={order.id} />
                         <input type="hidden" name="action" value="nudge" />
                         <input type="hidden" name="back_to" value={isWaiter ? "/manager/waiter" : "/manager/courier"} />
-                        <Button type="submit" variant="secondary" className="px-5 py-3 text-base">
-                          Chamar atencao da cozinha
+                        <Button type="submit" variant="secondary" className="min-h-14 w-full px-6 py-3.5 text-lg">
+                          Chamar atenção da cozinha
                         </Button>
                       </form>
                     )}
@@ -244,23 +277,29 @@ export async function DeliveryScreen({
       )}
 
       <section aria-label="Minhas entregas">
-        <h2 className="kg-section-title">Minhas entregas ({mine.length})</h2>
+        <h2 className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-ink-950">
+          Minhas entregas
+          <span className={`rounded-full px-2.5 py-0.5 text-sm font-extrabold tabular-nums text-white ${isWaiter ? "bg-rose-600" : "bg-sky-600"}`}>
+            {mine.length}
+          </span>
+        </h2>
         {mine.length === 0 && !loadError ? (
-          <Card className="mt-3">
-            <p className="text-sm text-ink-600">
-              Nenhum pedido atribuido a voce agora.{" "}
+          <div className="kg-empty mt-3 text-base">
+            <p className="font-bold text-ink-800">Nenhum pedido atribuído a você agora.</p>
+            <p className="mt-1">
               {availability !== "available"
-                ? "Fique Disponivel para receber automaticamente quando um pedido ficar pronto."
+                ? "Fique Disponível para receber automaticamente quando um pedido ficar pronto."
                 : "Quando um pedido ficar pronto, ele aparece aqui e apita."}
             </p>
-          </Card>
+          </div>
         ) : (
           <div className="mt-3 grid gap-4 md:grid-cols-2">
             {mine.map((order) => (
-              <Card key={order.id} className="border-brand-500 ring-2 ring-brand-200">
-                <p className="text-xl font-bold">{destination(order)}</p>
+              <Card key={order.id} className={`ring-2 ${accentRing}`}>
+                <DestinationBlock order={order} isWaiter={isWaiter} />
                 <p className="mt-1 text-sm text-ink-600">
-                  {order.short_code ?? "Pedido"} · pronto · {formatDateTime(order.created_at)} · {formatBRL(order.total_cents)}
+                  {order.short_code ?? "Pedido"} · <span className="kg-badge bg-violet-100 text-violet-900">pronto</span> ·{" "}
+                  {formatDateTime(order.created_at)} · <strong className="tabular-nums text-ink-900">{formatBRL(order.total_cents)}</strong>
                 </p>
                 <ul className="mt-3 flex flex-col gap-1 border-t border-ink-50 pt-3 text-sm">
                   {order.items.map((item) => (
@@ -284,30 +323,27 @@ export async function DeliveryScreen({
                       {order.customer_contact ? ` · ${order.customer_contact}` : ""}
                     </div>
                   )}
-                  {order.fulfillment === "delivery" && order.address_reference && (
-                    <div>Referencia: {order.address_reference}</div>
-                  )}
                   <div>
                     Pagamento: <strong>{order.payment_method ? PAYMENT_LABELS[order.payment_method] : "—"}</strong>
                   </div>
                   {order.notes && <div className="italic">Obs. do pedido: {order.notes}</div>}
                 </dl>
-                <div className="mt-4 flex flex-wrap gap-2">
+                <div className="mt-4 flex flex-wrap items-stretch gap-2.5">
                   {!order.delivery_started_at ? (
-                    <form action={startDeliveryAction}>
+                    <form action={startDeliveryAction} className="min-w-40 flex-1">
                       <input type="hidden" name="order_id" value={order.id} />
-                      <Button type="submit" className="px-5 py-3 text-base">
+                      <Button type="submit" className="min-h-16 w-full px-6 py-4 text-xl">
                         {isWaiter ? "Indo levar" : "Indo entregar"}
                       </Button>
                     </form>
                   ) : (
-                    <p className="rounded-full bg-amber-100 px-3 py-2 text-sm font-semibold text-amber-900">
-                      {isWaiter ? "Levando para a mesa..." : "Saiu para entrega..."}
+                    <p className="flex min-h-16 flex-1 items-center justify-center rounded-full bg-amber-100 px-4 py-3 text-center text-lg font-extrabold text-amber-900">
+                      {isWaiter ? "Levando para a mesa…" : "Saiu para entrega…"}
                     </p>
                   )}
-                  <form action={completeDeliveryAction}>
+                  <form action={completeDeliveryAction} className="min-w-40 flex-1">
                     <input type="hidden" name="order_id" value={order.id} />
-                    <Button type="submit" variant={order.delivery_started_at ? "primary" : "secondary"} className="px-5 py-3 text-base">
+                    <Button type="submit" variant={order.delivery_started_at ? "primary" : "secondary"} className="min-h-16 w-full px-6 py-4 text-xl">
                       Entregue
                     </Button>
                   </form>
@@ -319,30 +355,33 @@ export async function DeliveryScreen({
       </section>
 
       {waiting.length > 0 && (
-        <section aria-label="Aguardando responsavel">
-          <h2 className="kg-section-title">
-            Aguardando {isWaiter ? "garcom" : "entregador"} ({waiting.length})
+        <section aria-label="Aguardando responsável">
+          <h2 className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-ink-950">
+            Aguardando {isWaiter ? "garçom" : "entregador"}
+            <span className="rounded-full bg-amber-500 px-2.5 py-0.5 text-sm font-extrabold tabular-nums text-white">
+              {waiting.length}
+            </span>
           </h2>
           <p className="mt-1 text-sm text-ink-600">
             {canTakeMore
               ? maxSimultaneous === 2 && mine.length === 1
-                ? "Voce pode pegar um segundo pedido para levar junto."
-                : "Voce pode pegar um destes pedidos."
+                ? "Você pode pegar um segundo pedido para levar junto."
+                : "Você pode pegar um destes pedidos."
               : maxSimultaneous === 1
-                ? "Voce ja esta com uma entrega. O dono pode permitir 2 simultaneas em Configuracoes > Operacao."
-                : "Voce ja esta no limite de entregas simultaneas."}
+                ? "Você já está com uma entrega. O dono pode permitir 2 simultâneas em Configurações > Operação."
+                : "Você já está no limite de entregas simultâneas."}
           </p>
           <div className="mt-3 grid gap-4 md:grid-cols-2">
             {waiting.map((order) => (
               <Card key={order.id} className="border-amber-400">
-                <p className="kg-section-title">{destination(order)}</p>
+                <DestinationBlock order={order} isWaiter={isWaiter} />
                 <p className="mt-1 text-sm text-ink-600">
                   {order.short_code ?? "Pedido"} · {order.items.map((i) => `${i.quantity}x ${i.product_name ?? "Item"}`).join(", ")}
                 </p>
                 {canTakeMore && (
                   <form action={takeReadyOrderAction} className="mt-3">
                     <input type="hidden" name="order_id" value={order.id} />
-                    <Button type="submit">Pegar este pedido</Button>
+                    <Button type="submit" className="min-h-14 w-full px-6 py-3.5 text-lg">Pegar este pedido</Button>
                   </form>
                 )}
               </Card>

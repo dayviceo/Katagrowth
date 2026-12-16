@@ -6,7 +6,7 @@ import { requireManager } from "@/lib/auth/manager";
 import { roleHomePath } from "@/lib/auth/roles";
 import { DeliveryScreen } from "@/modules/team/components/DeliveryScreen";
 
-/** EQUIPE E OPERACAO - tela do garcom (pedidos de mesa prontos). */
+/** EQUIPE E OPERAÇÃO — tela do garçom (pedidos de mesa prontos); identidade "action" via DeliveryScreen. */
 export default async function WaiterPage({
   searchParams,
 }: {

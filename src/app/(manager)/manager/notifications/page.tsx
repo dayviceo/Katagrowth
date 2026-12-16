@@ -12,12 +12,13 @@ import {
 } from "@/modules/notifications/service";
 import { PushSubscribe } from "@/modules/notifications/components/PushSubscribe";
 import { describeSchedule, shiftState } from "@/modules/team/schedule";
-import { Card } from "@/components/ui/card";
+import { Badge, Card, EmptyState } from "@/components/ui/card";
+import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
 import { Button } from "@/components/ui/button";
 
 /**
- * Central de avisos dentro do app: convite aceito, pedido atribuido,
- * escala. Mostra tambem a escala do funcionario e o estado do turno
+ * Central de avisos dentro do app: convite aceito, pedido atribuído,
+ * escala. Mostra também a escala do funcionário e o estado do turno
  * de hoje; o aviso de escala do dia e gerado uma vez por dia (dedupe).
  */
 export default async function NotificationsPage() {
@@ -33,8 +34,8 @@ export default async function NotificationsPage() {
         memberId: manager.member.id,
         userId: manager.user.id,
         type: "shift_today",
-        title: shift.state === "in_shift" ? "Seu turno comecou" : "Seu turno esta proximo",
-        body: `Hoje: ${shift.entry.start}-${shift.entry.end}. Fique disponivel na sua tela de trabalho.`,
+        title: shift.state === "in_shift" ? "Seu turno começou" : "Seu turno está próximo",
+        body: `Hoje: ${shift.entry.start}-${shift.entry.end}. Fique disponível na sua tela de trabalho.`,
         link: "/manager/notifications",
         dedupeKey: `shift:${manager.member.id}:${today}`,
       });
@@ -52,31 +53,36 @@ export default async function NotificationsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="kg-title">Avisos</h1>
-        <p className="mt-1 text-sm text-ink-600">
-          Convites aceitos, pedidos atribuidos e sua escala — dentro do aplicativo.
-        </p>
-      </div>
+    <div className={`${pageIdentityClass("inbox")} flex flex-col gap-5`}>
+      <IdentityHeader
+        identity="inbox"
+        title="Avisos"
+        subtitle="Convites aceitos, pedidos atribuídos e sua escala — dentro do aplicativo."
+      >
+        {unread > 0 ? (
+          <span className="kg-chip border-rose-300 bg-rose-600 font-bold text-white">{unread} não lido(s)</span>
+        ) : (
+          <span className="kg-chip border-rose-200 bg-rose-50 text-rose-900">Tudo lido</span>
+        )}
+      </IdentityHeader>
 
-      <Card>
-        <h2 className="font-semibold">Minha escala</h2>
+      <Card className="border-l-4 border-l-rose-600">
+        <h2 className="kg-section-title">Minha escala</h2>
         <p className="mt-1 text-sm text-ink-700">{describeSchedule(manager.teamMember.schedule)}</p>
         {shift.entry && shift.state === "in_shift" && (
           <p className="mt-2 rounded-2xl bg-brand-50 px-3.5 py-2.5 text-sm font-semibold text-brand-900">
-            Seu turno de hoje ({shift.entry.start}-{shift.entry.end}) ja comecou. Fique disponivel na
+            Seu turno de hoje ({shift.entry.start}-{shift.entry.end}) já começou. Fique disponível na
             sua tela de trabalho.
           </p>
         )}
         {shift.entry && shift.state === "starting_soon" && (
           <p className="mt-2 rounded-2xl bg-amber-50 px-3.5 py-2.5 text-sm font-semibold text-amber-900">
-            Seu turno comeca em {shift.minutesToStart} min ({shift.entry.start}-{shift.entry.end}).
+            Seu turno começa em {shift.minutesToStart} min ({shift.entry.start}-{shift.entry.end}).
           </p>
         )}
         {shift.entry && shift.state === "upcoming" && (
           <p className="mt-2 text-sm text-ink-600">
-            Hoje seu turno e {shift.entry.start}-{shift.entry.end}.
+            Hoje seu turno é {shift.entry.start}-{shift.entry.end}.
           </p>
         )}
         <div className="mt-4 border-t border-ink-50 pt-4">
@@ -87,7 +93,7 @@ export default async function NotificationsPage() {
       <section aria-label="Meus avisos" className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3">
           <h2 className="kg-section-title">
-            Meus avisos{unread > 0 ? ` (${unread} nao lidos)` : ""}
+            Meus avisos{unread > 0 ? ` (${unread} não lidos)` : ""}
           </h2>
           {unread > 0 && (
             <form action={markRead}>
@@ -98,23 +104,38 @@ export default async function NotificationsPage() {
           )}
         </div>
         {notifications.length === 0 ? (
-          <Card>
-            <p className="text-sm text-ink-600">
-              Nenhum aviso ainda. Quando um convite for aceito, um pedido for atribuido a voce ou sua
-              escala mudar, aparece aqui.
-            </p>
-          </Card>
+          <EmptyState>
+            Nenhum aviso ainda. Quando um convite for aceito, um pedido for atribuído a você ou sua
+            escala mudar, aparece aqui.
+          </EmptyState>
         ) : (
           notifications.map((n) => (
-            <Card key={n.id} className={n.read_at ? "opacity-70" : "border-green-400"}>
-              <p className="font-semibold">{n.title}</p>
-              {n.body && <p className="mt-1 text-sm text-ink-700">{n.body}</p>}
-              <p className="mt-1 text-xs text-ink-500">{formatDateTime(n.created_at)}</p>
-              {n.link && (
-                <Link href={n.link} className="mt-2 inline-block text-sm font-semibold underline underline-offset-4">
-                  Abrir
-                </Link>
-              )}
+            <Card
+              key={n.id}
+              className={n.read_at ? "opacity-70" : "border-l-4 border-l-rose-600 bg-rose-50/40"}
+            >
+              <div className="flex items-start gap-3">
+                <span
+                  aria-hidden="true"
+                  className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${n.read_at ? "bg-ink-200" : "bg-rose-600"}`}
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="flex flex-wrap items-center gap-2 font-bold text-ink-950">
+                    {n.title}
+                    {!n.read_at && <Badge tone="red">Novo</Badge>}
+                  </p>
+                  {n.body && <p className="mt-1 text-sm leading-relaxed text-ink-700">{n.body}</p>}
+                  <p className="mt-1.5 text-xs tabular-nums text-ink-500">{formatDateTime(n.created_at)}</p>
+                  {n.link && (
+                    <Link
+                      href={n.link}
+                      className="mt-2.5 inline-flex min-h-9 items-center rounded-full bg-rose-700 px-3.5 py-1.5 text-sm font-bold text-white shadow-soft transition-colors hover:bg-rose-600"
+                    >
+                      Abrir
+                    </Link>
+                  )}
+                </div>
+              </div>
             </Card>
           ))
         )}

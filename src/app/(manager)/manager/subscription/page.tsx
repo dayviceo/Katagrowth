@@ -5,11 +5,12 @@ import { requireManager } from "@/lib/auth/manager";
 import { createSessionClient } from "@/lib/supabase/server";
 import { listBillingEvents, listPlans } from "@/modules/billing/service";
 import { formatBRL, formatDate, formatDateTime } from "@/lib/format";
-import { Card } from "@/components/ui/card";
+import { Badge, Card, EmptyState } from "@/components/ui/card";
+import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
 
 /**
  * FOOD MANAGER - Assinatura (Fase 4, somente leitura).
- * Plano atual, status, proximo vencimento e historico de eventos de
+ * Plano atual, status, próximo vencimento e histórico de eventos de
  * billing. Nenhuma acao de pagamento aqui: pagamento so existe apos
  * webhook Asaas validado no backend (Fase 8, regra 17).
  */
@@ -29,45 +30,71 @@ export default async function SubscriptionPage() {
   const plan = subscription?.plans as { name?: string; price_cents?: number } | null;
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="kg-title">Assinatura</h1>
-        <p className="mt-1 text-sm text-ink-600">Plano atual e historico de cobranca do restaurante.</p>
-      </div>
-
-      <Card>
-        <h2 className="font-semibold">Assinatura atual</h2>
+    <div className={`${pageIdentityClass("plan")} flex flex-col gap-5`}>
+      <IdentityHeader
+        identity="plan"
+        title="Assinatura"
+        subtitle="Plano atual, limites e histórico de cobrança do restaurante. Somente leitura nesta tela."
+      >
         {subscription ? (
-          <div className="mt-2 text-sm leading-relaxed">
-            <p>
-              Plano: <strong>{plan?.name ?? "—"}</strong>
-              {typeof plan?.price_cents === "number" ? ` · ${formatBRL(plan.price_cents)}/mes` : ""}
-            </p>
-            <p>Status: <strong>{String(subscription.status)}</strong></p>
-            <p>Inicio: {formatDate(subscription.starts_at as string | null)}</p>
-            <p>Proximo vencimento: {formatDate(subscription.next_billing_at as string | null)}</p>
-            <p className="text-xs text-ink-500">ID externo (Asaas): {String(subscription.external_id ?? "—")}</p>
-          </div>
+          <span className="kg-chip border-amber-300 bg-amber-50 font-bold text-amber-900">
+            Status: {String(subscription.status)}
+          </span>
         ) : (
-          <p className="mt-2 text-sm text-ink-600">
-            Nenhuma assinatura registrada. O operador da plataforma cria a assinatura no Master.
-          </p>
+          <span className="kg-chip border-ink-200 bg-white text-ink-600">Sem assinatura registrada</span>
         )}
-        <p className="mt-3 text-xs text-ink-500">
-          Pagamento nunca e confirmado pela tela: so vale o webhook do Asaas validado no backend (Fase 8).
-        </p>
-      </Card>
+      </IdentityHeader>
+
+      {subscription ? (
+        <section aria-label="Assinatura atual" className="overflow-hidden rounded-[28px] bg-gradient-to-br from-amber-800 via-amber-700 to-amber-600 p-6 text-white shadow-pop">
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-amber-100/90">Assinatura atual</p>
+          <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
+            <p className="text-3xl font-extrabold tracking-tight">{plan?.name ?? "—"}</p>
+            {typeof plan?.price_cents === "number" && (
+              <p className="text-2xl font-extrabold tabular-nums">
+                {formatBRL(plan.price_cents)}
+                <span className="text-sm font-semibold text-amber-100">/mês</span>
+              </p>
+            )}
+          </div>
+          <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-3">
+            <div className="rounded-2xl bg-white/10 px-4 py-3">
+              <dt className="text-xs font-bold uppercase tracking-wide text-amber-100/90">Status</dt>
+              <dd className="mt-0.5 font-bold">{String(subscription.status)}</dd>
+            </div>
+            <div className="rounded-2xl bg-white/10 px-4 py-3">
+              <dt className="text-xs font-bold uppercase tracking-wide text-amber-100/90">Início</dt>
+              <dd className="mt-0.5 font-bold tabular-nums">{formatDate(subscription.starts_at as string | null)}</dd>
+            </div>
+            <div className="rounded-2xl bg-white/10 px-4 py-3">
+              <dt className="text-xs font-bold uppercase tracking-wide text-amber-100/90">Próximo vencimento</dt>
+              <dd className="mt-0.5 font-bold tabular-nums">{formatDate(subscription.next_billing_at as string | null)}</dd>
+            </div>
+          </dl>
+          <p className="mt-4 break-all font-mono text-xs text-amber-100/80">
+            ID externo (Asaas): {String(subscription.external_id ?? "—")}
+          </p>
+        </section>
+      ) : (
+        <EmptyState>
+          Nenhuma assinatura registrada. O operador da plataforma cria a assinatura no Master — fale com ele para ativar seu plano.
+        </EmptyState>
+      )}
+      <p className="text-xs leading-relaxed text-ink-500">
+        Pagamento nunca é confirmado pela tela: só vale o webhook do Asaas validado no backend (Fase 8).
+      </p>
 
       <Card>
-        <h2 className="font-semibold">Historico de eventos de cobranca</h2>
+        <h2 className="kg-section-title">Histórico de eventos de cobrança</h2>
         {events.length === 0 ? (
-          <p className="mt-2 text-sm text-ink-600">Nenhum evento de cobranca registrado para esta assinatura.</p>
+          <div className="mt-3"><EmptyState>Nenhum evento de cobrança registrado para esta assinatura.</EmptyState></div>
         ) : (
-          <ul className="mt-2 flex flex-col gap-2 text-sm">
+          <ul className="mt-3 flex flex-col gap-2 text-sm">
             {events.map((e) => (
-              <li key={e.id} className="flex flex-wrap gap-x-3">
-                <span className="font-medium">{e.external_event_id}</span>
-                <span className="text-ink-500">{e.provider}</span>
+              <li key={e.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-amber-100 bg-amber-50/50 px-4 py-3">
+                <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-amber-600" />
+                <span className="break-all font-mono font-medium">{e.external_event_id}</span>
+                <Badge>{e.provider}</Badge>
                 <span className="text-ink-500">processado em {formatDateTime(e.processed_at)}</span>
               </li>
             ))}
@@ -76,20 +103,29 @@ export default async function SubscriptionPage() {
       </Card>
 
       <Card>
-        <h2 className="font-semibold">Planos disponiveis (somente leitura)</h2>
-        <ul className="mt-2 flex flex-col gap-2 text-sm">
-          {plans.map((p) => (
-            <li key={p.id} className="flex flex-wrap gap-x-3">
-              <span className="font-medium">{p.name}</span>
-              <span>{formatBRL(p.price_cents)}/mes</span>
-              {subscription && (subscription.plan_id as string) === p.id && (
-                <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-800">Plano atual</span>
-              )}
-            </li>
-          ))}
+        <h2 className="kg-section-title">Planos disponíveis (somente leitura)</h2>
+        <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+          {plans.map((p) => {
+            const isCurrent = Boolean(subscription && (subscription.plan_id as string) === p.id);
+            return (
+              <li
+                key={p.id}
+                className={`rounded-3xl border p-5 ${isCurrent ? "border-amber-500 bg-amber-50 ring-2 ring-amber-500/50" : "border-ink-100 bg-white"}`}
+              >
+                <p className="flex flex-wrap items-center gap-2 font-extrabold tracking-tight text-ink-950">
+                  {p.name}
+                  {isCurrent && <Badge tone="amber">Plano atual</Badge>}
+                </p>
+                <p className="mt-2 text-2xl font-extrabold tabular-nums text-ink-950">
+                  {formatBRL(p.price_cents)}
+                  <span className="text-sm font-semibold text-ink-500">/mês</span>
+                </p>
+              </li>
+            );
+          })}
         </ul>
         <p className="mt-3 text-xs text-ink-500">
-          Para trocar de plano, fale com o operador da plataforma. A troca com cobranca chega na Fase 8.
+          Para trocar de plano, fale com o operador da plataforma. A troca com cobrança chega na Fase 8.
         </p>
       </Card>
     </div>

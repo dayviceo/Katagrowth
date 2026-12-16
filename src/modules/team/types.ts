@@ -18,7 +18,7 @@ export const MEMBER_STATUS_LABELS: Record<MemberStatus, string> = {
 };
 
 export const AVAILABILITY_LABELS: Record<MemberAvailability, string> = {
-  available: "Disponivel",
+  available: "Disponível",
   busy: "Ocupado",
   offline: "Offline",
 };

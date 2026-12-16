@@ -8,26 +8,27 @@ import { canManageCatalog } from "@/lib/auth/roles";
 import { getTenantPlanLimits } from "@/lib/manager/limits";
 import { listTenantDomains } from "@/modules/qr/service";
 import { menuUrl, resolvePublicOrigin } from "@/modules/qr/url";
-import { Card } from "@/components/ui/card";
+import { Badge, Card, EmptyState } from "@/components/ui/card";
+import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cancelDomainAction, requestDomainAction } from "@/app/(manager)/manager/domains/actions";
 
 /**
- * FOOD MANAGER - Dominios (Fase 7).
- * Estado honesto: o link que funciona hoje e o da origem publica
- * (pages.dev/menu/<slug>). O subdominio <slug>.katagrowth.com.br
- * esta registrado, mas ainda NAO resolve — falta a configuracao
+ * FOOD MANAGER - Domínios (Fase 7).
+ * Estado honesto: o link que funciona hoje e o da origem pública
+ * (pages.dev/menu/<slug>). O subdomínio <slug>.katagrowth.com.br
+ * esta registrado, mas ainda NAO resolve — falta a configuração
  * de DNS/Cloudflare, que e uma decisao e um passo futuros (D4).
- * Dominio personalizado pode ser SOLICITADO aqui; nada e ativado
+ * Domínio personalizado pode ser SOLICITADO aqui; nada e ativado
  * automaticamente.
  */
 
 const ERROR_MESSAGES: Record<string, string> = {
-  invalid: "Informe um dominio valido seu, ex.: cardapio.meu-restaurante.com.br (sem https:// e sem caminho).",
-  duplicate: "Esse dominio ja esta registrado para o seu restaurante.",
-  limit: "Limite de dominios personalizados do seu plano atingido. Fale com o operador da plataforma (DAYVI MASTER).",
-  save: "Nao foi possivel salvar. Tente de novo — o dominio pode ja estar em uso por outro restaurante.",
+  invalid: "Informe um domínio válido seu, ex.: cardápio.meu-restaurante.com.br (sem https:// e sem caminho).",
+  duplicate: "Esse domínio já está registrado para o seu restaurante.",
+  limit: "Limite de domínios personalizados do seu plano atingido. Fale com o operador da plataforma (DAYVI MASTER).",
+  save: "Não foi possível salvar. Tente de novo — o domínio pode já estar em uso por outro restaurante.",
 };
 
 export default async function DomainsPage({
@@ -55,88 +56,109 @@ export default async function DomainsPage({
   const atLimit = customDomains.length >= plan.limits.max_custom_domains;
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="kg-title">Dominios</h1>
-        <p className="mt-1 text-sm text-ink-600">
-          O endereco do seu cardapio publico e o estado real de cada dominio.
-        </p>
-        <p className="mt-1 text-sm text-ink-600">
-          Plano atual: {plan.planName ?? "Food Start (padrao)"} · Dominios personalizados: {customDomains.length} de{" "}
-          {plan.limits.max_custom_domains}
-        </p>
-      </div>
+    <div className={`${pageIdentityClass("technical")} flex flex-col gap-5`}>
+      <IdentityHeader
+        identity="technical"
+        title="Domínios"
+        subtitle="O endereço do seu cardápio público e o estado real de cada domínio — sem promessa: o selo mostra o que já funciona."
+      >
+        <div className="flex flex-wrap gap-2">
+          <span className="kg-chip border-sky-200 bg-sky-50 text-sky-900">
+            Personalizados: {customDomains.length} de {plan.limits.max_custom_domains}
+          </span>
+          <span className="kg-chip border-ink-200 bg-white text-ink-600">
+            Plano: {plan.planName ?? "Food Start (padrão)"}
+          </span>
+        </div>
+      </IdentityHeader>
 
-      {searchParams.saved === "1" && (
-        <Card className="border-brand-200 bg-brand-50">
-          <p className="text-sm text-brand-900">Salvo.</p>
-        </Card>
-      )}
+      {searchParams.saved === "1" && <p className="kg-alert-ok" role="status">Salvo.</p>}
       {searchParams.error && (
-        <Card className="border-red-200 bg-red-50">
-          <p className="text-sm text-red-900">{ERROR_MESSAGES[searchParams.error] ?? ERROR_MESSAGES.save}</p>
-        </Card>
+        <p className="kg-alert-error" role="alert">{ERROR_MESSAGES[searchParams.error] ?? ERROR_MESSAGES.save}</p>
       )}
       {!canWrite && (
-        <Card className="border-amber-200 bg-amber-50">
-          <p className="text-sm text-amber-900">
-            Seu cargo ({manager.role}) e somente leitura. Apenas o dono ou o gerente solicitam dominios.
-          </p>
-        </Card>
+        <p className="kg-alert-warn" role="alert">
+          Seu cargo ({manager.role}) é somente leitura. Apenas o dono ou o gerente solicitam domínios.
+        </p>
       )}
 
-      <Card>
-        <h2 className="font-semibold">Link que funciona hoje</h2>
-        <p className="mt-2 break-all text-sm">
-          <a href={workingUrl} target="_blank" rel="noreferrer" className="font-semibold underline">
+      <Card className="border-sky-900/15">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="kg-section-title">Link que funciona hoje</h2>
+          <Badge tone="brand">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-brand-600" /> Ativo — use este
+          </Badge>
+        </div>
+        <p className="mt-3 break-all rounded-2xl bg-ink-950 px-4 py-3 font-mono text-sm">
+          <a href={workingUrl} target="_blank" rel="noreferrer" className="font-semibold text-emerald-300 underline-offset-4 hover:underline">
             {workingUrl}
           </a>
         </p>
         <p className="mt-2 text-sm text-ink-600">
-          E este endereco que os QR Codes usam e que voce pode divulgar agora.
+          É este endereço que os QR Codes usam e que você pode divulgar agora.
         </p>
       </Card>
 
       <Card>
-        <h2 className="font-semibold">Subdominio da plataforma</h2>
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="kg-section-title">Subdomínio da plataforma</h2>
+          {subdomain ? (
+            <Badge tone="amber">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-500" /> Registrado · ainda não ativo
+            </Badge>
+          ) : (
+            <Badge>Não registrado</Badge>
+          )}
+        </div>
         {subdomain ? (
           <>
-            <p className="mt-2 break-all text-sm font-medium">{subdomain.domain}</p>
-            <p className="mt-2 text-sm text-ink-600">
-              Status: <strong>registrado, ainda nao ativo</strong>. Esse endereco ainda nao abre: falta a
-              configuracao de DNS da plataforma (katagrowth.com.br), que e um passo futuro do operador. Ate la,
-              use o link acima — nao divulgue o subdominio ainda.
+            <p className="mt-3 break-all rounded-2xl border border-dashed border-sky-200 bg-sky-50/60 px-4 py-3 font-mono text-sm font-semibold text-sky-950">{subdomain.domain}</p>
+            <p className="mt-2 text-sm leading-relaxed text-ink-600">
+              Esse endereço ainda não abre: falta a configuração de DNS da plataforma (katagrowth.com.br), que é um
+              passo futuro do operador. Até lá, use o link acima — não divulgue o subdomínio ainda.
             </p>
           </>
         ) : (
-          <p className="mt-2 text-sm text-ink-600">
-            Nenhum subdominio registrado para este restaurante ainda. O operador da plataforma registra o
-            subdominio {"<slug>"}.katagrowth.com.br; a ativacao depende da configuracao de DNS futura.
-          </p>
+          <div className="mt-3">
+            <EmptyState>
+              Nenhum subdomínio registrado para este restaurante ainda. O operador da plataforma registra o
+              subdomínio {"<slug>"}.katagrowth.com.br; a ativação depende da configuração de DNS futura.
+            </EmptyState>
+          </div>
         )}
       </Card>
 
       <Card>
-        <h2 className="font-semibold">Dominio personalizado</h2>
+        <h2 className="kg-section-title">Domínio personalizado</h2>
         <p className="mt-2 text-sm text-ink-600">
-          Voce pode solicitar o uso de um dominio seu (ex.: cardapio.meu-restaurante.com.br). A solicitacao fica
-          registrada; a ativacao nao e automatica — o operador confirma o plano, orienta o DNS no seu provedor e
-          so depois o dominio passa a abrir o cardapio.
+          Voce pode solicitar o uso de um domínio seu (ex.: cardápio.meu-restaurante.com.br). A solicitação fica
+          registrada; a ativação não e automática — o operador confirma o plano, orienta o DNS no seu provedor e
+          só depois o domínio passa a abrir o cardápio.
         </p>
 
-        {customDomains.length > 0 && (
-          <ul className="mt-4 divide-y divide-neutral-100 text-sm">
+        {customDomains.length === 0 ? (
+          <div className="mt-4">
+            <EmptyState>Nenhum domínio personalizado solicitado ainda.</EmptyState>
+          </div>
+        ) : (
+          <ul className="mt-4 flex flex-col gap-2 text-sm">
             {customDomains.map((d) => (
-              <li key={d.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
-                <span className="font-medium">{d.domain}</span>
-                <span className="text-ink-600">
-                  {d.verified_at ? "verificado" : "solicitado — aguardando ativacao do operador"}
-                </span>
+              <li key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-sky-100 bg-sky-50/50 px-4 py-3">
+                <span className="break-all font-mono font-semibold text-sky-950">{d.domain}</span>
+                {d.verified_at ? (
+                  <Badge tone="brand">
+                    <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-brand-600" /> Verificado
+                  </Badge>
+                ) : (
+                  <Badge tone="amber">
+                    <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-500" /> Solicitado · aguardando ativação do operador
+                  </Badge>
+                )}
                 {canWrite && !d.verified_at && (
                   <form action={cancelDomainAction} className="ml-auto">
                     <input type="hidden" name="domain_id" value={d.id} />
                     <Button type="submit" variant="secondary" className="px-3 py-1.5 text-xs">
-                      Cancelar solicitacao
+                      Cancelar solicitação
                     </Button>
                   </form>
                 )}
@@ -148,17 +170,17 @@ export default async function DomainsPage({
         {canWrite &&
           (plan.limits.max_custom_domains === 0 ? (
             <p className="mt-4 text-sm text-ink-600">
-              Dominio personalizado nao esta incluido no seu plano atual. Fale com o operador da plataforma
+              Domínio personalizado não está incluído no seu plano atual. Fale com o operador da plataforma
               (DAYVI MASTER) sobre os planos Grow e Pro.
             </p>
           ) : (
             <form action={requestDomainAction} className="mt-4 flex flex-wrap items-end gap-3">
               <label className="flex flex-1 flex-col gap-1 text-sm font-medium">
-                Seu dominio
-                <Input name="domain" type="text" placeholder="cardapio.meu-restaurante.com.br" required />
+                Seu domínio
+                <Input name="domain" type="text" placeholder="cardápio.meu-restaurante.com.br" required />
               </label>
               <Button type="submit" disabled={atLimit}>
-                {atLimit ? "Limite atingido" : "Solicitar dominio"}
+                {atLimit ? "Limite atingido" : "Solicitar domínio"}
               </Button>
             </form>
           ))}
