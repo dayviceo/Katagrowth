@@ -103,6 +103,7 @@ export async function saveOperationSettingsAction(formData: FormData): Promise<v
     autoAssign: formCheckbox(formData, "auto_assign"),
     kitchenFlow: formText(formData, "kitchen_flow"),
     maxSimultaneous: formInt(formData, "max_simultaneous", 1),
+    acceptTimeoutSeconds: formInt(formData, "accept_timeout_seconds", 60),
   });
   if (!parsed.success) redirect("/manager/settings?error=invalid");
   try {

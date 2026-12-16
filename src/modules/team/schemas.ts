@@ -5,6 +5,7 @@ import { MEMBER_ROLES } from "@/lib/auth/roles";
 
 export const teamMemberSchema = z.object({
   displayName: z.string().trim().min(2, "Informe o nome do funcionario.").max(80),
+  phone: z.string().trim().max(30).optional().default(""),
   email: z
     .string()
     .trim()
@@ -17,6 +18,7 @@ export const teamMemberSchema = z.object({
 export const teamMemberEditSchema = z.object({
   memberId: z.string().uuid(),
   displayName: z.string().trim().min(2, "Informe o nome do funcionario.").max(80),
+  phone: z.string().trim().max(30).optional().default(""),
   role: z.enum(MEMBER_ROLES as [string, ...string[]]),
 });
 
@@ -26,6 +28,7 @@ export const operationSettingsSchema = z.object({
   autoAssign: z.boolean(),
   kitchenFlow: z.enum(["manual", "auto"]),
   maxSimultaneous: z.union([z.literal(1), z.literal(2)]),
+  acceptTimeoutSeconds: z.number().int().min(15).max(600).default(60),
 });
 
 export const signupSchema = z.object({

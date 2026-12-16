@@ -7,8 +7,10 @@ import { getCurrentManager, isTenantBlocked } from "@/lib/auth/manager";
 import { roleHomePath } from "@/lib/auth/roles";
 import { isSupabaseConfigured } from "@/lib/env";
 import { signInManager } from "@/app/manager/login/actions";
+import { resendConfirmation } from "@/app/manager/signup/actions";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { GoogleButton } from "@/components/auth/GoogleButton";
 import { Input } from "@/components/ui/input";
 
 const ERROR_MESSAGES: Record<string, string> = {
@@ -30,7 +32,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 export default async function ManagerLoginPage({
   searchParams,
 }: {
-  searchParams: { error?: string; message?: string };
+  searchParams: { error?: string; message?: string; email?: string };
 }) {
   const manager = await getCurrentManager();
   if (manager && isTenantBlocked(manager.tenant.status)) {
@@ -42,7 +44,9 @@ export default async function ManagerLoginPage({
   if (manager) {
     redirect(roleHomePath(manager.role));
   }
-  const errorMessage = searchParams.error ? ERROR_MESSAGES[searchParams.error] : null;
+  const errorMessage = searchParams.error
+    ? (ERROR_MESSAGES[searchParams.error] ?? decodeURIComponent(searchParams.error))
+    : null;
   const configured = isSupabaseConfigured();
 
   return (
@@ -66,10 +70,12 @@ export default async function ManagerLoginPage({
       )}
 
       <Card className="mt-6">
+        <GoogleButton next="/manager" />
+        <p className="my-4 text-center text-xs text-neutral-500">ou entre com e-mail e senha</p>
         <form action={signInManager} className="flex flex-col gap-4">
           <label className="flex flex-col gap-1 text-sm font-medium">
             E-mail
-            <Input name="email" type="email" required autoComplete="email" placeholder="voce@restaurante.com.br" />
+            <Input name="email" type="email" required autoComplete="email" placeholder="voce@restaurante.com.br" defaultValue={searchParams.email ?? ""} />
           </label>
           <label className="flex flex-col gap-1 text-sm font-medium">
             Senha
@@ -92,11 +98,25 @@ export default async function ManagerLoginPage({
         </form>
       </Card>
 
-      {searchParams.message === "confirm-email" && (
+      {(searchParams.message === "confirm-email" || searchParams.message === "confirmation-resent") && (
         <Card className="mt-4 border-amber-300 bg-amber-50">
           <p className="text-sm text-amber-900">
-            Conta criada. Confirme seu e-mail na caixa de entrada e depois entre aqui com a sua senha.
+            {searchParams.message === "confirmation-resent"
+              ? "Novo e-mail de confirmacao enviado. Abra o link dele e depois entre aqui."
+              : "Conta criada, mas falta confirmar o e-mail: abra o link que chegou na sua caixa de entrada (confira spam) e depois entre aqui com a sua senha."}
           </p>
+          <form action={resendConfirmation} className="mt-3 flex flex-col gap-2">
+            <input type="hidden" name="back" value="/manager/login" />
+            <label className="flex flex-col gap-1 text-sm font-medium">
+              Nao chegou? Reenviar para
+              <Input name="email" type="email" required defaultValue={searchParams.email ?? ""} placeholder="voce@email.com" />
+            </label>
+            <Button type="submit" variant="secondary">Reenviar e-mail de confirmacao</Button>
+            <p className="text-xs text-neutral-500">
+              O envio gratuito tem limite por hora: se aparecer aviso de limite, aguarde alguns minutos
+              em vez de tentar varias vezes seguidas.
+            </p>
+          </form>
         </Card>
       )}
       {searchParams.message === "password-updated" && (
@@ -106,8 +126,9 @@ export default async function ManagerLoginPage({
       )}
 
       <p className="mt-6 text-xs leading-relaxed text-neutral-500">
-        Primeiro acesso de funcionario: o dono cadastra seu nome, e-mail e funcao em Equipe; voce
-        cria sua conta com o mesmo e-mail e a tela da sua funcao abre sozinha ao entrar.
+        Primeiro acesso de funcionario: o dono cadastra seu nome, e-mail e funcao em Equipe e te
+        manda o link do convite; voce confirma seus dados, cria sua senha (ou entra com Google) e a
+        tela da sua funcao abre sozinha.
       </p>
     </main>
   );

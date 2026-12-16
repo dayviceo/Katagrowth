@@ -49,10 +49,15 @@ export function pickAssignee(
   tenantId: string,
   fulfillment: Fulfillment,
   maxSimultaneous: number,
+  /** Quem recusou/deixou vencer ESTE pedido nao recebe de novo (0021). */
+  excludeMemberIds: string[] = [],
 ): AssignmentCandidate | null {
   const role = deliveryRoleFor(fulfillment);
   if (!role) return null;
-  const eligible = candidates.filter((c) => isEligibleForAutoAssign(c, tenantId, role, maxSimultaneous));
+  const excluded = new Set(excludeMemberIds);
+  const eligible = candidates.filter(
+    (c) => !excluded.has(c.id) && isEligibleForAutoAssign(c, tenantId, role, maxSimultaneous),
+  );
   if (eligible.length === 0) return null;
   const lastAssigned = (c: AssignmentCandidate) =>
     c.last_assigned_at ? Date.parse(c.last_assigned_at) : Number.NEGATIVE_INFINITY;
@@ -83,4 +88,14 @@ export function canTakeAnother(
     candidate.status === "active" &&
     candidate.activeDeliveries < maxSimultaneous
   );
+}
+
+/** Atribuicao aguardando aceite venceu o tempo limite? (puro) */
+export function assignmentExpired(
+  order: { assignment_state?: string | null; assignment_deadline_at?: string | null; delivery_started_at?: string | null },
+  now: Date = new Date(),
+): boolean {
+  if (order.assignment_state !== "awaiting_accept" || order.delivery_started_at) return false;
+  if (!order.assignment_deadline_at) return false;
+  return Date.parse(order.assignment_deadline_at) <= now.getTime();
 }

@@ -88,9 +88,9 @@ export function canAccessManagerPath(role: MemberRole, pathname: string): boolea
   if (role === "owner" || role === "manager" || role === "staff") return true;
   const path = pathname.replace(/\/+$/, "") || "/manager";
   const allowed: Record<string, string[]> = {
-    waiter: ["/manager/waiter", "/manager/orders"],
-    kitchen: ["/manager/kitchen", "/manager/orders"],
-    courier: ["/manager/courier", "/manager/orders"],
+    waiter: ["/manager/waiter", "/manager/orders", "/manager/notifications"],
+    kitchen: ["/manager/kitchen", "/manager/orders", "/manager/notifications"],
+    courier: ["/manager/courier", "/manager/orders", "/manager/notifications"],
   };
   return (allowed[role] ?? []).some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
 }

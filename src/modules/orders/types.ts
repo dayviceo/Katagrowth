@@ -152,6 +152,10 @@ export interface OrderRecord {
   assigned_at: string | null;
   /** Quando o garcom/entregador clicou "indo levar/entregar" (0020). */
   delivery_started_at: string | null;
+  /** Aceite da atribuicao (0021): apitando ate aceitar/recusar/vencer. */
+  assignment_state: "awaiting_accept" | "accepted" | null;
+  assignment_deadline_at: string | null;
+  assignment_declined_member_ids: string[];
   short_code: string | null;
   public_token: string | null;
   created_at: string;

@@ -1,0 +1,156 @@
+"use client";
+
+/**
+ * Alerta anti-distracao (garcom/entregador): atribuicao aguardando
+ * aceite domina a tela — overlay em tela cheia, som repetido e
+ * vibracao ate ACEITAR (indo levar/ocupado) ou RECUSAR (volta para a
+ * fila e vai ao proximo). Contagem regressiva do tempo limite do dono.
+ * Wake Lock + tela cheia enquanto disponivel, quando o navegador
+ * permite. Limite honesto: site nao bloqueia outros aplicativos nem
+ * fura ligacao — isso exigiria app nativo; com o KataGrowth aberto ou
+ * instalado como PWA, o alerta domina esta tela.
+ */
+import { useEffect, useRef, useState } from "react";
+
+export interface AlertOrder {
+  id: string;
+  destination: string;
+  summary: string;
+  deadlineAt: string | null;
+}
+
+function beep(ctx: AudioContext) {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.frequency.value = 880;
+  gain.gain.value = 0.15;
+  osc.connect(gain).connect(ctx.destination);
+  osc.start();
+  osc.stop(ctx.currentTime + 0.35);
+}
+
+export function AssignmentAlert({
+  order,
+  acceptLabel,
+  acceptAction,
+  declineAction,
+}: {
+  order: AlertOrder;
+  acceptLabel: string;
+  acceptAction: (formData: FormData) => Promise<void>;
+  declineAction: (formData: FormData) => Promise<void>;
+}) {
+  const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
+  const audioRef = useRef<AudioContext | null>(null);
+
+  useEffect(() => {
+    const tick = () => {
+      if (order.deadlineAt) {
+        setSecondsLeft(Math.max(0, Math.ceil((Date.parse(order.deadlineAt) - Date.now()) / 1000)));
+      }
+    };
+    tick();
+    const countdown = window.setInterval(tick, 500);
+
+    // Som repetido + vibracao ate aceitar/recusar (ou vencer).
+    const alert = () => {
+      try {
+        audioRef.current ??= new AudioContext();
+        if (audioRef.current.state === "suspended") void audioRef.current.resume();
+        beep(audioRef.current);
+      } catch {
+        /* navegador bloqueou audio sem interacao: vibracao/visual seguem */
+      }
+      if ("vibrate" in navigator) navigator.vibrate([300, 120, 300, 120, 500]);
+    };
+    alert();
+    const repeat = window.setInterval(alert, 2500);
+
+    // Tela acordada enquanto o alerta esta aberto.
+    let wakeLock: { release: () => Promise<void> } | null = null;
+    const nav = navigator as Navigator & {
+      wakeLock?: { request: (type: "screen") => Promise<{ release: () => Promise<void> }> };
+    };
+    nav.wakeLock
+      ?.request("screen")
+      .then((lock) => {
+        wakeLock = lock;
+      })
+      .catch(() => null);
+
+    return () => {
+      window.clearInterval(countdown);
+      window.clearInterval(repeat);
+      if ("vibrate" in navigator) navigator.vibrate(0);
+      void wakeLock?.release().catch(() => null);
+    };
+  }, [order.id, order.deadlineAt]);
+
+  return (
+    <div
+      role="alertdialog"
+      aria-modal="true"
+      aria-label={`Novo pedido atribuido: ${order.destination}`}
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 bg-red-700 p-6 text-center text-white"
+    >
+      <p className="animate-pulse text-sm font-bold uppercase tracking-widest">Novo pedido para voce</p>
+      <p className="text-4xl font-black leading-tight">{order.destination}</p>
+      <p className="max-w-md text-lg">{order.summary}</p>
+      {secondsLeft !== null && (
+        <p className="rounded-full bg-white/20 px-4 py-1 text-base font-bold">
+          Aceite em {secondsLeft}s ou o pedido vai para outro colega
+        </p>
+      )}
+      <div className="flex w-full max-w-md flex-col gap-3">
+        <form action={acceptAction}>
+          <input type="hidden" name="order_id" value={order.id} />
+          <button
+            type="submit"
+            className="w-full rounded-2xl bg-white px-6 py-5 text-2xl font-black text-red-800"
+          >
+            {acceptLabel}
+          </button>
+        </form>
+        <form action={declineAction}>
+          <input type="hidden" name="order_id" value={order.id} />
+          <button
+            type="submit"
+            className="w-full rounded-2xl border-2 border-white/70 px-6 py-4 text-lg font-bold text-white"
+          >
+            Recusar (vai para outro colega)
+          </button>
+        </form>
+      </div>
+      <p className="max-w-md text-xs text-white/80">
+        Este alerta domina o KataGrowth aberto/instalado. Ele nao bloqueia outros aplicativos do
+        celular — para isso seria preciso um aplicativo nativo.
+      </p>
+    </div>
+  );
+}
+
+/** Botao para manter tela cheia + acordada durante o turno. */
+export function ShiftScreenLock() {
+  const [on, setOn] = useState(false);
+  async function enable() {
+    try {
+      await document.documentElement.requestFullscreen();
+    } catch {
+      /* navegador nao permitiu: segue sem tela cheia */
+    }
+    const nav = navigator as Navigator & {
+      wakeLock?: { request: (type: "screen") => Promise<unknown> };
+    };
+    await nav.wakeLock?.request("screen").catch(() => null);
+    setOn(true);
+  }
+  return (
+    <button
+      type="button"
+      onClick={enable}
+      className="rounded-full border border-neutral-300 px-3 py-1.5 text-xs font-semibold"
+    >
+      {on ? "Tela cheia do turno ativada" : "Manter tela cheia no turno"}
+    </button>
+  );
+}

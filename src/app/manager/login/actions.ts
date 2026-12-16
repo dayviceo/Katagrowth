@@ -7,6 +7,7 @@ import { isSupabaseConfigured } from "@/lib/env";
 import { getCurrentManager } from "@/lib/auth/manager";
 import { roleHomePath } from "@/lib/auth/roles";
 import { activatePendingInvites } from "@/modules/team/service";
+import { mapAuthError } from "@/lib/auth/auth-errors";
 
 const loginSchema = z.object({
   email: z.string().email("E-mail invalido"),
@@ -29,7 +30,10 @@ export async function signInManager(formData: FormData): Promise<void> {
   const supabase = createSessionClient();
   const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error || !data.user) {
-    redirect("/manager/login?error=auth");
+    const mapped = mapAuthError(error);
+    redirect(
+      `/manager/login?error=${encodeURIComponent(mapped.message)}&email=${encodeURIComponent(parsed.data.email)}`,
+    );
   }
   // Convite pendente com este e-mail ativa no primeiro acesso.
   try {

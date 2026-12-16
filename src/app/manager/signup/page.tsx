@@ -6,9 +6,10 @@ import { redirect } from "next/navigation";
 import { getCurrentManager } from "@/lib/auth/manager";
 import { roleHomePath } from "@/lib/auth/roles";
 import { isSupabaseConfigured } from "@/lib/env";
-import { signUpManager } from "@/app/manager/signup/actions";
+import { resendConfirmation, signUpManager } from "@/app/manager/signup/actions";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { GoogleButton } from "@/components/auth/GoogleButton";
 import { Input } from "@/components/ui/input";
 
 /**
@@ -20,7 +21,7 @@ import { Input } from "@/components/ui/input";
 export default async function ManagerSignupPage({
   searchParams,
 }: {
-  searchParams: { error?: string };
+  searchParams: { error?: string; email?: string; message?: string };
 }) {
   const manager = await getCurrentManager();
   if (manager) redirect(roleHomePath(manager.role));
@@ -46,6 +47,8 @@ export default async function ManagerSignupPage({
       )}
 
       <Card className="mt-6">
+        <GoogleButton next="/manager" label="Criar conta com Google" />
+        <p className="my-4 text-center text-xs text-neutral-500">ou crie com e-mail e senha</p>
         <form action={signUpManager} className="flex flex-col gap-4">
           <label className="flex flex-col gap-1 text-sm font-medium">
             Seu nome
@@ -53,7 +56,7 @@ export default async function ManagerSignupPage({
           </label>
           <label className="flex flex-col gap-1 text-sm font-medium">
             E-mail (o mesmo do cadastro na Equipe)
-            <Input name="email" type="email" required autoComplete="email" placeholder="voce@email.com" />
+            <Input name="email" type="email" required autoComplete="email" placeholder="voce@email.com" defaultValue={searchParams.email ?? ""} />
           </label>
           <label className="flex flex-col gap-1 text-sm font-medium">
             Crie sua senha (minimo 8 caracteres)
@@ -69,6 +72,18 @@ export default async function ManagerSignupPage({
             </Link>
           </p>
         </form>
+      </Card>
+
+      <Card className="mt-4">
+        <p className="text-sm font-semibold">Ja criou a conta e falta confirmar o e-mail?</p>
+        <form action={resendConfirmation} className="mt-3 flex flex-col gap-2">
+          <input type="hidden" name="back" value="/manager/signup" />
+          <Input name="email" type="email" required defaultValue={searchParams.email ?? ""} placeholder="voce@email.com" />
+          <Button type="submit" variant="secondary">Reenviar e-mail de confirmacao</Button>
+        </form>
+        {searchParams.message === "confirmation-resent" && (
+          <p className="mt-2 text-sm text-green-800">Novo e-mail de confirmacao enviado.</p>
+        )}
       </Card>
 
       <p className="mt-6 text-xs leading-relaxed text-neutral-500">

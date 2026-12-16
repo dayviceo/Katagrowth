@@ -27,6 +27,10 @@ import type {
 } from "@/modules/orders/types";
 
 const ORDER_COLUMNS =
+  "id, tenant_id, table_id, table_number, fulfillment, customer_name, customer_contact, delivery_address, address_reference, payment_method, status, subtotal_cents, delivery_fee_cents, total_cents, notes, rating, rating_comment, rated_at, cancel_reason, cancelled_by, cancelled_at, table_selection, assigned_member_id, assigned_at, delivery_started_at, assignment_state, assignment_deadline_at, assignment_declined_member_ids, short_code, public_token, created_at, updated_at";
+
+/** Colunas com a 0020 mas sem a 0021 (convite/contas/alerta). */
+const TEAM_ORDER_COLUMNS =
   "id, tenant_id, table_id, table_number, fulfillment, customer_name, customer_contact, delivery_address, address_reference, payment_method, status, subtotal_cents, delivery_fee_cents, total_cents, notes, rating, rating_comment, rated_at, cancel_reason, cancelled_by, cancelled_at, table_selection, assigned_member_id, assigned_at, delivery_started_at, short_code, public_token, created_at, updated_at";
 
 /** Colunas com a 0019 mas sem a 0020 (equipe/operacao). */
@@ -38,7 +42,7 @@ const UX_ORDER_COLUMNS =
 const LEGACY_ORDER_COLUMNS =
   "id, tenant_id, table_id, table_number, fulfillment, customer_name, customer_contact, delivery_address, address_reference, payment_method, status, subtotal_cents, delivery_fee_cents, total_cents, notes, short_code, public_token, created_at, updated_at";
 
-const ORDER_COLUMN_TIERS = [ORDER_COLUMNS, UX_ORDER_COLUMNS, LEGACY_ORDER_COLUMNS];
+const ORDER_COLUMN_TIERS = [ORDER_COLUMNS, TEAM_ORDER_COLUMNS, UX_ORDER_COLUMNS, LEGACY_ORDER_COLUMNS];
 
 function withUxDefaults(row: Record<string, unknown>): OrderRecord {
   return {
@@ -50,10 +54,13 @@ function withUxDefaults(row: Record<string, unknown>): OrderRecord {
     cancelled_at: null,
     table_selection: null,
     assigned_member_id: null,
+    assignment_state: null,
+    assignment_deadline_at: null,
+    assignment_declined_member_ids: [],
     assigned_at: null,
     delivery_started_at: null,
     ...row,
-  } as OrderRecord;
+  } as unknown as OrderRecord;
 }
 
 function isMissingUxColumn(error: { message?: string } | null): boolean {

@@ -6,6 +6,7 @@ import { isMemberRole, type MemberRole } from "@/lib/auth/roles";
 import type { Tenant, TenantMember, TenantStatus } from "@/modules/tenancy/types";
 import { activatePendingInvites } from "@/modules/team/service";
 import type { TeamMember } from "@/modules/team/types";
+import { parseSchedule } from "@/modules/team/schedule";
 
 /**
  * Status do tenant que BLOQUEIAM o acesso ao Manager (auditoria gap 2):
@@ -58,13 +59,20 @@ export async function getCurrentManager(): Promise<ManagerSession | null> {
   if (!user) return null;
 
   const MEMBER_COLUMNS =
-    "id, tenant_id, user_id, role, display_name, invited_email, status, availability, last_assigned_at, created_at";
+    "id, tenant_id, user_id, role, display_name, invited_email, status, availability, last_assigned_at, phone, schedule, created_at";
   const loadMembers = async () => {
     let { data, error }: { data: unknown; error: { message: string } | null } = await supabase
       .from("tenant_members")
       .select(MEMBER_COLUMNS)
       .eq("user_id", user.id)
       .order("created_at", { ascending: true });
+    if (error && /phone|schedule/.test(error.message)) {
+      ({ data, error } = await supabase
+        .from("tenant_members")
+        .select("id, tenant_id, user_id, role, display_name, invited_email, status, availability, last_assigned_at, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: true }));
+    }
     if (error && /display_name|invited_email|availability|last_assigned_at/.test(error.message)) {
       // Deploy antes da 0020: colunas de equipe ainda nao existem.
       ({ data, error } = await supabase
@@ -127,6 +135,8 @@ export async function getCurrentManager(): Promise<ManagerSession | null> {
       status: member.status ?? "active",
       availability: member.availability ?? "offline",
       last_assigned_at: member.last_assigned_at ?? null,
+      phone: (member as { phone?: string | null }).phone ?? null,
+      schedule: parseSchedule((member as { schedule?: unknown }).schedule),
       created_at: member.created_at,
     },
   };

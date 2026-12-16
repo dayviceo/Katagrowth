@@ -40,5 +40,7 @@ export interface TenantMember {
   status?: "pending" | "active" | "inactive";
   availability?: "available" | "busy" | "offline";
   last_assigned_at?: string | null;
+  phone?: string | null;
+  schedule?: unknown;
   created_at: string;
 }

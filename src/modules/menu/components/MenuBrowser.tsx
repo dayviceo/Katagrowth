@@ -31,6 +31,7 @@ import {
 } from "@/modules/orders/customer";
 import { parseOrderSettings } from "@/modules/orders/pricing";
 import { CartDrawer, ProductOrderModal, useCart } from "@/modules/orders/components/OrderCart";
+import { CustomerAccountBar } from "@/modules/menu/components/CustomerAccountBar";
 
 const TEMPLATE_COMPONENTS: Record<TemplateVariant, (props: TemplateProps) => React.ReactNode> = {
   minimal: MinimalMenu,
@@ -142,6 +143,7 @@ export function MenuBrowser({
 
   return (
     <div style={style}>
+      <CustomerAccountBar tenantSlug={data.tenant.slug} />
       {isTable && (
         <div
           className="sticky top-0 z-40 flex h-9 items-center justify-center bg-neutral-900 px-4 text-sm font-semibold text-white"

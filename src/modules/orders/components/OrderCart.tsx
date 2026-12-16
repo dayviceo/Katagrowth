@@ -7,6 +7,7 @@
  * registrado (Pix/dinheiro/cartao na entrega ou mesa), sem gateway.
  * Carrinho persiste no aparelho (localStorage por restaurante).
  */
+import { createClient } from "@/lib/supabase/client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatBRL } from "@/lib/format";
 import type { MenuAddonGroup, MenuProduct, MenuTable } from "@/modules/menu/types";
@@ -425,6 +426,22 @@ export function CartDrawer({
         window.localStorage.removeItem(checkoutDraftStorageKey(tenantSlug));
       } catch {
         /* sem storage */
+      }
+      // Conta opcional do cliente: guarda o perfil para o proximo
+      // checkout. Convidado nao grava nada no servidor alem do pedido.
+      try {
+        const supabase = createClient();
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (user) {
+          await supabase.from("customer_profiles").upsert(
+            { user_id: user.id, name: name || null, phone: phone || null, address: address || null, reference: reference || null },
+            { onConflict: "user_id" },
+          );
+        }
+      } catch {
+        /* perfil e conveniencia; pedido ja foi feito */
       }
       onPlaced(payload.publicToken);
     } catch {

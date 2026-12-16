@@ -233,3 +233,33 @@ planos de IA para otimizar a operacao e evoluir para operacao 100% automatica.
   validando token. Taxa so no delivery, total sempre do servidor.
 - Acompanhamento mostra pronto por modo (balcao/mesa a caminho/saiu
   para entrega). Financeiro continua contando so completed.
+
+## Convite, contas e alerta de operacao (2026-12-16 02:28, relato do Dayvidson)
+
+- Diagnostico confirmado: conta do funcionario criada, Confirm email
+  ligado sem confirmar, 429 over_email_send_rate_limit nas
+  retentativas, Google desligado, nenhum e-mail de convite existia.
+  Erros de auth agora sao especificos (auth-errors.ts) com fluxo
+  guiado de confirmacao + reenvio. Recomendacao: desligar Confirm
+  email para convidado por link (o link ja prova o convite) ou SMTP
+  proprio — decisao do Dayvidson, pros/contras no relatorio.
+- Convite com link /convite/[token] (hash SHA-256 no banco, 7 dias):
+  copiar link e WhatsApp manual (wa.me) sao o caminho gratuito;
+  e-mail/SMS automaticos ficam plugaveis e DESLIGADOS sem provedor
+  configurado (SMTP/Resend, SMS pago) — nunca fingir envio.
+- Login com Google (gratuito) no funcionario, convite e cliente, com
+  /auth/callback ativando convite pelo e-mail; provedor precisa ser
+  ligado no Supabase/Google pelo Dayvidson. Desligado = erro honesto.
+- Cliente: convidado e o padrao e nunca bloqueia; conta opcional
+  pre-preenche checkout (customer_profiles). Sem historico ainda.
+- Escala simples por funcionario + central de avisos no app (sino,
+  banner de turno). Web Push preparado (SW, manifesto, assinatura,
+  interface de envio) pendente de chaves VAPID; WhatsApp/SMS
+  automaticos sao fase paga.
+- Alerta anti-distracao: overlay tela cheia com som repetido e
+  vibracao ate aceitar/recusar; recusa e timeout (configuravel,
+  padrao 60s) devolvem para a fila excluindo quem recusou/venceu e
+  reatribuem ao proximo. Site nao bloqueia outros apps nem fura
+  ligacao — isso exigiria app nativo.
+- Migration 0021 idempotente, sem grant anon; codigo tolera ausencia
+  onde razoavel. Versao 0.12.0.

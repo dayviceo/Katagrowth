@@ -202,6 +202,21 @@ export default async function SettingsPage({
                   <option value="2">Ate 2 (pode levar dois pedidos juntos)</option>
                 </select>
               </label>
+              <label className="flex flex-col gap-1 text-sm font-medium">
+                Tempo para aceitar a atribuicao (segundos)
+                <Input
+                  name="accept_timeout_seconds"
+                  type="number"
+                  min={15}
+                  max={600}
+                  defaultValue={operationSettings?.acceptTimeoutSeconds ?? 60}
+                  disabled={!canWrite}
+                />
+                <span className="text-xs font-normal text-neutral-500">
+                  O alerta apita em tela cheia ate aceitar/recusar; vencendo, o pedido vai para o
+                  proximo disponivel.
+                </span>
+              </label>
             </div>
           </fieldset>
           {canWrite && <Button type="submit" className="self-start">Salvar operacao</Button>}

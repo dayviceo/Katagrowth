@@ -18,7 +18,12 @@ import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { canManageTeam, isMemberRole, type MemberRole } from "@/lib/auth/roles";
 import { OrderValidationError } from "@/modules/orders/pricing";
 import type { Fulfillment } from "@/modules/orders/types";
-import { canTakeAnother, pickAssignee, type AssignmentCandidate } from "@/modules/team/assignment";
+import { assignmentExpired, canTakeAnother, pickAssignee, type AssignmentCandidate } from "@/modules/team/assignment";
+import { generateInviteToken, hashInviteToken, inviteExpiryFrom, inviteState, type InviteState } from "@/modules/team/invite";
+import { parseSchedule, type ScheduleEntry } from "@/modules/team/schedule";
+import { createNotification, notifyManagers } from "@/modules/notifications/service";
+import { sendWebPushToMember } from "@/modules/notifications/push";
+import { MEMBER_ROLE_LABELS } from "@/lib/auth/roles";
 import { normalizeEmail } from "@/modules/team/schemas";
 import {
   DEFAULT_OPERATION_SETTINGS,
@@ -29,24 +34,30 @@ import {
 } from "@/modules/team/types";
 
 const TEAM_COLUMNS =
+  "id, tenant_id, user_id, role, display_name, invited_email, status, availability, last_assigned_at, phone, schedule, invite_expires_at, invite_used_at, created_at, updated_at";
+const TEAM_COLUMNS_0020 =
   "id, tenant_id, user_id, role, display_name, invited_email, status, availability, last_assigned_at, created_at, updated_at";
 const LEGACY_TEAM_COLUMNS = "id, tenant_id, user_id, role, created_at";
 
 function withTeamDefaults(row: Record<string, unknown>): TeamMember {
-  return {
+  const member = {
     display_name: null,
     invited_email: null,
     status: "active",
     availability: "offline",
     last_assigned_at: null,
+    phone: null,
+    schedule: [],
     ...row,
-  } as TeamMember;
+  } as unknown as TeamMember;
+  member.schedule = parseSchedule((row as { schedule?: unknown }).schedule);
+  return member;
 }
 
 function isMissingTeamColumn(error: { message?: string } | null): boolean {
   return (
     !!error &&
-    /display_name|invited_email|availability|last_assigned_at|operation_settings|assigned_member_id|assigned_at|delivery_started_at|table_selection/.test(
+    /display_name|invited_email|availability|last_assigned_at|operation_settings|assigned_member_id|assigned_at|delivery_started_at|table_selection|phone|schedule|invite_token_hash|invite_expires_at|invite_used_at|accept_timeout_seconds|assignment_state|assignment_deadline_at|assignment_declined_member_ids/.test(
       error.message ?? "",
     )
   );
@@ -86,6 +97,13 @@ export async function listTeamMembers(client: SupabaseClient, tenantId: string):
   if (isMissingTeamColumn(error)) {
     ({ data, error } = await client
       .from("tenant_members")
+      .select(TEAM_COLUMNS_0020)
+      .eq("tenant_id", tenantId)
+      .order("created_at", { ascending: true }));
+  }
+  if (isMissingTeamColumn(error)) {
+    ({ data, error } = await client
+      .from("tenant_members")
       .select(LEGACY_TEAM_COLUMNS)
       .eq("tenant_id", tenantId)
       .order("created_at", { ascending: true }));
@@ -98,18 +116,37 @@ export async function getOperationSettings(
   client: SupabaseClient,
   tenantId: string,
 ): Promise<OperationSettings> {
-  const { data, error } = await client
+  let { data, error }: { data: unknown; error: { message: string } | null } = await client
     .from("operation_settings")
-    .select("auto_assign, kitchen_flow, max_simultaneous")
+    .select("auto_assign, kitchen_flow, max_simultaneous, accept_timeout_seconds")
     .eq("tenant_id", tenantId)
     .limit(1)
     .maybeSingle();
+  if (isMissingTeamColumn(error)) {
+    ({ data, error } = await client
+      .from("operation_settings")
+      .select("auto_assign, kitchen_flow, max_simultaneous")
+      .eq("tenant_id", tenantId)
+      .limit(1)
+      .maybeSingle());
+  }
   if (error || !data) return { ...DEFAULT_OPERATION_SETTINGS };
-  const row = data as { auto_assign: boolean; kitchen_flow: string; max_simultaneous: number };
+  const row = data as {
+    auto_assign: boolean;
+    kitchen_flow: string;
+    max_simultaneous: number;
+    accept_timeout_seconds?: number;
+  };
   return {
     autoAssign: row.auto_assign !== false,
     kitchenFlow: row.kitchen_flow === "auto" ? "auto" : "manual",
     maxSimultaneous: row.max_simultaneous === 2 ? 2 : 1,
+    acceptTimeoutSeconds:
+      typeof row.accept_timeout_seconds === "number" &&
+      row.accept_timeout_seconds >= 15 &&
+      row.accept_timeout_seconds <= 600
+        ? row.accept_timeout_seconds
+        : 60,
   };
 }
 
@@ -119,15 +156,27 @@ export async function saveOperationSettings(
   actorId: string,
   settings: OperationSettings,
 ): Promise<void> {
-  const { error } = await service.from("operation_settings").upsert(
+  let { error } = await service.from("operation_settings").upsert(
     {
       tenant_id: tenantId,
       auto_assign: settings.autoAssign,
       kitchen_flow: settings.kitchenFlow,
       max_simultaneous: settings.maxSimultaneous,
+      accept_timeout_seconds: settings.acceptTimeoutSeconds,
     },
     { onConflict: "tenant_id" },
   );
+  if (isMissingTeamColumn(error)) {
+    ({ error } = await service.from("operation_settings").upsert(
+      {
+        tenant_id: tenantId,
+        auto_assign: settings.autoAssign,
+        kitchen_flow: settings.kitchenFlow,
+        max_simultaneous: settings.maxSimultaneous,
+      },
+      { onConflict: "tenant_id" },
+    ));
+  }
   if (error) {
     throw new Error(
       isMissingTeamColumn(error)
@@ -158,13 +207,22 @@ function assertCanManageTarget(actorRole: MemberRole, targetRole: MemberRole): v
 }
 
 async function loadMember(service: SupabaseClient, tenantId: string, memberId: string): Promise<TeamMember> {
-  const { data, error } = await service
+  let { data, error }: { data: unknown; error: { message: string } | null } = await service
     .from("tenant_members")
     .select(TEAM_COLUMNS)
     .eq("id", memberId)
     .eq("tenant_id", tenantId)
     .limit(1)
     .maybeSingle();
+  if (isMissingTeamColumn(error)) {
+    ({ data, error } = await service
+      .from("tenant_members")
+      .select(TEAM_COLUMNS_0020)
+      .eq("id", memberId)
+      .eq("tenant_id", tenantId)
+      .limit(1)
+      .maybeSingle());
+  }
   if (error) {
     throw new Error(
       isMissingTeamColumn(error)
@@ -176,13 +234,19 @@ async function loadMember(service: SupabaseClient, tenantId: string, memberId: s
   return withTeamDefaults(data as unknown as Record<string, unknown>);
 }
 
-/** Cadastra funcionario como convite pendente (ativa ao entrar com o e-mail). */
+export interface InviteResult {
+  member: TeamMember;
+  /** Token puro do link /convite/[token]; null sem a migration 0021. */
+  inviteToken: string | null;
+}
+
+/** Cadastra funcionario como convite pendente com link (0021). */
 export async function inviteTeamMember(
   service: SupabaseClient,
   tenantId: string,
   actor: { userId: string; role: MemberRole },
-  input: { displayName: string; email: string; role: MemberRole },
-): Promise<TeamMember> {
+  input: { displayName: string; email: string; role: MemberRole; phone?: string },
+): Promise<InviteResult> {
   assertCanManageTarget(actor.role, input.role);
   const email = normalizeEmail(input.email);
   const { data: existing, error: readError } = await service
@@ -204,20 +268,37 @@ export async function inviteTeamMember(
       "Ja existe um funcionario com esse e-mail neste restaurante. Edite ou reative o cadastro dele.",
     );
   }
-  const { data, error } = await service
+  const inviteToken = generateInviteToken();
+  const baseRow = {
+    tenant_id: tenantId,
+    user_id: null,
+    role: input.role,
+    display_name: input.displayName,
+    invited_email: email,
+    status: "pending",
+    availability: "offline",
+  };
+  let { data, error }: { data: unknown; error: { message: string } | null } = await service
     .from("tenant_members")
     .insert({
-      tenant_id: tenantId,
-      user_id: null,
-      role: input.role,
-      display_name: input.displayName,
-      invited_email: email,
-      status: "pending",
-      availability: "offline",
+      ...baseRow,
+      phone: input.phone?.trim() || null,
+      invite_token_hash: await hashInviteToken(inviteToken),
+      invite_expires_at: inviteExpiryFrom(),
     })
     .select(TEAM_COLUMNS)
     .single();
-  if (error) throw new Error(`Falha ao cadastrar funcionario: ${error.message}`);
+  let token: string | null = inviteToken;
+  if (isMissingTeamColumn(error)) {
+    // Sem a 0021: convite por e-mail continua; link entra apos aplicar.
+    token = null;
+    ({ data, error } = await service
+      .from("tenant_members")
+      .insert(baseRow)
+      .select(TEAM_COLUMNS_0020)
+      .single());
+  }
+  if (error || !data) throw new Error(`Falha ao cadastrar funcionario: ${error?.message ?? "sem retorno"}`);
   const member = withTeamDefaults(data as unknown as Record<string, unknown>);
   await recordTeamAudit(service, {
     actorId: actor.userId,
@@ -227,14 +308,200 @@ export async function inviteTeamMember(
     entityId: member.id,
     after: { display_name: input.displayName, invited_email: email, role: input.role },
   });
-  return member;
+  return { member, inviteToken: token };
+}
+
+/** Gera um novo link de convite (invalida o anterior) para pendente. */
+export async function regenerateInviteLink(
+  service: SupabaseClient,
+  tenantId: string,
+  actor: { userId: string; role: MemberRole },
+  memberId: string,
+): Promise<string> {
+  const current = await loadMember(service, tenantId, memberId);
+  assertCanManageTarget(actor.role, current.role);
+  if (current.status !== "pending" || current.user_id) {
+    throw new OrderValidationError("Link de convite so existe para funcionario pendente.");
+  }
+  const token = generateInviteToken();
+  const { error } = await service
+    .from("tenant_members")
+    .update({
+      invite_token_hash: await hashInviteToken(token),
+      invite_expires_at: inviteExpiryFrom(),
+      invite_used_at: null,
+    })
+    .eq("id", memberId)
+    .eq("tenant_id", tenantId)
+    .eq("status", "pending");
+  if (error) {
+    throw new Error(
+      isMissingTeamColumn(error)
+        ? "Link de convite exige a migration 0021 aplicada."
+        : `Falha ao gerar link: ${error.message}`,
+    );
+  }
+  await recordTeamAudit(service, {
+    actorId: actor.userId,
+    tenantId,
+    action: "team.invite.link_regenerated",
+    entity: "tenant_members",
+    entityId: memberId,
+    after: { invited_email: current.invited_email },
+  });
+  return token;
+}
+
+export interface InviteLookup {
+  state: InviteState;
+  member: TeamMember | null;
+  tenantName: string | null;
+  tenantSlug: string | null;
+}
+
+/** Le o convite pelo token do link (hash no servidor, service_role). */
+export async function getInviteByToken(service: SupabaseClient, token: string): Promise<InviteLookup> {
+  if (!/^[A-Za-z0-9_-]{20,80}$/.test(token)) {
+    return { state: "invalid", member: null, tenantName: null, tenantSlug: null };
+  }
+  const hash = await hashInviteToken(token);
+  const { data, error } = await service
+    .from("tenant_members")
+    .select(`${TEAM_COLUMNS}, invite_token_hash`)
+    .eq("invite_token_hash", hash)
+    .limit(1)
+    .maybeSingle();
+  if (error || !data) return { state: "invalid", member: null, tenantName: null, tenantSlug: null };
+  const member = withTeamDefaults(data as unknown as Record<string, unknown>);
+  const { data: tenant } = await service
+    .from("tenants")
+    .select("name, slug")
+    .eq("id", member.tenant_id)
+    .limit(1)
+    .maybeSingle();
+  const row = data as unknown as { invite_expires_at: string | null; invite_used_at: string | null };
+  return {
+    state: inviteState({ status: member.status, invite_expires_at: row.invite_expires_at, invite_used_at: row.invite_used_at }),
+    member,
+    tenantName: (tenant as { name?: string } | null)?.name ?? null,
+    tenantSlug: (tenant as { slug?: string } | null)?.slug ?? null,
+  };
+}
+
+/**
+ * Ativa o convite pelo link apos a pessoa provar a conta (login/Google
+ * com o mesmo e-mail convidado). Marca usado e avisa dono/gerente.
+ */
+export async function activateInviteByToken(
+  service: SupabaseClient,
+  token: string,
+  user: User,
+): Promise<TeamMember> {
+  const lookup = await getInviteByToken(service, token);
+  if (lookup.state !== "valid" || !lookup.member) {
+    throw new OrderValidationError(
+      lookup.state === "used"
+        ? "Este convite ja foi usado. Entre pelo login."
+        : "Este link de convite nao esta mais valido. Peca um novo ao dono.",
+    );
+  }
+  const member = lookup.member;
+  const email = user.email ? normalizeEmail(user.email) : null;
+  if (!email || !member.invited_email || normalizeEmail(member.invited_email) !== email) {
+    throw new OrderValidationError(
+      `Entre com o e-mail convidado (${member.invited_email ?? "o e-mail do cadastro"}) para ativar este acesso.`,
+    );
+  }
+  const { data: updated, error } = await service
+    .from("tenant_members")
+    .update({
+      user_id: user.id,
+      status: "active",
+      availability: "offline",
+      invite_used_at: new Date().toISOString(),
+    })
+    .eq("id", member.id)
+    .eq("status", "pending")
+    .select(TEAM_COLUMNS)
+    .maybeSingle();
+  if (error) {
+    if (error.code === "23505") {
+      throw new OrderValidationError("Voce ja tem acesso a este restaurante com outra conta. Entre pelo login.");
+    }
+    throw new Error(`Falha ao ativar convite: ${error.message}`);
+  }
+  if (!updated) throw new OrderValidationError("Este convite acabou de ser usado. Entre pelo login.");
+  await service
+    .from("profiles")
+    .upsert(
+      { user_id: user.id, name: member.display_name ?? email },
+      { onConflict: "user_id", ignoreDuplicates: true },
+    );
+  await recordTeamAudit(service, {
+    actorId: user.id,
+    tenantId: member.tenant_id,
+    action: "team.invite.activated_by_link",
+    entity: "tenant_members",
+    entityId: member.id,
+    after: { invited_email: email, role: member.role },
+  });
+  await notifyManagers(service, member.tenant_id, {
+    type: "invite_accepted",
+    title: "Convite aceito",
+    body: `${member.display_name ?? email} ativou o acesso como ${MEMBER_ROLE_LABELS[member.role]}.`,
+    link: "/manager/team",
+  });
+  return withTeamDefaults(updated as unknown as Record<string, unknown>);
+}
+
+/** Salva a escala simples do funcionario (dono/gerente). */
+export async function saveMemberSchedule(
+  service: SupabaseClient,
+  tenantId: string,
+  actor: { userId: string; role: MemberRole },
+  memberId: string,
+  schedule: ScheduleEntry[],
+): Promise<void> {
+  const current = await loadMember(service, tenantId, memberId);
+  assertCanManageTarget(actor.role, current.role);
+  const { error } = await service
+    .from("tenant_members")
+    .update({ schedule })
+    .eq("id", memberId)
+    .eq("tenant_id", tenantId);
+  if (error) {
+    throw new Error(
+      isMissingTeamColumn(error)
+        ? "Escala exige a migration 0021 aplicada."
+        : `Falha ao salvar escala: ${error.message}`,
+    );
+  }
+  await recordTeamAudit(service, {
+    actorId: actor.userId,
+    tenantId,
+    action: "team.schedule.update",
+    entity: "tenant_members",
+    entityId: memberId,
+    after: { schedule },
+  });
+  if (current.user_id && schedule.length > 0) {
+    await createNotification(service, {
+      tenantId,
+      memberId,
+      userId: current.user_id,
+      type: "schedule_updated",
+      title: "Sua escala foi atualizada",
+      body: "Confira seus dias e horarios de trabalho.",
+      link: "/manager/notifications",
+    });
+  }
 }
 
 export async function editTeamMember(
   service: SupabaseClient,
   tenantId: string,
   actor: { userId: string; role: MemberRole },
-  input: { memberId: string; displayName: string; role: MemberRole },
+  input: { memberId: string; displayName: string; role: MemberRole; phone?: string },
 ): Promise<TeamMember> {
   const current = await loadMember(service, tenantId, input.memberId);
   assertCanManageTarget(actor.role, current.role);
@@ -243,14 +510,23 @@ export async function editTeamMember(
     const owners = await countActiveOwners(service, tenantId);
     if (owners <= 1) throw new OrderValidationError("O restaurante precisa de pelo menos um dono ativo.");
   }
-  const { data, error } = await service
+  let { data, error }: { data: unknown; error: { message: string } | null } = await service
     .from("tenant_members")
-    .update({ display_name: input.displayName, role: input.role })
+    .update({ display_name: input.displayName, role: input.role, phone: input.phone?.trim() || null })
     .eq("id", input.memberId)
     .eq("tenant_id", tenantId)
     .select(TEAM_COLUMNS)
     .single();
-  if (error) throw new Error(`Falha ao editar funcionario: ${error.message}`);
+  if (isMissingTeamColumn(error)) {
+    ({ data, error } = await service
+      .from("tenant_members")
+      .update({ display_name: input.displayName, role: input.role })
+      .eq("id", input.memberId)
+      .eq("tenant_id", tenantId)
+      .select(TEAM_COLUMNS_0020)
+      .single());
+  }
+  if (error || !data) throw new Error(`Falha ao editar funcionario: ${error?.message ?? "sem retorno"}`);
   await recordTeamAudit(service, {
     actorId: actor.userId,
     tenantId,
@@ -298,7 +574,7 @@ export async function setTeamMemberStatus(
   if (status === "inactive") {
     await service
       .from("orders")
-      .update({ assigned_member_id: null, assigned_at: null })
+      .update({ assigned_member_id: null, assigned_at: null, assignment_state: null, assignment_deadline_at: null })
       .eq("tenant_id", tenantId)
       .eq("assigned_member_id", memberId)
       .eq("status", "ready")
@@ -363,13 +639,28 @@ export async function activatePendingInvites(service: SupabaseClient, user: User
   }
   let activated = 0;
   for (const invite of (pending ?? []) as { id: string; tenant_id: string; display_name: string | null }[]) {
-    const { data: updated, error: updateError } = await service
-      .from("tenant_members")
-      .update({ user_id: user.id, status: "active", availability: "offline" })
+    let { data: updated, error: updateError }: { data: unknown; error: { message: string; code?: string } | null } =
+      await service
+        .from("tenant_members")
+        .update({
+          user_id: user.id,
+          status: "active",
+          availability: "offline",
+          invite_used_at: new Date().toISOString(),
+        })
+        .eq("id", invite.id)
+        .eq("status", "pending")
+        .select("id")
+        .maybeSingle();
+    if (isMissingTeamColumn(updateError)) {
+      ({ data: updated, error: updateError } = await service
+        .from("tenant_members")
+        .update({ user_id: user.id, status: "active", availability: "offline" })
       .eq("id", invite.id)
       .eq("status", "pending")
-      .select("id")
-      .maybeSingle();
+        .select("id")
+        .maybeSingle());
+    }
     if (updateError) {
       // Ja e membro deste tenant com outra linha: convite vira redundante.
       if (updateError.code === "23505") {
@@ -387,6 +678,12 @@ export async function activatePendingInvites(service: SupabaseClient, user: User
         entity: "tenant_members",
         entityId: invite.id,
         after: { invited_email: email },
+      });
+      await notifyManagers(service, invite.tenant_id, {
+        type: "invite_accepted",
+        title: "Convite aceito",
+        body: `${invite.display_name ?? email} ativou o acesso a equipe.`,
+        link: "/manager/team",
       });
     }
   }
@@ -408,17 +705,87 @@ interface ReadyOrderRow {
   id: string;
   fulfillment: Fulfillment;
   assigned_member_id: string | null;
+  assignment_declined_member_ids?: string[] | null;
   created_at: string;
+}
+
+/**
+ * Vence atribuicoes aguardando aceite alem do tempo limite: devolve
+ * para a fila, registra quem deixou vencer (nao recebe de novo) e
+ * reatribui. Chamado ao atribuir e ao abrir a tela da funcao.
+ */
+export async function expireAssignments(
+  service: SupabaseClient,
+  tenantId: string,
+  actorId: string | null,
+): Promise<number> {
+  const { data, error } = await service
+    .from("orders")
+    .select("id, assigned_member_id, assignment_state, assignment_deadline_at, assignment_declined_member_ids, delivery_started_at")
+    .eq("tenant_id", tenantId)
+    .eq("status", "ready")
+    .eq("assignment_state", "awaiting_accept")
+    .is("deleted_at", null);
+  if (error) return 0;
+  let expired = 0;
+  for (const row of (data ?? []) as {
+    id: string;
+    assigned_member_id: string | null;
+    assignment_state: string | null;
+    assignment_deadline_at: string | null;
+    assignment_declined_member_ids: string[] | null;
+    delivery_started_at: string | null;
+  }[]) {
+    if (!assignmentExpired(row) || !row.assigned_member_id) continue;
+    const declined = [...new Set([...(row.assignment_declined_member_ids ?? []), row.assigned_member_id])];
+    const { data: updated } = await service
+      .from("orders")
+      .update({
+        assigned_member_id: null,
+        assigned_at: null,
+        assignment_state: null,
+        assignment_deadline_at: null,
+        assignment_declined_member_ids: declined,
+      })
+      .eq("id", row.id)
+      .eq("tenant_id", tenantId)
+      .eq("status", "ready")
+      .eq("assigned_member_id", row.assigned_member_id)
+      .select("id")
+      .maybeSingle();
+    if (!updated) continue;
+    expired++;
+    await recordTeamAudit(service, {
+      actorId,
+      tenantId,
+      action: "order.assignment_expired",
+      entity: "orders",
+      entityId: row.id,
+      after: { member_id: row.assigned_member_id },
+    });
+    await notifyManagers(service, tenantId, {
+      type: "assignment_expired",
+      title: "Pedido sem aceite no tempo limite",
+      body: "A atribuicao venceu e o pedido foi devolvido para a fila.",
+      link: "/manager/orders",
+    });
+  }
+  if (expired > 0) await assignReadyOrders(service, tenantId, actorId, true);
+  return expired;
 }
 
 async function loadCandidates(
   service: SupabaseClient,
   tenantId: string,
 ): Promise<{ candidates: AssignmentCandidate[]; members: TeamMember[] }> {
-  const { data: membersData, error: membersError } = await service
-    .from("tenant_members")
-    .select(TEAM_COLUMNS)
-    .eq("tenant_id", tenantId);
+  let { data: membersData, error: membersError }: { data: unknown; error: { message: string } | null } =
+    await service.from("tenant_members").select(TEAM_COLUMNS).eq("tenant_id", tenantId);
+  if (isMissingTeamColumn(membersError)) {
+    ({ data: membersData, error: membersError } = await service
+      .from("tenant_members")
+      .select(TEAM_COLUMNS_0020)
+      .eq("tenant_id", tenantId));
+  }
   if (membersError) throw membersError;
   const members = ((membersData ?? []) as unknown as Record<string, unknown>[]).map(withTeamDefaults);
   const { data: activeData, error: activeError } = await service
@@ -449,18 +816,35 @@ export async function assignReadyOrders(
   service: SupabaseClient,
   tenantId: string,
   actorId: string | null,
+  skipExpire = false,
 ): Promise<{ orderId: string; memberId: string }[]> {
+  if (!skipExpire) await expireAssignments(service, tenantId, actorId).catch(() => 0);
   const settings = await getOperationSettings(service, tenantId);
   if (!settings.autoAssign) return [];
-  const { data: waiting, error } = await service
+  let { data: waiting, error }: { data: unknown; error: { message: string } | null } = await service
     .from("orders")
-    .select("id, fulfillment, assigned_member_id, created_at")
+    .select("id, fulfillment, assigned_member_id, assignment_declined_member_ids, created_at")
     .eq("tenant_id", tenantId)
     .eq("status", "ready")
     .is("assigned_member_id", null)
     .is("deleted_at", null)
     .order("created_at", { ascending: true })
     .limit(50);
+  if (isMissingTeamColumn(error)) {
+    ({ data: waiting, error } = await service
+      .from("orders")
+      .select("id, fulfillment, assigned_member_id, created_at")
+    .eq("tenant_id", tenantId)
+    .eq("status", "ready")
+    .is("assigned_member_id", null)
+    .is("deleted_at", null)
+      .eq("tenant_id", tenantId)
+      .eq("status", "ready")
+      .is("assigned_member_id", null)
+      .is("deleted_at", null)
+      .order("created_at", { ascending: true })
+      .limit(50));
+  }
   if (error) {
     if (isMissingTeamColumn(error)) return [];
     throw new Error(`Falha ao buscar pedidos prontos: ${error.message}`);
@@ -478,18 +862,36 @@ export async function assignReadyOrders(
   const candidates = loaded.candidates;
   const assignments: { orderId: string; memberId: string }[] = [];
   for (const order of orders) {
-    const pick = pickAssignee(candidates, tenantId, order.fulfillment, settings.maxSimultaneous);
+    const pick = pickAssignee(candidates, tenantId, order.fulfillment, settings.maxSimultaneous, order.assignment_declined_member_ids ?? []);
     if (!pick) continue;
     const now = new Date().toISOString();
-    const { data: updated, error: updateError } = await service
-      .from("orders")
-      .update({ assigned_member_id: pick.id, assigned_at: now })
-      .eq("id", order.id)
-      .eq("tenant_id", tenantId)
-      .eq("status", "ready")
-      .is("assigned_member_id", null)
-      .select("id")
-      .maybeSingle();
+    const deadline = new Date(Date.now() + settings.acceptTimeoutSeconds * 1000).toISOString();
+    let { data: updated, error: updateError }: { data: unknown; error: { message: string } | null } =
+      await service
+        .from("orders")
+        .update({
+          assigned_member_id: pick.id,
+          assigned_at: now,
+          assignment_state: "awaiting_accept",
+          assignment_deadline_at: deadline,
+        })
+        .eq("id", order.id)
+        .eq("tenant_id", tenantId)
+        .eq("status", "ready")
+        .is("assigned_member_id", null)
+        .select("id")
+        .maybeSingle();
+    if (isMissingTeamColumn(updateError)) {
+      ({ data: updated, error: updateError } = await service
+        .from("orders")
+        .update({ assigned_member_id: pick.id, assigned_at: now })
+        .eq("id", order.id)
+        .eq("tenant_id", tenantId)
+        .eq("status", "ready")
+        .is("assigned_member_id", null)
+        .select("id")
+        .maybeSingle());
+    }
     if (updateError) throw new Error(`Falha ao atribuir pedido: ${updateError.message}`);
     if (!updated) continue;
     pick.activeDeliveries += 1;
@@ -503,6 +905,20 @@ export async function assignReadyOrders(
       entityId: order.id,
       after: { assigned_member_id: pick.id, fulfillment: order.fulfillment },
     });
+    await createNotification(service, {
+      tenantId,
+      memberId: pick.id,
+      userId: loaded.members.find((m) => m.id === pick.id)?.user_id ?? null,
+      type: "order_assigned",
+      title: order.fulfillment === "table" ? "Pedido pronto para levar a mesa" : "Entrega pronta para voce",
+      body: `Aceite em ate ${settings.acceptTimeoutSeconds} segundos na sua tela de trabalho.`,
+      link: order.fulfillment === "table" ? "/manager/waiter" : "/manager/courier",
+    });
+    await sendWebPushToMember(service, pick.id, {
+      title: "Pedido atribuido a voce",
+      body: "Abra sua tela de trabalho para aceitar.",
+      link: order.fulfillment === "table" ? "/manager/waiter" : "/manager/courier",
+    }).catch(() => null);
     assignments.push({ orderId: order.id, memberId: pick.id });
   }
   return assignments;
@@ -546,15 +962,41 @@ export async function reassignOrder(
     }
   }
   const now = new Date().toISOString();
-  const { error: updateError } = await service
+  const settings = await getOperationSettings(service, tenantId);
+  let { error: updateError }: { error: { message: string } | null } = await service
     .from("orders")
-    .update({ assigned_member_id: memberId, assigned_at: memberId ? now : null })
+    .update({
+      assigned_member_id: memberId,
+      assigned_at: memberId ? now : null,
+      assignment_state: memberId ? "awaiting_accept" : null,
+      assignment_deadline_at: memberId
+        ? new Date(Date.now() + settings.acceptTimeoutSeconds * 1000).toISOString()
+        : null,
+    })
     .eq("id", orderId)
     .eq("tenant_id", tenantId)
     .eq("status", "ready");
+  if (isMissingTeamColumn(updateError)) {
+    ({ error: updateError } = await service
+      .from("orders")
+      .update({ assigned_member_id: memberId, assigned_at: memberId ? now : null })
+      .eq("id", orderId)
+      .eq("tenant_id", tenantId)
+      .eq("status", "ready"));
+  }
   if (updateError) throw new Error(`Falha ao reatribuir pedido: ${updateError.message}`);
   if (memberId) {
     await service.from("tenant_members").update({ last_assigned_at: now }).eq("id", memberId).eq("tenant_id", tenantId);
+    const target = await loadMember(service, tenantId, memberId).catch(() => null);
+    await createNotification(service, {
+      tenantId,
+      memberId,
+      userId: target?.user_id ?? null,
+      type: "order_assigned",
+      title: "Pedido atribuido a voce",
+      body: "Abra sua tela de trabalho para aceitar.",
+      link: row.fulfillment === "table" ? "/manager/waiter" : "/manager/courier",
+    });
   }
   await recordTeamAudit(service, {
     actorId: actor.userId,
@@ -627,13 +1069,26 @@ export async function startDelivery(
   const order = await loadAssignedOrder(service, member, orderId);
   if (order.status !== "ready") throw new OrderValidationError("Este pedido nao esta pronto para sair.");
   if (!order.delivery_started_at) {
-    const { error } = await service
+    let { error }: { error: { message: string } | null } = await service
       .from("orders")
-      .update({ delivery_started_at: new Date().toISOString() })
+      .update({
+        delivery_started_at: new Date().toISOString(),
+        assignment_state: "accepted",
+        assignment_deadline_at: null,
+      })
       .eq("id", orderId)
       .eq("tenant_id", member.tenant_id)
       .eq("status", "ready")
       .eq("assigned_member_id", member.id);
+    if (isMissingTeamColumn(error)) {
+      ({ error } = await service
+        .from("orders")
+        .update({ delivery_started_at: new Date().toISOString() })
+      .eq("id", orderId)
+      .eq("tenant_id", member.tenant_id)
+      .eq("status", "ready")
+        .eq("assigned_member_id", member.id));
+    }
     if (error) throw new Error(`Falha ao marcar saida: ${error.message}`);
   }
   await service
@@ -704,6 +1159,74 @@ export async function completeDelivery(
   await assignReadyOrders(service, member.tenant_id, member.user_id);
 }
 
+/**
+ * Recusar a atribuicao no alerta tela cheia: devolve para a fila,
+ * registra quem recusou (nao recebe este pedido de novo), avisa o
+ * dono e reatribui ao proximo disponivel.
+ */
+export async function declineAssignment(
+  service: SupabaseClient,
+  member: TeamMember,
+  orderId: string,
+): Promise<void> {
+  const order = await loadAssignedOrder(service, member, orderId);
+  if (order.status !== "ready" || order.delivery_started_at) {
+    throw new OrderValidationError("Este pedido nao pode mais ser recusado.");
+  }
+  const { data: row } = await service
+    .from("orders")
+    .select("assignment_declined_member_ids")
+    .eq("id", orderId)
+    .eq("tenant_id", member.tenant_id)
+    .limit(1)
+    .maybeSingle();
+  const declined = [
+    ...new Set([
+      ...(((row as { assignment_declined_member_ids?: string[] } | null)?.assignment_declined_member_ids) ?? []),
+      member.id,
+    ]),
+  ];
+  const { data: updated, error } = await service
+    .from("orders")
+    .update({
+      assigned_member_id: null,
+      assigned_at: null,
+      assignment_state: null,
+      assignment_deadline_at: null,
+      assignment_declined_member_ids: declined,
+    })
+    .eq("id", orderId)
+    .eq("tenant_id", member.tenant_id)
+    .eq("status", "ready")
+    .eq("assigned_member_id", member.id)
+    .is("delivery_started_at", null)
+    .select("id")
+    .maybeSingle();
+  if (error) {
+    throw new Error(
+      isMissingTeamColumn(error)
+        ? "Recusar atribuicao exige a migration 0021 aplicada."
+        : `Falha ao recusar pedido: ${error.message}`,
+    );
+  }
+  if (!updated) throw new OrderValidationError("Pedido mudou de estado. Atualize a pagina.");
+  await recordTeamAudit(service, {
+    actorId: member.user_id,
+    tenantId: member.tenant_id,
+    action: "order.assignment_declined",
+    entity: "orders",
+    entityId: orderId,
+    after: { member_id: member.id, role: member.role },
+  });
+  await notifyManagers(service, member.tenant_id, {
+    type: "assignment_declined",
+    title: "Atribuicao recusada",
+    body: `${member.display_name ?? "Funcionario"} recusou um pedido pronto; ele voltou para a fila.`,
+    link: "/manager/orders",
+  });
+  await assignReadyOrders(service, member.tenant_id, member.user_id, true);
+}
+
 /** Aceitar manualmente um pedido pronto sem dono (ex.: segundo simultaneo). */
 export async function takeReadyOrder(
   service: SupabaseClient,
@@ -745,15 +1268,32 @@ export async function takeReadyOrder(
     );
   }
   const now = new Date().toISOString();
-  const { data: updated, error: updateError } = await service
-    .from("orders")
-    .update({ assigned_member_id: member.id, assigned_at: now })
-    .eq("id", orderId)
-    .eq("tenant_id", member.tenant_id)
-    .eq("status", "ready")
-    .is("assigned_member_id", null)
-    .select("id")
-    .maybeSingle();
+  let { data: updated, error: updateError }: { data: unknown; error: { message: string } | null } =
+    await service
+      .from("orders")
+      .update({
+        assigned_member_id: member.id,
+        assigned_at: now,
+        assignment_state: "accepted",
+        assignment_deadline_at: null,
+      })
+      .eq("id", orderId)
+      .eq("tenant_id", member.tenant_id)
+      .eq("status", "ready")
+      .is("assigned_member_id", null)
+      .select("id")
+      .maybeSingle();
+  if (isMissingTeamColumn(updateError)) {
+    ({ data: updated, error: updateError } = await service
+      .from("orders")
+      .update({ assigned_member_id: member.id, assigned_at: now })
+      .eq("id", orderId)
+      .eq("tenant_id", member.tenant_id)
+      .eq("status", "ready")
+      .is("assigned_member_id", null)
+      .select("id")
+      .maybeSingle());
+  }
   if (updateError) throw new Error(`Falha ao pegar pedido: ${updateError.message}`);
   if (!updated) throw new OrderValidationError("Outro colega pegou este pedido agora.");
   await service

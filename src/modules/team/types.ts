@@ -5,6 +5,7 @@
  * Migration 0020: colunas em tenant_members/orders + operation_settings.
  */
 import type { MemberRole } from "@/lib/auth/roles";
+import type { ScheduleEntry } from "@/modules/team/schedule";
 import type { Fulfillment } from "@/modules/orders/types";
 
 export type MemberStatus = "pending" | "active" | "inactive";
@@ -33,6 +34,10 @@ export interface TeamMember {
   status: MemberStatus;
   availability: MemberAvailability;
   last_assigned_at: string | null;
+  /** Telefone/WhatsApp do funcionario (0021), para o link do convite. */
+  phone: string | null;
+  /** Escala simples (0021); vazia sem migration/sem escala. */
+  schedule: ScheduleEntry[];
   created_at: string;
   updated_at?: string;
 }
@@ -45,12 +50,15 @@ export interface OperationSettings {
   kitchenFlow: "manual" | "auto";
   /** Entregas simultaneas por pessoa (1 ou 2). */
   maxSimultaneous: 1 | 2;
+  /** Segundos para aceitar a atribuicao antes de reatribuir (0021). */
+  acceptTimeoutSeconds: number;
 }
 
 export const DEFAULT_OPERATION_SETTINGS: OperationSettings = {
   autoAssign: true,
   kitchenFlow: "manual",
   maxSimultaneous: 1,
+  acceptTimeoutSeconds: 60,
 };
 
 /** Quem leva cada tipo de pedido quando fica pronto. Retirada: ninguem. */

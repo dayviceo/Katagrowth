@@ -4,6 +4,9 @@ import { redirect } from "next/navigation";
 import { requireManager } from "@/lib/auth/manager";
 import { MEMBER_ROLE_LABELS, canAccessManagerPath, navForRole, roleHomePath } from "@/lib/auth/roles";
 import { signOutManager } from "@/app/manager/login/actions";
+import { createSessionClient } from "@/lib/supabase/server";
+import { countUnreadNotifications } from "@/modules/notifications/service";
+import { shiftState } from "@/modules/team/schedule";
 import { Button } from "@/components/ui/button";
 
 /** Rotas do Manager nunca sao pre-renderizadas: dependem da sessao do membro. */
@@ -24,6 +27,8 @@ export default async function ManagerLayout({ children }: { children: React.Reac
     redirect(roleHomePath(manager.role));
   }
   const nav = navForRole(manager.role);
+  const unread = await countUnreadNotifications(createSessionClient()).catch(() => 0);
+  const shift = shiftState(manager.teamMember.schedule);
   return (
     <div className="min-h-screen bg-neutral-50">
       <header className="border-b border-neutral-200 bg-white">
@@ -39,6 +44,18 @@ export default async function ManagerLayout({ children }: { children: React.Reac
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-3">
+            <Link
+              href="/manager/notifications"
+              className="relative rounded-full border border-neutral-300 px-3 py-1 text-xs font-semibold"
+              aria-label={`Avisos${unread > 0 ? `, ${unread} nao lidos` : ""}`}
+            >
+              Avisos
+              {unread > 0 && (
+                <span className="ml-1 rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                  {unread}
+                </span>
+              )}
+            </Link>
             <span className="hidden text-xs text-neutral-500 sm:inline">
               {manager.name} · {MEMBER_ROLE_LABELS[manager.role]}
             </span>
@@ -50,6 +67,15 @@ export default async function ManagerLayout({ children }: { children: React.Reac
           </div>
         </div>
       </header>
+      {(shift.state === "starting_soon" || shift.state === "in_shift") && shift.entry && (
+        <div className="border-b border-amber-200 bg-amber-50">
+          <p className="mx-auto max-w-6xl px-4 py-2 text-sm font-semibold text-amber-900">
+            {shift.state === "in_shift"
+              ? `Seu turno (${shift.entry.start}-${shift.entry.end}) ja comecou — fique disponivel na sua tela de trabalho.`
+              : `Seu turno comeca em ${shift.minutesToStart} min (${shift.entry.start}-${shift.entry.end}).`}
+          </p>
+        </div>
+      )}
       <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
     </div>
   );

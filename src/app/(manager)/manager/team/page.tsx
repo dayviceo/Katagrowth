@@ -2,6 +2,7 @@
 export const runtime = "edge";
 
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { requireManager } from "@/lib/auth/manager";
 import { MEMBER_ROLE_LABELS, MEMBER_ROLES, canManageTeam } from "@/lib/auth/roles";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -10,9 +11,15 @@ import { AVAILABILITY_LABELS, MEMBER_STATUS_LABELS, type TeamMember } from "@/mo
 import {
   editTeamMemberAction,
   inviteTeamMemberAction,
+  regenerateInviteLinkAction,
   removePendingInviteAction,
+  saveMemberScheduleAction,
   setTeamMemberStatusAction,
 } from "@/app/(manager)/manager/team/actions";
+import { InviteLinkActions } from "@/modules/team/components/InviteLinkActions";
+import { inviteUrl, inviteWhatsAppUrl } from "@/modules/team/invite";
+import { WEEKDAY_LABELS, describeSchedule } from "@/modules/team/schedule";
+import { MEMBER_ROLE_LABELS as ROLE_LABELS } from "@/lib/auth/roles";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,7 +34,19 @@ const ROLE_HELP: Record<string, string> = {
   courier: "Entregador: tela propria, recebe delivery pronto.",
 };
 
-function MemberCard({ member, actorRole, actorId }: { member: TeamMember; actorRole: string; actorId: string | null }) {
+function MemberCard({
+  member,
+  actorRole,
+  actorId,
+  inviteLink,
+  restaurantName,
+}: {
+  member: TeamMember;
+  actorRole: string;
+  actorId: string | null;
+  inviteLink: string | null;
+  restaurantName: string;
+}) {
   const isSelf = member.user_id !== null && member.user_id === actorId;
   const canEdit = !(member.role === "owner" && actorRole !== "owner");
   return (
@@ -45,20 +64,39 @@ function MemberCard({ member, actorRole, actorId }: { member: TeamMember; actorR
               : ""}
           </p>
           {member.invited_email && <p className="text-sm text-neutral-500">{member.invited_email}</p>}
+          {member.phone && <p className="text-sm text-neutral-500">WhatsApp: {member.phone}</p>}
+          <p className="mt-1 text-xs text-neutral-500">Escala: {describeSchedule(member.schedule)}</p>
           {member.status === "pending" && (
             <p className="mt-1 text-xs text-amber-700">
-              Aguardando a pessoa criar a conta em /manager/signup com este e-mail e entrar. O acesso ativa sozinho.
+              Aguardando a pessoa abrir o link do convite, confirmar os dados e criar a senha (ou
+              entrar com Google). Sem o link, ela tambem pode criar a conta com este e-mail.
             </p>
+          )}
+          {member.status === "pending" && inviteLink && (
+            <InviteLinkActions
+              url={inviteLink}
+              whatsAppUrl={inviteWhatsAppUrl({
+                phone: member.phone,
+                employeeName: member.display_name ?? "funcionario",
+                restaurantName,
+                roleLabel: ROLE_LABELS[member.role],
+                url: inviteLink,
+              })}
+            />
           )}
         </div>
       </div>
 
       {canEdit && (
-        <form action={editTeamMemberAction} className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
+        <form action={editTeamMemberAction} className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end">
           <input type="hidden" name="member_id" value={member.id} />
           <label className="flex flex-col gap-1 text-sm font-medium">
             Nome
             <Input name="display_name" defaultValue={member.display_name ?? ""} required maxLength={80} />
+          </label>
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            Telefone/WhatsApp
+            <Input name="phone" defaultValue={member.phone ?? ""} maxLength={30} placeholder="(47) 99999-1234" />
           </label>
           <label className="flex flex-col gap-1 text-sm font-medium">
             Funcao
@@ -73,6 +111,41 @@ function MemberCard({ member, actorRole, actorId }: { member: TeamMember; actorR
           <Button type="submit" variant="secondary">
             Salvar
           </Button>
+        </form>
+      )}
+
+      {canEdit && member.status !== "inactive" && (
+        <form action={saveMemberScheduleAction} className="mt-4 rounded-lg border border-neutral-200 p-3">
+          <input type="hidden" name="member_id" value={member.id} />
+          <p className="text-sm font-semibold">Escala de trabalho</p>
+          <div className="mt-2 flex flex-wrap gap-3 text-sm">
+            {WEEKDAY_LABELS.map((label, weekday) => (
+              <label key={label} className="flex items-center gap-1">
+                <input
+                  type="checkbox"
+                  name="schedule_day"
+                  value={weekday}
+                  defaultChecked={member.schedule.some((e) => e.weekday === weekday)}
+                />
+                {label}
+              </label>
+            ))}
+          </div>
+          <div className="mt-3 flex flex-wrap items-end gap-3">
+            <label className="flex flex-col gap-1 text-sm font-medium">
+              Inicio
+              <Input name="schedule_start" type="time" defaultValue={member.schedule[0]?.start ?? "18:00"} />
+            </label>
+            <label className="flex flex-col gap-1 text-sm font-medium">
+              Fim
+              <Input name="schedule_end" type="time" defaultValue={member.schedule[0]?.end ?? "23:00"} />
+            </label>
+            <Button type="submit" variant="secondary">Salvar escala</Button>
+          </div>
+          <p className="mt-2 text-xs text-neutral-500">
+            O funcionario ve a escala e recebe aviso no app quando o turno esta proximo (com o app
+            aberto). Desmarque todos os dias para limpar.
+          </p>
         </form>
       )}
 
@@ -96,6 +169,14 @@ function MemberCard({ member, actorRole, actorId }: { member: TeamMember; actorR
           </form>
         )}
         {member.status === "pending" && canEdit && (
+          <form action={regenerateInviteLinkAction}>
+            <input type="hidden" name="member_id" value={member.id} />
+            <button type="submit" className="rounded-full border border-neutral-300 px-3 py-1.5 text-sm font-medium">
+              Gerar novo link do convite
+            </button>
+          </form>
+        )}
+        {member.status === "pending" && canEdit && (
           <form action={removePendingInviteAction}>
             <input type="hidden" name="member_id" value={member.id} />
             <button type="submit" className="rounded-full border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700">
@@ -115,11 +196,15 @@ function MemberCard({ member, actorRole, actorId }: { member: TeamMember; actorR
 export default async function TeamPage({
   searchParams,
 }: {
-  searchParams: { error?: string; saved?: string };
+  searchParams: { error?: string; saved?: string; invite_member?: string; invite_token?: string };
 }) {
   const manager = await requireManager();
   if (!canManageTeam(manager.role)) redirect("/manager?error=role");
   const client = createSessionClient();
+  const host = headers().get("host");
+  const origin =
+    (process.env.NEXT_PUBLIC_SITE_URL ?? "").trim().replace(/\/+$/, "") ||
+    (host ? `https://${host}` : "https://katagrowth.pages.dev");
   let members: TeamMember[] = [];
   let loadError: string | null = null;
   try {
@@ -141,9 +226,13 @@ export default async function TeamPage({
       {searchParams.saved && (
         <Card className="border-green-300 bg-green-50">
           <p className="text-sm text-green-900">
-            {searchParams.saved === "invite"
-              ? "Funcionario cadastrado. Peca para ele criar a conta em /manager/signup com o mesmo e-mail e entrar — o acesso ativa sozinho."
-              : "Equipe atualizada."}
+            {searchParams.saved === "invite" || searchParams.saved === "invite-link"
+              ? "Convite pronto: copie o link abaixo ou envie no WhatsApp. Nenhum e-mail foi enviado automaticamente."
+              : searchParams.saved === "invite-no-link"
+                ? "Funcionario cadastrado, mas o link de convite exige a migration 0021 aplicada. Por enquanto, peca para ele criar a conta com o mesmo e-mail."
+                : searchParams.saved === "schedule"
+                  ? "Escala salva."
+                  : "Equipe atualizada."}
           </p>
         </Card>
       )}
@@ -168,6 +257,10 @@ export default async function TeamPage({
           <label className="flex flex-col gap-1 text-sm font-medium">
             E-mail (o mesmo que ele vai usar para entrar)
             <Input name="email" type="email" required maxLength={160} placeholder="maria@email.com" />
+          </label>
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            Telefone/WhatsApp (para enviar o convite)
+            <Input name="phone" maxLength={30} placeholder="(47) 99999-1234" />
           </label>
           <label className="flex flex-col gap-1 text-sm font-medium">
             Funcao
@@ -195,7 +288,18 @@ export default async function TeamPage({
       <section aria-label="Funcionarios" className="flex flex-col gap-4">
         <h2 className="text-lg font-bold">Funcionarios ({members.length})</h2>
         {members.map((member) => (
-          <MemberCard key={member.id} member={member} actorRole={manager.role} actorId={manager.user.id} />
+          <MemberCard
+            key={member.id}
+            member={member}
+            actorRole={manager.role}
+            actorId={manager.user.id}
+            restaurantName={manager.tenant.name}
+            inviteLink={
+              searchParams.invite_token && searchParams.invite_member === member.id
+                ? inviteUrl(origin, searchParams.invite_token)
+                : null
+            }
+          />
         ))}
       </section>
     </div>

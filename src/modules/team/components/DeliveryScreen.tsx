@@ -10,11 +10,14 @@ import type { ManagerSession } from "@/lib/auth/manager";
 import { createSessionClient } from "@/lib/supabase/server";
 import { listOrders } from "@/modules/orders/service";
 import { PAYMENT_LABELS, type OrderWithItems } from "@/modules/orders/types";
-import { getOperationSettings } from "@/modules/team/service";
+import { expireAssignments, getOperationSettings } from "@/modules/team/service";
+import { createServiceRoleClient } from "@/lib/supabase/server";
+import { AssignmentAlert, ShiftScreenLock } from "@/modules/team/components/AssignmentAlert";
 import { AVAILABILITY_LABELS, type MemberAvailability } from "@/modules/team/types";
 import { OperationAutoRefresh } from "@/modules/team/components/OperationAutoRefresh";
 import {
   completeDeliveryAction,
+  declineAssignmentAction,
   setAvailabilityAction,
   startDeliveryAction,
   takeReadyOrderAction,
@@ -46,6 +49,12 @@ export async function DeliveryScreen({
   searchParams: { error?: string; saved?: string };
 }) {
   const client = createSessionClient();
+  // Atribuicao aguardando aceite alem do limite volta para a fila.
+  try {
+    await expireAssignments(createServiceRoleClient(), manager.tenantId, manager.user.id);
+  } catch {
+    /* sem 0021/servico: lista segue como esta */
+  }
   const isWaiter = kind === "waiter";
   const title = isWaiter ? "Garcom" : "Entregas";
   const fulfillment = isWaiter ? "table" : "delivery";
@@ -63,9 +72,27 @@ export async function DeliveryScreen({
   const waiting = ready.filter((o) => !o.assigned_member_id);
   const canTakeMore = mine.length < maxSimultaneous;
   const availability = manager.teamMember.availability;
+  const alertOrder = mine.find(
+    (o) => o.assignment_state === "awaiting_accept" && !o.delivery_started_at,
+  );
 
   return (
     <div className="flex flex-col gap-5">
+      {alertOrder && (
+        <AssignmentAlert
+          order={{
+            id: alertOrder.id,
+            destination: destination(alertOrder),
+            summary: `${alertOrder.short_code ?? "Pedido"} · ${alertOrder.items
+              .map((i) => `${i.quantity}x ${i.product_name ?? "Item"}`)
+              .join(", ")} · ${formatBRL(alertOrder.total_cents)}`,
+            deadlineAt: alertOrder.assignment_deadline_at,
+          }}
+          acceptLabel={isWaiter ? "Aceitar e indo levar" : "Aceitar e indo entregar"}
+          acceptAction={startDeliveryAction}
+          declineAction={declineAssignmentAction}
+        />
+      )}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">{title}</h1>
@@ -107,8 +134,12 @@ export async function DeliveryScreen({
         </div>
         <p className="mt-2 text-xs text-neutral-500">
           Ao clicar &ldquo;{isWaiter ? "Indo levar" : "Indo entregar"}&rdquo; voce fica ocupado automaticamente;
-          ao concluir a entrega, volta a disponivel.
+          ao concluir a entrega, volta a disponivel. Pedido atribuido abre alerta em tela cheia com
+          som e vibracao ate aceitar ou recusar.
         </p>
+        <div className="mt-3">
+          <ShiftScreenLock />
+        </div>
       </Card>
 
       {searchParams.saved === "1" && (

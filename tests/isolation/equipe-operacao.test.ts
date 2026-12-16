@@ -225,7 +225,7 @@ describe("EQUIPE - convite, cadastro e configuracao", () => {
   it("configuracao de operacao: fluxo e simultaneas validados", () => {
     expect(
       operationSettingsSchema.parse({ autoAssign: true, kitchenFlow: "auto", maxSimultaneous: 2 }),
-    ).toEqual({ autoAssign: true, kitchenFlow: "auto", maxSimultaneous: 2 });
+    ).toEqual({ autoAssign: true, kitchenFlow: "auto", maxSimultaneous: 2, acceptTimeoutSeconds: 60 });
     expect(
       operationSettingsSchema.safeParse({ autoAssign: true, kitchenFlow: "auto", maxSimultaneous: 3 }).success,
     ).toBe(false);

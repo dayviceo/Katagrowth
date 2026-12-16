@@ -13,7 +13,7 @@ import { formText, getManagerContext } from "@/lib/manager/forms";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { OrderValidationError } from "@/modules/orders/pricing";
 import { availabilitySchema } from "@/modules/team/schemas";
-import { completeDelivery, setAvailability, startDelivery, takeReadyOrder } from "@/modules/team/service";
+import { completeDelivery, declineAssignment, setAvailability, startDelivery, takeReadyOrder } from "@/modules/team/service";
 
 function backPath(role: string): string {
   return role === "courier" ? "/manager/courier" : "/manager/waiter";
@@ -84,4 +84,19 @@ export async function takeReadyOrderAction(formData: FormData): Promise<void> {
   revalidatePath("/manager/orders");
   revalidatePath("/manager/kitchen");
   redirect(`${back}?saved=1`);
+}
+
+export async function declineAssignmentAction(formData: FormData): Promise<void> {
+  const { manager, service, back } = await deliveryContext();
+  const orderId = formText(formData, "order_id");
+  if (!orderId) redirect(`${back}?error=invalid`);
+  try {
+    await declineAssignment(service, manager.teamMember, orderId);
+  } catch (e) {
+    redirect(`${back}?error=${e instanceof OrderValidationError ? "transition" : "save"}`);
+  }
+  revalidatePath(back);
+  revalidatePath("/manager/orders");
+  revalidatePath("/manager/kitchen");
+  redirect(`${back}?saved=declined`);
 }
