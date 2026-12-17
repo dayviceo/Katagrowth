@@ -51,20 +51,53 @@ export function MetricCard({
   value,
   note,
   highlight = false,
+  href,
+  actionLabel,
 }: {
   label: string;
   value: ReactNode;
   note?: ReactNode;
   highlight?: boolean;
+  /**
+   * Destino real do card (métrica nunca é só decorativa): com href o
+   * card inteiro vira link e mostra a ação; sem href, como antes.
+   */
+  href?: string;
+  actionLabel?: string;
 }) {
-  return (
-    <div
-      className="kg-card"
-      style={highlight ? { background: "var(--kg-primary)", color: "var(--kg-on-primary)", borderColor: "transparent" } : undefined}
-    >
+  const content = (
+    <>
       <p className="kg-metric-label" style={highlight ? { color: "var(--kg-on-primary)" } : undefined}>{label}</p>
       <p className="kg-metric-value" style={highlight ? { color: "var(--kg-on-primary)" } : undefined}>{value}</p>
       {note && <p className="kg-metric-note" style={highlight ? { color: "var(--kg-on-primary)" } : undefined}>{note}</p>}
+      {href && actionLabel && (
+        <p
+          className="mt-2 text-sm font-extrabold underline underline-offset-4"
+          style={{ color: highlight ? "var(--kg-on-primary)" : "var(--kg-on-primary-soft)" }}
+        >
+          {actionLabel} <span aria-hidden="true">→</span>
+        </p>
+      )}
+    </>
+  );
+  const style = highlight
+    ? { background: "var(--kg-primary)", color: "var(--kg-on-primary)", borderColor: "transparent" }
+    : undefined;
+  if (href) {
+    return (
+      <Link
+        href={href}
+        aria-label={actionLabel ? `${label}: ${actionLabel}` : label}
+        className="kg-card block h-full transition-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--kg-focus)]"
+        style={style}
+      >
+        {content}
+      </Link>
+    );
+  }
+  return (
+    <div className="kg-card" style={style}>
+      {content}
     </div>
   );
 }

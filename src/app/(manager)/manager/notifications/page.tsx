@@ -146,7 +146,7 @@ export default async function NotificationsPage() {
           </p>
         )}
         <div className="mt-4 min-w-0 border-t border-[var(--kg-border)] pt-4">
-          <PushSubscribe memberId={manager.member.id} tenantId={manager.tenantId} />
+          <PushSubscribe role={manager.role} />
         </div>
       </Card>
 

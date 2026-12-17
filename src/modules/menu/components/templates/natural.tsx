@@ -99,7 +99,7 @@ export function NaturalMenu({ data, categories, query, onQueryChange, onAddProdu
                         <article
                           key={product.id}
                           onClick={openProps.onClick}
-                          className={`min-w-0 overflow-hidden rounded-[1.125rem] border border-ink-200 bg-white p-3 shadow-[0_1px_2px_rgba(23,33,28,0.06),0_14px_30px_-22px_rgba(23,33,28,0.4)] transition hover:-translate-y-0.5 hover:shadow-[0_2px_4px_rgba(23,33,28,0.07),0_20px_38px_-22px_rgba(23,33,28,0.45)] ${openProps.className} ${
+                          className={`min-w-0 overflow-hidden rounded-[4px_20px_20px_20px] border border-ink-200 bg-white p-3 shadow-[0_1px_2px_rgba(23,33,28,0.06),0_14px_30px_-22px_rgba(23,33,28,0.4)] transition hover:-translate-y-0.5 hover:shadow-[0_2px_4px_rgba(23,33,28,0.07),0_20px_38px_-22px_rgba(23,33,28,0.45)] ${openProps.className} ${
                             product.is_available ? "" : "[&_img]:grayscale"
                           }`}
                           aria-label={product.is_available ? product.name : `${product.name} (indisponível)`}
@@ -118,7 +118,7 @@ export function NaturalMenu({ data, categories, query, onQueryChange, onAddProdu
                               <p className="line-clamp-3 break-words text-sm leading-relaxed text-ink-600">{product.description}</p>
                             )}
                             <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                              <p className="text-lg font-extrabold tabular-nums tracking-tight text-[var(--menu-primary-strong,#146c3e)]">
+                              <p className="kg-price text-lg font-extrabold text-[var(--menu-primary-strong,#146c3e)]">
                                 {formatBRL(product.price_cents)}
                               </p>
                               <AddToCartButton product={product} orderingEnabled={orderingEnabled} onAddProduct={onAddProduct} />

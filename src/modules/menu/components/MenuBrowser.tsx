@@ -170,7 +170,7 @@ export function MenuBrowser({
       <ActiveOrderBar tenantSlug={data.tenant.slug} />
       {isTable && (
         <div
-          className="sticky top-[var(--active-order-h,0px)] z-40 flex h-9 items-center justify-center gap-2 bg-ink-950/95 px-4 text-sm font-bold text-white shadow-[0_10px_24px_-18px_rgba(0,0,0,0.7)] backdrop-blur-md"
+          className="sticky top-[var(--active-order-h,0px)] z-40 flex h-9 items-center justify-center gap-2 bg-ink-950 px-4 text-sm font-bold text-white shadow-[0_10px_24px_-18px_rgba(0,0,0,0.7)]"
           role="status"
         >
           {identifiedTable?.image_url ? (
@@ -188,7 +188,7 @@ export function MenuBrowser({
           )}
           <span className="min-w-0 truncate">Mesa {tableNumber} — pedido para esta mesa</span>
           {identifiedTable?.area_name && (
-            <span className="shrink-0 rounded-full bg-white/15 px-2 py-0.5 text-xs font-bold text-white">
+            <span className="shrink-0 rounded-[6px] bg-white px-2 py-0.5 font-bold text-ink-950 text-xs font-bold text-white">
               {identifiedTable.area_name}
             </span>
           )}
@@ -210,7 +210,7 @@ export function MenuBrowser({
         onViewModeChange={changeViewMode}
       />
       {!orderSettings.accepting && (
-        <p className={`kg-rise fixed inset-x-4 z-20 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center justify-center gap-2 rounded-full bg-ink-950 px-4 py-2.5 text-center text-sm font-bold text-white shadow-[0_16px_36px_-16px_rgba(0,0,0,0.65)] ${hasContactBar ? "bottom-20" : "bottom-[max(1rem,env(safe-area-inset-bottom))]"}`} role="status">
+        <p className={`kg-rise fixed inset-x-4 z-20 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center justify-center gap-2 rounded-[10px] bg-ink-950 px-4 py-2.5 text-center text-sm font-bold text-white shadow-[0_16px_36px_-16px_rgba(0,0,0,0.65)] ${hasContactBar ? "bottom-20" : "bottom-[max(1rem,env(safe-area-inset-bottom))]"}`} role="status">
           <span className="h-2 w-2 rounded-full bg-amber-300" aria-hidden="true" />
           Pedidos pausados no momento
         </p>
@@ -219,10 +219,10 @@ export function MenuBrowser({
         <button
           type="button"
           onClick={() => setCartOpen(true)}
-          className={`kg-rise fixed inset-x-4 z-30 mx-auto flex min-h-[3.75rem] max-w-lg items-center justify-between gap-3 rounded-[1.25rem] bg-[var(--menu-primary-strong,#146c3e)] py-2 pl-4 pr-2 text-left font-extrabold text-white shadow-[0_20px_40px_-16px_rgba(0,0,0,0.6)] transition hover:brightness-110 active:scale-[0.99] ${hasContactBar ? "bottom-24" : "bottom-[max(1rem,env(safe-area-inset-bottom))]"}`}
+          className={`kg-rise fixed inset-x-4 z-30 mx-auto flex min-h-[3.75rem] max-w-lg items-center justify-between gap-3 rounded-[4px_16px_16px_16px] bg-[var(--menu-primary-strong,#146c3e)] py-2 pl-4 pr-2 text-left font-extrabold text-white shadow-[0_20px_40px_-16px_rgba(0,0,0,0.6)] transition hover:brightness-110 active:scale-[0.99] ${hasContactBar ? "bottom-24" : "bottom-[max(1rem,env(safe-area-inset-bottom))]"}`}
         >
           <span className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-sm font-black text-ink-950" aria-hidden="true">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] bg-white text-sm font-black text-ink-950" aria-hidden="true">
               {cart.count}
             </span>
             <span className="min-w-0 truncate">
@@ -230,7 +230,7 @@ export function MenuBrowser({
               {isTable ? ` · Mesa ${tableNumber}` : ""}
             </span>
           </span>
-          <span className="shrink-0 rounded-full bg-ink-950 px-3.5 py-2 tabular-nums text-white">{formatBRL(cart.subtotalCents)}</span>
+          <span className="shrink-0 kg-price rounded-[6px] bg-ink-950 px-3.5 py-2 text-white">{formatBRL(cart.subtotalCents)}</span>
         </button>
       )}
       {selected && (

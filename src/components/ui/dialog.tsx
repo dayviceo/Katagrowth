@@ -101,7 +101,7 @@ export function Dialog({
   layer = "sheet",
   initialFocusRef,
   overlayClassName = "flex items-end justify-center bg-ink-950/70 sm:items-center sm:p-4",
-  panelClassName = "max-h-[92dvh] w-full min-w-0 max-w-md overflow-y-auto overscroll-contain rounded-t-3xl bg-[var(--kg-surface)] p-5 text-[var(--kg-text)] shadow-soft sm:rounded-3xl",
+  panelClassName = "max-h-[92dvh] w-full min-w-0 max-w-md overflow-y-auto overscroll-contain rounded-t-[20px] bg-[var(--kg-surface)] p-5 text-[var(--kg-text)] shadow-soft sm:rounded-[4px_20px_20px_20px]",
 }: DialogProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   // Portal só depois de montar: o HTML do servidor (alerta do garçom

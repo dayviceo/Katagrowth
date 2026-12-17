@@ -43,13 +43,30 @@
  * (sem "Mais") não ganham botão central: a barra deles continua
  * direta (Pedidos, tela da função, Avisos), sem alvo a mais entre
  * eles e o trabalho.
+ *
+ * Parte A (métricas/nav compacta): a folha "Mais" deixou de ser
+ * grade de cartões grandes — virou lista densa agrupada (linha de
+ * 44px, ícone + nome + seta), com busca por nome (sem acento) fixa
+ * no topo e atalhos "Recentes" reais (últimas telas tocadas neste
+ * aparelho, localStorage validado contra os itens do papel).
+ * Processo óbvio: buscar ou tocar; pouca rolagem porque a linha é
+ * baixa e os recentes/busca encurtam o caminho.
  */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { isManagerNavActive } from "@/lib/manager/nav-active";
-import { groupNavItems, quickActionsForItems } from "@/lib/manager/nav-groups";
+import {
+  filterNavItems,
+  groupNavItems,
+  mergeRecentNavHrefs,
+  parseRecentNavHrefs,
+  quickActionsForItems,
+} from "@/lib/manager/nav-groups";
+
+/** Recentes reais da folha "Mais" (telas tocadas neste aparelho). */
+const RECENT_NAV_STORAGE_KEY = "kg-nav-recentes";
 
 export interface ManagerNavLinkItem {
   href: string;
@@ -236,20 +253,63 @@ function NavSheet({
   );
 }
 
-/** Folha "Todas as telas" do botão Mais, agrupada por área. */
+/**
+ * Folha "Todas as telas" do botão Mais: lista densa agrupada com
+ * busca e recentes. Linha baixa (44px) em vez de cartão grande —
+ * cabe muito mais tela sem rolar, e quem sabe o nome busca direto.
+ */
 function MoreSheet({
   items,
   pathname,
   pendingHref,
+  recentHrefs,
   onNavigate,
   onClose,
 }: {
   items: ManagerNavLinkItem[];
   pathname: string | null;
   pendingHref: string | null;
+  recentHrefs: string[];
   onNavigate: (href: string) => (event: React.MouseEvent) => void;
   onClose: () => void;
 }) {
+  const [query, setQuery] = useState("");
+  const filtered = filterNavItems(items, query);
+  const groups = groupNavItems(filtered);
+  const searching = query.trim().length > 0;
+  const recentItems = searching
+    ? []
+    : recentHrefs
+        .map((href) => items.find((item) => item.href === href))
+        .filter((item): item is ManagerNavLinkItem => item !== undefined);
+
+  const renderRow = (item: ManagerNavLinkItem) => {
+    const active = isManagerNavActive(pathname, item.href);
+    const pending = pendingHref === item.href;
+    return (
+      <li key={item.href}>
+        <Link
+          href={item.href}
+          onClick={(event) => {
+            onNavigate(item.href)(event);
+            onClose();
+          }}
+          aria-current={active ? "page" : undefined}
+          aria-busy={pending || undefined}
+          className={`flex min-h-11 min-w-0 items-center gap-2.5 rounded-lg px-2 py-1.5 text-base font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--kg-focus)] ${
+            active ? "kg-active font-extrabold" : "text-[var(--kg-text)] hover:bg-[var(--kg-surface-2)]"
+          }`}
+        >
+          <NavIcon href={item.href} className="h-5 w-5" />
+          <span className="min-w-0 flex-1 truncate">{item.label}</span>
+          {item.href === "/manager/orders" && <OrdersBadge />}
+          <PendingSpinner pending={pending} />
+          <span aria-hidden="true" className="shrink-0 text-lg font-extrabold opacity-60">›</span>
+        </Link>
+      </li>
+    );
+  };
+
   return (
     <NavSheet
       title="Todas as telas"
@@ -257,42 +317,82 @@ function MoreSheet({
       closeLabel="Fechar menu de telas"
       onClose={onClose}
     >
-      <div className="space-y-3">
-        {groupNavItems(items).map((group) => (
+      <div className="sticky top-0 z-10 -mx-1 bg-[var(--kg-surface)] px-1 pb-2 pt-0.5">
+        <label className="block">
+          <span className="sr-only">Buscar tela pelo nome</span>
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Buscar tela (ex.: financeiro)"
+            autoComplete="off"
+            className="kg-input min-h-11 w-full"
+          />
+        </label>
+        {searching && (
+          <p className="mt-1.5 flex items-center justify-between gap-2 text-sm font-semibold text-[var(--kg-muted)]" aria-live="polite">
+            <span>
+              {filtered.length === 0
+                ? "Nenhuma tela com esse nome."
+                : `${filtered.length} tela(s) encontrada(s).`}
+            </span>
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              className="min-h-11 shrink-0 rounded-full px-3 font-extrabold text-[var(--kg-on-primary-soft)] underline underline-offset-4"
+            >
+              Limpar busca
+            </button>
+          </p>
+        )}
+      </div>
+
+      {recentItems.length > 0 && (
+        <section aria-label="Telas recentes" className="mb-2">
+          <h3 className="mb-1 text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--kg-muted)]">
+            Recentes
+          </h3>
+          <div className="flex flex-wrap gap-1.5">
+            {recentItems.map((item) => {
+              const active = isManagerNavActive(pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={(event) => {
+                    onNavigate(item.href)(event);
+                    onClose();
+                  }}
+                  aria-current={active ? "page" : undefined}
+                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-base font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--kg-focus)] ${
+                    active ? "kg-active" : "border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]"
+                  }`}
+                >
+                  <NavIcon href={item.href} className="h-4 w-4" />
+                  <span className="max-w-36 truncate">{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      <div className="space-y-2.5">
+        {groups.map((group) => (
           <section key={group.id} aria-label={group.title}>
-            <h3 className="mb-1.5 text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--kg-muted)]">
+            <h3 className="mb-0.5 px-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--kg-muted)]">
               {group.title}
             </h3>
-            <div className="grid grid-cols-2 gap-2">
-              {group.items.map((item) => {
-                const active = isManagerNavActive(pathname, item.href);
-                const pending = pendingHref === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={(event) => {
-                      onNavigate(item.href)(event);
-                      onClose();
-                    }}
-                    aria-current={active ? "page" : undefined}
-                    aria-busy={pending || undefined}
-                    className={`flex min-h-11 min-w-0 items-center gap-2 rounded-xl border px-2.5 py-1.5 text-[15px] font-semibold ${
-                      active
-                        ? "kg-active font-extrabold"
-                        : "kg-btn-secondary"
-                    }`}
-                  >
-                    <NavIcon href={item.href} className="h-5 w-5" />
-                    <span className="min-w-0 break-words">{item.label}</span>
-                    {item.href === "/manager/orders" && <OrdersBadge />}
-                    <PendingSpinner pending={pending} />
-                  </Link>
-                );
-              })}
-            </div>
+            <ul className="flex flex-col divide-y divide-[var(--kg-border)]">
+              {group.items.map(renderRow)}
+            </ul>
           </section>
         ))}
+        {searching && filtered.length === 0 && (
+          <p className="px-2 py-3 text-base font-semibold text-[var(--kg-muted)]">
+            Confira o nome ou limpe a busca para ver todas as telas.
+          </p>
+        )}
       </div>
     </NavSheet>
   );
@@ -383,11 +483,50 @@ export function ManagerNav({
   const pathname = usePathname();
   const { pendingHref, startPending } = usePendingNav(pathname);
   const [sheet, setSheet] = useState<NavSheetKind | null>(null);
+  const [recentHrefs, setRecentHrefs] = useState<string[]>([]);
 
   // Trocar de tela fecha a folha (ex.: navegação pelo alerta global).
   useEffect(() => {
     setSheet(null);
   }, [pathname]);
+
+  // Recentes: lê ao abrir o "Mais" (validado contra o papel atual).
+  useEffect(() => {
+    if (sheet !== "more") return;
+    try {
+      setRecentHrefs(
+        parseRecentNavHrefs(
+          window.localStorage.getItem(RECENT_NAV_STORAGE_KEY),
+          items.map((item) => item.href),
+        ),
+      );
+    } catch {
+      setRecentHrefs([]);
+    }
+  }, [sheet, items]);
+
+  // Toque numa tela do papel alimenta os recentes (neste aparelho).
+  const navigate = useCallback(
+    (href: string) => (event: React.MouseEvent) => {
+      if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
+        try {
+          const validHrefs = items.map((item) => item.href);
+          const current = parseRecentNavHrefs(
+            window.localStorage.getItem(RECENT_NAV_STORAGE_KEY),
+            validHrefs,
+          );
+          window.localStorage.setItem(
+            RECENT_NAV_STORAGE_KEY,
+            JSON.stringify(mergeRecentNavHrefs(current, href, validHrefs)),
+          );
+        } catch {
+          // Sem armazenamento (privado/bloqueado): navegação segue igual.
+        }
+      }
+      startPending(href)(event);
+    },
+    [items, startPending],
+  );
 
   // A casca de diálogo devolve o foco ao botão que abriu a folha.
   const closeSheet = useCallback(() => setSheet(null), []);
@@ -413,7 +552,7 @@ export function ManagerNav({
                   <Link
                     key={item.href}
                     href={item.href}
-                    onClick={startPending(item.href)}
+                    onClick={navigate(item.href)}
                     aria-current={active ? "page" : undefined}
                     aria-busy={pending || undefined}
                     className={`kg-nav-link ${active ? SIDEBAR_ACTIVE_CLASS : ""}`}
@@ -463,7 +602,7 @@ export function ManagerNav({
       <Link
         key={item.href}
         href={item.href}
-        onClick={startPending(item.href)}
+        onClick={navigate(item.href)}
         aria-current={active ? "page" : undefined}
         aria-busy={pending || undefined}
         className={`kg-bottom-link ${active ? BOTTOM_ACTIVE_CLASS : ""}`}
@@ -540,7 +679,8 @@ export function ManagerNav({
           items={items}
           pathname={pathname}
           pendingHref={pendingHref}
-          onNavigate={startPending}
+          recentHrefs={recentHrefs}
+          onNavigate={navigate}
           onClose={closeSheet}
         />
       )}
@@ -549,7 +689,7 @@ export function ManagerNav({
           items={items}
           pathname={pathname}
           pendingHref={pendingHref}
-          onNavigate={startPending}
+          onNavigate={navigate}
           onClose={closeSheet}
         />
       )}

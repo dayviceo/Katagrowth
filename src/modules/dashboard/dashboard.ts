@@ -280,9 +280,60 @@ export function parseDashboardPeriod(value: string | undefined): DashboardPeriod
   return value === "week" || value === "month" || value === "year" ? value : "today";
 }
 
-function addDaysKey(key: string, days: number): string {
+export function addDaysKey(key: string, days: number): string {
   const [y, m, d] = key.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+/**
+ * Instante UTC da meia-noite de uma data (YYYY-MM-DD) no fuso do
+ * app — limite da consulta de pedidos por período (link de barra /
+ * canal). Deslocamento real do fuso naquele dia, sem assumir UTC-3.
+ */
+export function appDateKeyStartUtc(key: string): Date {
+  const [y, m, d] = key.split("-").map(Number);
+  // Meio-dia UTC do dia: o deslocamento do fuso ali é o do dia todo
+  // (sem horário de verão no Brasil desde 2019; mesmo com ele, o
+  // meio-dia está fora da janela de transição da madrugada).
+  const noonUtc = new Date(Date.UTC(y, m - 1, d, 12));
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: APP_TIME_ZONE,
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+  }).formatToParts(noonUtc);
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? "0");
+  const asIfUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour") % 24, get("minute"), get("second"));
+  const offsetMs = asIfUtc - Math.floor(noonUtc.getTime() / 1000) * 1000;
+  return new Date(Date.UTC(y, m - 1, d) - offsetMs);
+}
+
+/** Financeiro já no período exato (parâmetros reais: custom+start+end). */
+export function financeRangeHref(startKey: string, endKey: string): string {
+  const params = new URLSearchParams({ period: "custom", start: startKey, end: endKey });
+  return `/manager/finance?${params.toString()}`;
+}
+
+/**
+ * Pedidos concluídos do período (parâmetros reais da tela Pedidos:
+ * status + de/fim + bloco/tipo opcionais). É o destino de barra,
+ * canal e card de faturamento — a lista abre filtrada de verdade.
+ */
+export function completedOrdersHref(range: {
+  startKey: string;
+  endKey: string;
+  hourBlock?: number | null;
+  fulfillment?: Fulfillment | null;
+}): string {
+  const params = new URLSearchParams({
+    status: "completed",
+    de: range.startKey,
+    fim: range.endKey,
+  });
+  if (range.hourBlock !== null && range.hourBlock !== undefined) {
+    params.set("bloco", String(range.hourBlock));
+  }
+  if (range.fulfillment) params.set("tipo", range.fulfillment);
+  return `/manager/orders?${params.toString()}`;
 }
 
 /** Intervalo de datas (inclusive, fuso do app) do periodo. */
@@ -300,6 +351,26 @@ export interface DashboardFinanceEntry {
   amount_cents: number;
 }
 
+/**
+ * Barra do gráfico de faturamento, clicável: além do valor, carrega
+ * pedidos concluídos do bloco e o período exato que ela representa
+ * (dia/bloco/mês), para detalhar e filtrar Pedidos/Financeiro sem
+ * inventar parâmetro.
+ */
+export interface PeriodBar {
+  /** Rótulo curto sob a barra (ex.: "12h", "16", "dez"). */
+  label: string;
+  /** Rótulo completo do detalhe (ex.: "Hoje, das 12h às 15h"). */
+  detailLabel: string;
+  revenueCents: number;
+  /** Pedidos concluídos no bloco (mesma base do valor). */
+  orders: number;
+  startKey: string;
+  endKey: string;
+  /** Bloco de 3h (só no período Hoje); null nos demais. */
+  hourBlock: number | null;
+}
+
 export interface PeriodSummary {
   period: DashboardPeriod;
   startKey: string;
@@ -315,7 +386,7 @@ export interface PeriodSummary {
   deliveryOrders: number;
   topProducts: { name: string; quantity: number; revenueCents: number }[];
   /** Barras do grafico: hoje por bloco de 3h, semana/mes por dia, ano por mes. */
-  bars: { label: string; revenueCents: number }[];
+  bars: PeriodBar[];
   expensesCents: number;
   expenseEntriesCount: number;
   otherIncomeCents: number;
@@ -373,25 +444,71 @@ export function summarizePeriod(
     }
   }
 
-  let bars: { label: string; revenueCents: number }[];
+  let bars: PeriodBar[];
   if (period === "today") {
-    bars = Array.from({ length: 8 }, (_, i) => ({ label: `${i * 3}h`, revenueCents: 0 }));
-    for (const o of completed) bars[Math.floor(hourInAppTimeZone(new Date(o.created_at)) / 3)].revenueCents += o.total_cents;
+    bars = Array.from({ length: 8 }, (_, i) => ({
+      label: `${i * 3}h`,
+      detailLabel: `Hoje, das ${i * 3}h às ${(i * 3 + 3) % 24}h`,
+      revenueCents: 0,
+      orders: 0,
+      startKey: start,
+      endKey: end,
+      hourBlock: i,
+    }));
+    for (const o of completed) {
+      const bar = bars[Math.floor(hourInAppTimeZone(new Date(o.created_at)) / 3)];
+      bar.revenueCents += o.total_cents;
+      bar.orders += 1;
+    }
   } else if (period === "year") {
     const months = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
-    bars = months.map((label) => ({ label, revenueCents: 0 }));
-    for (const o of completed) bars[Number(dateKeyInAppTimeZone(new Date(o.created_at)).slice(5, 7)) - 1].revenueCents += o.total_cents;
+    const monthNames = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+    const year = start.slice(0, 4);
+    bars = months.map((label, i) => {
+      const monthStart = `${year}-${String(i + 1).padStart(2, "0")}-01`;
+      const nextMonth = i === 11 ? `${Number(year) + 1}-01-01` : `${year}-${String(i + 2).padStart(2, "0")}-01`;
+      const monthEnd = addDaysKey(nextMonth, -1);
+      return {
+        label,
+        detailLabel: `${monthNames[i]} de ${year}`,
+        revenueCents: 0,
+        orders: 0,
+        startKey: monthStart,
+        // Mês corrente/meses futuros não passam de hoje no filtro.
+        endKey: monthEnd > end ? end : monthEnd,
+        hourBlock: null,
+      };
+    });
+    for (const o of completed) {
+      const bar = bars[Number(dateKeyInAppTimeZone(new Date(o.created_at)).slice(5, 7)) - 1];
+      bar.revenueCents += o.total_cents;
+      bar.orders += 1;
+    }
   } else {
+    const weekdays = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
     bars = [];
     for (let key = start; key <= end; key = addDaysKey(key, 1)) {
-      bars.push({ label: key.slice(8, 10), revenueCents: 0 });
+      const [y, m, d] = key.split("-").map(Number);
+      const weekday = weekdays[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+      bars.push({
+        label: key.slice(8, 10),
+        detailLabel: `${weekday}, ${key.slice(8, 10)}/${key.slice(5, 7)}/${key.slice(0, 4)}`,
+        revenueCents: 0,
+        orders: 0,
+        startKey: key,
+        endKey: key,
+        hourBlock: null,
+      });
     }
     const index = new Map<string, number>();
     let i = 0;
     for (let key = start; key <= end; key = addDaysKey(key, 1)) index.set(key, i++);
     for (const o of completed) {
       const at = index.get(dateKeyInAppTimeZone(new Date(o.created_at)));
-      if (at !== undefined) bars[at].revenueCents += o.total_cents;
+      if (at !== undefined) {
+        bars[at].revenueCents += o.total_cents;
+        bars[at].orders += 1;
+      }
     }
   }
 

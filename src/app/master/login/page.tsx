@@ -2,6 +2,7 @@
 export const runtime = "edge";
 
 import Link from "next/link";
+import { KataGrowthLogo } from "@/components/brand/KataGrowthLogo";
 import { redirect } from "next/navigation";
 import { getCurrentAdmin } from "@/lib/auth/master";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -44,19 +45,18 @@ export default async function MasterLoginPage({
     <main className="relative min-h-screen overflow-hidden bg-[var(--kg-bg)] text-[var(--kg-text)]">
       <div className="relative mx-auto flex min-h-screen w-full max-w-md kg-rise flex-col justify-center px-5 py-12">
         <div className="flex flex-col items-center text-center">
-          <span className="kg-active kg-pop flex h-16 w-16 items-center justify-center rounded-2xl shadow-[var(--kg-shadow)]" aria-hidden="true">
+          <span className="kg-active kg-pop flex h-16 w-16 items-center justify-center rounded-[4px_16px_16px_16px] shadow-[var(--kg-shadow)]" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-8 w-8">
               <path d="M12 3 5 5.8v5.4c0 4.3 2.9 8 7 9.8 4.1-1.8 7-5.5 7-9.8V5.8L12 3Z" />
               <path d="m9 11.6 2.2 2.2L15.4 9.6" />
             </svg>
           </span>
-          <p className="mt-5 text-xs font-extrabold uppercase tracking-[0.28em] text-[var(--kg-on-primary-soft)]">
-            KataGrowth · Operador
-          </p>
+          <KataGrowthLogo className="mt-5 h-9 w-auto text-[var(--kg-text)]" />
+          <p className="mt-3 text-xs font-extrabold uppercase tracking-[0.28em] text-[var(--kg-on-primary-soft)]">Operador</p>
           <h1 className="mt-2 text-[32px] font-extrabold leading-tight tracking-tight">
             Controle da plataforma
           </h1>
-          <p className="mt-2 inline-flex items-center gap-2 rounded-full border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-3.5 py-1.5 text-sm font-bold text-[var(--kg-text)]">
+          <p className="mt-2 inline-flex items-center gap-2 rounded-[6px] border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-3.5 py-1.5 text-sm font-bold text-[var(--kg-text)]">
             <span className="h-2 w-2 rounded-full bg-[var(--kg-status-new-dot)]" aria-hidden="true" />
             Acesso restrito ao operador
           </p>

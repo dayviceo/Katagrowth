@@ -415,6 +415,9 @@ describe("webpush - ligacao nos eventos (leitura estatica)", () => {
     expect(component).toContain("Desativar neste aparelho");
     expect(component).toContain("getSubscription");
     expect(component).toContain("unsubscribe()");
-    expect(component).toContain('.eq("endpoint", endpoint)');
+    // Desativar/testar/assinar passa pela rota autenticada (membro da
+    // sessao no servidor), nao mais por escrita direta do cliente:
+    expect(component).toContain('"/api/manager/push"');
+    expect(component).not.toContain('from("push_subscriptions")');
   });
 });

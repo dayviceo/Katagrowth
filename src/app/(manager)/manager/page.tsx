@@ -10,8 +10,9 @@ import { formatBRL, formatDate, formatTime } from "@/lib/format";
 import { TENANT_STATUS_LABELS } from "@/modules/tenancy/types";
 import { subscriptionStatusLabel } from "@/lib/plans/subscription";
 import { ORDER_STATUS_LABELS } from "@/modules/orders/types";
-import { DASHBOARD_PERIODS, derivePendencies, nextStepLabel, parseDashboardPeriod, summarizeDay, summarizePeriod } from "@/modules/dashboard/dashboard";
+import { completedOrdersHref, DASHBOARD_PERIODS, derivePendencies, financeRangeHref, nextStepLabel, parseDashboardPeriod, summarizeDay, summarizePeriod } from "@/modules/dashboard/dashboard";
 import { getPendencyFacts, listDashboardFinanceEntries, listDashboardOrders } from "@/modules/dashboard/service";
+import { RevenueBars } from "@/modules/dashboard/components/RevenueBars";
 import { MetricCard, SegmentedTabs, StatusChip } from "@/components/ui/design-system";
 import { Card } from "@/components/ui/card";
 import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
@@ -95,6 +96,12 @@ export default async function ManagerDashboardPage({
     facts.unlinkedAddonGroups === null;
   const plan = subscription?.plans as { name?: string; price_cents?: number } | null;
   const showTeamShortcut = canManageTeam(manager.role);
+  // Destinos das métricas: período exato já filtrado nas telas reais
+  // (Financeiro custom+start+end; Pedidos status+de/ate/tipo/bloco).
+  const financeHref = summary ? financeRangeHref(summary.startKey, summary.endKey) : null;
+  const completedHref = summary
+    ? completedOrdersHref({ startKey: summary.startKey, endKey: summary.endKey })
+    : null;
 
   return (
     <div className={`${pageIdentityClass("command")} flex flex-col gap-5 sm:gap-6`}>
@@ -145,19 +152,23 @@ export default async function ManagerDashboardPage({
       <section aria-label={`Resumo do período: ${periodLabel}`} className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4 [&_.kg-card]:h-full [&_.kg-card]:p-4 sm:[&_.kg-card]:p-5">
         <div className="kg-rise kg-rise-1 col-span-2 min-w-0 xl:col-span-1">
         <MetricCard highlight label={`Faturamento · ${periodLabel}`} value={summary ? formatBRL(summary.revenueCents) : "—"}
-          note={summary ? (summary.completed > 0 ? `Só pedidos concluídos (${summary.completed})` : "Nenhum pedido concluído no período") : "Indisponível agora"} />
+          note={summary ? (summary.completed > 0 ? `Só pedidos concluídos (${summary.completed})` : "Nenhum pedido concluído no período") : "Indisponível agora"}
+          href={financeHref ?? undefined} actionLabel="Abrir Financeiro do período" />
         </div>
         <div className="kg-rise kg-rise-2 min-w-0">
         <MetricCard label="Pedidos" value={summary ? summary.orders : "—"}
-          note={summary ? `${summary.completed} concluído(s)${summary.cancelled > 0 ? ` · ${summary.cancelled} cancelado(s)` : ""}` : "Indisponível agora"} />
+          note={summary ? `${summary.completed} concluído(s)${summary.cancelled > 0 ? ` · ${summary.cancelled} cancelado(s)` : ""}` : "Indisponível agora"}
+          href={completedHref ?? undefined} actionLabel="Ver concluídos do período" />
         </div>
         <div className="kg-rise kg-rise-2 min-w-0">
         <MetricCard label="Ticket médio" value={summary && summary.completed > 0 ? formatBRL(summary.ticketMedioCents) : "—"}
-          note={summary && summary.completed > 0 ? "Faturamento ÷ concluídos" : "Aparece no primeiro concluído"} />
+          note={summary && summary.completed > 0 ? "Faturamento ÷ concluídos" : "Aparece no primeiro concluído"}
+          href={financeHref ?? undefined} actionLabel="Detalhar no Financeiro" />
         </div>
         <div className="kg-rise kg-rise-3 col-span-2 min-w-0 xl:col-span-1">
         <MetricCard label="Abertos agora" value={openCount ?? "—"}
-          note={openCount !== null && openCount > 0 ? "Pedindo ação na fila" : "Nada esperando ação"} />
+          note={openCount !== null && openCount > 0 ? "Pedindo ação na fila" : "Nada esperando ação"}
+          href={openCount !== null ? "/manager/orders" : undefined} actionLabel="Abrir fila de pedidos" />
         </div>
       </section>
 
@@ -167,64 +178,137 @@ export default async function ManagerDashboardPage({
             <h2 className="kg-section-title">Faturamento no período</h2>
             <p className="kg-help mt-1">{period === "today" ? "Por bloco de 3 horas, só concluídos." : period === "year" ? "Por mês, só concluídos." : "Por dia, só concluídos."}</p>
             {summary.revenueCents === 0 ? (
-              <p className="kg-empty mt-3">Sem faturamento concluído neste período ainda.</p>
-            ) : (
               <>
-                <div className="kg-bar-track mt-4" role="img" aria-label={`Gráfico de faturamento: total ${formatBRL(summary.revenueCents)}`}>
-                  {summary.bars.map((bar, i) => (
-                    <div key={`${bar.label}-${i}`} className={`kg-bar ${i === summary.bars.length - 1 ? "kg-bar-alt" : ""}`}
-                      style={{ height: `${Math.max(3, Math.round((bar.revenueCents / maxBar) * 100))}%` }}
-                      title={`${bar.label}: ${formatBRL(bar.revenueCents)}`} />
-                  ))}
-                </div>
-                <div className="mt-1.5 flex gap-1.5 sm:gap-2" aria-hidden="true">
-                  {summary.bars.map((bar, i) => (
-                    <span key={`${bar.label}-${i}`} className="min-w-0 flex-1 truncate text-center text-xs font-semibold" style={{ color: "var(--kg-muted)" }}>{bar.label}</span>
-                  ))}
-                </div>
+                <p className="kg-empty mt-3">Sem faturamento concluído neste período ainda.</p>
+                {financeHref && (
+                  <p className="mt-3">
+                    <Link href={financeHref} className="kg-btn-secondary inline-flex min-h-11 items-center rounded-full px-4 py-2 text-base font-bold">
+                      Abrir Financeiro do período
+                    </Link>
+                  </p>
+                )}
               </>
+            ) : (
+              <RevenueBars
+                key={period}
+                totalLabel={formatBRL(summary.revenueCents)}
+                bars={summary.bars.map((bar) => {
+                  // Bloco futuro (mês que não começou): sem link falso.
+                  const started = bar.startKey <= summary.endKey;
+                  return {
+                    label: bar.label,
+                    detailLabel: bar.detailLabel,
+                    revenueLabel: formatBRL(bar.revenueCents),
+                    orders: bar.orders,
+                    sharePercent: summary.revenueCents > 0 ? Math.round((bar.revenueCents / summary.revenueCents) * 100) : 0,
+                    heightPercent: Math.round((bar.revenueCents / maxBar) * 100),
+                    ordersHref: started
+                      ? completedOrdersHref({ startKey: bar.startKey, endKey: bar.endKey, hourBlock: bar.hourBlock })
+                      : null,
+                    financeHref: started ? financeRangeHref(bar.startKey, bar.endKey) : null,
+                  };
+                })}
+              />
             )}
           </Card>
 
           <Card>
             <h2 className="kg-section-title">Vendas por canal</h2>
-            <ul className="mt-2 flex flex-col">
+            <p className="kg-help mt-1">Toque num canal para ver os concluídos dele no período.</p>
+            <ul className="mt-1 flex flex-col">
               {summary.channels.map((channel) => (
-                <li key={channel.fulfillment} className="flex items-center justify-between gap-3 py-2.5 text-base" style={{ borderBottom: "1px solid var(--kg-border)" }}>
-                  <span className="min-w-0">
-                    <strong className="block">{channel.label}</strong>
-                    <span className="text-sm" style={{ color: "var(--kg-muted)" }}>{channel.orders} pedido(s) concluído(s)</span>
-                  </span>
-                  <span className="shrink-0 text-right">
-                    <strong className="block tabular-nums">{formatBRL(channel.revenueCents)}</strong>
-                    <span className="text-sm tabular-nums" style={{ color: "var(--kg-muted)" }}>{channel.sharePercent}%</span>
-                  </span>
+                <li key={channel.fulfillment} style={{ borderBottom: "1px solid var(--kg-border)" }}>
+                  <Link
+                    href={completedOrdersHref({ startKey: summary.startKey, endKey: summary.endKey, fulfillment: channel.fulfillment })}
+                    aria-label={`${channel.label}: ${formatBRL(channel.revenueCents)} em ${channel.orders} pedido(s) concluído(s). Ver pedidos do canal.`}
+                    className="flex min-h-11 items-center justify-between gap-3 rounded-lg py-2.5 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--kg-focus)]"
+                  >
+                    <span className="min-w-0">
+                      <strong className="block">{channel.label}</strong>
+                      <span className="text-sm" style={{ color: "var(--kg-muted)" }}>{channel.orders} pedido(s) concluído(s)</span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-2 text-right">
+                      <span>
+                        <strong className="block tabular-nums">{formatBRL(channel.revenueCents)}</strong>
+                        <span className="text-sm tabular-nums" style={{ color: "var(--kg-muted)" }}>{channel.sharePercent}%</span>
+                      </span>
+                      <span aria-hidden="true" className="text-lg font-extrabold" style={{ color: "var(--kg-muted)" }}>›</span>
+                    </span>
+                  </Link>
                 </li>
               ))}
             </ul>
             <p className="kg-help mt-3">
-              Taxas de entrega cobradas: <strong>{formatBRL(summary.deliveryFeesCents)}</strong> em {summary.deliveryOrders} delivery(s) concluído(s).
+              Taxas de entrega cobradas: <strong>{formatBRL(summary.deliveryFeesCents)}</strong> em {summary.deliveryOrders} delivery(s) concluído(s).{" "}
+              <Link
+                href={completedOrdersHref({ startKey: summary.startKey, endKey: summary.endKey, fulfillment: "delivery" })}
+                className="font-bold underline underline-offset-4"
+                style={{ color: "var(--kg-on-primary-soft)" }}
+              >
+                Ver deliveries do período
+              </Link>
             </p>
           </Card>
 
           <Card>
             <h2 className="kg-section-title">Custo e resultado</h2>
             {financeRes.failed ? (
-              <p className="kg-help mt-1">Não foi possível carregar os lançamentos do Financeiro agora — custo e lucro ficam em branco, sem número inventado.</p>
+              <>
+                <p className="kg-help mt-1">Não foi possível carregar os lançamentos do Financeiro agora — custo e lucro ficam em branco, sem número inventado.</p>
+                <p className="mt-3">
+                  <Link href={period === "today" ? "/manager" : `/manager?period=${period}`} className="kg-btn-secondary inline-flex min-h-11 items-center rounded-full px-4 py-2 text-base font-bold">
+                    Tentar de novo
+                  </Link>
+                </p>
+              </>
             ) : summary.resultCents === null ? (
-              <p className="kg-help mt-1">
-                Nenhuma despesa lançada neste período, então não mostramos lucro: seria um número falso.
-                Lance insumos, equipe e taxas no{" "}
-                <Link href="/manager/finance" className="font-bold underline underline-offset-4" style={{ color: "var(--kg-on-primary-soft)" }}>Financeiro</Link>{" "}
-                para ver o resultado real.
-              </p>
+              <>
+                <p className="kg-help mt-1">
+                  Nenhuma despesa lançada neste período, então não mostramos lucro: seria um número falso.
+                  Lance insumos, equipe e taxas no Financeiro para ver o resultado real.
+                </p>
+                {financeHref && (
+                  <p className="mt-3">
+                    <Link href={financeHref} className="kg-btn-primary inline-flex min-h-11 items-center rounded-full px-4 py-2 text-base font-bold">
+                      Lançar despesa do período
+                    </Link>
+                  </p>
+                )}
+              </>
             ) : (
-              <ul className="mt-2 flex flex-col text-base">
-                <li className="flex justify-between gap-3 py-2" style={{ borderBottom: "1px solid var(--kg-border)" }}><span>Faturamento</span><strong className="tabular-nums">{formatBRL(summary.revenueCents)}</strong></li>
-                {summary.otherIncomeCents > 0 && <li className="flex justify-between gap-3 py-2" style={{ borderBottom: "1px solid var(--kg-border)" }}><span>Outras receitas lançadas</span><strong className="tabular-nums">{formatBRL(summary.otherIncomeCents)}</strong></li>}
-                <li className="flex justify-between gap-3 py-2" style={{ borderBottom: "1px solid var(--kg-border)" }}><span>Despesas lançadas ({summary.expenseEntriesCount})</span><strong className="tabular-nums">− {formatBRL(summary.expensesCents)}</strong></li>
-                <li className="flex justify-between gap-3 py-2"><span><strong>Resultado do período</strong></span><strong className="tabular-nums">{formatBRL(summary.resultCents)}</strong></li>
-              </ul>
+              <>
+                <ul className="mt-1 flex flex-col text-base">
+                  {[
+                    { label: "Faturamento", value: formatBRL(summary.revenueCents), href: completedHref, strong: false },
+                    ...(summary.otherIncomeCents > 0
+                      ? [{ label: "Outras receitas lançadas", value: formatBRL(summary.otherIncomeCents), href: financeHref, strong: false }]
+                      : []),
+                    { label: `Despesas lançadas (${summary.expenseEntriesCount})`, value: `− ${formatBRL(summary.expensesCents)}`, href: financeHref, strong: false },
+                    { label: "Resultado do período", value: formatBRL(summary.resultCents), href: financeHref, strong: true },
+                  ].map((row) => (
+                    <li key={row.label} style={{ borderBottom: "1px solid var(--kg-border)" }}>
+                      <Link
+                        href={row.href ?? "/manager/finance"}
+                        aria-label={`${row.label}: ${row.value}. Detalhar.`}
+                        className="flex min-h-11 items-center justify-between gap-3 rounded-lg py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--kg-focus)]"
+                      >
+                        <span>{row.strong ? <strong>{row.label}</strong> : row.label}</span>
+                        <span className="flex shrink-0 items-center gap-2">
+                          <strong className="tabular-nums">{row.value}</strong>
+                          <span aria-hidden="true" className="text-lg font-extrabold" style={{ color: "var(--kg-muted)" }}>›</span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                {financeHref && (
+                  <p className="mt-3">
+                    <Link href={financeHref} className="font-bold underline underline-offset-4" style={{ color: "var(--kg-on-primary-soft)" }}>
+                      Abrir Financeiro deste período →
+                    </Link>
+                  </p>
+                )}
+              </>
             )}
           </Card>
 
@@ -233,14 +317,37 @@ export default async function ManagerDashboardPage({
             {summary.topProducts.length === 0 ? (
               <p className="kg-empty mt-3">Sem vendas concluídas no período ainda. O ranking aparece com o primeiro pedido concluído.</p>
             ) : (
-              <ul className="mt-2 flex flex-col">
+              <ul className="mt-1 flex flex-col">
                 {summary.topProducts.map((product, index) => (
-                  <li key={product.name} className="flex items-center justify-between gap-3 py-2.5 text-base" style={{ borderBottom: "1px solid var(--kg-border)" }}>
-                    <span className="flex min-w-0 items-center gap-2">
-                      <span className="kg-counter">{index + 1}</span>
-                      <span className="min-w-0 break-words font-medium">{product.name} <span style={{ color: "var(--kg-muted)" }}>({product.quantity}x)</span></span>
-                    </span>
-                    <strong className="shrink-0 tabular-nums">{formatBRL(product.revenueCents)}</strong>
+                  <li key={product.name} style={{ borderBottom: "1px solid var(--kg-border)" }}>
+                    <details className="group">
+                      <summary
+                        className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg py-2.5 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--kg-focus)] [&::-webkit-details-marker]:hidden"
+                        aria-label={`${product.name}: ${product.quantity} vendidos, ${formatBRL(product.revenueCents)}. Detalhar.`}
+                      >
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span className="kg-counter">{index + 1}</span>
+                          <span className="min-w-0 break-words font-medium">{product.name} <span style={{ color: "var(--kg-muted)" }}>({product.quantity}x)</span></span>
+                        </span>
+                        <span className="flex shrink-0 items-center gap-2">
+                          <strong className="tabular-nums">{formatBRL(product.revenueCents)}</strong>
+                          <span aria-hidden="true" className="text-lg font-extrabold transition-transform group-open:rotate-90" style={{ color: "var(--kg-muted)" }}>›</span>
+                        </span>
+                      </summary>
+                      <p className="pb-3 pl-9 text-sm font-semibold" style={{ color: "var(--kg-muted)" }}>
+                        {product.quantity} unidade(s) em pedidos concluídos · média de{" "}
+                        {formatBRL(product.quantity > 0 ? Math.round(product.revenueCents / product.quantity) : 0)} por unidade
+                        {summary.revenueCents > 0
+                          ? ` · ${Math.round((product.revenueCents / summary.revenueCents) * 100)}% do faturamento do período`
+                          : ""}
+                        .{" "}
+                        {completedHref && (
+                          <Link href={completedHref} className="font-bold underline underline-offset-4" style={{ color: "var(--kg-on-primary-soft)" }}>
+                            Ver concluídos do período
+                          </Link>
+                        )}
+                      </p>
+                    </details>
                   </li>
                 ))}
               </ul>
@@ -371,8 +478,10 @@ export default async function ManagerDashboardPage({
       <Card className="kg-rise kg-rise-3">
         <h2 className="kg-section-title">Cardápio e cadastro</h2>
         <p className="mt-1 text-base leading-relaxed ">
-          {categoryCount ?? "—"} categoria(s) · {productCount ?? "—"} produto(s) ·{" "}
-          {imageCount ?? "—"} imagem(ns) · {addonGroupCount ?? "—"} grupo(s) de adicionais
+          <Link href="/manager/catalog" className="font-bold underline underline-offset-4">{categoryCount ?? "—"} categoria(s)</Link> ·{" "}
+          <Link href="/manager/catalog" className="font-bold underline underline-offset-4">{productCount ?? "—"} produto(s)</Link> ·{" "}
+          <Link href="/manager/catalog" className="font-bold underline underline-offset-4">{imageCount ?? "—"} imagem(ns)</Link> ·{" "}
+          <Link href="/manager/addons" className="font-bold underline underline-offset-4">{addonGroupCount ?? "—"} grupo(s) de adicionais</Link>
           <span className="">
             {" "}
             (limites do plano: {planInfo.limits.max_categories} categorias,{" "}

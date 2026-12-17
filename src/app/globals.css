@@ -236,3 +236,82 @@
   .kg-switch[aria-checked="true"] { background: var(--kg-primary); border-color: var(--kg-primary); }
   .kg-switch[aria-checked="true"]::after { transform: translateX(20px); background: #fff; }
 }
+
+/* ===== Parte C — identidade original "comanda no trilho" (2026-12-17) =====
+   Tese: a interface é a operação — papel de comanda quente, tinta,
+   verde-tempero contido (ação/pronto) e brasa só como marcador
+   (o quadrado da logo). Anti-default de IA: sem gradiente roxo, sem
+   vidro fosco, sem bento repetitivo, sem card uniforme de raio único,
+   sem hero centrado genérico, sem pill em tudo. Raio por função:
+   etiqueta 6px · controle 10px · painel 16px com canto picotado
+   (4px no canto superior esquerdo, o corte da comanda). Profundidade
+   de papel sobre balcão: borda + sombra curta deslocada, nada de
+   blur. Tipografia com intenção sem baixar fonte (binário não mora
+   no repo): display do sistema apertado, rótulo de letreiro em caixa
+   alta espaçada e número/preço em mono tabular (carimbo da comanda).
+   Contraste: tokens de texto/status não mudam de luminância; brasa
+   texto #9a3412 sobre papel 6,64:1, brasa gráfica #c2410c 4,70:1,
+   escuro #f2a65a sobre fundo 9,27:1 (WCAG AA medido). */
+:root, [data-theme="light"] {
+  --kg-brasa: #c2410c; --kg-brasa-strong: #9a3412; --kg-on-brasa: #ffffff;
+  --kg-radius-sm: 6px; --kg-radius: 10px; --kg-radius-lg: 16px;
+  --kg-shadow: 0 1px 2px rgb(23 33 28 / .07), 3px 3px 0 rgb(23 33 28 / .05);
+  --kg-shadow-lg: 0 2px 4px rgb(23 33 28 / .08), 6px 6px 0 rgb(23 33 28 / .07);
+  --kg-font-display: "Avenir Next", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --kg-font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Roboto Mono", monospace;
+}
+[data-theme="dark"] {
+  --kg-brasa: #f2a65a; --kg-brasa-strong: #f2a65a; --kg-on-brasa: #2b1608;
+  --kg-shadow: 0 1px 2px rgb(0 0 0 / .5), 3px 3px 0 rgb(0 0 0 / .35);
+  --kg-shadow-lg: 0 2px 4px rgb(0 0 0 / .55), 6px 6px 0 rgb(0 0 0 / .45);
+}
+@layer base {
+  body { letter-spacing: 0; }
+  h1, h2, h3 { font-family: var(--kg-font-display); letter-spacing: -0.025em; }
+}
+@layer components {
+  /* Painel = folha de comanda: canto picotado assimétrico. */
+  .kg-card { border-radius: 4px var(--kg-radius-lg) var(--kg-radius-lg) var(--kg-radius-lg); }
+  a.kg-card:hover, button.kg-card:hover { transform: translate(-1px, -1px); }
+  .kg-empty, .kg-kitchen-empty { border-radius: 4px var(--kg-radius-lg) var(--kg-radius-lg) var(--kg-radius-lg); }
+  .kg-input { border-radius: var(--kg-radius); }
+  .kg-title, .kg-id-title { font-family: var(--kg-font-display); letter-spacing: -0.03em; }
+  .kg-section-title { font-family: var(--kg-font-display); }
+  /* Rótulo de letreiro do balcão. */
+  .kg-id-eyebrow { letter-spacing: 0.16em; }
+  .kg-eyebrow { @apply flex items-center gap-2 text-xs font-extrabold uppercase; letter-spacing: 0.18em; color: var(--kg-on-primary-soft); }
+  .kg-eyebrow::before { content: ""; width: 8px; height: 8px; flex-shrink: 0; background: var(--kg-brasa); }
+  /* Etiqueta de status (não pill): canto picotado pequeno. */
+  .kg-badge { border-radius: 2px var(--kg-radius-sm) var(--kg-radius-sm) var(--kg-radius-sm); letter-spacing: 0.02em; }
+  .kg-chip { border-radius: var(--kg-radius); }
+  .kg-alert-error, .kg-alert-warn, .kg-alert-ok { border-radius: 4px 12px 12px 12px; border-left-width: 4px; }
+  .kg-nav-link { border-radius: var(--kg-radius); }
+  .kg-nav-link[aria-current="page"] { box-shadow: inset 3px 0 0 var(--kg-brasa); }
+  .kg-segmented { border-radius: 12px; }
+  .kg-segment { border-radius: 8px; }
+  .kg-theme-toggle { border-radius: var(--kg-radius); }
+  .kg-btn-primary { box-shadow: 3px 3px 0 rgb(23 33 28 / .18); }
+  .kg-btn-primary:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgb(23 33 28 / .18); }
+  .kg-id-icon { border-radius: 3px 12px 12px 12px; box-shadow: none; }
+  .kg-id-header { border-radius: 4px var(--kg-radius-lg) var(--kg-radius-lg) var(--kg-radius-lg); }
+  /* Barra fixa sólida (fim do vidro): papel chapado + picote embaixo. */
+  .kg-glass { background: var(--kg-surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  /* Preço/número de comanda: mono tabular, nunca proporcional. */
+  .kg-price { font-family: var(--kg-font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  /* Linha de picote: onde a comanda rasga. */
+  .kg-picote { border-top: 2px dashed var(--kg-border-strong); }
+  .kg-picote-b { border-bottom: 2px dashed var(--kg-border-strong); }
+  /* Resumo-comanda: linhas pontilhadas de recibo. */
+  .kg-comanda > * { padding-block: 0.45rem; }
+  .kg-comanda > *:first-child { padding-top: 0.15rem; }
+  .kg-comanda > *:last-child { padding-bottom: 0.15rem; }
+  .kg-comanda > * + * { border-top: 1px dashed var(--kg-border); }
+  /* Padrão do trilho: furos do picote, sem gradiente de cor. */
+  .kg-rail { background-image: radial-gradient(circle, var(--kg-border-strong) 2px, transparent 2.5px); background-size: 24px 24px; }
+  .kg-marker { display: inline-block; width: 8px; height: 8px; flex-shrink: 0; background: var(--kg-brasa); }
+  .kg-skeleton { border-radius: 4px 12px 12px 12px; }
+  @media (prefers-reduced-motion: reduce) {
+    .kg-rise, .kg-pop, .kg-skeleton { animation: none !important; }
+    a.kg-card:hover, button.kg-card:hover { transform: none; }
+  }
+}

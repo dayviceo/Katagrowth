@@ -96,12 +96,12 @@ export function AddToCartButton({
         event.stopPropagation();
         onAddProduct(product);
       }}
-      className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full py-2 pl-4 pr-2 text-sm font-bold transition active:scale-95 ${style} ${className}`}
+      className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] py-2 pl-4 pr-2 text-sm font-bold transition active:scale-95 ${style} ${className}`}
       aria-label={`Pedir ${product.name}`}
     >
       Pedir
       <span
-        className={`flex h-7 w-7 items-center justify-center rounded-full text-base leading-none ${
+        className={`flex h-7 w-7 items-center justify-center rounded-[6px] text-base leading-none ${
           variant === "outline" ? "bg-[color-mix(in_srgb,var(--menu-primary)_12%,transparent)]" : "bg-white text-ink-950"
         }`}
         aria-hidden="true"
@@ -157,7 +157,7 @@ export function MenuSearchInput({
         value={query}
         onChange={(e) => onQueryChange(e.target.value)}
         placeholder="Buscar no cardápio…"
-        className={`min-h-12 w-full rounded-full py-2.5 pl-11 text-base shadow-[0_1px_2px_rgba(23,33,28,0.06)] outline-none transition-shadow focus:ring-2 ${query ? "pr-12" : "pr-4"} ${
+        className={`min-h-12 w-full rounded-[10px] py-2.5 pl-11 text-base shadow-[0_1px_2px_rgba(23,33,28,0.06)] outline-none transition-shadow focus:ring-2 ${query ? "pr-12" : "pr-4"} ${
           dark
             ? "border border-ink-600 bg-ink-900 text-white placeholder:text-ink-200 focus:border-[var(--menu-primary-on-dark,#ffffff)] focus:ring-[var(--menu-primary-on-dark,#ffffff)]"
             : "border border-ink-300 bg-white text-ink-950 placeholder:text-ink-600 focus:border-[var(--menu-primary-strong,#146c3e)] focus:ring-[var(--menu-primary-strong,#146c3e)]"
@@ -168,7 +168,7 @@ export function MenuSearchInput({
           type="button"
           onClick={() => onQueryChange("")}
           aria-label="Limpar busca"
-          className={`absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-base font-bold transition-transform active:scale-95 ${
+          className={`absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[8px] text-base font-bold transition-transform active:scale-95 ${
             dark ? "bg-ink-800 text-white" : "bg-ink-100 text-ink-900"
           }`}
         >
@@ -244,8 +244,8 @@ export function MenuToolbar({
     <div
       className={`sticky z-30 -mx-4 px-4 pb-2.5 pt-3 shadow-[0_12px_28px_-20px_rgba(0,0,0,0.5)] ${
         dark
-          ? "border-b border-ink-700 bg-ink-950/90 backdrop-blur-md"
-          : "kg-glass border-b border-ink-200"
+          ? "border-b-2 border-dashed border-ink-600 bg-ink-950"
+          : "border-b-2 border-dashed border-ink-300 bg-white"
       }`}
       style={{ top: "var(--menu-sticky-top, 0px)" }}
     >
@@ -254,7 +254,7 @@ export function MenuToolbar({
           <MenuSearchInput query={query} onQueryChange={onQueryChange} tone={tone} />
         </div>
         <div
-          className={`flex shrink-0 overflow-hidden rounded-full border shadow-[0_1px_2px_rgba(23,33,28,0.08)] ${dark ? "border-ink-600" : "border-ink-300"}`}
+          className={`flex shrink-0 overflow-hidden rounded-[10px] border shadow-[0_1px_2px_rgba(23,33,28,0.08)] ${dark ? "border-ink-600" : "border-ink-300"}`}
           role="group"
           aria-label="Visualização do cardápio"
         >
@@ -311,7 +311,7 @@ export function MenuToolbar({
               data-category-chip={category.id}
               onClick={() => goToCategory(category.id)}
               aria-current={activeId === category.id ? "true" : undefined}
-              className={`min-h-11 max-w-[75vw] shrink-0 truncate rounded-full border px-3.5 py-1.5 text-sm font-semibold transition active:scale-[0.97] ${
+              className={`min-h-11 max-w-[75vw] shrink-0 truncate rounded-[8px] border px-3.5 py-1.5 text-sm font-semibold transition active:scale-[0.97] ${
                 activeId === category.id
                   ? "border-[var(--menu-primary-strong,#146c3e)] bg-[var(--menu-primary-strong,#146c3e)] text-white shadow-[0_8px_18px_-10px_rgba(0,0,0,0.55)]"
                   : dark
@@ -331,7 +331,7 @@ export function MenuToolbar({
 export function EmptyMenuNotice({ tone = "light" }: { tone?: MenuTone }) {
   return (
     <div
-      className={`kg-rise rounded-[1.125rem] border border-dashed px-5 py-10 text-center ${
+      className={`kg-rise rounded-[4px_16px_16px_16px] border border-dashed px-5 py-10 text-center ${
         tone === "dark" ? "border-ink-600 bg-ink-900 text-ink-100" : "border-ink-300 bg-white text-ink-700"
       }`}
     >
@@ -346,7 +346,7 @@ export function EmptyMenuNotice({ tone = "light" }: { tone?: MenuTone }) {
 export function NoResultsNotice({ query, tone = "light" }: { query: string; tone?: MenuTone }) {
   return (
     <div
-      className={`kg-rise mt-6 rounded-[1.125rem] border border-dashed px-5 py-10 text-center ${
+      className={`kg-rise mt-6 rounded-[4px_16px_16px_16px] border border-dashed px-5 py-10 text-center ${
         tone === "dark" ? "border-ink-600 bg-ink-900 text-ink-100" : "border-ink-300 bg-white text-ink-700"
       }`}
       role="status"
@@ -448,7 +448,7 @@ export function MenuInfoChips({
     tone === "dark"
       ? "border-ink-600 bg-ink-900 text-ink-100"
       : tone === "onPrimary"
-        ? "border-white/50 bg-white/15 text-white backdrop-blur-sm"
+        ? "border-white/60 bg-white text-ink-950"
         : "border-ink-200 bg-white text-ink-800 shadow-[0_1px_2px_rgba(23,33,28,0.06)]";
   return (
     <ul
@@ -458,7 +458,7 @@ export function MenuInfoChips({
       {chips.map((chip) => (
         <li
           key={chip.key}
-          className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 py-1 text-[13px] font-semibold leading-tight ${chipClass}`}
+          className={`inline-flex min-h-8 items-center gap-1.5 rounded-[6px] border px-2.5 py-1 text-[13px] font-semibold leading-tight ${chipClass}`}
         >
           {chip.dot && <span className={`h-2 w-2 shrink-0 rounded-full ${chip.dot}`} aria-hidden="true" />}
           {chip.label}
@@ -497,13 +497,13 @@ export function ProductPhoto({
       data-empty-photo="compact"
       className={`${emptyClassName ?? className} flex items-center justify-center overflow-hidden ${
         tone === "dark"
-          ? "bg-[linear-gradient(140deg,color-mix(in_srgb,var(--menu-primary)_30%,#1a211d),color-mix(in_srgb,var(--menu-primary)_12%,#1a211d))]"
-          : "bg-[linear-gradient(140deg,color-mix(in_srgb,var(--menu-primary)_16%,#ffffff),color-mix(in_srgb,var(--menu-primary)_6%,#ffffff))]"
+          ? "bg-[color-mix(in_srgb,var(--menu-primary)_22%,#1a211d)]"
+          : "bg-[color-mix(in_srgb,var(--menu-primary)_12%,#ffffff)]"
       }`}
       aria-hidden="true"
     >
       <span
-        className={`flex h-9 w-9 items-center justify-center rounded-full text-base font-extrabold ${
+        className={`flex h-9 w-9 items-center justify-center rounded-[3px_10px_10px_10px] text-base font-extrabold ${
           tone === "dark"
             ? "bg-[color-mix(in_srgb,var(--menu-primary)_35%,#1a211d)] text-[var(--menu-primary-on-dark,#ffffff)]"
             : "bg-white text-[var(--menu-primary-strong,#146c3e)] shadow-soft"
@@ -520,13 +520,13 @@ export function ProductBadges({ product, tone = "light" }: { product: MenuProduc
   return (
     <>
       {product.is_featured && (
-        <span className="max-w-full break-words rounded-full border border-amber-300 bg-amber-100 px-2.5 py-1 text-center text-xs font-extrabold uppercase tracking-wide text-amber-900">
+        <span className="max-w-full break-words rounded-[6px] border border-amber-300 bg-amber-100 px-2.5 py-1 text-center text-xs font-extrabold uppercase tracking-wide text-amber-900">
           Destaque
         </span>
       )}
       {!product.is_available && (
         <span
-          className={`max-w-full break-words rounded-full px-2.5 py-1 text-center text-xs font-extrabold uppercase tracking-wide ${
+          className={`max-w-full break-words rounded-[6px] px-2.5 py-1 text-center text-xs font-extrabold uppercase tracking-wide ${
             tone === "dark" ? "bg-white text-ink-950" : "bg-ink-950 text-white"
           }`}
         >
@@ -551,7 +551,7 @@ export function ContactBar({ settings, tone = "light" }: { settings: MenuSetting
     <nav
       aria-label="Contatos do restaurante"
       className={`fixed inset-x-0 bottom-0 z-10 shadow-[0_-12px_28px_-22px_rgba(0,0,0,0.55)] ${
-        dark ? "border-t border-ink-700 bg-ink-950/90 backdrop-blur-md" : "kg-glass border-t border-ink-200"
+        dark ? "border-t-2 border-dashed border-ink-600 bg-ink-950" : "border-t-2 border-dashed border-ink-300 bg-white"
       }`}
     >
       <div className={`${MENU_CONTAINER_CLASS} flex gap-2 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3`}>
@@ -560,7 +560,7 @@ export function ContactBar({ settings, tone = "light" }: { settings: MenuSetting
             href={whatsappUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-12 min-w-0 flex-1 items-center justify-center rounded-full bg-brand-600 px-2 py-2.5 text-center text-sm font-bold text-white shadow-[0_8px_18px_-10px_rgba(20,108,62,0.7)] transition hover:bg-brand-700 active:scale-[0.98]"
+            className="inline-flex min-h-12 min-w-0 flex-1 items-center justify-center rounded-[10px] bg-brand-600 px-2 py-2.5 text-center text-sm font-bold text-white shadow-[0_8px_18px_-10px_rgba(20,108,62,0.7)] transition hover:bg-brand-700 active:scale-[0.98]"
           >
             WhatsApp
           </a>
@@ -570,7 +570,7 @@ export function ContactBar({ settings, tone = "light" }: { settings: MenuSetting
             href={instagramUrl}
             target="_blank"
             rel="noreferrer"
-            className={`inline-flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-full px-2 py-2.5 text-center text-sm font-bold transition-transform active:scale-[0.98] ${
+            className={`inline-flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-[10px] px-2 py-2.5 text-center text-sm font-bold transition-transform active:scale-[0.98] ${
               dark ? "bg-white text-ink-950" : "bg-ink-950 text-white"
             }`}
           >
@@ -605,7 +605,7 @@ export function MenuFooterNote({ tone = "light" }: { tone?: MenuTone }) {
         tone === "dark" ? "text-ink-200" : "text-ink-600"
       }`}
     >
-      <p>{MENU_PLATFORM_CREDIT}</p>
+      <p className="flex items-center justify-center gap-2"><span className="kg-marker" aria-hidden="true" />{MENU_PLATFORM_CREDIT}</p>
     </footer>
   );
 }

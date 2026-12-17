@@ -15,6 +15,7 @@ import {
 } from "@/modules/finance/calc";
 import { deltaPercent, previousRange, summarizeStats } from "@/modules/stats/calc";
 import { listStatsOrders, listStatusEvents } from "@/modules/stats/service";
+import { completedOrdersHref, financeRangeHref } from "@/modules/dashboard/dashboard";
 
 const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const pct = (v: number | null) => (v === null ? "—" : `${String(v).replace(".", ",")}%`);
@@ -59,6 +60,10 @@ export default async function StatsPage({
   const p = summarizeStats(prevOrders, []);
   const maxHeat = Math.max(1, ...s.heatmap.flat());
   const hours = Array.from({ length: 24 }, (_, h) => h);
+  // Destinos das métricas: mesmo período, já filtrado nas telas reais.
+  const financeHref = financeRangeHref(range.start, range.end);
+  const completedHref = completedOrdersHref({ startKey: range.start, endKey: range.end });
+  const cancelledHref = `/manager/orders?status=cancelled&de=${range.start}&fim=${range.end}`;
 
   return (
     <div className={`${pageIdentityClass("analysis")} flex flex-col gap-5 tabular-nums`}>
@@ -99,32 +104,54 @@ export default async function StatsPage({
             Nenhum pedido neste período — nada para medir ainda. Assim que os pedidos entrarem,
             pico, tempos, cancelamentos e avaliação aparecem aqui com número real.
           </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Link href="/manager/qr" className="kg-btn-primary inline-flex min-h-11 items-center rounded-full px-4 py-2 text-base font-bold">
+              QR Codes e mesas
+            </Link>
+            <Link href="/manager/orders" className="kg-btn-secondary inline-flex min-h-11 items-center rounded-full px-4 py-2 text-base font-bold">
+              Abrir pedidos
+            </Link>
+          </div>
         </Card>
       ) : (
         <>
           <div className="kg-rise kg-rise-1 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 [&_.kg-card]:h-full [&_.kg-card]:p-4 sm:[&_.kg-card]:p-5">
+            <Link href={financeHref} aria-label="Receita de concluídos: abrir Financeiro do período" className="block h-full rounded-[var(--kg-radius-lg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--kg-focus)]">
             <Card>
               <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Receita de concluídos</p>
               <p className="mt-1 break-words text-2xl font-extrabold text-[var(--kg-text)]">{formatBRL(s.revenueCents)}</p>
               <p className="mt-1 text-sm font-semibold text-[var(--kg-muted)]">{deltaLabel(deltaPercent(s.revenueCents, p.revenueCents))}</p>
+              <p className="mt-2 text-sm font-extrabold text-[var(--kg-on-primary-soft)] underline underline-offset-4">Financeiro do período <span aria-hidden="true">→</span></p>
             </Card>
+            </Link>
+            <Link href={completedHref} aria-label="Pedidos: ver concluídos do período" className="block h-full rounded-[var(--kg-radius-lg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--kg-focus)]">
             <Card>
               <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Pedidos</p>
               <p className="mt-1 text-2xl font-extrabold text-[var(--kg-text)]">{s.orders}</p>
               <p className="mt-1 text-sm font-semibold text-[var(--kg-muted)]">{s.completed} concluídos · {deltaLabel(deltaPercent(s.orders, p.orders))}</p>
+              <p className="mt-2 text-sm font-extrabold text-[var(--kg-on-primary-soft)] underline underline-offset-4">Ver concluídos do período <span aria-hidden="true">→</span></p>
             </Card>
+            </Link>
+            <Link href={financeHref} aria-label="Ticket médio: detalhar no Financeiro do período" className="block h-full rounded-[var(--kg-radius-lg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--kg-focus)]">
             <Card>
               <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Ticket médio</p>
               <p className="mt-1 break-words text-2xl font-extrabold text-[var(--kg-text)]">{s.ticketCents === null ? "—" : formatBRL(s.ticketCents)}</p>
               <p className="mt-1 text-sm font-semibold text-[var(--kg-muted)]">{s.ticketCents !== null && p.ticketCents !== null ? deltaLabel(deltaPercent(s.ticketCents, p.ticketCents)) : "sem base no período anterior"}</p>
+              <p className="mt-2 text-sm font-extrabold text-[var(--kg-on-primary-soft)] underline underline-offset-4">Detalhar no Financeiro <span aria-hidden="true">→</span></p>
             </Card>
+            </Link>
+            <Link href="#notas-baixas" aria-label="Avaliação média: ver notas baixas recentes" className="block h-full rounded-[var(--kg-radius-lg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--kg-focus)]">
             <Card>
               <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Avaliação média</p>
               <p className="mt-1 text-2xl font-extrabold text-[var(--kg-text)]">{s.ratingAvg === null ? "—" : `${String(s.ratingAvg).replace(".", ",")} de 5`}</p>
               <p className="mt-1 text-sm font-semibold text-[var(--kg-muted)]">
                 {s.ratingCount > 0 ? `${s.ratingCount} avaliação(ões)${p.ratingAvg !== null ? ` · antes ${String(p.ratingAvg).replace(".", ",")} de 5` : ""}` : "nenhuma avaliação no período"}
               </p>
+              <p className="mt-2 text-sm font-extrabold text-[var(--kg-on-primary-soft)] underline underline-offset-4">
+                {s.ratingCount > 0 ? "Ver notas baixas recentes" : "Ver avaliações do período"} <span aria-hidden="true">↓</span>
+              </p>
             </Card>
+            </Link>
           </div>
 
           <Card>
@@ -135,8 +162,9 @@ export default async function StatsPage({
                 Reforce equipe e preparo antes desse horário.
               </p>
             ) : null}
-            <div className="mt-3 overflow-x-auto pb-1" role="img" aria-label="Mapa de calor de pedidos por dia da semana e hora">
-              <table className="border-separate" style={{ borderSpacing: 2 }}>
+            <div className="mt-3 overflow-x-auto pb-1">
+              <table className="border-separate" style={{ borderSpacing: 2 }} aria-label="Mapa de calor de pedidos por dia da semana e hora">
+                <caption className="sr-only">Pedidos criados por dia da semana e hora, no período selecionado. O pico está resumido em texto acima da tabela.</caption>
                 <thead>
                   <tr>
                     <th className="pr-1 text-left text-xs font-bold text-[var(--kg-muted)]">Dia</th>
@@ -155,9 +183,12 @@ export default async function StatsPage({
                         <td key={hour} title={`${WEEKDAYS[weekday]} ${String(hour).padStart(2, "0")}h: ${count} pedido(s)`}
                           className="h-6 w-6 rounded text-center text-xs font-bold"
                           style={{
-                            background: count === 0 ? "var(--kg-surface-2)" : "var(--kg-chart)",
-                            opacity: count === 0 ? 1 : 0.25 + 0.75 * (count / maxHeat),
-                            color: count === 0 ? "var(--kg-muted)" : "var(--kg-on-primary)",
+                            // Intensidade no fundo via color-mix, texto sempre
+                            // em tinta cheia (contraste AA nos dois temas).
+                            background: count === 0
+                              ? "var(--kg-surface-2)"
+                              : `color-mix(in srgb, var(--kg-chart) ${Math.round(20 + 55 * (count / maxHeat))}%, var(--kg-surface))`,
+                            color: count === 0 ? "var(--kg-muted)" : "var(--kg-text)",
                           }}>
                           {count > 0 ? count : ""}
                         </td>
@@ -193,6 +224,11 @@ export default async function StatsPage({
                     : `${String(s.tableTurns).replace(".", ",")} pedido(s) por mesa usada (${s.tablesUsed} mesa(s))`}
                 </li>
               </ul>
+              <p className="mt-3">
+                <Link href={completedHref} className="font-bold text-[var(--kg-on-primary-soft)] underline underline-offset-4">
+                  Ver concluídos do período →
+                </Link>
+              </p>
             </Card>
 
             <Card>
@@ -210,15 +246,23 @@ export default async function StatsPage({
                     {s.cancelReasons.map((r) => (
                       <li key={r.reason} className="flex items-baseline justify-between gap-3">
                         <span className="min-w-0 break-words font-semibold text-[var(--kg-text)]">{r.reason}</span>
-                        <span className="font-extrabold text-[var(--kg-text)]">{r.count}</span>
+                        <span className="shrink-0 font-extrabold tabular-nums text-[var(--kg-text)]">
+                          {r.count} <span className="font-semibold text-[var(--kg-muted)]">({s.cancelled > 0 ? Math.round((r.count / s.cancelled) * 100) : 0}%)</span>
+                        </span>
                       </li>
                     ))}
                   </ul>
+                  <p className="mt-3">
+                    <Link href={cancelledHref} className="font-bold text-[var(--kg-on-primary-soft)] underline underline-offset-4">
+                      Ver cancelados do período →
+                    </Link>
+                  </p>
                 </>
               )}
             </Card>
           </div>
 
+          <div id="notas-baixas" className="scroll-mt-24">
           <Card>
             <h2 className="kg-section-title">Notas baixas recentes (1–2 ★)</h2>
             {s.lowRatings.length === 0 ? (
@@ -240,6 +284,7 @@ export default async function StatsPage({
               </ul>
             )}
           </Card>
+          </div>
         </>
       )}
     </div>

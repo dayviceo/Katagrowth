@@ -43,7 +43,7 @@ export function MinimalMenu({ data, categories, query, onQueryChange, onAddProdu
         <RestaurantLogo
           logoUrl={branding?.logo_url}
           restaurantName={data.tenant.name}
-          className={`h-[72px] w-[72px] rounded-3xl ring-4 ring-white sm:h-20 sm:w-20 ${branding?.banner_url ? "relative z-10 -mt-9 sm:-mt-10" : ""}`}
+          className={`h-[72px] w-[72px] rounded-[4px_18px_18px_18px] ring-4 ring-white sm:h-20 sm:w-20 ${branding?.banner_url ? "relative z-10 -mt-9 sm:-mt-10" : ""}`}
         />
         <p className="mt-3 text-xs font-extrabold uppercase tracking-[0.28em] text-[var(--menu-primary-strong,#146c3e)]">
           Cardápio
@@ -86,14 +86,14 @@ export function MinimalMenu({ data, categories, query, onQueryChange, onAddProdu
                         onClick={openProps.onClick}
                         className={`${openProps.className} ${
                           viewMode === "grid"
-                            ? "flex min-w-0 flex-col gap-3 rounded-[1.125rem] p-2 transition hover:bg-ink-50"
-                            : "-mx-2 flex gap-3 rounded-[1.125rem] border-b border-ink-100 px-2 py-4 transition last:border-b-0 hover:bg-ink-50 sm:py-5"
+                            ? "flex min-w-0 flex-col gap-3 rounded-[6px] p-2 transition hover:bg-ink-50"
+                            : "-mx-2 flex gap-3 rounded-[6px] border-b border-ink-100 px-2 py-4 transition last:border-b-0 hover:bg-ink-50 sm:py-5"
                         } ${product.is_available ? "" : "[&_img]:grayscale"}`}
                         aria-label={product.is_available ? product.name : `${product.name} (indisponível)`}
                       >
                         <ProductPhoto
                           product={product}
-                          className={viewMode === "grid" ? "aspect-[4/3] w-full rounded-2xl" : "h-20 w-20 shrink-0 rounded-2xl sm:h-24 sm:w-24"}
+                          className={viewMode === "grid" ? "aspect-[4/3] w-full rounded-[6px]" : "h-20 w-20 shrink-0 rounded-[6px] sm:h-24 sm:w-24"}
                           emptyClassName={emptyPhotoClass("minimal", viewMode)}
                         />
                         <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -105,7 +105,7 @@ export function MinimalMenu({ data, categories, query, onQueryChange, onAddProdu
                             <p className="line-clamp-3 break-words text-sm leading-relaxed text-ink-600">{product.description}</p>
                           )}
                           <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
-                            <p className="text-lg font-extrabold tabular-nums tracking-tight text-[var(--menu-primary-strong,#146c3e)]">
+                            <p className="kg-price text-lg font-extrabold text-[var(--menu-primary-strong,#146c3e)]">
                               {formatBRL(product.price_cents)}
                             </p>
                             <AddToCartButton product={product} orderingEnabled={orderingEnabled} onAddProduct={onAddProduct} variant="outline" />

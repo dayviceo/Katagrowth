@@ -150,3 +150,76 @@ export function quickActionsForItems(
     (action) => action.href === "/manager/notifications" || available.has(action.href),
   );
 }
+
+/* ---------------- busca + recentes da folha "Mais" ---------------- */
+
+/** Minúsculas sem acento: "estatistica" acha "Estatísticas". */
+export function normalizeNavSearch(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+/**
+ * Filtra as telas do papel pelo texto da busca (rótulo ou href, sem
+ * acento/caixa). Consulta vazia devolve tudo, na ordem recebida.
+ */
+export function filterNavItems<T extends { href: string; label: string }>(
+  items: readonly T[],
+  query: string,
+): T[] {
+  const q = normalizeNavSearch(query);
+  if (!q) return [...items];
+  return items.filter(
+    (item) =>
+      normalizeNavSearch(item.label).includes(q) ||
+      normalizeNavSearch(item.href.replace("/manager/", "").replace(/-/g, " ")).includes(q),
+  );
+}
+
+/** Máximo de atalhos recentes na folha "Mais". */
+export const MAX_RECENT_NAV = 4;
+
+/**
+ * Recentes reais (telas tocadas neste aparelho): o href novo vai
+ * para a frente, sem duplicar, só hrefs que o papel ainda tem e no
+ * teto de MAX_RECENT_NAV. Puro — quem grava/lê o localStorage é o
+ * ManagerNav.
+ */
+export function mergeRecentNavHrefs(
+  recent: readonly string[],
+  href: string,
+  validHrefs: readonly string[],
+  max: number = MAX_RECENT_NAV,
+): string[] {
+  const valid = new Set(validHrefs);
+  if (!valid.has(href)) return recent.filter((h) => valid.has(h)).slice(0, max);
+  return [href, ...recent.filter((h) => h !== href && valid.has(h))].slice(0, max);
+}
+
+/** Lê os recentes salvos com validação: lixo/corrompido vira []. */
+export function parseRecentNavHrefs(
+  raw: string | null,
+  validHrefs: readonly string[],
+  max: number = MAX_RECENT_NAV,
+): string[] {
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const valid = new Set(validHrefs);
+    const seen = new Set<string>();
+    const result: string[] = [];
+    for (const entry of parsed) {
+      if (typeof entry !== "string" || !valid.has(entry) || seen.has(entry)) continue;
+      seen.add(entry);
+      result.push(entry);
+      if (result.length >= max) break;
+    }
+    return result;
+  } catch {
+    return [];
+  }
+}

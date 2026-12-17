@@ -9,11 +9,11 @@
  *   /convite, /cliente nem qualquer resposta autenticada ou HTML de
  *   rota dinâmica — essas requisições nem passam por respondWith.
  */
-/* v4 (etapa 3: pagina sem conexao nos tokens claro/escuro). v3: purga no activate o cache
+/* v5 (push app fechado: link seguro, foco e reassinatura). v4: pagina sem conexao nos tokens claro/escuro. v3: purga no activate o cache
  * estático das versões anteriores, para CSS/JS de deploy antigo não
  * ficar preso numa aba de operação aberta há dias (cozinha/TV).
  * Subir esta versão a cada deploy que mude a cara do painel. */
-const CACHE_VERSION = "katagrowth-v4";
+const CACHE_VERSION = "katagrowth-v5";
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const OFFLINE_URL = "/offline.html";
 const PRECACHE_URLS = [
@@ -107,37 +107,120 @@ self.addEventListener("fetch", (event) => {
   /* Qualquer outra requisição: rede direta, sem cache. */
 });
 
-/* ---- Web Push (comportamento existente preservado) ---- */
+/* ---- Web Push (app fechado) ---- */
+
+/* Link seguro: SOMENTE caminho interno do painel (/manager...). Espelha
+ * safePushLink em src/modules/notifications/push-shared.ts — payload de
+ * push nunca leva para URL externa, protocol-relative ou javascript:. */
+function safePushLink(raw) {
+  const fallback = "/manager/notifications";
+  if (typeof raw !== "string") return fallback;
+  let value = raw.trim();
+  if (!value || value.length > 500) return fallback;
+  try {
+    value = decodeURIComponent(value);
+  } catch (_) {
+    return fallback;
+  }
+  if (value.length > 500) return fallback;
+  if (!value.startsWith("/") || value.startsWith("//")) return fallback;
+  if (value.includes("\\") || /[\u0000-\u0020\u007f]/.test(value)) return fallback;
+  const pathname = value.split(/[?#]/)[0];
+  if (pathname !== "/manager" && !pathname.startsWith("/manager/")) return fallback;
+  return value;
+}
+
 self.addEventListener("push", (event) => {
   let data = { title: "KataGrowth", body: "Você tem um novo aviso.", link: "/manager/notifications" };
   try {
-    if (event.data) data = { ...data, ...event.data.json() };
+    if (event.data) {
+      const parsed = event.data.json();
+      if (parsed && typeof parsed === "object") data = { ...data, ...parsed };
+    }
   } catch (_) {
     /* payload não-JSON: usa o padrão */
   }
+  const title = (typeof data.title === "string" && data.title.trim() ? data.title : "KataGrowth").slice(0, 120);
+  const body = (typeof data.body === "string" ? data.body : "").slice(0, 500);
+  const link = safePushLink(data.link);
   event.waitUntil(
-    self.registration.showNotification(data.title, {
-      body: data.body,
+    self.registration.showNotification(title, {
+      body,
       icon: "/icons/icon-192.png",
       badge: "/icons/icon-192.png",
       vibrate: [200, 100, 200, 100, 400],
-      data: { link: data.link },
+      /* tag estavel por destino: aviso novo do mesmo tipo substitui o
+       * anterior em vez de empilhar; renotify faz apitar de novo. */
+      tag: `katagrowth:${link}`,
+      renotify: true,
+      timestamp: Date.now(),
+      data: { link },
     }),
   );
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const link = (event.notification.data && event.notification.data.link) || "/manager";
+  const link = safePushLink(event.notification.data && event.notification.data.link);
+  const targetUrl = new URL(link, self.location.origin).href;
   event.waitUntil(
-    clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
-      for (const client of list) {
-        if ("focus" in client) {
-          client.navigate(link);
-          return client.focus();
+    (async () => {
+      const list = await clients.matchAll({ type: "window", includeUncontrolled: true });
+      const sameOrigin = list.filter((client) => {
+        try {
+          return new URL(client.url).origin === self.location.origin;
+        } catch (_) {
+          return false;
         }
+      });
+      /* Prefere a janela ja focada/visivel; navega so se estiver em
+       * outra tela, aguarda a navegacao e so entao foca. */
+      const client =
+        sameOrigin.find((c) => c.focused) ||
+        sameOrigin.find((c) => c.visibilityState === "visible") ||
+        sameOrigin[0];
+      if (client) {
+        if (client.url !== targetUrl && "navigate" in client) {
+          try {
+            await client.navigate(targetUrl);
+          } catch (_) {
+            /* navegacao recusada: foca a janela como esta */
+          }
+        }
+        if ("focus" in client) return client.focus();
+        return undefined;
       }
-      return clients.openWindow(link);
-    }),
+      return clients.openWindow(targetUrl);
+    })(),
+  );
+});
+
+/* O navegador pode rotacionar/expirar a assinatura sozinho. Reassina
+ * com a mesma chave e registra no servidor com o cookie da sessao
+ * (a rota deriva membro/tenant da sessao). Se a sessao tiver expirado,
+ * a sincronizacao ao abrir Avisos corrige — nada e prometido aqui. */
+self.addEventListener("pushsubscriptionchange", (event) => {
+  event.waitUntil(
+    (async () => {
+      try {
+        let subscription = event.newSubscription || null;
+        if (!subscription) {
+          const oldOptions = event.oldSubscription && event.oldSubscription.options;
+          if (!oldOptions || !oldOptions.applicationServerKey) return;
+          subscription = await self.registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: oldOptions.applicationServerKey,
+          });
+        }
+        await fetch("/api/manager/push", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "subscribe", subscription: subscription.toJSON() }),
+        });
+      } catch (_) {
+        /* sem sessao/rede agora: proxima abertura de Avisos reassina */
+      }
+    })(),
   );
 });

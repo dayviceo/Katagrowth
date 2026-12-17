@@ -128,7 +128,7 @@ export function ActiveOrderBar({ tenantSlug }: { tenantSlug: string }) {
   return (
     <div
       ref={barRef}
-      className="kg-pop sticky top-0 z-40 flex min-h-12 items-stretch gap-1 bg-ink-950/95 text-white shadow-[0_14px_30px_-18px_rgba(0,0,0,0.75)] backdrop-blur-md"
+      className="kg-pop sticky top-0 z-40 flex min-h-12 items-stretch gap-1 bg-ink-950 text-white shadow-[0_14px_30px_-18px_rgba(0,0,0,0.75)]"
       role="status"
       aria-live="polite"
     >
@@ -143,7 +143,7 @@ export function ActiveOrderBar({ tenantSlug }: { tenantSlug: string }) {
         <span className="min-w-0 flex-1 break-words text-sm font-bold leading-snug">
           Acompanhar pedido{state.shortCode ? ` ${state.shortCode}` : ""} · {state.title}
         </span>
-        <span className="shrink-0 rounded-full bg-white px-3.5 py-1.5 text-sm font-extrabold text-ink-950 shadow-[0_6px_16px_-8px_rgba(0,0,0,0.6)]">
+        <span className="shrink-0 rounded-[8px] bg-white px-3.5 py-1.5 text-sm font-extrabold text-ink-950 shadow-[0_6px_16px_-8px_rgba(0,0,0,0.6)]">
           Ver andamento
         </span>
       </a>

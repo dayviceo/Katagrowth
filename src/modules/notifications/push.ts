@@ -25,6 +25,11 @@ import {
   type SendPushOptions,
   type VapidConfig,
 } from "@/modules/notifications/webpush";
+import {
+  parseBrowserPushSubscription,
+  safePushLink,
+  type BrowserPushSubscription,
+} from "@/modules/notifications/push-shared";
 
 export interface PushPayload {
   title: string;
@@ -96,11 +101,18 @@ async function sendToSubscriptions(
     };
   }
 
+  // Link sempre interno do painel, titulo/corpo com teto: payload de
+  // aviso nunca vira vetor para fora do app nem estoura o aes128gcm.
+  const safePayload: PushPayload = {
+    title: payload.title.slice(0, 120) || "KataGrowth",
+    body: payload.body.slice(0, 500),
+    link: safePushLink(payload.link),
+  };
   const results = await Promise.all(
     rows.map(async (row) => {
       const result = await sendPushNotification(
         { endpoint: row.endpoint, p256dh: row.p256dh, authKey: row.auth_key },
-        payload,
+        safePayload,
         vapid,
         options,
       );
@@ -207,6 +219,114 @@ export async function sendWebPushToRoles(
     if (error) return failureResult(new Error(error.message));
     const memberIds = ((data ?? []) as { id: string }[]).map((row) => row.id);
     return await sendWebPushToMembers(service, memberIds, payload, options);
+  } catch (e) {
+    return failureResult(e);
+  }
+}
+
+/* ---- Assinatura por aparelho/membro (rota autenticada) ---- */
+
+export interface PushSubscriptionOwner {
+  tenantId: string;
+  memberId: string;
+  userId: string;
+}
+
+/**
+ * Registra (ou reassina) ESTE aparelho para o membro da sessao. Quem
+ * chama deriva tenant/membro/usuario da sessao no servidor — nunca de
+ * parametro do cliente. O endpoint e unico por aparelho: se o mesmo
+ * aparelho trocar de conta/membro, a linha passa para o membro atual
+ * (e o membro anterior para de receber neste aparelho). A funcao
+ * (papel) nao fica congelada na linha: o envio por papel le
+ * tenant_members ativo na hora, entao troca de funcao/desativacao
+ * vale sem reassinar.
+ */
+export async function registerPushSubscription(
+  service: SupabaseClient,
+  owner: PushSubscriptionOwner,
+  rawSubscription: unknown,
+): Promise<{ ok: true; subscription: BrowserPushSubscription } | { ok: false; reason: string }> {
+  const subscription = parseBrowserPushSubscription(rawSubscription);
+  if (!subscription) {
+    return { ok: false, reason: "Assinatura de push inválida neste aparelho." };
+  }
+  const { error } = await service.from("push_subscriptions").upsert(
+    {
+      tenant_id: owner.tenantId,
+      member_id: owner.memberId,
+      user_id: owner.userId,
+      endpoint: subscription.endpoint,
+      p256dh: subscription.p256dh,
+      auth_key: subscription.authKey,
+    },
+    { onConflict: "endpoint" },
+  );
+  if (error) return { ok: false, reason: `Não foi possível registrar este aparelho: ${error.message}` };
+  return { ok: true, subscription };
+}
+
+/**
+ * Remove a assinatura deste aparelho SOMENTE se ela pertence ao membro
+ * da sessao (endpoint de outro membro nao e apagavel por aqui).
+ */
+export async function removePushSubscription(
+  service: SupabaseClient,
+  owner: Pick<PushSubscriptionOwner, "memberId">,
+  endpoint: unknown,
+): Promise<{ ok: boolean; reason: string }> {
+  if (typeof endpoint !== "string" || !endpoint.trim() || endpoint.length > 2048) {
+    return { ok: false, reason: "Aparelho não identificado para desativar." };
+  }
+  const { error } = await service
+    .from("push_subscriptions")
+    .delete()
+    .eq("endpoint", endpoint.trim())
+    .eq("member_id", owner.memberId);
+  if (error) return { ok: false, reason: `Não foi possível remover o registro: ${error.message}` };
+  return { ok: true, reason: "Registro deste aparelho removido." };
+}
+
+/**
+ * Teste real de envio para o PROPRIO aparelho do membro: a consulta
+ * exige member_id da sessao E o endpoint deste aparelho, entao nao da
+ * para testar (nem apitar) no aparelho de outra pessoa. O resultado
+ * distingue aceito pelo servico de push (2xx) de exibido no aparelho
+ * — o segundo, so a pessoa confirma olhando a tela.
+ */
+export async function sendTestPushToOwnDevice(
+  service: SupabaseClient,
+  owner: Pick<PushSubscriptionOwner, "memberId">,
+  endpoint: unknown,
+  options: PushSendOptions = {},
+): Promise<PushSendResult> {
+  try {
+    if (typeof endpoint !== "string" || !endpoint.trim() || endpoint.length > 2048) {
+      return {
+        sent: false,
+        subscriptions: 0,
+        delivered: 0,
+        removed: 0,
+        reason: "Aparelho não identificado. Ative os avisos neste aparelho e tente de novo.",
+      };
+    }
+    const { data, error } = await service
+      .from("push_subscriptions")
+      .select("id, endpoint, p256dh, auth_key")
+      .eq("member_id", owner.memberId)
+      .eq("endpoint", endpoint.trim())
+      .limit(1);
+    if (error) return failureResult(new Error(error.message));
+    return await sendToSubscriptions(
+      service,
+      (data ?? []) as SubscriptionRow[],
+      {
+        title: "Teste de aviso do KataGrowth",
+        body: "Se você está vendo isto com o app fechado, o push deste aparelho funciona.",
+        link: "/manager/notifications",
+      },
+      { ttlSeconds: 600, urgency: "high", timeoutMs: 5000, ...options },
+    );
   } catch (e) {
     return failureResult(e);
   }

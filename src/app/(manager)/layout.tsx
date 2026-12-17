@@ -12,6 +12,7 @@ import { InstallPrompt } from "@/modules/pwa/InstallPrompt";
 import { ManagerNav, ManagerNotificationsLink } from "@/components/manager/ManagerNav";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { SoundToggle } from "@/components/ui/sound-toggle";
+import { KataGrowthLogo } from "@/components/brand/KataGrowthLogo";
 
 /** Rotas do Manager nunca sao pre-renderizadas: dependem da sessão do membro. */
 export const dynamic = "force-dynamic";
@@ -55,10 +56,7 @@ export default async function ManagerLayout({ children }: { children: React.Reac
       {/* Sidebar (desktop) */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)] lg:flex">
         <div className="min-w-0 px-5 pb-4 pt-6">
-          <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.18em] text-[var(--kg-on-primary-soft)]">
-            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[var(--kg-primary)]" />
-            KataGrowth
-          </p>
+          <KataGrowthLogo className="h-7 w-auto text-[var(--kg-text)]" />
           <Link href={roleHomePath(manager.role)} className="mt-1 flex min-h-11 min-w-0 items-center truncate text-xl font-extrabold tracking-tight">
             {manager.tenant.name}
           </Link>
@@ -98,7 +96,7 @@ export default async function ManagerLayout({ children }: { children: React.Reac
             aria-label={`${manager.tenant.name} — tela inicial. Conta: ${accountLabel}`}
             className="flex min-h-11 min-w-0 flex-1 items-center truncate text-base font-extrabold tracking-tight"
           >
-            <span aria-hidden="true" className="mr-2 h-2 w-2 shrink-0 rounded-full bg-[var(--kg-primary)]" />
+            <span aria-hidden="true" className="kg-marker mr-2.5" />
             <span className="min-w-0 truncate">{manager.tenant.name}</span>
           </Link>
           <ThemeToggle />
@@ -108,7 +106,7 @@ export default async function ManagerLayout({ children }: { children: React.Reac
             <button
               type="submit"
               aria-label={`Sair da conta ${accountLabel}`}
-              className="kg-btn-secondary inline-flex min-h-11 items-center rounded-full px-3.5 text-sm font-bold shadow-soft"
+              className="kg-btn-secondary inline-flex min-h-11 items-center rounded-[10px] px-3.5 text-sm font-bold shadow-soft"
             >
               Sair
             </button>

@@ -9,6 +9,7 @@
  * diagnostico — a tela mostra o código discreto para o suporte.
  */
 import { useEffect, useState } from "react";
+import { KataGrowthTile } from "@/components/brand/KataGrowthLogo";
 
 export interface ErrorScreenProps {
   /** Ausente na tela de "página não encontrada" (not-found). */
@@ -102,11 +103,7 @@ export function ErrorScreen({
         role="alert"
         className="kg-card kg-rise w-full max-w-md p-6 text-center shadow-[var(--kg-shadow-lg)] sm:p-8"
       >
-        <span className="kg-pop mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--kg-primary)] text-[var(--kg-on-primary)] shadow-[var(--kg-shadow)]" aria-hidden="true">
-          <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] fill-current">
-            <path d="M5 3h3.4v7.2L15.6 3h4.1l-7.4 8.2L20 21h-4.3l-5.6-7.4-1.7 1.9V21H5V3Z" />
-          </svg>
-        </span>
+        <KataGrowthTile className="kg-pop mx-auto h-14 w-14" />
         <p className="mt-4 text-xs font-extrabold uppercase tracking-[0.18em] text-[var(--kg-on-primary-soft)]">KataGrowth</p>
         <h1 className="kg-title mt-3">{title}</h1>
         <p className="mt-2 text-base leading-relaxed text-[var(--kg-muted)]">{description}</p>
@@ -115,7 +112,7 @@ export function ErrorScreen({
             <button
               type="button"
               onClick={() => reset()}
-              className="kg-btn-primary inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-base font-bold active:scale-[0.99]"
+              className="kg-btn-primary inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[10px] px-5 py-3 text-base font-bold active:scale-[0.99]"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" /></svg>
               Tentar de novo
@@ -123,14 +120,14 @@ export function ErrorScreen({
           )}
           <a
             href={back.href}
-            className="kg-btn-secondary inline-flex min-h-12 w-full items-center justify-center rounded-full px-5 py-3 text-base font-bold active:scale-[0.99]"
+            className="kg-btn-secondary inline-flex min-h-12 w-full items-center justify-center rounded-[10px] px-5 py-3 text-base font-bold active:scale-[0.99]"
           >
             {back.label}
           </a>
           {extraHref && (
             <a
               href={extraHref}
-              className="kg-btn-secondary inline-flex min-h-12 w-full items-center justify-center rounded-full px-5 py-3 text-base font-bold active:scale-[0.99]"
+              className="kg-btn-secondary inline-flex min-h-12 w-full items-center justify-center rounded-[10px] px-5 py-3 text-base font-bold active:scale-[0.99]"
             >
               {extraLabel ?? "Continuar"}
             </a>

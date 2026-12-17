@@ -25,7 +25,7 @@ export function PasswordInput(props: Omit<InputHTMLAttributes<HTMLInputElement>,
         onClick={() => setVisible((v) => !v)}
         aria-label={visible ? "Ocultar senha" : "Mostrar senha"}
         aria-pressed={visible}
-        className="absolute right-1 top-1/2 flex h-11 min-h-11 w-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-full opacity-70 transition hover:opacity-100 active:scale-95"
+        className="absolute right-1 top-1/2 flex h-11 min-h-11 w-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-[10px] opacity-70 transition hover:opacity-100 active:scale-95"
       >
         <svg
           viewBox="0 0 24 24"

@@ -4,8 +4,9 @@ export const runtime = "edge";
 import Link from "next/link";
 import { requireManager } from "@/lib/auth/manager";
 import { createSessionClient } from "@/lib/supabase/server";
-import { formatBRL, formatDateTime } from "@/lib/format";
-import { listLatestOrderIssues, listOrders } from "@/modules/orders/service";
+import { formatBRL, formatDate, formatDateTime } from "@/lib/format";
+import { listLatestOrderIssues, listOrders, RANGED_ORDERS_LIMIT } from "@/modules/orders/service";
+import { addDaysKey, appDateKeyStartUtc } from "@/modules/dashboard/dashboard";
 import { ORDER_ISSUE_LABELS } from "@/modules/orders/customer";
 import type { OrderIssue } from "@/modules/orders/types";
 import {
@@ -16,6 +17,7 @@ import {
 import {
   filterOrders,
   groupOrders,
+  hasOrderDateFilter,
   orderListHref,
   parseOrderListParams,
   toOrderListItem,
@@ -474,13 +476,22 @@ function OrderCard({
 export default async function ManagerOrdersPage({
   searchParams,
 }: {
-  searchParams: { aba?: string; status?: string; tipo?: string; q?: string; error?: string; saved?: string };
+  searchParams: { aba?: string; status?: string; tipo?: string; q?: string; de?: string; fim?: string; bloco?: string; error?: string; saved?: string };
 }) {
   const manager = await requireManager();
   const client = createSessionClient();
   const filter: OrderListFilter = parseOrderListParams(searchParams);
   const lateOnly = isLateStatusParam(searchParams.status);
   const nowMs = Date.now();
+  // Período vindo de métrica (barra/canal/estatística): limita a
+  // consulta no banco nas meias-noites do fuso do app.
+  const dateRange = hasOrderDateFilter(filter)
+    ? {
+        fromIso: appDateKeyStartUtc(filter.dateFrom!).toISOString(),
+        toIso: appDateKeyStartUtc(addDaysKey(filter.dateTo!, 1)).toISOString(),
+      }
+    : null;
+  const dateParams = { dateFrom: filter.dateFrom, dateTo: filter.dateTo, hourBlock: filter.hourBlock };
 
   let orders: Awaited<ReturnType<typeof listOrders>> = [];
   let loadError: string | null = null;
@@ -488,7 +499,7 @@ export default async function ManagerOrdersPage({
     // Sem status: abertos + fechados recentes numa carga (abas com
     // contagem real). Com status: a lista daquele status, como antes.
     // Atrasados tem status null aqui — nunca valor inválido ao banco.
-    orders = await listOrders(client, manager.tenantId, filter.status);
+    orders = await listOrders(client, manager.tenantId, filter.status, dateRange);
   } catch {
     loadError =
       "Não foi possível carregar os pedidos agora. Recarregue a página em alguns instantes.";
@@ -520,7 +531,7 @@ export default async function ManagerOrdersPage({
   const fullLoad = filter.status === null;
   const channelCounts = countOpenByChannel(orders);
   const lateCount = countLateOrders(orders, nowMs, lateThreshold);
-  const hasSearchOrFilter = Boolean(filter.query || filter.fulfillment || filter.status || lateOnly);
+  const hasSearchOrFilter = Boolean(filter.query || filter.fulfillment || filter.status || lateOnly || dateRange);
   const isClosedTab = filter.group === "fechados";
   const groupLabel = isClosedTab
     ? "Pedidos fechados"
@@ -589,6 +600,31 @@ export default async function ManagerOrdersPage({
       )}
       {loadError && <div className="kg-alert-warn" role="alert">{loadError}</div>}
 
+      {dateRange && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-3.5 py-2.5" role="status">
+          <p className="min-w-0 break-words text-base font-semibold text-[var(--kg-text)]">
+            Período: {formatDate(filter.dateFrom!)}
+            {filter.dateTo !== filter.dateFrom ? ` a ${formatDate(filter.dateTo!)}` : ""}
+            {filter.hourBlock !== undefined
+              ? `, das ${filter.hourBlock * 3}h às ${(filter.hourBlock * 3 + 3) % 24}h`
+              : ""}{" "}
+            (horário de Brasília) · até {RANGED_ORDERS_LIMIT} pedidos mais recentes do período.
+          </p>
+          <Link
+            href={orderListHref({
+              group: filter.group,
+              status: filter.status,
+              lateOnly,
+              fulfillment: filter.fulfillment,
+              query: filter.query,
+            })}
+            className="kg-btn-secondary inline-flex min-h-11 shrink-0 items-center rounded-full px-4 py-2 text-base font-bold"
+          >
+            Limpar período
+          </Link>
+        </div>
+      )}
+
       {/* Abas por canal real + Fechados. Contador = abertos do
           conjunto carregado (só na carga completa). */}
       <nav
@@ -602,6 +638,7 @@ export default async function ManagerOrdersPage({
             lateOnly: !isClosedTab && lateOnly,
             fulfillment: null,
             query: filter.query,
+            ...dateParams,
           })}
           aria-current={!isClosedTab && filter.fulfillment === null ? "page" : undefined}
           className={channelTabClass(!isClosedTab && filter.fulfillment === null)}
@@ -618,6 +655,7 @@ export default async function ManagerOrdersPage({
               lateOnly: !isClosedTab && lateOnly,
               fulfillment: channel.value,
               query: filter.query,
+              ...dateParams,
             })}
             aria-current={!isClosedTab && filter.fulfillment === channel.value ? "page" : undefined}
             className={channelTabClass(!isClosedTab && filter.fulfillment === channel.value)}
@@ -629,7 +667,7 @@ export default async function ManagerOrdersPage({
           </Link>
         ))}
         <Link
-          href={orderListHref({ group: "fechados", fulfillment: filter.fulfillment, query: filter.query })}
+          href={orderListHref({ group: "fechados", fulfillment: filter.fulfillment, query: filter.query, ...dateParams })}
           aria-current={isClosedTab ? "page" : undefined}
           className={channelTabClass(isClosedTab)}
         >
@@ -643,6 +681,9 @@ export default async function ManagerOrdersPage({
         {filter.status && <input type="hidden" name="status" value={filter.status} />}
         {!filter.status && lateOnly && <input type="hidden" name="status" value="atrasados" />}
         {filter.fulfillment && <input type="hidden" name="tipo" value={filter.fulfillment} />}
+        {dateRange && <input type="hidden" name="de" value={filter.dateFrom} />}
+        {dateRange && <input type="hidden" name="fim" value={filter.dateTo} />}
+        {dateRange && filter.hourBlock !== undefined && <input type="hidden" name="bloco" value={filter.hourBlock} />}
         <label className="min-w-0 flex-1">
           <span className="sr-only">Buscar pedido por código, nome ou telefone</span>
           <Input
@@ -662,6 +703,7 @@ export default async function ManagerOrdersPage({
               status: filter.status,
               lateOnly,
               fulfillment: filter.fulfillment,
+              ...dateParams,
             })}
             className={`${chipClass(false)} min-h-12`}
           >
@@ -681,7 +723,7 @@ export default async function ManagerOrdersPage({
       >
         <span className="shrink-0 text-sm font-bold text-[var(--kg-muted)]" aria-hidden="true">Status</span>
         <Link
-          href={orderListHref({ group: filter.group, fulfillment: filter.fulfillment, query: filter.query })}
+          href={orderListHref({ group: filter.group, fulfillment: filter.fulfillment, query: filter.query, ...dateParams })}
           aria-current={filter.status === null && !lateOnly ? "page" : undefined}
           className={chipClass(filter.status === null && !lateOnly)}
         >
@@ -690,7 +732,7 @@ export default async function ManagerOrdersPage({
         {GROUP_STATUSES[filter.group].map((status) => (
           <Link
             key={status}
-            href={orderListHref({ group: filter.group, status, fulfillment: filter.fulfillment, query: filter.query })}
+            href={orderListHref({ group: filter.group, status, fulfillment: filter.fulfillment, query: filter.query, ...dateParams })}
             aria-current={filter.status === status ? "page" : undefined}
             className={chipClass(filter.status === status)}
           >
@@ -704,6 +746,7 @@ export default async function ManagerOrdersPage({
               lateOnly: true,
               fulfillment: filter.fulfillment,
               query: filter.query,
+              ...dateParams,
             })}
             aria-current={lateOnly ? "page" : undefined}
             className={chipClass(lateOnly)}

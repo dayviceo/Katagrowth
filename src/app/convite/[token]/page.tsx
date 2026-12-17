@@ -3,6 +3,7 @@ export const runtime = "edge";
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
+import { KataGrowthLogo } from "@/components/brand/KataGrowthLogo";
 import { MEMBER_ROLE_LABELS } from "@/lib/auth/roles";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createServiceRoleClient, createSessionClient } from "@/lib/supabase/server";
@@ -54,14 +55,7 @@ export default async function InvitePage({
     <main className="min-h-dvh bg-[var(--kg-bg)]">
       <div className="mx-auto flex min-h-screen w-full max-w-md kg-rise flex-col justify-center px-5 py-6 sm:py-12">
         <p className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--kg-primary)] text-[var(--kg-on-primary)]" aria-hidden="true">
-            <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] fill-current">
-              <path d="M5 3h3.4v7.2L15.6 3h4.1l-7.4 8.2L20 21h-4.3l-5.6-7.4-1.7 1.9V21H5V3Z" />
-            </svg>
-          </span>
-          <span className="text-base font-extrabold tracking-tight text-[var(--kg-text)]">
-            Kata<span className="text-[var(--kg-on-primary-soft)]">Growth</span>
-          </span>
+          <KataGrowthLogo className="h-9 w-auto text-[var(--kg-text)]" />
           <span className="ml-auto inline-flex shrink-0 whitespace-nowrap rounded-full border border-[var(--kg-status-ready-dot)] bg-[var(--kg-primary-soft)] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[var(--kg-on-primary-soft)]">
             Convite de trabalho
           </span>
@@ -117,7 +111,7 @@ export default async function InvitePage({
                 <p className="mt-2 text-base leading-relaxed opacity-80">
                   Confirme seus dados para liberar sua tela de trabalho.
                 </p>
-                <p className="mt-4 inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-current px-3.5 py-1.5 text-sm font-bold">
+                <p className="mt-4 inline-flex max-w-full flex-wrap items-center gap-2 rounded-[6px] border border-current px-3.5 py-1.5 text-sm font-bold">
                   <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--kg-primary)]" aria-hidden="true" />
                   Link válido por 7 dias · só com o e-mail convidado
                 </p>

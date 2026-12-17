@@ -51,12 +51,12 @@ export function GoogleButton({
         type="button"
         onClick={signIn}
         disabled={loading}
-        className="kg-btn-secondary flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full px-4 py-3 text-base font-bold active:scale-[0.99] disabled:opacity-60"
+        className="kg-btn-secondary flex min-h-12 w-full items-center justify-center gap-2.5 rounded-[10px] px-4 py-3 text-base font-bold active:scale-[0.99] disabled:opacity-60"
       >
         {loading ? (
           <span aria-hidden="true" className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-[var(--kg-border-strong)] border-t-[var(--kg-primary)]" />
         ) : (
-          <span aria-hidden className="kg-active flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-base font-extrabold">G</span>
+          <span aria-hidden className="kg-active flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] text-base font-extrabold">G</span>
         )}
         {loading ? "Abrindo o Google..." : label}
       </button>

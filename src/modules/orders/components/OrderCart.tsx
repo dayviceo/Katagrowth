@@ -202,7 +202,7 @@ export function ProductOrderModal({
     <Dialog
       onClose={onClose}
       label={product.name}
-      panelClassName="max-h-[92dvh] w-full min-w-0 max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl bg-[var(--kg-surface)] text-[var(--kg-text)] shadow-[var(--kg-shadow-lg)] sm:rounded-3xl"
+      panelClassName="max-h-[92dvh] w-full min-w-0 max-w-lg overflow-y-auto overscroll-contain rounded-t-[20px] bg-[var(--kg-surface)] text-[var(--kg-text)] shadow-[var(--kg-shadow-lg)] sm:rounded-[4px_20px_20px_20px]"
     >
       <div style={brandStyle}>
         {product.image_url ? (
@@ -214,7 +214,7 @@ export function ProductOrderModal({
               type="button"
               onClick={onClose}
               aria-label="Fechar"
-              className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-[var(--kg-text)] text-lg font-bold text-[var(--kg-bg)] transition-transform active:scale-95"
+              className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-[10px] bg-[var(--kg-text)] text-lg font-bold text-[var(--kg-bg)] transition-transform active:scale-95"
             >
               ✕
             </button>
@@ -226,10 +226,10 @@ export function ProductOrderModal({
             className="relative flex h-28 items-center justify-center bg-[color-mix(in_srgb,var(--client-primary,var(--kg-primary))_14%,var(--kg-surface))]"
             aria-hidden="true"
           >
-            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--kg-surface)] text-2xl font-extrabold text-[var(--client-accent,var(--kg-on-primary-soft))] shadow-[var(--kg-shadow)]">
+            <span className="flex h-14 w-14 items-center justify-center rounded-[10px] bg-[var(--kg-surface)] text-2xl font-extrabold text-[var(--client-accent,var(--kg-on-primary-soft))] shadow-[var(--kg-shadow)]">
               {product.name.trim().charAt(0).toUpperCase() || "?"}
             </span>
-            <span className="absolute left-1/2 top-3 h-1.5 w-12 -translate-x-1/2 rounded-full bg-[var(--kg-border)]" />
+            <span className="absolute left-1/2 top-3 h-1.5 w-12 -translate-x-1/2 rounded-[10px] bg-[var(--kg-border)]" />
           </div>
         )}
         <div className="px-4 pt-4 sm:p-5 sm:pb-0">
@@ -237,12 +237,12 @@ export function ProductOrderModal({
           <div className="min-w-0">
             <h3 className="break-words text-xl font-extrabold leading-snug tracking-tight">{product.name}</h3>
             {product.description && <p className="mt-1 break-words text-base leading-relaxed text-[var(--kg-muted)]">{product.description}</p>}
-            <p className="mt-2.5 inline-block rounded-full border border-[var(--kg-border)] bg-[var(--kg-bg)] px-3 py-1 text-lg font-extrabold tabular-nums text-[var(--kg-text)]">
+            <p className="mt-2.5 inline-block rounded-[10px] border border-[var(--kg-border)] bg-[var(--kg-bg)] px-3 py-1 text-lg font-extrabold tabular-nums text-[var(--kg-text)]">
               {formatBRL(product.price_cents)}
             </p>
           </div>
           {!product.image_url && (
-            <button type="button" onClick={onClose} aria-label="Fechar" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] text-base font-bold text-[var(--kg-text)] transition hover:bg-[var(--kg-surface-2)] active:scale-95">
+            <button type="button" onClick={onClose} aria-label="Fechar" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] text-base font-bold text-[var(--kg-text)] transition hover:bg-[var(--kg-surface-2)] active:scale-95">
               ✕
             </button>
           )}
@@ -253,7 +253,7 @@ export function ProductOrderModal({
             <legend className="flex flex-wrap items-center gap-2 break-words font-extrabold tracking-tight">
               {group.name}
               <span
-                className={`rounded-full px-2.5 py-1 text-xs font-extrabold uppercase tracking-wide ${
+                className={`rounded-[10px] px-2.5 py-1 text-xs font-extrabold uppercase tracking-wide ${
                   group.is_required || group.min_choices > 0
                     ? "border border-[var(--kg-status-new-dot)] bg-[var(--kg-status-new-bg)] text-[var(--kg-status-new-fg)]"
                     : "bg-[var(--kg-surface-2)] text-[var(--kg-muted)]"
@@ -307,20 +307,20 @@ export function ProductOrderModal({
 
         {error && <p id="produto-erro" className="kg-alert-error mt-4" role="alert">{error}</p>}
 
-        <div className="kg-glass sticky bottom-0 -mx-4 mt-5 flex items-center gap-3 border-t border-[var(--kg-border)] px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_28px_-20px_rgba(0,0,0,0.45)] sm:-mx-5 sm:px-5">
+        <div className="sticky bottom-0 -mx-4 mt-5 flex items-center gap-3 border-t-2 border-dashed border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_28px_-20px_rgba(0,0,0,0.45)] sm:-mx-5 sm:px-5">
           <div className="flex items-center gap-2" aria-label="Quantidade">
-            <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] text-xl font-bold text-[var(--kg-text)] transition hover:bg-[var(--kg-surface-2)] active:scale-95" aria-label="Diminuir">
+            <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[10px] border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] text-xl font-bold text-[var(--kg-text)] transition hover:bg-[var(--kg-surface-2)] active:scale-95" aria-label="Diminuir">
               −
             </button>
             <span className="w-7 text-center text-lg font-extrabold tabular-nums">{quantity}</span>
-            <button type="button" onClick={() => setQuantity((q) => Math.min(50, q + 1))} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] text-xl font-bold text-[var(--kg-text)] transition hover:bg-[var(--kg-surface-2)] active:scale-95" aria-label="Aumentar">
+            <button type="button" onClick={() => setQuantity((q) => Math.min(50, q + 1))} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[10px] border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] text-xl font-bold text-[var(--kg-text)] transition hover:bg-[var(--kg-surface-2)] active:scale-95" aria-label="Aumentar">
               +
             </button>
           </div>
           <button
             type="button"
             onClick={confirm}
-            className="min-h-[3.25rem] min-w-0 flex-1 rounded-full bg-[var(--client-primary,var(--kg-primary))] px-4 py-3 text-base font-extrabold tabular-nums text-[var(--client-on-primary,var(--kg-on-primary))] shadow-[0_14px_28px_-14px_rgba(0,0,0,0.55)] transition hover:brightness-110 active:scale-[0.98]"
+            className="min-h-[3.25rem] min-w-0 flex-1 rounded-[10px] bg-[var(--client-primary,var(--kg-primary))] px-4 py-3 text-base font-extrabold tabular-nums text-[var(--client-on-primary,var(--kg-on-primary))] shadow-[0_14px_28px_-14px_rgba(0,0,0,0.55)] transition hover:brightness-110 active:scale-[0.98]"
           >
             Adicionar · {formatBRL(total)}
           </button>
@@ -873,7 +873,7 @@ export function CartDrawer({
       onClose={onClose}
       label="Seu pedido"
       initialFocusRef={closeButtonRef}
-      panelClassName="max-h-[94dvh] w-full min-w-0 max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl bg-[var(--kg-bg)] px-4 pt-4 text-[var(--kg-text)] shadow-[var(--kg-shadow-lg)] sm:rounded-3xl sm:px-5 sm:pt-5"
+      panelClassName="max-h-[94dvh] w-full min-w-0 max-w-lg overflow-y-auto overscroll-contain rounded-t-[20px] bg-[var(--kg-bg)] px-4 pt-4 text-[var(--kg-text)] shadow-[var(--kg-shadow-lg)] sm:rounded-[4px_20px_20px_20px] sm:px-5 sm:pt-5"
     >
       <div style={brandStyle}>
         <div className="flex items-start justify-between gap-3">
@@ -888,7 +888,7 @@ export function CartDrawer({
             ref={closeButtonRef}
             onClick={onClose}
             aria-label="Voltar ao cardápio"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] text-base font-bold text-[var(--kg-text)] transition hover:bg-[var(--kg-surface-2)] active:scale-95"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] text-base font-bold text-[var(--kg-text)] transition hover:bg-[var(--kg-surface-2)] active:scale-95"
           >
             ✕
           </button>
@@ -898,7 +898,7 @@ export function CartDrawer({
         <ol className="mt-3 flex items-center gap-1.5" aria-label="Etapas do pedido">
           {checkoutSteps.map((step, i) => (
             <li key={step} className="flex flex-1 items-center gap-1.5">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--client-primary,var(--kg-primary))] text-xs font-black text-[var(--client-on-primary,var(--kg-on-primary))]" aria-hidden="true">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[10px] bg-[var(--client-primary,var(--kg-primary))] text-xs font-black text-[var(--client-on-primary,var(--kg-on-primary))]" aria-hidden="true">
                 {i + 1}
               </span>
               <span className="whitespace-nowrap text-sm font-bold text-[var(--kg-text)]">{step}</span>
@@ -914,7 +914,7 @@ export function CartDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="mt-3 min-h-11 w-full rounded-full border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-4 py-2.5 text-base font-bold text-[var(--kg-text)] transition-transform active:scale-[0.99]"
+            className="mt-3 min-h-11 w-full rounded-[10px] border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-4 py-2.5 text-base font-bold text-[var(--kg-text)] transition-transform active:scale-[0.99]"
           >
             ← Continuar comprando — voltar ao cardápio
           </button>
@@ -934,12 +934,12 @@ export function CartDrawer({
         ) : (
           <>
             <p className="mt-4 flex items-center gap-2 text-base font-extrabold tracking-tight text-[var(--kg-text)]">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--client-primary,var(--kg-primary))] text-xs font-black text-[var(--client-on-primary,var(--kg-on-primary))]" aria-hidden="true">1</span>
+              <span className="flex h-6 w-6 items-center justify-center rounded-[10px] bg-[var(--client-primary,var(--kg-primary))] text-xs font-black text-[var(--client-on-primary,var(--kg-on-primary))]" aria-hidden="true">1</span>
               Seus itens
             </p>
             <ul className="mt-3 flex flex-col gap-3">
               {lines.map((line) => (
-                <li key={line.key} className="rounded-[1.125rem] border border-[var(--kg-border)] bg-[var(--kg-surface)] p-3.5 shadow-[var(--kg-shadow)]">
+                <li key={line.key} className="rounded-[4px_16px_16px_16px] border border-[var(--kg-border)] bg-[var(--kg-surface)] p-3.5 shadow-[var(--kg-shadow)]">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="break-words text-base font-semibold leading-snug text-[var(--kg-text)]">{line.name}</p>
@@ -954,14 +954,14 @@ export function CartDrawer({
                     <p className="shrink-0 text-base font-extrabold tabular-nums text-[var(--kg-text)]">{formatBRL(lineTotalCents(line))}</p>
                   </div>
                   <div className="mt-2 flex items-center gap-2">
-                    <button type="button" onClick={() => (line.quantity <= 1 ? setPendingRemove(line) : onSetQuantity(line.key, line.quantity - 1))} className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] text-lg font-bold text-[var(--kg-text)] transition hover:bg-[var(--kg-surface-2)] active:scale-95" aria-label="Diminuir">
+                    <button type="button" onClick={() => (line.quantity <= 1 ? setPendingRemove(line) : onSetQuantity(line.key, line.quantity - 1))} className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] text-lg font-bold text-[var(--kg-text)] transition hover:bg-[var(--kg-surface-2)] active:scale-95" aria-label="Diminuir">
                       −
                     </button>
                     <span className="w-7 text-center text-base font-extrabold tabular-nums">{line.quantity}</span>
-                    <button type="button" onClick={() => onSetQuantity(line.key, Math.min(50, line.quantity + 1))} className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] text-lg font-bold text-[var(--kg-text)] transition hover:bg-[var(--kg-surface-2)] active:scale-95" aria-label="Aumentar">
+                    <button type="button" onClick={() => onSetQuantity(line.key, Math.min(50, line.quantity + 1))} className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] text-lg font-bold text-[var(--kg-text)] transition hover:bg-[var(--kg-surface-2)] active:scale-95" aria-label="Aumentar">
                       +
                     </button>
-                    <button type="button" onClick={() => setPendingRemove(line)} className="ml-auto min-h-11 rounded-full px-2 text-sm font-semibold text-[var(--kg-danger)] underline underline-offset-2 transition-colors hover:bg-[var(--kg-status-late-bg)] active:scale-[0.98]">
+                    <button type="button" onClick={() => setPendingRemove(line)} className="ml-auto min-h-11 rounded-[10px] px-2 text-sm font-semibold text-[var(--kg-danger)] underline underline-offset-2 transition-colors hover:bg-[var(--kg-status-late-bg)] active:scale-[0.98]">
                       Remover
                     </button>
                   </div>
@@ -969,9 +969,9 @@ export function CartDrawer({
               ))}
             </ul>
 
-            <div ref={modeSectionRef} tabIndex={-1} className="mt-4 rounded-[1.125rem] border border-[var(--kg-border)] bg-[var(--kg-surface)] p-4 shadow-[var(--kg-shadow)] focus:outline-none">
+            <div ref={modeSectionRef} tabIndex={-1} className="mt-4 rounded-[4px_16px_16px_16px] border border-[var(--kg-border)] bg-[var(--kg-surface)] p-4 shadow-[var(--kg-shadow)] focus:outline-none">
               <p className="flex items-center gap-2 text-base font-extrabold tracking-tight text-[var(--kg-text)]">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--client-primary,var(--kg-primary))] text-xs font-black text-[var(--client-on-primary,var(--kg-on-primary))]" aria-hidden="true">2</span>
+                <span className="flex h-6 w-6 items-center justify-center rounded-[10px] bg-[var(--client-primary,var(--kg-primary))] text-xs font-black text-[var(--client-on-primary,var(--kg-on-primary))]" aria-hidden="true">2</span>
                 Como quer receber?
               </p>
               <p className="mt-1 text-sm text-[var(--kg-muted)]">Pode trocar sem perder o carrinho nem os dados digitados.</p>
@@ -1052,9 +1052,9 @@ export function CartDrawer({
               )}
             </div>
 
-            <div className="mt-4 flex flex-col gap-3 rounded-[1.125rem] border border-[var(--kg-border)] bg-[var(--kg-surface)] p-4 shadow-[var(--kg-shadow)]">
+            <div className="mt-4 flex flex-col gap-3 rounded-[4px_16px_16px_16px] border border-[var(--kg-border)] bg-[var(--kg-surface)] p-4 shadow-[var(--kg-shadow)]">
               <p className="flex items-center gap-2 text-base font-extrabold tracking-tight text-[var(--kg-text)]">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--client-primary,var(--kg-primary))] text-xs font-black text-[var(--client-on-primary,var(--kg-on-primary))]" aria-hidden="true">3</span>
+                <span className="flex h-6 w-6 items-center justify-center rounded-[10px] bg-[var(--client-primary,var(--kg-primary))] text-xs font-black text-[var(--client-on-primary,var(--kg-on-primary))]" aria-hidden="true">3</span>
                 Seus dados e pagamento
               </p>
               <label className="text-base font-semibold text-[var(--kg-text)]">
@@ -1129,7 +1129,7 @@ export function CartDrawer({
                           }
                         >
                           {cepSearching && (
-                            <span className="mr-1.5 inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-[var(--kg-border-strong)] border-t-[var(--kg-text)] align-[-2px]" aria-hidden="true" />
+                            <span className="mr-1.5 inline-block h-3.5 w-3.5 animate-spin rounded-[10px] border-2 border-[var(--kg-border-strong)] border-t-[var(--kg-text)] align-[-2px]" aria-hidden="true" />
                           )}
                           {cepMessage.text}
                         </span>
@@ -1257,7 +1257,7 @@ export function CartDrawer({
                   {profileNotice ??
                     "Nome, telefone, CEP e endereço ficam salvos só neste aparelho para o próximo pedido."}{" "}
                   {hasSavedProfile && (
-                    <button type="button" onClick={() => setConfirmClearProfile(true)} className="inline-flex min-h-11 items-center rounded-full px-1 font-semibold text-[var(--kg-danger)] underline underline-offset-2 transition-colors hover:bg-[var(--kg-status-late-bg)]">
+                    <button type="button" onClick={() => setConfirmClearProfile(true)} className="inline-flex min-h-11 items-center rounded-[10px] px-1 font-semibold text-[var(--kg-danger)] underline underline-offset-2 transition-colors hover:bg-[var(--kg-status-late-bg)]">
                       Apagar meus dados salvos
                     </button>
                   )}
@@ -1276,7 +1276,7 @@ export function CartDrawer({
                       type="button"
                       aria-pressed={payment === method}
                       onClick={() => setPayment(method)}
-                      className={`min-h-11 min-w-0 flex-1 basis-24 rounded-full border px-3 py-2 text-base font-bold transition-colors ${payment === method ? "border-[var(--client-primary,var(--kg-primary))] bg-[var(--client-primary,var(--kg-primary))] text-[var(--client-on-primary,var(--kg-on-primary))] shadow-[var(--kg-shadow)]" : "border-[var(--kg-border-strong)] bg-[var(--kg-surface)] text-[var(--kg-text)] hover:border-[var(--kg-text)]"}`}
+                      className={`min-h-11 min-w-0 flex-1 basis-24 rounded-[10px] border px-3 py-2 text-base font-bold transition-colors ${payment === method ? "border-[var(--client-primary,var(--kg-primary))] bg-[var(--client-primary,var(--kg-primary))] text-[var(--client-on-primary,var(--kg-on-primary))] shadow-[var(--kg-shadow)]" : "border-[var(--kg-border-strong)] bg-[var(--kg-surface)] text-[var(--kg-text)] hover:border-[var(--kg-text)]"}`}
                     >
                       {PAYMENT_LABELS[method]}
                     </button>
@@ -1310,7 +1310,7 @@ export function CartDrawer({
                   type="button"
                   onClick={applyCoupon}
                   disabled={couponApplying || !couponInput.trim()}
-                  className="min-h-11 shrink-0 rounded-full border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-4 py-2 text-base font-bold text-[var(--kg-text)] transition-colors hover:border-[var(--kg-text)] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="min-h-11 shrink-0 rounded-[10px] border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-4 py-2 text-base font-bold text-[var(--kg-text)] transition-colors hover:border-[var(--kg-text)] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {couponApplying ? "Validando…" : "Aplicar"}
                 </button>
@@ -1330,7 +1330,7 @@ export function CartDrawer({
               )}
             </div>
 
-            <dl className="mt-4 space-y-1.5 rounded-[1.125rem] border border-[var(--kg-border)] bg-[var(--kg-surface)] p-4 text-base text-[var(--kg-text)] shadow-[var(--kg-shadow)]">
+            <dl className="kg-comanda mt-4 rounded-[4px_16px_16px_16px] border border-[var(--kg-border)] bg-[var(--kg-surface)] p-4 text-base text-[var(--kg-text)] shadow-[var(--kg-shadow)]">
               <div className="flex justify-between gap-3 [&>dd]:shrink-0 [&>dd]:tabular-nums">
                 <dt>Subtotal</dt>
                 <dd>{formatBRL(subtotalCents)}</dd>
@@ -1363,7 +1363,7 @@ export function CartDrawer({
                 <dt>Total</dt>
                 <dd className="shrink-0 tabular-nums text-[var(--kg-text)]">{formatBRL(total)}</dd>
               </div>
-              <p className="flex items-center gap-1.5 pt-1 text-sm text-[var(--kg-muted)]"><span className="h-2 w-2 shrink-0 rounded-full bg-[var(--kg-primary)]" aria-hidden="true" />Valores confirmados pelo restaurante ao receber o pedido. Sem cobrança online aqui.</p>
+              <p className="flex items-center gap-1.5 pt-1 text-sm text-[var(--kg-muted)]"><span className="kg-marker" aria-hidden="true" />Valores confirmados pelo restaurante ao receber o pedido. Sem cobrança online aqui.</p>
             </dl>
 
             {belowMinimum && (
@@ -1378,7 +1378,7 @@ export function CartDrawer({
               </p>
             )}
 
-            <div className="kg-glass sticky bottom-0 -mx-4 mt-5 border-t border-[var(--kg-border)] px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_28px_-20px_rgba(0,0,0,0.45)] sm:-mx-5 sm:px-5">
+            <div className="sticky bottom-0 -mx-4 mt-5 border-t-2 border-dashed border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_28px_-20px_rgba(0,0,0,0.45)] sm:-mx-5 sm:px-5">
               <button
                 type="button"
                 disabled={sending || !settings.accepting}
@@ -1388,11 +1388,11 @@ export function CartDrawer({
                     ? "checkout-falta"
                     : undefined
                 }
-                className="flex min-h-[3.75rem] w-full items-center justify-center gap-2 rounded-full bg-[var(--client-primary,var(--kg-primary))] px-4 py-3.5 text-base font-extrabold tabular-nums text-[var(--client-on-primary,var(--kg-on-primary))] shadow-[0_16px_32px_-14px_rgba(0,0,0,0.55)] transition hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex min-h-[3.75rem] w-full items-center justify-center gap-2 rounded-[10px] bg-[var(--client-primary,var(--kg-primary))] px-4 py-3.5 text-base font-extrabold tabular-nums text-[var(--client-on-primary,var(--kg-on-primary))] shadow-[0_16px_32px_-14px_rgba(0,0,0,0.55)] transition hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {sending ? (
                   <>
-                    <span className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-[var(--client-on-primary,var(--kg-on-primary))] border-t-transparent" aria-hidden="true" />
+                    <span className="h-5 w-5 shrink-0 animate-spin rounded-[10px] border-2 border-[var(--client-on-primary,var(--kg-on-primary))] border-t-transparent" aria-hidden="true" />
                     Enviando pedido…
                   </>
                 ) : !settings.accepting ? (
@@ -1415,7 +1415,7 @@ export function CartDrawer({
               <button
                 type="button"
                 onClick={onClose}
-                className="mt-2 min-h-11 w-full rounded-full border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-4 py-3 text-base font-bold text-[var(--kg-text)]"
+                className="mt-2 min-h-11 w-full rounded-[10px] border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-4 py-3 text-base font-bold text-[var(--kg-text)]"
               >
                 Continuar comprando
               </button>
@@ -1441,7 +1441,7 @@ export function CartDrawer({
               type="button"
               ref={keepItemRef}
               onClick={() => setPendingRemove(null)}
-              className="min-h-12 w-full rounded-full border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-4 py-3 text-base font-bold text-[var(--kg-text)] transition-colors hover:bg-[var(--kg-surface-2)] active:scale-[0.99]"
+              className="min-h-12 w-full rounded-[10px] border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-4 py-3 text-base font-bold text-[var(--kg-text)] transition-colors hover:bg-[var(--kg-surface-2)] active:scale-[0.99]"
             >
               Manter item
             </button>
@@ -1451,7 +1451,7 @@ export function CartDrawer({
                 onRemove(pendingRemove.key);
                 setPendingRemove(null);
               }}
-              className="min-h-12 w-full rounded-full bg-[var(--kg-danger)] px-4 py-3 text-base font-extrabold text-[var(--kg-on-danger)] transition active:scale-[0.99]"
+              className="min-h-12 w-full rounded-[10px] bg-[var(--kg-danger)] px-4 py-3 text-base font-extrabold text-[var(--kg-on-danger)] transition active:scale-[0.99]"
             >
               Sim, remover
             </button>
@@ -1476,7 +1476,7 @@ export function CartDrawer({
               type="button"
               ref={keepProfileRef}
               onClick={() => setConfirmClearProfile(false)}
-              className="min-h-12 w-full rounded-full border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-4 py-3 text-base font-bold text-[var(--kg-text)] transition-colors hover:bg-[var(--kg-surface-2)] active:scale-[0.99]"
+              className="min-h-12 w-full rounded-[10px] border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-4 py-3 text-base font-bold text-[var(--kg-text)] transition-colors hover:bg-[var(--kg-surface-2)] active:scale-[0.99]"
             >
               Manter dados salvos
             </button>
@@ -1486,7 +1486,7 @@ export function CartDrawer({
                 clearSavedProfile();
                 setConfirmClearProfile(false);
               }}
-              className="min-h-12 w-full rounded-full bg-[var(--kg-danger)] px-4 py-3 text-base font-extrabold text-[var(--kg-on-danger)] transition active:scale-[0.99]"
+              className="min-h-12 w-full rounded-[10px] bg-[var(--kg-danger)] px-4 py-3 text-base font-extrabold text-[var(--kg-on-danger)] transition active:scale-[0.99]"
             >
               Sim, apagar
             </button>

@@ -28,13 +28,21 @@ const config: Config = {
         },
         cream: { 50: "#f7f7f5", 100: "#f0f0ec", 200: "#e3e3dc" },
         accent: { 400: "#b45309", 500: "#92400e", 600: "#78350f" },
+        /* Parte C: brasa = marcador da logo (uso gráfico/texto forte
+           medido AA); papel/tinta nomeiam a base comanda. */
+        brasa: { 400: "#f2a65a", 500: "#d9480f", 600: "#c2410c", 700: "#9a3412" },
+        papel: { 50: "#f5f4ef", 100: "#efede4" },
       },
       fontFamily: {
+        /* Sistema com intenção (sem fonte baixada): corpo legível,
+           display apertado p/ títulos, mono p/ preço/comanda. */
         sans: ["system-ui", "-apple-system", "'Segoe UI'", "Roboto", "'Helvetica Neue'", "Arial", "sans-serif"],
+        display: ["'Avenir Next'", "'Segoe UI'", "system-ui", "-apple-system", "Roboto", "Arial", "sans-serif"],
+        mono: ["ui-monospace", "'SF Mono'", "'Cascadia Mono'", "Consolas", "'Roboto Mono'", "monospace"],
       },
       boxShadow: {
         soft: "0 1px 2px rgb(23 33 28 / 0.06)",
-        pop: "0 8px 28px -12px rgb(23 33 28 / 0.28)",
+        pop: "6px 6px 0 rgb(23 33 28 / 0.08)",
         glow: "none",
       },
       keyframes: {

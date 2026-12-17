@@ -55,7 +55,7 @@ export function PaymentSheet({
                 ref={closeRef}
                 aria-label="Fechar"
                 onClick={() => setOpen(false)}
-                className="kg-btn-secondary flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg font-extrabold transition-transform active:scale-95"
+                className="kg-btn-secondary flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] text-lg font-extrabold transition-transform active:scale-95"
               >
                 ×
               </button>
@@ -82,7 +82,7 @@ export function PaymentSheet({
                   <Button
                     type="submit"
                     variant="secondary"
-                    className="min-h-14 w-full whitespace-normal break-words rounded-2xl px-4 text-lg shadow-[var(--kg-shadow)]"
+                    className="min-h-14 w-full whitespace-normal break-words rounded-[10px] px-4 text-lg shadow-[var(--kg-shadow)]"
                   >
                     {EXACT_PAYMENT_LABELS[method]}
                   </Button>

@@ -793,25 +793,35 @@ export async function buildReorderLines(
  * As actions que procuram um pedido aqui operam sobre abertos, que
  * continuam sempre presentes.
  */
+/** Teto da lista quando há período explícito (link de métrica). */
+export const RANGED_ORDERS_LIMIT = 200;
+
 export async function listOrders(
   client: SupabaseClient,
   tenantId: string,
   status?: OrderStatus | null,
+  /**
+   * Período explícito (link de barra/canal/estatística): limita a
+   * consulta no banco por created_at, para o filtro de data não
+   * depender dos fechados recentes. Sem range, nada muda.
+   */
+  range?: { fromIso: string; toIso: string } | null,
 ): Promise<OrderWithItems[]> {
-  const run = (columns: string, statuses: readonly string[], limit: number) =>
-    client
+  const run = (columns: string, statuses: readonly string[], limit: number) => {
+    let query = client
       .from("orders")
       .select(columns)
       .eq("tenant_id", tenantId)
       .in("status", [...statuses])
-      .is("deleted_at", null)
-      .order("created_at", { ascending: false })
-      .limit(limit);
+      .is("deleted_at", null);
+    if (range) query = query.gte("created_at", range.fromIso).lt("created_at", range.toIso);
+    return query.order("created_at", { ascending: false }).limit(limit);
+  };
 
   let rows: Record<string, unknown>[];
   if (status) {
     const { data, error } = await withOrderColumns((columns) =>
-      run(columns, [status], FILTERED_ORDERS_LIMIT),
+      run(columns, [status], range ? RANGED_ORDERS_LIMIT : FILTERED_ORDERS_LIMIT),
     );
     if (error) throw new Error(`Falha ao listar pedidos: ${error.message}`);
     rows = (data ?? []) as unknown as Record<string, unknown>[];
@@ -819,7 +829,7 @@ export async function listOrders(
     const [open, closed] = await Promise.all([
       withOrderColumns((columns) => run(columns, OPEN_ORDER_STATUSES, OPEN_ORDERS_LIMIT)),
       withOrderColumns((columns) =>
-        run(columns, CLOSED_ORDER_STATUSES, RECENT_CLOSED_ORDERS_LIMIT),
+        run(columns, CLOSED_ORDER_STATUSES, range ? RANGED_ORDERS_LIMIT : RECENT_CLOSED_ORDERS_LIMIT),
       ),
     ]);
     if (open.error) throw new Error(`Falha ao listar pedidos: ${open.error.message}`);

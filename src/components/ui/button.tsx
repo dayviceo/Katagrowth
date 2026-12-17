@@ -25,7 +25,7 @@ export function Button({ variant = "primary", className = "", pendingLabel, chil
   const isSubmit = (type ?? "submit") === "submit";
   const isPending = pending && isSubmit;
   const base =
-    "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-center text-sm font-bold leading-snug transition-colors active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60";
+    "inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] px-5 py-2.5 text-center text-sm font-bold leading-snug transition-colors active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60";
   const style =
     variant === "primary"
       ? "kg-btn-primary"

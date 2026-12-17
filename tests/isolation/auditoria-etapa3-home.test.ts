@@ -95,7 +95,7 @@ describe("etapa 3 home — visual nos tokens, sem brand-* fixo", () => {
     expect(home).not.toMatch(/\b(?:bg|text|border|hover:bg)-brand-\d/);
     expect(home).not.toMatch(/\b(?:bg|text|border)-ink-\d/);
     expect(form).not.toMatch(/\b(?:bg|text|border|hover:bg)-brand-\d/);
-    expect(home).toContain("var(--kg-primary)");
+    expect(home).toContain("var(--kg-on-primary-soft)"); // Parte C: verde via token/logo, sem brand fixo
     expect(home).toContain("var(--kg-text)");
     expect(home).toContain("var(--kg-bg)");
   });

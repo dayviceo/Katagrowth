@@ -16,6 +16,7 @@
  * pedidos carregados nesta lista, não o histórico inteiro — a tela
  * diz isso em texto, sem prometer o que não busca.
  */
+import { APP_TIME_ZONE, dateKeyInAppTimeZone } from "@/lib/format";
 import { CLOSED_ORDER_STATUSES, OPEN_ORDER_STATUSES } from "@/modules/orders/polling";
 import type { Fulfillment, OrderStatus, OrderWithItems } from "@/modules/orders/types";
 
@@ -107,14 +108,52 @@ export interface OrderListFilter {
   status: OrderStatus | null;
   fulfillment: Fulfillment | null;
   query: string;
+  /**
+   * Período opcional (YYYY-MM-DD, fuso do app) vindo de link de
+   * métrica (dashboard/estatísticas): `de`/`fim` na URL. Ausente =
+   * sem filtro de data (comportamento de sempre). Quando presente, a
+   * página também limita a consulta no banco (listOrders com range),
+   * para o período antigo não depender dos fechados recentes.
+   */
+  dateFrom?: string;
+  dateTo?: string;
+  /** Bloco de 3 horas do dia (0–7) no fuso do app; `bloco` na URL. */
+  hourBlock?: number;
+}
+
+export function hasOrderDateFilter(filter: OrderListFilter): boolean {
+  return Boolean(filter.dateFrom && filter.dateTo);
+}
+
+function hourInAppTimeZone(instant: Date): number {
+  const part = new Intl.DateTimeFormat("en-US", {
+    timeZone: APP_TIME_ZONE, hour: "2-digit", hourCycle: "h23",
+  }).formatToParts(instant).find((p) => p.type === "hour");
+  return Number(part?.value ?? "0") % 24;
+}
+
+/** Pedido dentro do período/bloco do filtro (sem período = sempre). */
+export function matchesOrderDateFilter(
+  order: { created_at: string },
+  filter: Pick<OrderListFilter, "dateFrom" | "dateTo" | "hourBlock">,
+): boolean {
+  if (!filter.dateFrom || !filter.dateTo) return true;
+  const created = new Date(order.created_at);
+  const key = dateKeyInAppTimeZone(created);
+  if (key < filter.dateFrom || key > filter.dateTo) return false;
+  if (filter.hourBlock !== undefined) {
+    return Math.floor(hourInAppTimeZone(created) / 3) === filter.hourBlock;
+  }
+  return true;
 }
 
 /**
  * Filtra o conjunto já carregado: aba (abertos/fechados), status
- * dentro da aba, tipo (mesa/delivery/retirada) e busca. Status de
- * outra aba nunca vaza: quem manda é o grupo.
+ * dentro da aba, tipo (mesa/delivery/retirada), período/bloco
+ * opcional e busca. Status de outra aba nunca vaza: quem manda é
+ * o grupo.
  */
-export function filterOrders<T extends SearchableOrder & { status: OrderStatus; fulfillment: Fulfillment }>(
+export function filterOrders<T extends SearchableOrder & { status: OrderStatus; fulfillment: Fulfillment; created_at: string }>(
   orders: readonly T[],
   filter: OrderListFilter,
 ): T[] {
@@ -123,6 +162,7 @@ export function filterOrders<T extends SearchableOrder & { status: OrderStatus; 
       groupForStatus(order.status) === filter.group &&
       (filter.status === null || order.status === filter.status) &&
       (filter.fulfillment === null || order.fulfillment === filter.fulfillment) &&
+      matchesOrderDateFilter(order, filter) &&
       matchesOrderSearch(order, filter.query),
   );
 }
@@ -139,11 +179,42 @@ const ALL_FULFILLMENTS: readonly Fulfillment[] = ["table", "delivery", "pickup"]
  * status null + aba abertos, e quem filtra o atraso é a página via
  * isLateOrder (active-view) — listOrders nunca recebe valor inválido.
  */
+const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
+/** Teto do período filtrável: um ano (barra "Ano" do dashboard). */
+export const MAX_ORDER_DATE_RANGE_DAYS = 366;
+
+function isRealDateKey(key: string | undefined): key is string {
+  if (!key || !DATE_KEY_RE.test(key)) return false;
+  const [y, m, d] = key.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+/**
+ * Período `de`/`fim` validado: data real, início <= fim, até 366
+ * dias. Um lado só = aquele dia. Inválido = sem filtro de data
+ * (padrão de sempre), nunca lista vazia sem explicação.
+ */
+export function parseOrderDateRange(
+  de?: string,
+  fim?: string,
+): { dateFrom: string; dateTo: string } | null {
+  const from = isRealDateKey(de) ? de : isRealDateKey(fim) ? fim : null;
+  const to = isRealDateKey(fim) ? fim : isRealDateKey(de) ? de : null;
+  if (!from || !to || from > to) return null;
+  const days = Math.round((Date.parse(to) - Date.parse(from)) / 86400000) + 1;
+  if (days > MAX_ORDER_DATE_RANGE_DAYS) return null;
+  return { dateFrom: from, dateTo: to };
+}
+
 export function parseOrderListParams(params: {
   aba?: string;
   status?: string;
   tipo?: string;
   q?: string;
+  de?: string;
+  fim?: string;
+  bloco?: string;
 }): OrderListFilter {
   const status = ALL_STATUSES.includes(params.status as OrderStatus)
     ? (params.status as OrderStatus)
@@ -156,6 +227,10 @@ export function parseOrderListParams(params: {
         : params.aba === "fechados"
           ? "fechados"
           : "abertos";
+  const range = parseOrderDateRange(params.de, params.fim);
+  const block = params.bloco !== undefined && /^[0-7]$/.test(params.bloco)
+    ? Number(params.bloco)
+    : undefined;
   return {
     group,
     status,
@@ -163,6 +238,10 @@ export function parseOrderListParams(params: {
       ? (params.tipo as Fulfillment)
       : null,
     query: (params.q ?? "").slice(0, 80).trim(),
+    // Só entram no objeto quando válidos: sem período, o filtro é
+    // exatamente o de sempre.
+    ...(range ? { dateFrom: range.dateFrom, dateTo: range.dateTo } : {}),
+    ...(range && block !== undefined ? { hourBlock: block } : {}),
   };
 }
 
@@ -177,6 +256,11 @@ export function orderListHref(filter: Partial<OrderListFilter> & { lateOnly?: bo
   if (filter.status) params.set("status", filter.status);
   else if (filter.lateOnly) params.set("status", "atrasados");
   if (filter.fulfillment) params.set("tipo", filter.fulfillment);
+  if (filter.dateFrom && filter.dateTo) {
+    params.set("de", filter.dateFrom);
+    params.set("fim", filter.dateTo);
+    if (filter.hourBlock !== undefined) params.set("bloco", String(filter.hourBlock));
+  }
   if (filter.query?.trim()) params.set("q", filter.query.trim());
   const qs = params.toString();
   return qs ? `/manager/orders?${qs}` : "/manager/orders";

@@ -2,6 +2,7 @@
 export const runtime = "edge";
 
 import Link from "next/link";
+import { KataGrowthLogo } from "@/components/brand/KataGrowthLogo";
 import { redirect } from "next/navigation";
 import { getCurrentManager } from "@/lib/auth/manager";
 import { roleHomePath } from "@/lib/auth/roles";
@@ -42,15 +43,8 @@ export default async function ManagerSignupPage({
     <main className="relative min-h-dvh bg-[var(--kg-bg)]">
       <div className="relative mx-auto flex w-full max-w-md kg-rise flex-col justify-center px-5 py-6 sm:py-12">
         <p className="flex items-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--kg-primary)] text-[var(--kg-on-primary)]" aria-hidden="true">
-            <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] fill-current">
-              <path d="M5 3h3.4v7.2L15.6 3h4.1l-7.4 8.2L20 21h-4.3l-5.6-7.4-1.7 1.9V21H5V3Z" />
-            </svg>
-          </span>
-          <span className="text-base font-extrabold tracking-tight text-[var(--kg-text)]">
-            Kata<span className="text-[var(--kg-on-primary-soft)]">Growth</span>
-          </span>
-          <span className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-[var(--kg-text)]">
+          <KataGrowthLogo className="h-9 w-auto text-[var(--kg-text)]" />
+          <span className="ml-auto inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-[var(--kg-text)]">
             Equipe
           </span>
         </p>

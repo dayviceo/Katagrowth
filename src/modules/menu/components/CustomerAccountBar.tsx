@@ -96,8 +96,8 @@ function MyOrders({ dark }: { dark: boolean }) {
   if (!orders || orders.length === 0) return null;
 
   const buttonClass = dark
-    ? "inline-flex min-h-11 items-center rounded-full border border-ink-600 bg-ink-900 px-3.5 py-1 font-bold text-white transition-colors hover:bg-ink-800"
-    : "inline-flex min-h-11 items-center rounded-full border border-ink-300 bg-white px-3.5 py-1 font-bold text-ink-800 transition-colors hover:border-[var(--menu-primary-strong,#146c3e)] hover:text-[var(--menu-primary-strong,#146c3e)]";
+    ? "inline-flex min-h-11 items-center rounded-[10px] border border-ink-600 bg-ink-900 px-3.5 py-1 font-bold text-white transition-colors hover:bg-ink-800"
+    : "inline-flex min-h-11 items-center rounded-[10px] border border-ink-300 bg-white px-3.5 py-1 font-bold text-ink-800 transition-colors hover:border-[var(--menu-primary-strong,#146c3e)] hover:text-[var(--menu-primary-strong,#146c3e)]";
 
   return (
     <span className="contents">
@@ -209,11 +209,11 @@ export function CustomerAccountBar({
 
   const dark = tone === "dark";
   const shell = dark
-    ? "border-b border-ink-700 bg-ink-950/90 text-ink-100 backdrop-blur-md"
-    : "kg-glass border-b border-ink-200 text-ink-800";
+    ? "border-b border-ink-700 bg-ink-950 text-ink-100"
+    : "border-b-2 border-dashed border-ink-300 bg-white text-ink-800";
   const linkClass = dark
-    ? "inline-flex min-h-11 items-center rounded-full border border-ink-600 bg-ink-900 px-3.5 py-1 font-bold text-white transition-colors hover:bg-ink-800"
-    : "inline-flex min-h-11 items-center rounded-full border border-ink-300 bg-white px-3.5 py-1 font-bold text-ink-800 transition-colors hover:border-[var(--menu-primary-strong,#146c3e)] hover:text-[var(--menu-primary-strong,#146c3e)]";
+    ? "inline-flex min-h-11 items-center rounded-[10px] border border-ink-600 bg-ink-900 px-3.5 py-1 font-bold text-white transition-colors hover:bg-ink-800"
+    : "inline-flex min-h-11 items-center rounded-[10px] border border-ink-300 bg-white px-3.5 py-1 font-bold text-ink-800 transition-colors hover:border-[var(--menu-primary-strong,#146c3e)] hover:text-[var(--menu-primary-strong,#146c3e)]";
 
   if (name) {
     return (

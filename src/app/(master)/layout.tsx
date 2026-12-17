@@ -2,6 +2,7 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { requirePlatformAdmin } from "@/lib/auth/master";
 import { signOut } from "@/app/master/login/actions";
+import { KataGrowthLogo } from "@/components/brand/KataGrowthLogo";
 
 /** Rotas do Master nunca sao pre-renderizadas: dependem da sessão do admin. */
 export const dynamic = "force-dynamic";
@@ -31,12 +32,7 @@ export default async function MasterLayout({ children }: { children: React.React
     <div className="min-h-dvh bg-[var(--kg-bg)] text-[var(--kg-text)]">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)] lg:flex">
         <div className="px-5 pb-4 pt-6">
-          <p className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--kg-primary)] text-[var(--kg-on-primary)]" aria-hidden="true">
-              <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] fill-current"><path d="M5 3h3.4v7.2L15.6 3h4.1l-7.4 8.2L20 21h-4.3l-5.6-7.4-1.7 1.9V21H5V3Z" /></svg>
-            </span>
-            <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-[var(--kg-on-primary-soft)]">KataGrowth</span>
-          </p>
+          <KataGrowthLogo className="h-8 w-auto text-[var(--kg-text)]" />
           <Link href="/master" className="mt-1 flex min-h-11 items-center text-xl font-extrabold tracking-tight">DAYVI MASTER</Link>
           <p className="mt-0.5 truncate text-sm text-[var(--kg-muted)]">{admin.name} · Plataforma</p>
         </div>
@@ -61,11 +57,11 @@ export default async function MasterLayout({ children }: { children: React.React
       <header className="kg-glass sticky top-0 z-40 border-b border-[var(--kg-border)] lg:hidden">
         <div className="flex items-center gap-3 px-4 py-3">
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[var(--kg-on-primary-soft)]">KataGrowth</p>
+            <KataGrowthLogo className="h-7 w-auto text-[var(--kg-text)]" />
             <Link href="/master" className="flex min-h-11 items-center text-lg font-extrabold tracking-tight text-[var(--kg-text)]">DAYVI MASTER</Link>
           </div>
           <form action={signOut}>
-            <button type="submit" className="kg-btn-secondary inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-base font-bold">Sair</button>
+            <button type="submit" className="kg-btn-secondary inline-flex min-h-11 items-center gap-2 rounded-[10px] px-4 text-base font-bold">Sair</button>
           </form>
         </div>
         <nav className="flex gap-1.5 overflow-x-auto px-4 pb-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Plataforma">

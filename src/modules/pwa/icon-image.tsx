@@ -3,23 +3,31 @@
  *
  * Motivo: o push para o GitHub usa snapshot UTF-8 e rejeita arquivos
  * binários — nenhum PNG pode morar no repositório. As rotas
- * /icons/*.png desenham a marca (K branco com seta de crescimento
- * verde sobre verde-escuro, coerente com public/icon.svg) e devolvem
- * PNG de verdade, com cache longo. Desenho vetorial simples em
- * JSX/SVG, sem fonte externa e sem imagem gerada.
+ * /icons/*.png desenham a marca nova (Parte C: tile tinta com canto
+ * cortado da comanda, "K do trilho" em papel e marcador brasa — mesma
+ * geometria de public/icon.svg e public/brand/) e devolvem PNG de
+ * verdade, com cache longo. Vetor puro, sem fonte e sem imagem gerada.
  */
 import { ImageResponse } from "next/og";
 
-const BG = "#14532d"; // verde-escuro da marca (mesmo do icon.svg)
-const ARROW = "#4ade80"; // verde claro legível sobre o fundo escuro
-const LETTER = "#ffffff";
+const INK = "#17211c";
+const PAPER = "#f5f4ef";
+const BRASA = "#d9480f";
+
+/** Escala um ponto da grade 64 em torno do centro (zona segura maskable). */
+function pt(x: number, y: number, scale: number): string {
+  const nx = 32 + (x - 32) * scale;
+  const ny = 32 + (y - 32) * scale;
+  return `${nx.toFixed(2)} ${ny.toFixed(2)}`;
+}
 
 export function renderKataGrowthIcon(size: number, maskable = false): ImageResponse {
-  // Maskable: arte dentro da zona segura (círculo central de 80%),
-  // fundo sangrando até a borda para qualquer recorte do aparelho.
-  const pad = maskable ? Math.round(size * 0.16) : Math.round(size * 0.08);
-  const inner = size - pad * 2;
-  const fontSize = Math.round(inner * 0.72);
+  // Maskable: fundo tinta sangrando até a borda e símbolo dentro da
+  // zona segura central; comum/apple: tile sobre papel.
+  const scale = maskable ? 0.72 : 1;
+  const stroke = 9 * scale;
+  const marker = 7 * scale;
+  const [mx, my] = pt(45, 11, scale).split(" ").map(Number);
 
   return new ImageResponse(
     (
@@ -28,58 +36,24 @@ export function renderKataGrowthIcon(size: number, maskable = false): ImageRespo
           width: "100%",
           height: "100%",
           display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: BG,
-          position: "relative",
+          backgroundColor: maskable ? INK : PAPER,
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            width: inner,
-            height: inner,
-            position: "relative",
-          }}
-        >
-          <span
-            style={{
-              fontSize,
-              fontWeight: 700,
-              color: LETTER,
-              lineHeight: 1,
-              fontFamily: "sans-serif",
-            }}
-          >
-            K
-          </span>
-          {/* Seta de crescimento cruzando o K, da base esquerda ao topo direito. */}
-          <svg
-            width={inner}
-            height={inner}
-            viewBox="0 0 100 100"
-            style={{ position: "absolute", top: 0, left: 0 }}
-          >
-            <polyline
-              points="18,78 44,52 58,64 84,30"
-              fill="none"
-              stroke={ARROW}
-              strokeWidth="9"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+        <svg width={size} height={size} viewBox="0 0 64 64">
+          {!maskable && (
+            <path
+              d="M12 2h30l20 20v30a10 10 0 0 1-10 10H12A10 10 0 0 1 2 52V12A10 10 0 0 1 12 2Z"
+              fill={INK}
             />
-            <polyline
-              points="66,28 85,28 85,47"
-              fill="none"
-              stroke={ARROW}
-              strokeWidth="9"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </div>
+          )}
+          <path
+            d={`M${pt(20, 16, scale)}L${pt(20, 48, scale)}M${pt(25.5, 33, scale)}L${pt(42, 19, scale)}M${pt(27, 36, scale)}L${pt(44, 48, scale)}`}
+            fill="none"
+            stroke={PAPER}
+            strokeWidth={stroke}
+          />
+          <rect x={mx} y={my} width={marker} height={marker} fill={BRASA} />
+        </svg>
       </div>
     ),
     {

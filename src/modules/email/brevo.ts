@@ -76,6 +76,31 @@ function formatExpiry(expiresAt: string | null | undefined): string {
   return formatted === "—" ? "7 dias" : formatted;
 }
 
+
+/**
+ * Cabeçalho de marca dos e-mails (Parte C): tabela inline sem imagem
+ * externa (cliente de e-mail bloqueia), marcador brasa + KataGrowth em
+ * tinta/verde e linha de picote da comanda. Cores da paleta com
+ * contraste AA sobre branco (tinta 16,5:1 · verde 6,5:1).
+ */
+function brandHeaderHtml(): string {
+  return (
+    `<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 20px">` +
+    `<tr><td style="width:10px;height:10px;background:#c2410c;font-size:0;line-height:0">&nbsp;</td>` +
+    `<td style="padding-left:10px;font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:bold;color:#17211c">` +
+    `Kata<span style="color:#146c3e">Growth</span></td></tr></table>` +
+    `<div style="border-top:2px dashed #857d62;margin:0 0 20px"></div>`
+  );
+}
+
+function brandFooterHtml(): string {
+  return (
+    `<div style="border-top:2px dashed #857d62;margin:24px 0 12px"></div>` +
+    `<p style="font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#43544b;margin:0">` +
+    `KataGrowth · cardápio digital e gestão para restaurantes</p>`
+  );
+}
+
 /** E-mail de convite do funcionário (pt-BR, HTML + texto). Puro. */
 export function buildInviteEmail(input: {
   employeeName: string;
@@ -97,6 +122,7 @@ export function buildInviteEmail(input: {
     "Se você não esperava este convite, ignore este e-mail.",
   ].join("\n");
   const htmlContent = [
+    brandHeaderHtml(),
     `<p>Olá, ${escapeHtml(input.employeeName)}!</p>`,
     `<p>Você foi cadastrado(a) como <strong>${escapeHtml(input.roleLabel)}</strong> no ` +
       `<strong>${escapeHtml(input.restaurantName)}</strong>, pelo KataGrowth.</p>`,
@@ -104,11 +130,12 @@ export function buildInviteEmail(input: {
       `e liberar sua tela de trabalho:</p>`,
     `<p style="margin:24px 0"><a href="${escapeHtml(input.url)}" ` +
       `style="display:inline-block;background:#146c3e;color:#ffffff;text-decoration:none;` +
-      `font-weight:bold;padding:14px 28px;border-radius:999px">Aceitar convite e criar senha</a></p>`,
+      `font-weight:bold;padding:14px 28px;border-radius:10px">Aceitar convite e criar senha</a></p>`,
     `<p>Se o botão não funcionar, copie e cole este endereço no navegador:<br>` +
       `<a href="${escapeHtml(input.url)}">${escapeHtml(input.url)}</a></p>`,
     `<p>O link vale até ${escapeHtml(expiry)}. Se expirar, peça um novo ao dono do restaurante.</p>`,
     `<p>Se você não esperava este convite, ignore este e-mail.</p>`,
+    brandFooterHtml(),
   ].join("\n");
   return { subject, htmlContent, textContent };
 }
@@ -124,10 +151,12 @@ export function buildInviteAcceptedEmail(input: {
     `${input.employeeName} aceitou o convite e ativou o acesso como ${input.roleLabel} ` +
     `no ${input.restaurantName}. Veja na tela Equipe do KataGrowth.`;
   const htmlContent =
+    brandHeaderHtml() +
     `<p><strong>${escapeHtml(input.employeeName)}</strong> aceitou o convite e ativou o acesso ` +
     `como <strong>${escapeHtml(input.roleLabel)}</strong> no ` +
     `<strong>${escapeHtml(input.restaurantName)}</strong>.</p>` +
-    `<p>Veja na tela Equipe do KataGrowth.</p>`;
+    `<p>Veja na tela Equipe do KataGrowth.</p>` +
+    brandFooterHtml();
   return { subject, htmlContent, textContent };
 }
 

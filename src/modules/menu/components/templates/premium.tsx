@@ -46,7 +46,7 @@ export function PremiumMenu({ data, categories, query, onQueryChange, onAddProdu
         <RestaurantLogo
           logoUrl={branding?.logo_url}
           restaurantName={data.tenant.name}
-          className={`h-20 w-20 rounded-3xl ring-4 ring-ink-950 sm:h-24 sm:w-24 ${branding?.banner_url ? "relative z-10 -mt-10 sm:-mt-12" : ""}`}
+          className={`h-20 w-20 rounded-[4px_18px_18px_18px] ring-4 ring-ink-950 sm:h-24 sm:w-24 ${branding?.banner_url ? "relative z-10 -mt-10 sm:-mt-12" : ""}`}
           imgClassName="bg-ink-900"
           textClassName="text-4xl"
         />
@@ -87,7 +87,7 @@ export function PremiumMenu({ data, categories, query, onQueryChange, onAddProdu
                       <article
                         key={product.id}
                         onClick={openProps.onClick}
-                        className={`min-w-0 overflow-hidden rounded-[1.125rem] border bg-[linear-gradient(165deg,#1d2620,#141a16)] shadow-[0_16px_36px_-24px_rgba(0,0,0,0.9)] transition hover:border-ink-500 ${openProps.className} ${
+                        className={`min-w-0 overflow-hidden rounded-[4px_16px_16px_16px] border bg-[#171e1a] shadow-[0_16px_36px_-24px_rgba(0,0,0,0.9)] transition hover:border-ink-500 ${openProps.className} ${
                           product.is_featured
                             ? "border-2 border-[var(--menu-primary-on-dark,#ffffff)]"
                             : "border-ink-700"
@@ -109,7 +109,7 @@ export function PremiumMenu({ data, categories, query, onQueryChange, onAddProdu
                             <p className="line-clamp-3 break-words text-sm leading-relaxed text-ink-100">{product.description}</p>
                           )}
                           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-ink-700 pt-3.5">
-                            <p className="text-xl font-extrabold tabular-nums tracking-tight text-[var(--menu-primary-on-dark,#ffffff)]">
+                            <p className="kg-price text-xl font-extrabold text-[var(--menu-primary-on-dark,#ffffff)]">
                               {formatBRL(product.price_cents)}
                             </p>
                             <AddToCartButton product={product} orderingEnabled={orderingEnabled} onAddProduct={onAddProduct} />
