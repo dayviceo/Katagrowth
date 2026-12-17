@@ -74,6 +74,7 @@ const NAV_ICONS: Record<string, string> = {
   "/manager/subscription": "M4 7h16v10H4zM4 10h16",
   "/manager/support": "M12 21a9 9 0 1 0-9-9M12 8v5M12 16.5v.5",
   "/manager/stats": "M4 20h16M7 16v-5M12 16V8M17 16v-8",
+  "/manager/customers": "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-6 9a6 6 0 0 1 12 0M17 11a4 4 0 0 0-2-7M18 14a6 6 0 0 1 3 5",
   "/manager/notifications": "M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 20a2 2 0 0 0 4 0",
 };
 

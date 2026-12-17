@@ -326,6 +326,9 @@ function OrderCard({
             Pagamento: <strong>{order.payment_method ? PAYMENT_LABELS[order.payment_method] : "—"}</strong>
             {order.delivery_fee_cents > 0 ? ` · taxa ${formatBRL(order.delivery_fee_cents)}` : ""}
             {` · subtotal ${formatBRL(order.subtotal_cents)}`}
+            {order.discount_cents > 0
+              ? ` · cupom ${order.coupon_code ?? ""} -${formatBRL(order.discount_cents)}`
+              : ""}
           </div>
           {order.notes && <div className="italic">Obs. do pedido: {order.notes}</div>}
           {order.status === "cancelled" && (

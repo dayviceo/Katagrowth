@@ -111,10 +111,10 @@ describe("P0 - exportação CSV pt-BR", () => {
   it("pedidos: BOM, separador ;, vírgula decimal, escape de ; no item", () => {
     const csv = ordersCsv([order({ total_cents: 2590 })]);
     expect(csv.startsWith(CSV_BOM)).toBe(true);
-    expect(csv).toContain("Código;Data;Status;Tipo;Forma de pagamento;Itens;Total (R$)");
+    expect(csv).toContain("Código;Data;Status;Tipo;Forma de pagamento;Itens;Cupom;Desconto (R$);Total (R$)");
     expect(csv).toContain("KG-TEST;17/12/2026;Concluído / entregue;Mesa (presencial);Pix;");
     expect(csv).toContain('"2x X-Burger; especial"');
-    expect(csv).toContain(";25,90");
+    expect(csv).toContain(";;0,00;25,90");
   });
 
   it("lançamentos: despesa negativa, categoria com rótulo", () => {

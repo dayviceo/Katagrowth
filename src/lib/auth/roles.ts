@@ -120,6 +120,7 @@ export const MANAGER_NAV: ManagerNavItem[] = [
   { href: "/manager/subscription", label: "Assinatura", roles: BACK_OFFICE },
   { href: "/manager/support", label: "Suporte", roles: BACK_OFFICE },
   { href: "/manager/stats", label: "Estatísticas", roles: BACK_OFFICE },
+  { href: "/manager/customers", label: "Clientes", roles: BACK_OFFICE },
 ];
 
 export function navForRole(role: MemberRole): ManagerNavItem[] {

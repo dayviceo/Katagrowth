@@ -465,6 +465,12 @@ export function OrderTracking({ token }: { token: string }) {
             <dt>Subtotal</dt>
             <dd>{formatBRL(order.subtotal_cents)}</dd>
           </div>
+          {order.discount_cents > 0 && (
+            <div className="flex justify-between gap-3 font-semibold text-[var(--kg-on-primary-soft)] [&>dd]:shrink-0 [&>dd]:tabular-nums">
+              <dt>Cupom {order.coupon_code ?? ""}</dt>
+              <dd>-{formatBRL(order.discount_cents)}</dd>
+            </div>
+          )}
           {order.delivery_fee_cents > 0 && (
             <div className="flex justify-between gap-3 [&>dd]:shrink-0 [&>dd]:tabular-nums">
               <dt>Taxa de entrega</dt>

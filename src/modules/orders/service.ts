@@ -36,6 +36,14 @@ import {
 } from "@/modules/orders/polling";
 import { isPushConfigured, sendWebPushToRoles } from "@/modules/notifications/push";
 import { composeStructuredAddress, type StructuredAddress } from "@/modules/delivery/geo";
+import { customerKey } from "@/modules/crm/calc";
+import {
+  attachCouponClaim,
+  claimCoupon,
+  releaseCouponClaim,
+  releaseCouponForOrder,
+  type CouponClaim,
+} from "@/modules/crm/service";
 import { resolveDelivery } from "@/modules/delivery/service";
 import type {
   CreateOrderInput,
@@ -49,6 +57,10 @@ import type {
 } from "@/modules/orders/types";
 
 const ORDER_COLUMNS =
+  "id, tenant_id, table_id, table_number, fulfillment, customer_name, customer_contact, delivery_address, address_reference, delivery_zone_id, delivery_zone_name, delivery_eta_minutes, delivery_latitude, delivery_longitude, delivery_cep, delivery_street, delivery_number, delivery_district, delivery_complement, delivery_city, delivery_uf, payment_method, status, subtotal_cents, delivery_fee_cents, coupon_id, coupon_code, discount_cents, total_cents, notes, rating, rating_comment, rated_at, cancel_reason, cancelled_by, cancelled_at, table_selection, assigned_member_id, assigned_at, delivery_started_at, assignment_state, assignment_deadline_at, assignment_declined_member_ids, short_code, public_token, created_at, updated_at";
+
+/** Colunas com a 0026 mas sem a 0027 (CRM/cupons). */
+const PRE_COUPON_ORDER_COLUMNS =
   "id, tenant_id, table_id, table_number, fulfillment, customer_name, customer_contact, delivery_address, address_reference, delivery_zone_id, delivery_zone_name, delivery_eta_minutes, delivery_latitude, delivery_longitude, delivery_cep, delivery_street, delivery_number, delivery_district, delivery_complement, delivery_city, delivery_uf, payment_method, status, subtotal_cents, delivery_fee_cents, total_cents, notes, rating, rating_comment, rated_at, cancel_reason, cancelled_by, cancelled_at, table_selection, assigned_member_id, assigned_at, delivery_started_at, assignment_state, assignment_deadline_at, assignment_declined_member_ids, short_code, public_token, created_at, updated_at";
 
 /** Colunas com a 0021 mas sem a 0026 (zonas/mapa). */
@@ -70,6 +82,7 @@ const LEGACY_ORDER_COLUMNS =
 
 const ORDER_COLUMN_TIERS = [
   ORDER_COLUMNS,
+  PRE_COUPON_ORDER_COLUMNS,
   PRE_ZONE_ORDER_COLUMNS,
   TEAM_ORDER_COLUMNS,
   UX_ORDER_COLUMNS,
@@ -90,6 +103,9 @@ function withUxDefaults(row: Record<string, unknown>): OrderRecord {
     delivery_complement: null,
     delivery_city: null,
     delivery_uf: null,
+    coupon_id: null,
+    coupon_code: null,
+    discount_cents: 0,
     rating: null,
     rating_comment: null,
     rated_at: null,
@@ -110,7 +126,7 @@ function withUxDefaults(row: Record<string, unknown>): OrderRecord {
 function isMissingUxColumn(error: { message?: string } | null): boolean {
   return (
     !!error &&
-    /rating|cancel_reason|cancelled_by|cancelled_at|table_selection|assigned_member_id|assigned_at|delivery_started_at|delivery_zone|delivery_eta|delivery_latitude|delivery_longitude|delivery_cep|delivery_street|delivery_number|delivery_district|delivery_complement|delivery_city|delivery_uf/.test(
+    /rating|cancel_reason|cancelled_by|cancelled_at|table_selection|assigned_member_id|assigned_at|delivery_started_at|delivery_zone|delivery_eta|delivery_latitude|delivery_longitude|delivery_cep|delivery_street|delivery_number|delivery_district|delivery_complement|delivery_city|delivery_uf|coupon_id|coupon_code|discount_cents/.test(
       error.message ?? "",
     )
   );
@@ -321,6 +337,23 @@ export async function createOrder(
     deliveryTerms,
   );
 
+  // Cupom (0027): reserva transacional no servidor sobre o subtotal
+  // precificado do banco. Cliente só mandou o código; desconto e
+  // limite são decididos na RPC claim_coupon (trava a linha do cupom).
+  let couponClaim: CouponClaim | null = null;
+  if (input.couponCode) {
+    const claimed = await claimCoupon(
+      service,
+      tenantId,
+      input.couponCode,
+      customerKey(input.customerName, input.customerPhone),
+      priced.subtotalCents,
+    );
+    if ("error" in claimed) throw new OrderValidationError(claimed.error);
+    couponClaim = claimed.claim;
+  }
+  const discountCents = couponClaim?.discountCents ?? 0;
+
   const orderInsert = {
     tenant_id: tenantId,
     table_id: tableId,
@@ -353,7 +386,10 @@ export async function createOrder(
     status: "received",
     subtotal_cents: priced.subtotalCents,
     delivery_fee_cents: priced.deliveryFeeCents,
-    total_cents: priced.totalCents,
+    coupon_id: couponClaim?.couponId ?? null,
+    coupon_code: couponClaim?.code ?? null,
+    discount_cents: discountCents,
+    total_cents: priced.subtotalCents - discountCents + priced.deliveryFeeCents,
     notes: input.notes,
     public_token: makePublicToken(),
     short_code: makeShortCode(),
@@ -364,6 +400,14 @@ export async function createOrder(
     .insert({ ...orderInsert, table_selection: tableSelection })
     .select(ORDER_COLUMNS)
     .single();
+  if (isMissingUxColumn(orderError) && couponClaim) {
+    // Sem a 0027 não há onde gravar o desconto: solta a reserva e
+    // recusa com mensagem clara em vez de fechar sem o desconto.
+    await releaseCouponClaim(service, couponClaim.redemptionId);
+    throw new OrderValidationError(
+      "Cupom indisponível no momento. Remova o cupom ou tente de novo em instantes.",
+    );
+  }
   if (isMissingUxColumn(orderError)) {
     // Deploy antes das migrations: pedido continua sendo criado sem
     // os campos novos (zona/coordenada ficam para depois da 0026).
@@ -380,6 +424,9 @@ export async function createOrder(
       delivery_complement: _complement,
       delivery_city: _city,
       delivery_uf: _uf,
+      coupon_id: _couponId,
+      coupon_code: _couponCode,
+      discount_cents: _discount,
       ...legacyInsert
     } = orderInsert;
     ({ data: order, error: orderError } = await service
@@ -399,14 +446,23 @@ export async function createOrder(
         .limit(1)
         .maybeSingle();
       if (raced) {
+        // O pedido que venceu a corrida já tem o uso dele; esta
+        // reserva duplicada volta a ficar livre.
+        if (couponClaim) await releaseCouponClaim(service, couponClaim.redemptionId);
         const record = withUxDefaults(raced as Record<string, unknown>);
         const items = await loadItems(service, [record.id]);
         return { ...record, items: items.get(record.id) ?? [] };
       }
     }
+    if (couponClaim) await releaseCouponClaim(service, couponClaim.redemptionId);
     throw new Error(`Falha ao registrar o pedido: ${orderError.message}`);
   }
   const orderRecord = withUxDefaults(order as Record<string, unknown>);
+  if (couponClaim) {
+    // Uso confirmado ligado ao pedido; se isto falhar, a reserva
+    // expira em 15 min e o pedido já está gravado com o desconto.
+    await attachCouponClaim(service, couponClaim.redemptionId, orderRecord.id).catch(() => undefined);
+  }
 
   for (const item of priced.items) {
     const { data: itemRow, error: itemError } = await service
@@ -582,6 +638,7 @@ export async function cancelOrderByCustomer(
     actor_id: null,
   });
   if (historyError) throw new Error(`Falha ao gravar histórico do pedido: ${historyError.message}`);
+  await releaseCouponForOrder(service, order.tenant_id, order.id);
   await recordCustomerAudit(service, order, "order.cancelled_by_customer", {
     status: "cancelled",
     cancel_reason: reason,
@@ -862,6 +919,9 @@ export async function updateOrderStatus(
     actor_id: actorId,
   });
   if (historyError) throw new Error(`Falha ao gravar histórico do pedido: ${historyError.message}`);
+  if (toStatus === "cancelled") {
+    await releaseCouponForOrder(client, tenantId, orderId);
+  }
   return withUxDefaults(updated as unknown as Record<string, unknown>);
 }
 

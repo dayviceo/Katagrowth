@@ -38,7 +38,7 @@ function dateBr(key: string): string {
 
 export function ordersCsv(orders: FinanceOrder[]): string {
   const lines = [
-    csvRow(["Código", "Data", "Status", "Tipo", "Forma de pagamento", "Itens", "Total (R$)"]),
+    csvRow(["Código", "Data", "Status", "Tipo", "Forma de pagamento", "Itens", "Cupom", "Desconto (R$)", "Total (R$)"]),
   ];
   const sorted = [...orders].sort((a, b) => a.created_at.localeCompare(b.created_at));
   for (const o of sorted) {
@@ -53,6 +53,8 @@ export function ordersCsv(orders: FinanceOrder[]): string {
         FULFILLMENT_LABELS[o.fulfillment] ?? o.fulfillment,
         PAYMENT_BUCKET_LABELS[paymentBucket(o.payment_method)],
         items,
+        o.coupon_code ?? "",
+        centsToCsv(-(o.discount_cents ?? 0)),
         centsToCsv(o.total_cents),
       ]),
     );

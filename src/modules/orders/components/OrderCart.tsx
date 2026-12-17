@@ -389,6 +389,13 @@ export function CartDrawer({
   const [reference, setReference] = useState("");
   const [payment, setPayment] = useState<PaymentMethod>("pix");
   const [notes, setNotes] = useState("");
+  // Cupom (0027): preview valida no servidor sem reservar; ao fechar,
+  // o servidor precifica do banco e reserva o uso — desconto daqui é
+  // só prévia e cai se o subtotal mudar.
+  const [couponInput, setCouponInput] = useState("");
+  const [couponApplied, setCouponApplied] = useState<{ code: string; discountCents: number; subtotalCents: number } | null>(null);
+  const [couponMessage, setCouponMessage] = useState<{ tone: "success" | "error"; text: string } | null>(null);
+  const [couponApplying, setCouponApplying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Erro aparece junto do campo depois que ele foi tocado (onBlur) ou
   // numa tentativa de envio; corrigir apaga na hora porque o erro é
@@ -544,7 +551,9 @@ export function CartDrawer({
     fulfillment === "delivery" && zoneResolution && zoneResolution.status !== "blocked"
       ? zoneResolution.feeCents
       : 0;
-  const total = subtotalCents + fee;
+  const discountCents =
+    couponApplied && couponApplied.subtotalCents === subtotalCents ? couponApplied.discountCents : 0;
+  const total = subtotalCents - discountCents + fee;
   const effectiveMinCents =
     fulfillment === "delivery" && zoneResolution && zoneResolution.status !== "blocked"
       ? Math.max(settings.minOrderCents, zoneResolution.minOrderCents)
@@ -601,6 +610,47 @@ export function CartDrawer({
       el?.scrollIntoView({ behavior: "smooth", block: "center" });
       el?.focus({ preventScroll: true });
     }, 0);
+  }
+
+  async function applyCoupon() {
+    const code = couponInput.trim();
+    if (!code || couponApplying) return;
+    setCouponApplying(true);
+    setCouponMessage(null);
+    try {
+      const res = await fetch("/api/coupons/preview", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          tenantSlug,
+          code,
+          subtotalCents,
+          customerName: name.trim() || null,
+          customerPhone: phone.trim() || null,
+        }),
+      });
+      const payload = (await res.json().catch(() => null)) as
+        | { ok?: boolean; code?: string; discountCents?: number; error?: string }
+        | null;
+      if (!res.ok || !payload?.ok) {
+        setCouponApplied(null);
+        setCouponMessage({ tone: "error", text: payload?.error ?? "Não foi possível validar o cupom agora." });
+        return;
+      }
+      setCouponApplied({
+        code: payload.code ?? code.toUpperCase(),
+        discountCents: payload.discountCents ?? 0,
+        subtotalCents,
+      });
+      setCouponMessage({
+        tone: "success",
+        text: `Cupom ${payload.code ?? code.toUpperCase()} aplicado: -${formatBRL(payload.discountCents ?? 0)}.`,
+      });
+    } catch {
+      setCouponMessage({ tone: "error", text: "Não foi possível validar o cupom agora. Tente de novo." });
+    } finally {
+      setCouponApplying(false);
+    }
   }
 
   function clearSavedProfile() {
@@ -748,6 +798,7 @@ export function CartDrawer({
           deliveryCity: fulfillment === "delivery" ? city.trim() || null : null,
           deliveryUf: fulfillment === "delivery" ? uf.trim() || null : null,
           paymentMethod: payment,
+          couponCode: discountCents > 0 && couponApplied ? couponApplied.code : null,
           notes: notes.trim() || null,
           idempotencyKey: idempotencyRef.current,
           items: lines.map((l) => ({
@@ -1234,11 +1285,59 @@ export function CartDrawer({
               </fieldset>
             </div>
 
+            <div className="mt-4">
+              <label htmlFor="coupon-code" className="text-base font-semibold text-[var(--kg-text)]">
+                Cupom de desconto (opcional)
+              </label>
+              <div className="mt-1.5 flex gap-2">
+                <input
+                  id="coupon-code"
+                  value={couponInput}
+                  onChange={(e) => {
+                    setCouponInput(e.target.value.toUpperCase());
+                    setCouponApplied(null);
+                    setCouponMessage(null);
+                  }}
+                  maxLength={40}
+                  autoComplete="off"
+                  placeholder="Ex.: BEMVINDO10"
+                  className={`${inputClass} min-w-0 flex-1 uppercase`}
+                />
+                <button
+                  type="button"
+                  onClick={applyCoupon}
+                  disabled={couponApplying || !couponInput.trim()}
+                  className="min-h-11 shrink-0 rounded-full border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-4 py-2 text-base font-bold text-[var(--kg-text)] transition-colors hover:border-[var(--kg-text)] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {couponApplying ? "Validando…" : "Aplicar"}
+                </button>
+              </div>
+              {couponMessage && (
+                <p
+                  role="status"
+                  className={`mt-1.5 text-sm font-semibold ${couponMessage.tone === "success" ? "text-[var(--kg-on-primary-soft)]" : "text-[var(--kg-danger)]"}`}
+                >
+                  {couponMessage.text}
+                </p>
+              )}
+              {couponApplied && couponApplied.subtotalCents !== subtotalCents && (
+                <p role="status" className="mt-1.5 text-sm font-semibold text-[var(--kg-danger)]">
+                  O carrinho mudou — toque em Aplicar de novo para recalcular o cupom.
+                </p>
+              )}
+            </div>
+
             <dl className="mt-4 space-y-1.5 rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] p-4 text-base text-[var(--kg-text)]">
               <div className="flex justify-between gap-3 [&>dd]:shrink-0 [&>dd]:tabular-nums">
                 <dt>Subtotal</dt>
                 <dd>{formatBRL(subtotalCents)}</dd>
               </div>
+              {discountCents > 0 && couponApplied && (
+                <div className="flex justify-between gap-3 font-semibold text-[var(--kg-on-primary-soft)] [&>dd]:shrink-0 [&>dd]:tabular-nums">
+                  <dt>Cupom {couponApplied.code}</dt>
+                  <dd>-{formatBRL(discountCents)}</dd>
+                </div>
+              )}
               {fulfillment === "delivery" && (
                 <div className="flex justify-between gap-3 [&>dd]:shrink-0 [&>dd]:tabular-nums">
                   <dt>Taxa de entrega</dt>

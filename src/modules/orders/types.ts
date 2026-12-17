@@ -85,6 +85,8 @@ export interface CreateOrderInput {
   deliveryCity: string | null;
   deliveryUf: string | null;
   paymentMethod: PaymentMethod;
+  /** Código do cupom (0027): cliente manda só o código; desconto é do servidor. */
+  couponCode: string | null;
   notes: string | null;
   idempotencyKey: string;
   items: CartItemInput[];
@@ -164,6 +166,10 @@ export interface OrderRecord {
   status: OrderStatus;
   subtotal_cents: number;
   delivery_fee_cents: number;
+  /** Cupom aplicado (0027): snapshot do código + desconto do servidor. */
+  coupon_id: string | null;
+  coupon_code: string | null;
+  discount_cents: number;
   total_cents: number;
   notes: string | null;
   /** Avaliação do cliente (0019): 1-5, uma vez, após concluir. */

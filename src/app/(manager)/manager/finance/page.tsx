@@ -461,6 +461,14 @@ export default async function FinancePage({
         <p className="mt-1 text-sm leading-relaxed text-[var(--kg-muted)]">
           Só pedidos concluídos do período, pela forma registrada no pedido. O total confere com a
           receita de pedidos acima.
+          {(() => {
+            const discounts = periodOrdersOnly
+              .filter((o) => o.status === "completed")
+              .reduce((n, o) => n + (o.discount_cents ?? 0), 0);
+            return discounts > 0
+              ? ` Descontos de cupom no período: ${formatBRL(discounts)} (já abatidos dos totais).`
+              : "";
+          })()}
         </p>
         <ul className="mt-3 flex flex-col gap-1.5 text-base text-[var(--kg-text)]">
           {s.revenueByPayment.map((p) => (

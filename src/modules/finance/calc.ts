@@ -51,6 +51,9 @@ export interface FinanceOrder {
   status: OrderStatus;
   fulfillment: Fulfillment;
   total_cents: number;
+  /** Cupom (0027): desconto já abatido do total; ausente = pedido antigo. */
+  discount_cents?: number;
+  coupon_code?: string | null;
   /** Forma registrada: pix/cash/card; null = não informado/outro. */
   payment_method?: string | null;
   short_code?: string | null;

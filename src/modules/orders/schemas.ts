@@ -44,6 +44,7 @@ export const createOrderSchema = z
     deliveryCity: optionalText(80),
     deliveryUf: optionalText(2),
     paymentMethod: z.enum(["pix", "cash", "card"]),
+    couponCode: optionalText(40),
     notes: optionalText(300),
     idempotencyKey: z.string().trim().min(8).max(80),
     items: z.array(cartItemSchema).min(1).max(50),

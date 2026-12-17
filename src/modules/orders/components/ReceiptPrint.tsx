@@ -98,6 +98,12 @@ export function ReceiptPrint({
         <span>Subtotal</span>
         <span>{formatBRL(order.subtotal_cents)}</span>
       </div>
+      {order.discount_cents > 0 && (
+        <div style={{ display: "flex", justifyContent: "space-between" }}>
+          <span>Cupom {order.coupon_code ?? ""}</span>
+          <span>-{formatBRL(order.discount_cents)}</span>
+        </div>
+      )}
       {order.delivery_fee_cents > 0 && (
         <div style={{ display: "flex", justifyContent: "space-between" }}>
           <span>Taxa de entrega</span>

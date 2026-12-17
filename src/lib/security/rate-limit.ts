@@ -41,6 +41,9 @@ export const RATE_LIMITS = {
   forgotPassword: { limit: 5, windowMs: TEN_MINUTES },
   lead: { limit: 8, windowMs: TEN_MINUTES },
   orders: { limit: 60, windowMs: TEN_MINUTES },
+  // coupon: 30 — preview de cupom é tentativa de código; teto menor
+  // que pedidos p/ não virar enumerador de códigos válidos.
+  coupon: { limit: 30, windowMs: TEN_MINUTES },
 } as const satisfies Record<string, RateLimitRule>;
 
 export const RATE_LIMIT_MESSAGE = (retryAfterSeconds: number): string =>

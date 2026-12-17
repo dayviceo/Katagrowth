@@ -40,7 +40,7 @@ export const NAV_GROUPS: readonly NavGroupDefinition[] = [
   {
     id: "financeiro",
     title: "Financeiro",
-    hrefs: ["/manager/finance", "/manager/stats", "/manager/subscription"],
+    hrefs: ["/manager/finance", "/manager/stats", "/manager/customers", "/manager/subscription"],
   },
   {
     id: "administracao",

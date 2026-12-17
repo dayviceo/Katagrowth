@@ -7,7 +7,7 @@
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, type FinanceEntry, type FinanceOrder } from "./calc";
-import { chunkIds, fetchAllPages } from "@/lib/supabase/paginate";
+import { chunkIds, fetchAllPages, type PageResult } from "@/lib/supabase/paginate";
 
 export const financeEntrySchema = z
   .object({
@@ -64,19 +64,31 @@ export async function listFinanceOrders(
 ): Promise<FinanceOrder[]> {
   const since = new Date(Date.parse(`${range.start}T00:00:00Z`) - 86400000).toISOString();
   const until = new Date(Date.parse(`${range.end}T00:00:00Z`) + 2 * 86400000).toISOString();
-  const orders = await fetchAllPages<Omit<FinanceOrder, "items">>((from, to) =>
-    client
-      .from("orders")
-      .select("id, short_code, status, fulfillment, total_cents, payment_method, created_at")
-      .eq("tenant_id", tenantId)
-      .is("deleted_at", null)
-      .gte("created_at", since)
-      .lt("created_at", until)
-      .order("created_at", { ascending: false })
-      .order("id", { ascending: true })
-      .range(from, to),
-  ).catch((e: Error) => {
-    throw new Error(`Falha ao listar pedidos do financeiro: ${e.message}`);
+  const selectOrders = (columns: string) =>
+    fetchAllPages<Omit<FinanceOrder, "items">>((from, to) =>
+      client
+        .from("orders")
+        .select(columns)
+        .eq("tenant_id", tenantId)
+        .is("deleted_at", null)
+        .gte("created_at", since)
+        .lt("created_at", until)
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: true })
+        .range(from, to) as PromiseLike<PageResult<Omit<FinanceOrder, "items">>>,
+    );
+  const orders = await selectOrders(
+    "id, short_code, status, fulfillment, total_cents, discount_cents, coupon_code, payment_method, created_at",
+  ).catch(async (e: Error) => {
+    // Deploy antes da 0027: sem colunas de cupom, lê o formato antigo.
+    if (!/discount_cents|coupon_code/.test(e.message)) {
+      throw new Error(`Falha ao listar pedidos do financeiro: ${e.message}`);
+    }
+    return selectOrders(
+      "id, short_code, status, fulfillment, total_cents, payment_method, created_at",
+    ).catch((legacyError: Error) => {
+      throw new Error(`Falha ao listar pedidos do financeiro: ${legacyError.message}`);
+    });
   });
   if (orders.length === 0) return [];
   const itemRows: { id: string; order_id: string; product_id: string | null; product_name: string | null; quantity: number; unit_price_cents: number }[] = [];
