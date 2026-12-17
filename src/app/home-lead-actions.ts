@@ -11,25 +11,13 @@
  * devolvido depois do insert confirmado; qualquer falha vira erro
  * claro no formulário, nunca sucesso fingido.
  */
-import { headers } from "next/headers";
 import { createServiceRoleClient } from "@/lib/supabase/server";
+import { guardFormRequest } from "@/lib/security/request-guard";
+import { RATE_LIMITS } from "@/lib/security/rate-limit";
 import {
-  registerAttempt,
   submitPublicLead,
   type PublicLeadFormState,
 } from "@/modules/support/public-lead";
-
-/** Tentativas por IP (memória do isolate edge; barreira básica). */
-const attemptsByIp = new Map<string, number[]>();
-
-function clientIp(): string {
-  const h = headers();
-  return (
-    h.get("cf-connecting-ip") ??
-    h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    "sem-ip"
-  );
-}
 
 function field(formData: FormData, name: string): string {
   const value = formData.get(name);
@@ -40,15 +28,11 @@ export async function submitHomeLeadAction(
   _prevState: PublicLeadFormState,
   formData: FormData,
 ): Promise<PublicLeadFormState> {
-  const ip = clientIp();
-  const gate = registerAttempt(attemptsByIp.get(ip) ?? [], Date.now());
-  attemptsByIp.set(ip, gate.attempts);
-  if (!gate.allowed) {
-    return {
-      status: "error",
-      message: "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.",
-      fieldErrors: {},
-    };
+  // Rate limit (8/10min por IP, o limite que já existia) + Turnstile
+  // quando configurado. Ver src/lib/security/.
+  const guard = await guardFormRequest(formData, "lead-home", RATE_LIMITS.lead);
+  if (!guard.ok) {
+    return { status: "error", message: guard.message, fieldErrors: {} };
   }
 
   let result;

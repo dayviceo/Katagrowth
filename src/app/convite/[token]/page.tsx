@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { friendlyFormError } from "@/lib/auth/form-error";
+import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 
 /**
  * Convite com link: mostra restaurante/função, dados pré-preenchidos,
@@ -165,6 +166,7 @@ export default async function InvitePage({
                       <PasswordInput name="password"  required autoComplete="new-password" placeholder="Sua senha" />
                       <span className="kg-help">Sua senha é sua: o dono não vê nem define.</span>
                     </label>
+                    <TurnstileWidget />
                     <Button type="submit" className="min-h-12 w-full text-base">
                       Confirmar dados e criar minha conta
                     </Button>

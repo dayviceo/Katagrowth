@@ -9,12 +9,15 @@ import { signIn } from "@/app/master/login/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
+import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 
 const ERROR_MESSAGES: Record<string, string> = {
   config: "A área do operador ainda não está configurada neste ambiente.",
   forbidden: "Acesso restrito ao operador da plataforma. Entre com a conta do operador.",
   auth: "E-mail ou senha inválidos.",
   invalid: "Preencha um e-mail válido e a senha.",
+  turnstile: "Confirme que você não é um robô e tente de novo.",
+  "rate-limit": "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.",
 };
 
 /**
@@ -92,6 +95,7 @@ export default async function MasterLoginPage({
                 
               />
             </label>
+            <TurnstileWidget />
             <Button
               type="submit"
               disabled={!configured}

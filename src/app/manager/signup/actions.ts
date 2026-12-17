@@ -20,6 +20,8 @@ import { signupSchema } from "@/modules/team/schemas";
 import { activatePendingInvites } from "@/modules/team/service";
 import { getCurrentManager } from "@/lib/auth/manager";
 import { roleHomePath } from "@/lib/auth/roles";
+import { guardFormRequest } from "@/lib/security/request-guard";
+import { RATE_LIMITS } from "@/lib/security/rate-limit";
 
 function backWithError(message: string, email?: string): never {
   const params = new URLSearchParams({ error: message });
@@ -28,6 +30,8 @@ function backWithError(message: string, email?: string): never {
 }
 
 export async function signUpManager(formData: FormData): Promise<void> {
+  const guard = await guardFormRequest(formData, "signup-manager", RATE_LIMITS.signup);
+  if (!guard.ok) backWithError(guard.message);
   if (!isSupabaseConfigured()) redirect("/manager/signup?error=config");
   const parsed = signupSchema.safeParse({
     name: formData.get("name"),

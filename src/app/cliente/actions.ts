@@ -10,6 +10,8 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import { mapAuthError } from "@/lib/auth/auth-errors";
 import { signupSchema } from "@/modules/team/schemas";
+import { guardFormRequest } from "@/lib/security/request-guard";
+import { RATE_LIMITS } from "@/lib/security/rate-limit";
 
 function safeNext(raw: FormDataEntryValue | null): string {
   const value = String(raw ?? "");
@@ -18,6 +20,10 @@ function safeNext(raw: FormDataEntryValue | null): string {
 
 export async function signUpCustomer(formData: FormData): Promise<void> {
   const next = safeNext(formData.get("next"));
+  const guard = await guardFormRequest(formData, "signup-cliente", RATE_LIMITS.signup);
+  if (!guard.ok) {
+    redirect(`/cliente/cadastro?next=${encodeURIComponent(next)}&error=${encodeURIComponent(guard.message)}`);
+  }
   if (!isSupabaseConfigured()) redirect(`/cliente/cadastro?next=${encodeURIComponent(next)}&error=config`);
   const parsed = signupSchema.safeParse({
     name: formData.get("name"),
@@ -67,6 +73,10 @@ export async function signUpCustomer(formData: FormData): Promise<void> {
 
 export async function signInCustomer(formData: FormData): Promise<void> {
   const next = safeNext(formData.get("next"));
+  const guard = await guardFormRequest(formData, "login-cliente", RATE_LIMITS.login);
+  if (!guard.ok) {
+    redirect(`/cliente/login?next=${encodeURIComponent(next)}&error=${encodeURIComponent(guard.message)}`);
+  }
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
   if (!isSupabaseConfigured() || !email || !password) {

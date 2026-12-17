@@ -659,3 +659,25 @@ planos de IA para otimizar a operacao e evoluir para operacao 100% automatica.
 - Base pura order-visual + leitura tolerante a falha: foto é apoio,
   nunca trava operação, nunca foto falsa.
 - Relatório: docs/cardapio-visual-etapa4-relatorio.md.
+
+## Pacote venda + segurança barata (2026-12-17, v0.32.0)
+- Construído localmente, sem push/deploy/migration e sem criar conta
+  externa. Base: docs/ferramentas-apis-gratuitas-2026-12-17.md.
+  Tudo opcional por env: sem chave, comportamento atual, nada fingido.
+- SEO: sitemap dinâmico (home + cardápios publicados, tolerante a
+  falha, nunca token), robots bloqueando áreas privadas, JSON-LD
+  Restaurant/Menu só com dado real (sem rating/telefone inventado),
+  OG/canonical por restaurante, verificação Search Console por env.
+- Cal.com: botão demo 15 min na home só com NEXT_PUBLIC_CAL_URL
+  válida (https cal.com/subdomínio).
+- PostHog sem SDK, só com chave: home_viewed/lead_submitted (só
+  plano) e erros sanitizados sem token/PII; sem autocapture/replay.
+- Turnstile opcional (site key + secret juntas): verificação da app
+  no servidor em lead/login/cadastro/convite/forgot; NÃO ligar
+  captcha nativo do Supabase junto (token de uso único). Forgot virou
+  rota server-side com resposta genérica.
+- Rate limit em memória por isolate (barreira básica): login 20,
+  cadastro 10, forgot 5, lead 8, pedidos 60 por IP/10min (NAT).
+- Repo: dependabot + gitleaks + SECURITY.md. Guia dos toques dele:
+  docs/pacote-venda-seguranca-guia.md. Relatório:
+  docs/pacote-venda-seguranca-relatorio.md.

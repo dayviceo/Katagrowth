@@ -11,8 +11,22 @@ import { createServiceRoleClient } from "@/lib/supabase/server";
 import { createOrderSchema } from "@/modules/orders/schemas";
 import { OrderValidationError } from "@/modules/orders/pricing";
 import { createOrder } from "@/modules/orders/service";
+import { guardRateLimit } from "@/lib/security/request-guard";
+import { RATE_LIMITS } from "@/lib/security/rate-limit";
 
 export async function POST(request: Request) {
+  // 60 pedidos/10min por IP: generoso para o NAT de um restaurante
+  // cheio (mesas + delivery no mesmo Wi-Fi), barreira contra flood.
+  // Não quebra a idempotência: o cliente mantém a mesma
+  // idempotencyKey no rascunho e, ao tentar de novo depois do
+  // Retry-After, recebe o mesmo pedido em vez de duplicar.
+  const guard = guardRateLimit("orders", RATE_LIMITS.orders, request.headers);
+  if (!guard.ok) {
+    return NextResponse.json(
+      { error: "Muitos pedidos seguidos deste aparelho/rede. Aguarde alguns instantes e tente de novo." },
+      { status: 429, headers: { "Retry-After": String(guard.retryAfterSeconds ?? 60) } },
+    );
+  }
   let body: unknown;
   try {
     body = await request.json();

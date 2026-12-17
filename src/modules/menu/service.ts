@@ -12,6 +12,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { isSupabaseConfigured, serverEnv } from "@/lib/env";
 import { PRODUCT_IMAGES_BUCKET } from "@/lib/manager/storage";
 import { pickFirstImage } from "@/modules/menu/helpers";
+import { sanitizeMenuSlugs } from "@/modules/seo/discovery";
 import type {
   MenuAddonGroup,
   MenuBranding,
@@ -246,32 +247,68 @@ export async function loadMenu(identifier: string): Promise<MenuData | null> {
   return { tenant, branding, settings: rows.settings, categories, addonsByProduct: rows.addonsByProduct, tables: rows.tables };
 }
 
+/* ---------------- slugs publicados (sitemap) ---------------- */
+
+/**
+ * Slugs dos cardápios publicados, para o sitemap.xml: somente a visão
+ * public_menu_tenants com a anon key (a visão já filtra restaurante
+ * ativo/publicado). Tolerante a falha por contrato: sem Supabase
+ * configurado, erro de leitura ou qualquer exceção -> lista vazia e o
+ * sitemap sai só com a home, nunca quebra. Slugs fora do formato
+ * válido são descartados (nunca viram URL).
+ */
+export async function listPublishedMenuSlugs(): Promise<string[]> {
+  try {
+    const client = createMenuClient();
+    if (!client) return [];
+    const { data, error } = await client
+      .from("public_menu_tenants")
+      .select("slug")
+      .order("slug", { ascending: true })
+      .limit(5000);
+    if (error || !data) return [];
+    return sanitizeMenuSlugs((data as { slug: unknown }[]).map((row) => row.slug));
+  } catch {
+    return [];
+  }
+}
+
 /* ---------------- manifest instalavel do cardápio (PWA) ---------------- */
 
 /**
- * Dados leves para o manifest por restaurante: nome/slug da visao
- * public_menu_tenants e logo/cor da public_menu_branding. Null quando
- * o restaurante não existe/não está publicado (a rota responde 404,
- * nunca dados de outro tenant).
+ * Dados leves para o manifest e para o SEO (metadata/OG) por
+ * restaurante: nome/slug da visao public_menu_tenants e logo/banner/
+ * cor da public_menu_branding. Null quando o restaurante não existe/
+ * não está publicado (a rota responde 404, nunca dados de outro
+ * tenant).
  */
 export async function loadMenuManifestInfo(
   identifier: string,
-): Promise<{ name: string; slug: string; logoUrl: string | null; primaryColor: string | null } | null> {
+): Promise<{
+  name: string;
+  slug: string;
+  logoUrl: string | null;
+  bannerUrl: string | null;
+  primaryColor: string | null;
+} | null> {
   const client = createMenuClient();
   if (!client) return null;
   const tenant = await resolveMenuTenant(client, identifier);
   if (!tenant) return null;
   const { data, error } = await client
     .from("public_menu_branding")
-    .select("logo_path, primary_color")
+    .select("logo_path, banner_path, primary_color")
     .eq("tenant_id", tenant.tenant_id)
     .limit(1);
   if (error) throw new Error(`Falha ao carregar identidade do cardápio: ${error.message}`);
-  const branding = (data ?? [])[0] as { logo_path: string | null; primary_color: string | null } | undefined;
+  const branding = (data ?? [])[0] as
+    | { logo_path: string | null; banner_path: string | null; primary_color: string | null }
+    | undefined;
   return {
     name: tenant.name,
     slug: tenant.slug,
     logoUrl: publicMenuImageUrl(branding?.logo_path),
+    bannerUrl: publicMenuImageUrl(branding?.banner_path),
     primaryColor: branding?.primary_color ?? null,
   };
 }

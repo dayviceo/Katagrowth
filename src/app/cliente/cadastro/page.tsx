@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { friendlyFormError } from "@/lib/auth/form-error";
+import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 
 const PERKS = [
   "Nome, telefone e endereço já preenchidos no próximo pedido",
@@ -88,6 +89,7 @@ export default function CustomerSignupPage({
               Crie sua senha (mínimo 8 caracteres)
               <PasswordInput name="password"  required autoComplete="new-password" placeholder="Sua senha" />
             </label>
+            <TurnstileWidget />
             <Button
               type="submit"
               className="min-h-12 w-full text-base"

@@ -13,6 +13,7 @@ import { GoogleButton } from "@/components/auth/GoogleButton";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { friendlyFormError } from "@/lib/auth/form-error";
+import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 
 const STEPS = [
   "O dono cadastra você em Equipe com este e-mail",
@@ -88,6 +89,7 @@ export default async function ManagerSignupPage({
               <PasswordInput name="password"  required autoComplete="new-password" placeholder="Sua senha" />
               <span className="kg-help">Sua senha é só sua: o dono não vê nem define.</span>
             </label>
+            <TurnstileWidget />
             <Button type="submit" disabled={!configured} className="min-h-12 w-full text-base">
               Criar conta e entrar
             </Button>

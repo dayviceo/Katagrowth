@@ -11,6 +11,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useFormState } from "react-dom";
 import { submitHomeLeadAction } from "./home-lead-actions";
+import { TurnstileWidget } from "@/components/security/TurnstileWidget";
+import { AnalyticsHome } from "@/modules/analytics/AnalyticsHome";
+import { captureLeadSubmitted } from "@/modules/analytics/client";
 import { Button } from "@/components/ui/button";
 import {
   PUBLIC_LEAD_INITIAL_STATE,
@@ -44,6 +47,10 @@ export function HomeLeadForm() {
   });
   const [plano, setPlano] = useState<PublicLeadPlan>("indeciso");
   const [sent, setSent] = useState(false);
+  // Token do Turnstile é de uso único: após recusa sem recarregar a
+  // página, resetKey novo gera um token fresco para a próxima tentativa.
+  const [turnstileReset, setTurnstileReset] = useState(0);
+  const lastLeadStateRef = useRef(state);
   const formRef = useRef<HTMLFormElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
 
@@ -58,15 +65,23 @@ export function HomeLeadForm() {
     if (state.status === "success") {
       setSent(true);
       successRef.current?.focus();
+      // lead_submitted só no sucesso confirmado pelo servidor, só o plano.
+      if (lastLeadStateRef.current !== state) captureLeadSubmitted(plano);
     } else if (state.status === "error") {
+      setTurnstileReset((n) => n + 1);
       formRef.current
         ?.querySelector<HTMLElement>('[aria-invalid="true"]')
         ?.focus();
     }
+    lastLeadStateRef.current = state;
+    // plano é lido no momento do sucesso; não deve re-disparar o efeito.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
 
   if (sent && state.status === "success") {
     return (
+      <>
+      <AnalyticsHome />
       <div
         ref={successRef}
         tabIndex={-1}
@@ -87,11 +102,13 @@ export function HomeLeadForm() {
           Enviar outro contato
         </button>
       </div>
+      </>
     );
   }
 
   return (
     <form ref={formRef} action={formAction} noValidate className="relative flex min-w-0 flex-col gap-4">
+      <AnalyticsHome />
       {state.status === "error" && state.message && (
         <p className="kg-alert-error" role="alert">
           {state.message}
@@ -162,6 +179,8 @@ export function HomeLeadForm() {
         <label htmlFor="lead-site">Não preencha este campo</label>
         <input id="lead-site" name="site" type="text" tabIndex={-1} autoComplete="off" />
       </div>
+
+      <TurnstileWidget resetKey={turnstileReset} />
 
       <Button type="submit" pendingLabel="Enviando…" className="min-h-12 w-full text-base sm:w-auto">
         Quero conversar sobre a implantação

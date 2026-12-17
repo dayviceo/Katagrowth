@@ -1,0 +1,38 @@
+# Dependabot — atualizacoes de dependencia do KataGrowth.
+# Semanal, agrupando minor/patch num PR so (menos ruido); atualizacoes
+# major chegam em PR separado, para revisao manual antes de subir.
+# Alertas de vulnerabilidade sao ligados na tela do GitHub
+# (Settings > Code security > Dependabot alerts) — ver o guia
+# docs/pacote-venda-seguranca-guia.md.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/Sao_Paulo"
+    open-pull-requests-limit: 5
+    groups:
+      minor-e-patch:
+        update-types:
+          - "minor"
+          - "patch"
+    commit-message:
+      prefix: "deps"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/Sao_Paulo"
+    open-pull-requests-limit: 3
+    groups:
+      actions:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: "ci"

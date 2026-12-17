@@ -181,7 +181,7 @@ describe("Sprint 3 B - marca do restaurante manda no cardápio", () => {
   it("título da aba é do restaurante e o manifest por tenant fica", () => {
     const page = stripComments(read("src/app/menu/[domain]/page.tsx"));
     expect(page).toContain("loadMenuManifestInfo");
-    expect(page).toContain("${restaurantName} — Cardápio");
+    expect(page).toContain("${info.name} — Cardápio");
     expect(page).toContain("/manifest.webmanifest`");
     expect(page).not.toContain("Cardápio | KataGrowth");
   });

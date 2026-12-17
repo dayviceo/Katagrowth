@@ -3,14 +3,16 @@
 // Recuperação de senha — passo 1 de 2: pedir o e-mail.
 // Indicador de progresso igual no passo 2 (reset-password),
 // para a pessoa saber onde está. Visual neutro e legível.
-// Cliente usa apenas a anon key (createClient). O link do e-mail volta
-// para /auth/reset-password na MESMA origem (redirectTo), então o
-// Site URL + Redirect URLs do painel do Supabase precisam listar
+// O pedido vai para POST /api/auth/forgot-password (rate limit +
+// Turnstile quando configurado + envio do link no servidor,
+// resposta sempre genérica). O link do e-mail volta para
+// /auth/reset-password, então o Site URL + Redirect URLs do painel
+// do Supabase precisam listar
 // https://katagrowth.pages.dev/auth/reset-password (ver checklist).
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/client";
-import { buildResetRedirectUrl, sanitizePostResetPath } from "@/lib/auth/password-reset";
+import { sanitizePostResetPath } from "@/lib/auth/password-reset";
+import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +21,8 @@ export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [message, setMessage] = useState("");
+  // Token do Turnstile é de uso único: após recusa, gera um novo.
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -27,12 +31,30 @@ export default function ForgotPasswordPage() {
     const next = sanitizePostResetPath(
       typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("next") : null,
     );
-    const redirectTo = `${buildResetRedirectUrl(window.location.origin)}?next=${encodeURIComponent(next)}`;
-    const supabase = createClient();
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
-    if (error) {
+    const turnstileToken = new FormData(event.currentTarget).get("cf-turnstile-response");
+    let response: Response;
+    try {
+      response = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          email: email.trim(),
+          next,
+          turnstileToken: typeof turnstileToken === "string" ? turnstileToken : "",
+        }),
+      });
+    } catch {
       setStatus("error");
-      setMessage("Não foi possível enviar o e-mail agora. Confira o e-mail e tente de novo.");
+      setTurnstileReset((n) => n + 1);
+      setMessage("Não foi possível enviar o e-mail agora. Confira sua conexão e tente de novo.");
+      return;
+    }
+    if (!response.ok) {
+      // 429 (rate limit) / 400 (Turnstile): mensagem clara do servidor.
+      const data = (await response.json().catch(() => null)) as { error?: string } | null;
+      setStatus("error");
+      setTurnstileReset((n) => n + 1);
+      setMessage(data?.error ?? "Não foi possível enviar o e-mail agora. Confira o e-mail e tente de novo.");
       return;
     }
     // Resposta genérica de propósito: não revela se o e-mail existe.
@@ -109,6 +131,7 @@ export default function ForgotPasswordPage() {
               {status === "error" && (
                 <p className="kg-alert-error" role="alert">{message}</p>
               )}
+              <TurnstileWidget resetKey={turnstileReset} />
               <Button
                 type="submit"
                 disabled={status === "sending" || !email.trim()}

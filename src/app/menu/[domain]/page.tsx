@@ -5,6 +5,9 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { MenuBrowser } from "@/modules/menu/components/MenuBrowser";
 import { loadMenu, loadMenuManifestInfo, resolveTenantIdentifier } from "@/modules/menu/service";
+import { siteOrigin } from "@/lib/site";
+import { menuCanonicalUrl } from "@/modules/seo/discovery";
+import { buildRestaurantJsonLd, serializeJsonLd } from "@/modules/seo/restaurant";
 
 /**
  * FOOD MENU - página pública do cardápio (Fase 5).
@@ -33,18 +36,50 @@ export const revalidate = 300;
  */
 export async function generateMetadata({ params }: { params: { domain: string } }): Promise<Metadata> {
   const identifier = resolveTenantIdentifier(headers().get("x-tenant-slug"), params.domain);
-  let restaurantName: string | null = null;
+  let info: Awaited<ReturnType<typeof loadMenuManifestInfo>> = null;
   try {
-    restaurantName = (await loadMenuManifestInfo(identifier))?.name ?? null;
+    info = await loadMenuManifestInfo(identifier);
   } catch {
-    restaurantName = null;
+    info = null;
   }
+  const manifest = `/menu/${encodeURIComponent(identifier)}/manifest.webmanifest`;
+  if (!info) {
+    // Não encontrado/indisponível: título genérico, sem inventar nome,
+    // sem canonical e fora do índice (nunca indexar o estado de erro).
+    return {
+      title: "Cardápio",
+      description:
+        "Cardápio digital do restaurante — veja categorias, produtos e preços e peça pelo celular.",
+      manifest,
+      robots: { index: false, follow: false },
+    };
+  }
+  const title = `${info.name} — Cardápio`;
+  const description = `Cardápio de ${info.name} — veja categorias, produtos e preços e peça pelo celular.`;
+  // Canônica sempre limpa pelo slug (sem ?mesa=/?qr= do QR da mesa),
+  // mesmo quando o acesso veio por domínio personalizado.
+  const canonical = menuCanonicalUrl(siteOrigin(), info.slug);
+  const image = info.bannerUrl ?? info.logoUrl;
   return {
-    title: restaurantName ? `${restaurantName} — Cardápio` : "Cardápio",
-    description: restaurantName
-      ? `Cardápio de ${restaurantName} — veja categorias, produtos e preços e peça pelo celular.`
-      : "Cardápio digital do restaurante — veja categorias, produtos e preços e peça pelo celular.",
-    manifest: `/menu/${encodeURIComponent(identifier)}/manifest.webmanifest`,
+    title,
+    description,
+    manifest,
+    alternates: { canonical },
+    openGraph: {
+      type: "website",
+      locale: "pt_BR",
+      siteName: info.name,
+      title,
+      description,
+      url: canonical,
+      ...(image ? { images: [{ url: image, alt: info.name }] } : {}),
+    },
+    twitter: {
+      card: image ? "summary_large_image" : "summary",
+      title,
+      description,
+      ...(image ? { images: [image] } : {}),
+    },
   };
 }
 
@@ -139,7 +174,18 @@ export default async function MenuPage({
   }
   // A faixa "Mesa N" e fixa no MenuBrowser (menu, carrinho e checkout),
   // não só no topo ao abrir.
+  // JSON-LD Restaurant/Menu só com dados reais do cardápio carregado
+  // (serializeJsonLd escapa "</script>" de nome/descrição).
+  const jsonLd = buildRestaurantJsonLd(data, siteOrigin());
   return (
-    <MenuBrowser data={data} tableNumber={tableNumber} qrToken={typeof searchParams.qr === "string" ? searchParams.qr : null} />
+    <>
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+        />
+      )}
+      <MenuBrowser data={data} tableNumber={tableNumber} qrToken={typeof searchParams.qr === "string" ? searchParams.qr : null} />
+    </>
   );
 }

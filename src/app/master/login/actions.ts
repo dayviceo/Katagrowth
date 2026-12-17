@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createSessionClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
+import { guardFormRequest } from "@/lib/security/request-guard";
+import { RATE_LIMITS } from "@/lib/security/rate-limit";
 
 const loginSchema = z.object({
   email: z.string().email("E-mail inválido"),
@@ -12,6 +14,8 @@ const loginSchema = z.object({
 
 /** Login do operador da plataforma (Supabase Auth, e-mail/senha). */
 export async function signIn(formData: FormData): Promise<void> {
+  const guard = await guardFormRequest(formData, "login-master", RATE_LIMITS.login);
+  if (!guard.ok) redirect(`/master/login?error=${guard.kind}`);
   if (!isSupabaseConfigured()) {
     redirect("/master/login?error=config");
   }

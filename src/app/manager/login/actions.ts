@@ -12,6 +12,8 @@ import {
 import { roleHomePath } from "@/lib/auth/roles";
 import { activatePendingInvites } from "@/modules/team/service";
 import { mapAuthError } from "@/lib/auth/auth-errors";
+import { guardFormRequest } from "@/lib/security/request-guard";
+import { RATE_LIMITS } from "@/lib/security/rate-limit";
 
 const loginSchema = z.object({
   email: z.string().email("E-mail inválido"),
@@ -33,6 +35,8 @@ function loginErrorPath(error: string, returnTo: string | null, email?: string):
  * volta ao login com o motivo certo (P0-3). */
 export async function signInManager(formData: FormData): Promise<void> {
   const returnTo = validateManagerReturnTo(formData.get("returnTo"));
+  const guard = await guardFormRequest(formData, "login-manager", RATE_LIMITS.login);
+  if (!guard.ok) redirect(loginErrorPath(guard.message, returnTo));
   if (!isSupabaseConfigured()) {
     redirect(loginErrorPath("config", returnTo));
   }

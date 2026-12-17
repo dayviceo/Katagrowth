@@ -12,8 +12,35 @@ export const runtime = "edge";
  * prova social inventada. Visual minimalista preto/branco nos tokens
  * --kg-*; verde só na ação primária e na marca.
  */
+import type { Metadata } from "next";
 import Link from "next/link";
 import { HomeLeadForm } from "./HomeLeadForm";
+import { calDemoUrl, siteOrigin } from "@/lib/site";
+
+const HOME_TITLE = "KataGrowth — Cardápio digital e gestão para restaurantes";
+const HOME_DESCRIPTION =
+  "Cardápio digital com pedidos na mesa pelo QR Code, delivery e retirada, com cozinha, equipe e financeiro num lugar só. Planos a partir de R$ 49/mês.";
+
+export const metadata: Metadata = {
+  title: HOME_TITLE,
+  description: HOME_DESCRIPTION,
+  alternates: { canonical: `${siteOrigin()}/` },
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: "KataGrowth",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    url: `${siteOrigin()}/`,
+    images: [{ url: "/icons/icon-512.png", width: 512, height: 512, alt: "KataGrowth" }],
+  },
+  twitter: {
+    card: "summary",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    images: ["/icons/icon-512.png"],
+  },
+};
 
 const MODES = ["Mesa pelo QR Code", "Delivery", "Retirada no balcão"];
 
@@ -122,6 +149,9 @@ const secondaryCta =
   "inline-flex min-h-12 w-full items-center justify-center rounded-full border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-6 text-center text-base font-bold text-[var(--kg-text)] transition-colors hover:bg-[var(--kg-surface-2)] active:scale-[0.98] sm:w-auto";
 
 export default function HomePage() {
+  // Botão de demonstração agendada só existe com NEXT_PUBLIC_CAL_URL
+  // válida (https cal.com/subdomínio); sem env, nenhum botão quebrado.
+  const calUrl = calDemoUrl();
   return (
     <main className="min-h-screen bg-[var(--kg-bg)] text-[var(--kg-text)]">
       {/* Hero */}
@@ -170,6 +200,11 @@ export default function HomePage() {
             <Link href="/menu/cantina-teste" className={secondaryCta}>
               Ver cardápio de demonstração
             </Link>
+            {calUrl && (
+              <a href={calUrl} target="_blank" rel="noopener noreferrer" className={secondaryCta}>
+                Agendar demonstração de 15 min
+              </a>
+            )}
           </div>
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-[var(--kg-muted)]">
             Planos a partir de R$ 49/mês. Hoje a contratação é por conversa: você deixa o
@@ -308,6 +343,13 @@ export default function HomePage() {
               Sem compromisso de fechar na hora: primeiro você vê a demonstração e tira as
               dúvidas na conversa.
             </p>
+            {calUrl && (
+              <p className="mt-5">
+                <a href={calUrl} target="_blank" rel="noopener noreferrer" className={secondaryCta}>
+                  Agendar demonstração de 15 min
+                </a>
+              </p>
+            )}
           </div>
           <div className="kg-card min-w-0 sm:p-6">
             <HomeLeadForm />

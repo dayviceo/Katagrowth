@@ -14,6 +14,7 @@ import { GoogleButton } from "@/components/auth/GoogleButton";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { friendlyFormError } from "@/lib/auth/form-error";
+import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 
 const ERROR_MESSAGES: Record<string, string> = {
   config: "O painel ainda não está configurado neste ambiente. Avise o suporte da KataGrowth e tente mais tarde.",
@@ -177,6 +178,7 @@ export default async function ManagerLoginPage({
               Senha
               <PasswordInput name="password"  required autoComplete="current-password" placeholder="Sua senha" />
             </label>
+            <TurnstileWidget />
             <Button type="submit" disabled={!configured} className="min-h-12 w-full text-base">
               Entrar no painel
             </Button>

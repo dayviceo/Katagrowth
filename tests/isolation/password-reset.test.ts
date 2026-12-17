@@ -45,13 +45,16 @@ describe("Recuperacao de senha - estrutura (estatico)", () => {
     expect(read("src/app/master/login/page.tsx")).toContain("/auth/forgot-password?next=/master/login");
   });
 
-  it("fluxo usa so anon key no navegador e nao expoe service_role", () => {
+  it("fluxo nao expoe service_role; pedido do link e server-side com rate limit", () => {
     for (const p of ["src/app/auth/forgot-password/page.tsx", "src/app/auth/reset-password/page.tsx"]) {
       const src = read(p);
-      expect(src).toContain("createClient");
       expect(src).not.toContain("SERVICE_ROLE");
       expect(src).not.toContain("localhost");
     }
+    // Passo 1 chama a rota do servidor (rate limit + Turnstile opcional);
+    // passo 2 segue no navegador com a anon key (sessao de recuperacao).
+    expect(read("src/app/auth/forgot-password/page.tsx")).toContain("/api/auth/forgot-password");
+    expect(read("src/app/auth/reset-password/page.tsx")).toContain("createClient");
     expect(read("src/app/auth/reset-password/page.tsx")).toContain("PASSWORD_RECOVERY");
     expect(read("src/app/auth/reset-password/page.tsx")).toContain("updateUser");
   });

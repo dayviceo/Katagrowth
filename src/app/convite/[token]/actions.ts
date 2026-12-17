@@ -13,6 +13,8 @@ import { signupSchema } from "@/modules/team/schemas";
 import { activateInviteByToken, getInviteByToken } from "@/modules/team/service";
 import { roleHomePath } from "@/lib/auth/roles";
 import { OrderValidationError } from "@/modules/orders/pricing";
+import { guardFormRequest } from "@/lib/security/request-guard";
+import { RATE_LIMITS } from "@/lib/security/rate-limit";
 
 function back(token: string, message: string): never {
   redirect(`/convite/${token}?error=${encodeURIComponent(message)}`);
@@ -22,6 +24,8 @@ export async function acceptInviteWithPassword(
   token: string,
   formData: FormData,
 ): Promise<void> {
+  const guard = await guardFormRequest(formData, "signup-convite", RATE_LIMITS.signup);
+  if (!guard.ok) back(token, guard.message);
   if (!isSupabaseConfigured()) back(token, "O convite ainda não está liberado neste ambiente. Avise o dono do restaurante.");
   const service = createServiceRoleClient();
   const lookup = await getInviteByToken(service, token);
