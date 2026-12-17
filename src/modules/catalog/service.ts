@@ -27,8 +27,10 @@ import type {
   Category,
   Product,
   ProductAddonGroup,
+  ProductAssemblyStep,
   ProductImage,
 } from "@/modules/catalog/types";
+import type { AssemblyStepInput } from "@/modules/catalog/assembly";
 
 const CATEGORY_COLS = "id, tenant_id, name, sort_order, is_active, deleted_at, created_at, updated_at";
 const PRODUCT_COLS =
@@ -36,6 +38,8 @@ const PRODUCT_COLS =
 const IMAGE_COLS = "id, tenant_id, product_id, storage_path, sort_order, approved, deleted_at, created_at";
 const GROUP_COLS = "id, tenant_id, name, is_required, min_choices, max_choices, deleted_at, created_at";
 const OPTION_COLS = "id, tenant_id, group_id, name, extra_price_cents, is_available, deleted_at, created_at";
+const ASSEMBLY_COLS =
+  "id, tenant_id, product_id, title, instruction, sort_order, deleted_at, created_at, updated_at";
 
 /* ---------------- categorias ---------------- */
 
@@ -203,7 +207,16 @@ export async function listProductImages(client: SupabaseClient, tenantId: string
   return (data ?? []) as ProductImage[];
 }
 
-export async function createProductImage(client: SupabaseClient, input: unknown): Promise<ProductImage> {
+export async function createProductImage(
+  client: SupabaseClient,
+  input: {
+    tenant_id: string;
+    product_id: string;
+    storage_path: string;
+    sort_order?: number;
+    approved?: boolean;
+  },
+): Promise<ProductImage> {
   const parsed = productImageSchema.parse(input);
   const { data, error } = await client
     .from("product_images")
@@ -212,6 +225,11 @@ export async function createProductImage(client: SupabaseClient, input: unknown)
       product_id: parsed.product_id,
       storage_path: parsed.storage_path,
       sort_order: parsed.sort_order,
+      // Etapa 2: foto enviada pelo dono/gerente (catalog writer) entra
+      // no cardapio na hora; ele oculta/remove quando quiser. Antes
+      // nascia approved=false aguardando um Studio que nao existe e a
+      // foto nunca aparecia para o cliente.
+      approved: input.approved ?? true,
     })
     .select(IMAGE_COLS)
     .single();
@@ -388,4 +406,128 @@ export async function unlinkAddonGroupFromProduct(client: SupabaseClient, tenant
     .eq("product_id", productId)
     .eq("group_id", groupId);
   if (error) throw new Error(`Falha ao desvincular grupo: ${error.message}`);
+}
+
+/* ---------------- cadastro visual (Etapa 2, 0022) ---------------- */
+
+/** Todas as imagens ativas do tenant (miniatura na lista do catalogo). */
+export async function listTenantProductImages(
+  client: SupabaseClient,
+  tenantId: string,
+): Promise<ProductImage[]> {
+  const { data, error } = await client
+    .from("product_images")
+    .select(IMAGE_COLS)
+    .eq("tenant_id", tenantId)
+    .is("deleted_at", null)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(`Falha ao listar imagens: ${error.message}`);
+  return (data ?? []) as ProductImage[];
+}
+
+/** Mostra/oculta a foto no cardapio publico (approved editavel). */
+export async function setProductImageApproved(
+  client: SupabaseClient,
+  tenantId: string,
+  imageId: string,
+  approved: boolean,
+): Promise<void> {
+  const { data, error } = await client
+    .from("product_images")
+    .update({ approved })
+    .eq("id", imageId)
+    .eq("tenant_id", tenantId)
+    .is("deleted_at", null)
+    .select("id")
+    .maybeSingle();
+  if (error) throw new Error(`Falha ao atualizar a foto: ${error.message}`);
+  if (!data) throw new Error("Foto não encontrada neste restaurante.");
+}
+
+/** Etapas de montagem do produto, na ordem de preparo (KDS le assim). */
+export async function listAssemblySteps(
+  client: SupabaseClient,
+  tenantId: string,
+  productId: string,
+): Promise<ProductAssemblyStep[]> {
+  const { data, error } = await client
+    .from("product_assembly_steps")
+    .select(ASSEMBLY_COLS)
+    .eq("tenant_id", tenantId)
+    .eq("product_id", productId)
+    .is("deleted_at", null)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(`Falha ao listar a montagem: ${error.message}`);
+  return (data ?? []) as ProductAssemblyStep[];
+}
+
+/** Contagem de etapas por produto (selo na lista do catalogo). */
+export async function countAssemblyStepsByProduct(
+  client: SupabaseClient,
+  tenantId: string,
+): Promise<Map<string, number>> {
+  const { data, error } = await client
+    .from("product_assembly_steps")
+    .select("product_id")
+    .eq("tenant_id", tenantId)
+    .is("deleted_at", null);
+  if (error) throw new Error(`Falha ao contar etapas de montagem: ${error.message}`);
+  const counts = new Map<string, number>();
+  for (const row of (data ?? []) as { product_id: string }[]) {
+    counts.set(row.product_id, (counts.get(row.product_id) ?? 0) + 1);
+  }
+  return counts;
+}
+
+/**
+ * Salva a montagem inteira na ordem enviada: atualiza etapas que ja
+ * existiam (mesmo id), cria as novas e remove (soft-delete) as que
+ * sairam da lista. sort_order = posicao. O produto precisa ser do
+ * tenant (quem chama valida com getProduct antes).
+ */
+export async function syncAssemblySteps(
+  client: SupabaseClient,
+  tenantId: string,
+  productId: string,
+  steps: AssemblyStepInput[],
+): Promise<void> {
+  const existing = await listAssemblySteps(client, tenantId, productId);
+  const existingIds = new Set(existing.map((s) => s.id));
+  const keptIds = new Set<string>();
+
+  for (const [index, step] of steps.entries()) {
+    if (step.id && existingIds.has(step.id)) {
+      keptIds.add(step.id);
+      const { error } = await client
+        .from("product_assembly_steps")
+        .update({ title: step.title, instruction: step.instruction, sort_order: index })
+        .eq("id", step.id)
+        .eq("tenant_id", tenantId)
+        .eq("product_id", productId)
+        .is("deleted_at", null);
+      if (error) throw new Error(`Falha ao salvar a montagem: ${error.message}`);
+    } else {
+      const { error } = await client.from("product_assembly_steps").insert({
+        tenant_id: tenantId,
+        product_id: productId,
+        title: step.title,
+        instruction: step.instruction,
+        sort_order: index,
+      });
+      if (error) throw new Error(`Falha ao salvar a montagem: ${error.message}`);
+    }
+  }
+
+  const removedIds = existing.filter((s) => !keptIds.has(s.id)).map((s) => s.id);
+  if (removedIds.length > 0) {
+    const { error } = await client
+      .from("product_assembly_steps")
+      .update({ deleted_at: new Date().toISOString() })
+      .eq("tenant_id", tenantId)
+      .eq("product_id", productId)
+      .in("id", removedIds);
+    if (error) throw new Error(`Falha ao remover etapas da montagem: ${error.message}`);
+  }
 }

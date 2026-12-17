@@ -18,9 +18,28 @@ export const tableSchema = z.object({
     .max(60, "O rotulo da mesa pode ter no máximo 60 caracteres.")
     .optional()
     .transform((v) => (v ? v : null)),
+  /** Area opcional (0022): vazio/sem area vira null. */
+  area_id: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v ? v : null))
+    .refine((v) => v === null || /^[0-9a-f-]{36}$/i.test(v), "Área inválida."),
 });
 
 export type TableInput = z.infer<typeof tableSchema>;
+
+/** Area de servico (0022): nome curto + ordem de exibicao. */
+export const serviceAreaSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "Dê um nome à área, ex.: Varanda.")
+    .max(60, "O nome da área pode ter no máximo 60 caracteres."),
+  sort_order: z.number().int().min(0).max(999).default(0),
+});
+
+export type ServiceAreaInput = z.infer<typeof serviceAreaSchema>;
 
 /**
  * Dominio personalizado solicitado (preparado, NAO ativado - D4):

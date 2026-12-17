@@ -10,10 +10,12 @@ import { publicImageUrl } from "@/lib/manager/storage";
 import {
   getProduct,
   listAddonGroups,
+  listAssemblySteps,
   listCategories,
   listProductAddonGroups,
   listProductImages,
 } from "@/modules/catalog/service";
+import { AssemblyStepsEditor } from "@/modules/catalog/components/AssemblyStepsEditor";
 import { formatBRL } from "@/lib/format";
 import { ProductPhotoPlaceholder } from "@/modules/catalog/components/ProductPhotoPlaceholder";
 import { Badge, Card } from "@/components/ui/card";
@@ -25,6 +27,7 @@ import { updateProductAction } from "@/app/(manager)/manager/catalog/actions";
 import {
   deleteProductImageAction,
   linkAddonGroupAction,
+  setProductImageApprovedAction,
   unlinkAddonGroupAction,
   uploadProductImageAction,
 } from "@/app/(manager)/manager/catalog/products/[id]/actions";
@@ -82,8 +85,9 @@ export default async function ProductDetailPage({
     listProductImages(client, manager.tenantId, product.id),
     listAddonGroups(client, manager.tenantId),
     listProductAddonGroups(client, manager.tenantId, product.id),
+    listAssemblySteps(client, manager.tenantId, product.id),
   ]);
-  const [categories, images, addonGroups, linked] = settled.map((r, i) => {
+  const [categories, images, addonGroups, linked, assemblySteps] = settled.map((r, i) => {
     if (r.status === "fulfilled") return r.value;
     warnings.push(
       [
@@ -91,6 +95,7 @@ export default async function ProductDetailPage({
         "Não foi possível carregar as imagens deste produto.",
         "Não foi possível carregar os grupos de adicionais.",
         "Não foi possível carregar os adicionais vinculados agora.",
+        "Não foi possível carregar a montagem deste produto.",
       ][i],
     );
     return [];
@@ -99,6 +104,7 @@ export default async function ProductDetailPage({
     Awaited<ReturnType<typeof listProductImages>>,
     Awaited<ReturnType<typeof listAddonGroups>>,
     Awaited<ReturnType<typeof listProductAddonGroups>>,
+    Awaited<ReturnType<typeof listAssemblySteps>>,
   ];
   const errorMessage = searchParams.error
     ? ERROR_MESSAGES[searchParams.error] ?? decodeURIComponent(searchParams.error)
@@ -175,10 +181,64 @@ export default async function ProductDetailPage({
             <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-[var(--kg-text)]">
               <input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--kg-primary)]" name="is_featured" defaultChecked={product.is_featured} /> Destaque
             </label>
+            <div className="w-full">
+              {settled[4].status === "fulfilled" ? (
+                <AssemblyStepsEditor
+                  initialSteps={assemblySteps.map((step) => ({
+                    id: step.id,
+                    title: step.title,
+                    instruction: step.instruction,
+                  }))}
+                />
+              ) : (
+                <p className="rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-4 py-3 text-base leading-relaxed text-[var(--kg-muted)]">
+                  Montagem indisponível agora — salvar o produto não altera as etapas já cadastradas.
+                </p>
+              )}
+            </div>
             <Button type="submit" className="w-full sm:w-auto">Salvar produto</Button>
           </form>
         </Card>
       )}
+
+      <Card>
+        <h2 className="kg-section-title">Montagem do prato</h2>
+        {assemblySteps.length === 0 ? (
+          <p className="mt-2 text-base leading-relaxed text-[var(--kg-muted)]">
+            Nenhuma etapa cadastrada. {canWrite ? "Use o editor no formulário acima para montar o passo a passo (base, proteína, molhos, finalização)." : "O dono ou o gerente cadastra as etapas na edição do produto."}
+          </p>
+        ) : (
+          <div className="mt-3 flex flex-col gap-4 sm:flex-row">
+            {images[0] && (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={publicImageUrl(images[0].storage_path)}
+                alt={`Foto de ${product.name}`}
+                loading="lazy"
+                className="aspect-[4/3] w-full shrink-0 rounded-2xl border border-[var(--kg-border)] object-cover sm:w-56"
+              />
+            )}
+            <ol className="flex min-w-0 flex-1 flex-col gap-2.5">
+              {assemblySteps.map((step, index) => (
+                <li key={step.id} className="flex min-w-0 gap-2.5">
+                  <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--kg-primary)] text-sm font-extrabold text-[var(--kg-on-primary)]">
+                    {index + 1}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block break-words text-base font-bold text-[var(--kg-text)]">{step.title}</span>
+                    {step.instruction && (
+                      <span className="block break-words text-base leading-relaxed text-[var(--kg-muted)]">{step.instruction}</span>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+        <p className="mt-3 text-sm leading-relaxed text-[var(--kg-muted)]">
+          A montagem é interna (cozinha) e não aparece para o cliente no cardápio.
+        </p>
+      </Card>
 
       <Card>
         <h2 className="kg-section-title">Imagens</h2>
@@ -198,19 +258,29 @@ export default async function ProductDetailPage({
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={publicImageUrl(img.storage_path)} alt={product.name} className="aspect-[4/3] w-full object-cover" />
                   <span className={`kg-badge absolute left-2.5 top-2.5 max-w-[calc(100%-1.25rem)] max-w-[calc(100%-1.25rem)] ${img.approved ? "bg-[var(--kg-primary-soft)] text-[var(--kg-on-primary-soft)]" : "bg-[var(--kg-status-new-bg)] text-[var(--kg-status-new-fg)]"}`}>
-                    {img.approved ? "Aprovada" : "Aguardando aprovação"}
+                    {img.approved ? "No cardápio" : "Oculta do cardápio"}
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2 p-3 [&>form]:w-full sm:[&>form]:w-auto">
-                  <span className="text-sm font-medium text-[var(--kg-muted)]">{img.approved ? "No cardápio público" : "Aguardando aprovação (Studio)"}</span>
+                  <span className="text-sm font-medium text-[var(--kg-muted)]">{img.approved ? "Visível para o cliente" : "Não aparece para o cliente"}</span>
                   {canWrite && (
-                    <form action={deleteProductImageAction}>
-                      <input type="hidden" name="id" value={img.id} />
-                      <input type="hidden" name="product_id" value={product.id} />
-                      <Button type="submit" variant="secondary" className="w-full sm:w-auto">
-                        Remover
-                      </Button>
-                    </form>
+                    <span className="flex w-full flex-wrap gap-2 sm:w-auto">
+                      <form action={setProductImageApprovedAction} className="flex-1 sm:flex-none">
+                        <input type="hidden" name="id" value={img.id} />
+                        <input type="hidden" name="product_id" value={product.id} />
+                        <input type="hidden" name="approved" value={img.approved ? "0" : "1"} />
+                        <Button type="submit" variant="secondary" className="w-full sm:w-auto">
+                          {img.approved ? "Ocultar" : "Mostrar no cardápio"}
+                        </Button>
+                      </form>
+                      <form action={deleteProductImageAction} className="flex-1 sm:flex-none">
+                        <input type="hidden" name="id" value={img.id} />
+                        <input type="hidden" name="product_id" value={product.id} />
+                        <Button type="submit" variant="secondary" className="w-full sm:w-auto">
+                          Remover
+                        </Button>
+                      </form>
+                    </span>
                   )}
                 </div>
               </div>
@@ -228,8 +298,9 @@ export default async function ProductDetailPage({
           </form>
         )}
         <p className="mt-3 text-sm leading-relaxed text-[var(--kg-muted)]">
-          Imagens enviadas entram como não aprovadas e só aparecem no Menu público depois da aprovação no FOOD STUDIO
-          (fases seguintes). Nunca apresente uma imagem gerada por IA como foto real do restaurante.
+          A foto que você envia entra no cardápio público na hora. Use “Ocultar” para tirar do
+          cardápio sem apagar, ou “Remover” para excluir. Nunca apresente uma imagem gerada por
+          IA como foto real do restaurante.
         </p>
       </Card>
 

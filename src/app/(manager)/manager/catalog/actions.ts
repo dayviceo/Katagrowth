@@ -8,12 +8,29 @@ import { formCheckbox, formInt, formText, parsePriceBRL, requireCatalogWriter } 
 import {
   createCategory,
   createProduct,
+  createProductImage,
   deleteCategory,
   deleteProduct,
+  getProduct,
   restoreCategory,
+  syncAssemblySteps,
   updateCategory,
   updateProduct,
 } from "@/modules/catalog/service";
+import { parseAssemblySteps } from "@/modules/catalog/assembly";
+import { optionalImageFile } from "@/lib/manager/image-file";
+import { uploadProductImageFile } from "@/lib/manager/storage";
+
+/** Etapas de montagem do formulario (campos repetidos, na ordem). */
+function assemblyFromForm(formData: FormData) {
+  const texts = (name: string) =>
+    formData.getAll(name).map((v) => (typeof v === "string" ? v : ""));
+  return parseAssemblySteps(
+    texts("assembly_id"),
+    texts("assembly_title"),
+    texts("assembly_instruction"),
+  );
+}
 
 /* ---------------- categorias ---------------- */
 
@@ -98,6 +115,29 @@ export async function createProductAction(formData: FormData): Promise<void> {
   if (priceCents === null) {
     redirect("/manager/catalog?error=price");
   }
+  // Montagem (Etapa 2): valida ANTES de criar, para nao nascer produto
+  // sem as etapas que a pessoa digitou.
+  const assemblyPresent = formData.get("assembly_present") === "1";
+  const assembly = assemblyPresent
+    ? assemblyFromForm(formData)
+    : { ok: true as const, steps: [] };
+  if (!assembly.ok) {
+    redirect(`/manager/catalog?error=${encodeURIComponent(assembly.error)}`);
+  }
+  // Foto do prato opcional na criacao (mesmo upload da edicao).
+  const photo = optionalImageFile(formData);
+  if (!photo.ok) {
+    redirect(`/manager/catalog?error=${photo.error}`);
+  }
+  if (photo.file) {
+    const images = await countTenantRows(client, "product_images", manager.tenantId);
+    if (images >= plan.limits.max_images) {
+      redirect(
+        `/manager/catalog?error=${encodeURIComponent(limitReachedMessage("imagens", plan.limits.max_images, plan.planName))}`,
+      );
+    }
+  }
+  let productId: string;
   try {
     const product = await createProduct(client, {
       tenant_id: manager.tenantId,
@@ -109,16 +149,35 @@ export async function createProductAction(formData: FormData): Promise<void> {
       is_featured: formCheckbox(formData, "is_featured"),
       sort_order: formInt(formData, "sort_order"),
     });
+    productId = product.id;
+    if (assembly.steps.length > 0) {
+      await syncAssemblySteps(client, manager.tenantId, product.id, assembly.steps);
+    }
     await recordManagerAudit(client, {
       actorId: manager.user.id,
       tenantId: manager.tenantId,
       action: "product.create",
       entity: "products",
       entityId: product.id,
-      after: { name: product.name, price_cents: product.price_cents },
+      after: { name: product.name, price_cents: product.price_cents, assembly_steps: assembly.steps.length },
     });
   } catch {
     redirect("/manager/catalog?error=save");
+  }
+  if (photo.file) {
+    try {
+      const storagePath = await uploadProductImageFile(manager.tenantId, productId, photo.file);
+      await createProductImage(client, {
+        tenant_id: manager.tenantId,
+        product_id: productId,
+        storage_path: storagePath,
+        sort_order: 0,
+      });
+    } catch {
+      // Produto e montagem ja salvos; a foto pode ser enviada na edicao.
+      revalidatePath("/manager/catalog");
+      redirect(`/manager/catalog/products/${productId}?error=upload`);
+    }
   }
   revalidatePath("/manager/catalog");
   redirect("/manager/catalog");
@@ -135,16 +194,29 @@ export async function deleteProductAction(formData: FormData): Promise<void> {
   redirect("/manager/catalog");
 }
 
-/** Edicao do produto na página de detalhe. */
+/** Edicao do produto na página de detalhe (inclui a montagem). */
 export async function updateProductAction(formData: FormData): Promise<void> {
   const { manager, client } = await requireCatalogWriter();
+  const productId = formText(formData, "id");
   const priceCents = parsePriceBRL(formData.get("price"));
   if (priceCents === null) {
-    redirect(`/manager/catalog/products/${formText(formData, "id")}?error=price`);
+    redirect(`/manager/catalog/products/${productId}?error=price`);
+  }
+  // Sem o editor no formulario (montagem nao carregou na tela), as
+  // etapas salvas ficam intactas: salvar o produto nunca apaga a
+  // montagem por uma falha de leitura.
+  const assemblyPresent = formData.get("assembly_present") === "1";
+  const assembly = assemblyPresent
+    ? assemblyFromForm(formData)
+    : { ok: true as const, steps: [] };
+  if (!assembly.ok) {
+    redirect(`/manager/catalog/products/${productId}?error=${encodeURIComponent(assembly.error)}`);
   }
   try {
+    const existing = await getProduct(client, manager.tenantId, productId);
+    if (!existing) redirect(`/manager/catalog/products/${productId}?error=save`);
     await updateProduct(client, {
-      id: formText(formData, "id"),
+      id: productId,
       tenant_id: manager.tenantId,
       category_id: formText(formData, "category_id"),
       name: formText(formData, "name"),
@@ -154,10 +226,13 @@ export async function updateProductAction(formData: FormData): Promise<void> {
       is_featured: formCheckbox(formData, "is_featured"),
       sort_order: formInt(formData, "sort_order"),
     });
+    if (assemblyPresent) {
+      await syncAssemblySteps(client, manager.tenantId, productId, assembly.steps);
+    }
   } catch {
-    redirect(`/manager/catalog/products/${formText(formData, "id")}?error=save`);
+    redirect(`/manager/catalog/products/${productId}?error=save`);
   }
   revalidatePath("/manager/catalog");
-  revalidatePath(`/manager/catalog/products/${formText(formData, "id")}`);
-  redirect(`/manager/catalog/products/${formText(formData, "id")}`);
+  revalidatePath(`/manager/catalog/products/${productId}`);
+  redirect(`/manager/catalog/products/${productId}`);
 }

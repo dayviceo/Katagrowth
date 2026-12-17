@@ -10,6 +10,7 @@ import {
   deleteProductImage,
   getProduct,
   linkAddonGroupToProduct,
+  setProductImageApproved,
   unlinkAddonGroupFromProduct,
 } from "@/modules/catalog/service";
 
@@ -92,5 +93,26 @@ export async function unlinkAddonGroupAction(formData: FormData): Promise<void> 
     redirect(`/manager/catalog/products/${productId}?error=save`);
   }
   revalidatePath(`/manager/catalog/products/${productId}`);
+  redirect(`/manager/catalog/products/${productId}`);
+}
+
+/** Mostra/oculta a foto no cardapio publico (Etapa 2, editavel). */
+export async function setProductImageApprovedAction(formData: FormData): Promise<void> {
+  const { manager, client } = await requireCatalogWriter();
+  const productId = formText(formData, "product_id");
+  try {
+    const product = await getProduct(client, manager.tenantId, productId);
+    if (!product) redirect(`/manager/catalog/products/${productId}?error=save`);
+    await setProductImageApproved(
+      client,
+      manager.tenantId,
+      formText(formData, "id"),
+      formText(formData, "approved") === "1",
+    );
+  } catch {
+    redirect(`/manager/catalog/products/${productId}?error=save`);
+  }
+  revalidatePath(`/manager/catalog/products/${productId}`);
+  revalidatePath("/manager/catalog");
   redirect(`/manager/catalog/products/${productId}`);
 }

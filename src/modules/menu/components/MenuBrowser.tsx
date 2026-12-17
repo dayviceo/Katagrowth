@@ -104,6 +104,11 @@ export function MenuBrowser({
   const primary = isValidHexColor(branding?.primary_color) ? branding.primary_color : "#292524";
   const secondary = isValidHexColor(branding?.secondary_color) ? branding.secondary_color : "#a8a29e";
   const isTable = tableNumber !== null && !!qrToken;
+  // Mesa identificada pelo QR (0022): miniatura do local + area na
+  // faixa fixa, sem poluir — so aparece se houver foto/area cadastrada.
+  const identifiedTable = isTable
+    ? data.tables.find((t) => t.number === tableNumber) ?? null
+    : null;
   const style = {
     // Cor do restaurante + variantes com contraste WCAG AA garantido
     // (strong/on-dark/on-primary): texto nunca fica ilegível sobre a
@@ -168,10 +173,25 @@ export function MenuBrowser({
           className="sticky top-[var(--active-order-h,0px)] z-40 flex h-9 items-center justify-center gap-2 bg-ink-950 px-4 text-sm font-bold text-white"
           role="status"
         >
-          <span className="flex h-6 min-w-6 items-center justify-center rounded-md bg-white px-1 text-xs font-black text-ink-950" aria-hidden="true">
-            {tableNumber}
-          </span>
-          Mesa {tableNumber} — pedido para esta mesa
+          {identifiedTable?.image_url ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={identifiedTable.image_url}
+              alt=""
+              aria-hidden="true"
+              className="h-7 w-7 shrink-0 rounded-md object-cover"
+            />
+          ) : (
+            <span className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-md bg-white px-1 text-xs font-black text-ink-950" aria-hidden="true">
+              {tableNumber}
+            </span>
+          )}
+          <span className="min-w-0 truncate">Mesa {tableNumber} — pedido para esta mesa</span>
+          {identifiedTable?.area_name && (
+            <span className="shrink-0 rounded-full bg-white/15 px-2 py-0.5 text-xs font-bold text-white">
+              {identifiedTable.area_name}
+            </span>
+          )}
         </div>
       )}
       <Template

@@ -68,3 +68,28 @@ export async function uploadBrandingImageFile(
   }
   return path;
 }
+
+/**
+ * Upload de foto do local (Etapa 2): area de servico ou mesa. Mesmo
+ * bucket publico `product-images` (ja existe e ja e publico; bucket
+ * novo exigiria passo manual no painel sem ganho), pasta propria por
+ * tenant: `{tenant_id}/venue/areas|tables/{id}/...`. Nao conta no
+ * limite max_images (que conta linhas de product_images), como
+ * logo/banner. Upload server-only apos a action validar o manager.
+ */
+export async function uploadVenueImageFile(
+  tenantId: string,
+  kind: "areas" | "tables",
+  entityId: string,
+  file: File,
+): Promise<string> {
+  const client = createServiceRoleClient();
+  const path = `${tenantId}/venue/${kind}/${entityId}/${crypto.randomUUID()}-${sanitizeFileName(file.name)}`;
+  const { error } = await client.storage
+    .from(PRODUCT_IMAGES_BUCKET)
+    .upload(path, file, { contentType: file.type || "image/jpeg", upsert: false });
+  if (error) {
+    throw new Error(`Falha no upload da imagem: ${error.message}`);
+  }
+  return path;
+}

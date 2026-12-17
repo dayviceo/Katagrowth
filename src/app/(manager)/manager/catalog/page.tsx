@@ -6,7 +6,16 @@ import { requireManager } from "@/lib/auth/manager";
 import { createSessionClient } from "@/lib/supabase/server";
 import { canManageCatalog, MEMBER_ROLE_LABELS } from "@/lib/auth/roles";
 import { getTenantPlanLimits } from "@/lib/manager/limits";
-import { listCategories, listDeletedCategories, listProducts } from "@/modules/catalog/service";
+import {
+  countAssemblyStepsByProduct,
+  listCategories,
+  listDeletedCategories,
+  listProducts,
+  listTenantProductImages,
+} from "@/modules/catalog/service";
+import { publicImageUrl } from "@/lib/manager/storage";
+import { AssemblyStepsEditor } from "@/modules/catalog/components/AssemblyStepsEditor";
+import { ImageUploadField } from "@/modules/branding/components/ImageUploadField";
 import { formatBRL } from "@/lib/format";
 import { ProductPhotoPlaceholder } from "@/modules/catalog/components/ProductPhotoPlaceholder";
 import { Badge, Card, EmptyState } from "@/components/ui/card";
@@ -27,6 +36,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   save: "Não foi possível salvar. Confira os campos e tente de novo.",
   price: "Preço inválido. Use o formato 12,50.",
   has_products: "Esta categoria ainda tem produtos. Remova ou mova os produtos antes de excluir a categoria.",
+  filetype: "A foto precisa ser uma imagem (JPG, PNG ou WebP).",
+  filesize: "A foto pode ter no máximo 5 MB.",
 };
 
 /**
@@ -43,12 +54,22 @@ export default async function CatalogPage({
   const manager = await requireManager();
   const client = createSessionClient();
   const canWrite = canManageCatalog(manager.role);
-  const [planInfo, categories, deletedCategories, products] = await Promise.all([
+  const [planInfo, categories, deletedCategories, products, productImages] = await Promise.all([
     getTenantPlanLimits(client, manager.tenant),
     listCategories(client, manager.tenantId),
     listDeletedCategories(client, manager.tenantId),
     listProducts(client, manager.tenantId),
+    listTenantProductImages(client, manager.tenantId).catch(() => []),
   ]);
+  // Montagem (0022): se a migration ainda nao foi aplicada, a lista
+  // segue sem o selo de etapas em vez de quebrar a tela inteira.
+  const assemblyCounts = await countAssemblyStepsByProduct(client, manager.tenantId).catch(
+    () => new Map<string, number>(),
+  );
+  const firstImageByProduct = new Map<string, (typeof productImages)[number]>();
+  for (const img of productImages) {
+    if (!firstImageByProduct.has(img.product_id)) firstImageByProduct.set(img.product_id, img);
+  }
   const errorMessage = searchParams.error
     ? ERROR_MESSAGES[searchParams.error] ?? decodeURIComponent(searchParams.error)
     : null;
@@ -184,13 +205,31 @@ export default async function CatalogPage({
           <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {products.map((p) => {
               const category = categories.find((c) => c.id === p.category_id);
+              const photo = firstImageByProduct.get(p.id);
+              const stepCount = assemblyCounts.get(p.id) ?? 0;
               return (
                 <Card key={p.id} className="overflow-hidden p-0">
                   <div className="relative border-b border-[var(--kg-border)]">
-                    <ProductPhotoPlaceholder name={p.name} />
+                    {photo ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={publicImageUrl(photo.storage_path)}
+                        alt={`Foto de ${p.name}`}
+                        loading="lazy"
+                        className="h-28 w-full object-cover"
+                      />
+                    ) : (
+                      <ProductPhotoPlaceholder name={p.name} />
+                    )}
                     <span className="absolute left-3 top-3 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-1.5">
                       {p.is_featured && <span className="kg-badge bg-[var(--kg-status-new-bg)] text-[var(--kg-status-new-fg)]">Destaque</span>}
                       {!p.is_available && <span className="kg-badge kg-active">Indisponível</span>}
+                      {photo && !photo.approved && <span className="kg-badge kg-active">Foto oculta</span>}
+                      {stepCount > 0 && (
+                        <span className="kg-badge bg-[var(--kg-primary-soft)] text-[var(--kg-on-primary-soft)]">
+                          Montagem: {stepCount} etapa{stepCount === 1 ? "" : "s"}
+                        </span>
+                      )}
                     </span>
                   </div>
                   <div className="p-4">
@@ -225,7 +264,7 @@ export default async function CatalogPage({
         {canWrite && categories.length > 0 && (
           <Card className="mt-4">
             <h3 className="kg-section-title">Novo produto</h3>
-            <form action={createProductAction} className="mt-3 flex flex-wrap items-end gap-2">
+            <form action={createProductAction} encType="multipart/form-data" className="mt-3 flex flex-wrap items-end gap-2">
               <label className="kg-label min-w-0 flex-1 basis-48">
                 Categoria
                 <Select name="category_id" required className="w-full" defaultValue={categories[0].id}>
@@ -258,7 +297,19 @@ export default async function CatalogPage({
               <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-[var(--kg-text)]">
                 <input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--kg-primary)]" name="is_featured" /> Destaque
               </label>
-              <Button type="submit" className="w-full sm:w-auto">Criar produto</Button>
+              <div className="w-full">
+                <AssemblyStepsEditor initialSteps={[]} />
+              </div>
+              <div className="flex w-full min-w-0 flex-col gap-1.5">
+                <p className="text-sm font-semibold text-[var(--kg-text)]">
+                  Foto do prato (opcional, JPG, PNG ou WebP, até 5 MB)
+                </p>
+                <ImageUploadField id="new-product-photo" ariaLabel="Escolher foto do novo produto" required={false} />
+                <p className="text-sm leading-relaxed text-[var(--kg-muted)]">
+                  A foto enviada entra no cardápio público na hora; dá para ocultar ou remover depois, na edição do produto.
+                </p>
+              </div>
+              <Button type="submit" pendingLabel="Criando…" className="w-full sm:w-auto">Criar produto</Button>
             </form>
           </Card>
         )}

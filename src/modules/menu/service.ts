@@ -157,20 +157,41 @@ async function loadMenuRows(client: SupabaseClient, tenantId: string) {
     }
   }
 
-  // Mesas (0020): visao ausente ao vivo = lista vazia; QR continua
+  // Mesas (0020/0022): visao ausente ao vivo = lista vazia; QR continua
   // funcionando e a escolha manual avisa que não está disponível.
+  // Com a 0022 a visao traz area/foto; sem ela, cai para as colunas
+  // antigas (faixa de mesa sem miniatura, nada quebra).
+  type TableRow = {
+    id: string;
+    number: number;
+    label: string | null;
+    area_name?: string | null;
+    photo_path?: string | null;
+    area_photo_path?: string | null;
+  };
+  let tableRows: TableRow[] = [];
   const tablesRes = await client
     .from("public_menu_tables")
-    .select("id, tenant_id, number, label")
+    .select("id, tenant_id, number, label, area_name, photo_path, area_photo_path")
     .eq("tenant_id", tenantId)
     .order("number", { ascending: true });
-  const tables: MenuTable[] = tablesRes.error
-    ? []
-    : ((tablesRes.data ?? []) as { id: string; number: number; label: string | null }[]).map((t) => ({
-        id: t.id,
-        number: t.number,
-        label: t.label,
-      }));
+  if (!tablesRes.error) {
+    tableRows = (tablesRes.data ?? []) as TableRow[];
+  } else {
+    const legacy = await client
+      .from("public_menu_tables")
+      .select("id, tenant_id, number, label")
+      .eq("tenant_id", tenantId)
+      .order("number", { ascending: true });
+    if (!legacy.error) tableRows = (legacy.data ?? []) as TableRow[];
+  }
+  const tables: MenuTable[] = tableRows.map((t) => ({
+    id: t.id,
+    number: t.number,
+    label: t.label,
+    area_name: t.area_name ?? null,
+    image_url: publicMenuImageUrl(t.photo_path ?? t.area_photo_path),
+  }));
 
   return {
     tables,

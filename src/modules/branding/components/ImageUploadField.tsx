@@ -17,11 +17,14 @@ export function ImageUploadField({
   id,
   ariaLabel,
   disabled = false,
+  required = true,
 }: {
   id: string;
   /** Ex.: "Escolher imagem da logo". */
   ariaLabel: string;
   disabled?: boolean;
+  /** false = foto opcional no mesmo formulario (Etapa 2). */
+  required?: boolean;
 }) {
   const [fileName, setFileName] = useState("");
 
@@ -33,7 +36,7 @@ export function ImageUploadField({
           name="file"
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          required
+          required={required}
           disabled={disabled}
           aria-label={ariaLabel}
           onChange={(event) => setFileName(event.target.files?.[0]?.name ?? "")}
@@ -65,7 +68,9 @@ export function ImageUploadField({
             Imagem escolhida: <strong className="font-semibold text-[var(--kg-text)]">{fileName}</strong>
           </>
         ) : (
-          "Nenhuma imagem escolhida ainda."
+          required
+            ? "Nenhuma imagem escolhida ainda."
+            : "Nenhuma imagem escolhida ainda (opcional)."
         )}
       </p>
     </div>

@@ -850,7 +850,11 @@ export function CartDrawer({
                       {tables.map((table) => (
                         <option key={table.id} value={table.id}>
                           Mesa {table.number}
-                          {table.label ? ` — ${table.label}` : ""}
+                          {table.label
+                            ? ` — ${table.label}`
+                            : table.area_name
+                              ? ` — ${table.area_name}`
+                              : ""}
                         </option>
                       ))}
                     </select>

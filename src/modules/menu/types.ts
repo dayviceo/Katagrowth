@@ -82,11 +82,15 @@ export interface MenuAddonGroup {
   options: MenuAddonOption[];
 }
 
-/** Mesa ativa para escolha manual no checkout (public_menu_tables, 0020). */
+/** Mesa ativa para escolha manual no checkout (public_menu_tables, 0020/0022). */
 export interface MenuTable {
   id: string;
   number: number;
   label: string | null;
+  /** Nome da area de servico (0022); null sem area/migration antiga. */
+  area_name: string | null;
+  /** Foto do local da mesa ou da area (0022), ja resolvida; null sem foto. */
+  image_url: string | null;
 }
 
 /** Cardápio completo carregado para renderizar o Menu. */

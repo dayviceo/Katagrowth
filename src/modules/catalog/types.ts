@@ -60,6 +60,19 @@ export interface AddonOption {
   created_at: string;
 }
 
+/** Etapa da montagem passo a passo (0022), ordenada por sort_order. */
+export interface ProductAssemblyStep {
+  id: string;
+  tenant_id: string;
+  product_id: string;
+  title: string;
+  instruction: string | null;
+  sort_order: number;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface ProductAddonGroup {
   id: string;
   tenant_id: string;
