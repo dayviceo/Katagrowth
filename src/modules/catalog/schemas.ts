@@ -18,6 +18,7 @@ export const productSchema = z.object({
   name: z.string().min(1).max(120),
   description: z.string().max(500).optional().nullable(),
   price_cents: z.number().int().min(0).max(100_000_00),
+  cost_cents: z.number().int().min(0).max(100_000_00).nullable().optional(),
   is_available: z.boolean().default(true),
   is_featured: z.boolean().default(false),
   sort_order: z.number().int().min(0).default(0),

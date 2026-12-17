@@ -115,6 +115,11 @@ export async function createProductAction(formData: FormData): Promise<void> {
   if (priceCents === null) {
     redirect("/manager/catalog?error=price");
   }
+  const costRaw = formText(formData, "cost");
+  const costCents = costRaw === "" ? null : parsePriceBRL(costRaw);
+  if (costRaw !== "" && costCents === null) {
+    redirect("/manager/catalog?error=price");
+  }
   // Montagem (Etapa 2): valida ANTES de criar, para nao nascer produto
   // sem as etapas que a pessoa digitou.
   const assemblyPresent = formData.get("assembly_present") === "1";
@@ -145,6 +150,7 @@ export async function createProductAction(formData: FormData): Promise<void> {
       name: formText(formData, "name"),
       description: formText(formData, "description") || null,
       price_cents: priceCents,
+      cost_cents: costCents,
       is_available: formCheckbox(formData, "is_available"),
       is_featured: formCheckbox(formData, "is_featured"),
       sort_order: formInt(formData, "sort_order"),
@@ -202,6 +208,11 @@ export async function updateProductAction(formData: FormData): Promise<void> {
   if (priceCents === null) {
     redirect(`/manager/catalog/products/${productId}?error=price`);
   }
+  const costRaw = formText(formData, "cost");
+  const costCents = costRaw === "" ? null : parsePriceBRL(costRaw);
+  if (costRaw !== "" && costCents === null) {
+    redirect(`/manager/catalog/products/${productId}?error=price`);
+  }
   // Sem o editor no formulario (montagem nao carregou na tela), as
   // etapas salvas ficam intactas: salvar o produto nunca apaga a
   // montagem por uma falha de leitura.
@@ -222,6 +233,7 @@ export async function updateProductAction(formData: FormData): Promise<void> {
       name: formText(formData, "name"),
       description: formText(formData, "description") || null,
       price_cents: priceCents,
+      cost_cents: costCents,
       is_available: formCheckbox(formData, "is_available"),
       is_featured: formCheckbox(formData, "is_featured"),
       sort_order: formInt(formData, "sort_order"),

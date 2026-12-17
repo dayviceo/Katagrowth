@@ -56,6 +56,7 @@ export interface FinanceOrder {
   short_code?: string | null;
   created_at: string;
   items: {
+    product_id?: string | null;
     product_name: string | null;
     quantity: number;
     unit_price_cents: number;

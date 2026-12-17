@@ -17,6 +17,8 @@ import { publicImageUrl } from "@/lib/manager/storage";
 import { AssemblyStepsEditor } from "@/modules/catalog/components/AssemblyStepsEditor";
 import { ImageUploadField } from "@/modules/branding/components/ImageUploadField";
 import { formatBRL } from "@/lib/format";
+import { dishMargin } from "@/modules/finance/margin";
+import { getLowMarginThreshold } from "@/modules/finance/service";
 import { ProductPhotoPlaceholder } from "@/modules/catalog/components/ProductPhotoPlaceholder";
 import { Badge, Card, EmptyState } from "@/components/ui/card";
 import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
@@ -66,6 +68,7 @@ export default async function CatalogPage({
   const assemblyCounts = await countAssemblyStepsByProduct(client, manager.tenantId).catch(
     () => new Map<string, number>(),
   );
+  const marginThreshold = await getLowMarginThreshold(client, manager.tenantId).catch(() => 20);
   const firstImageByProduct = new Map<string, (typeof productImages)[number]>();
   for (const img of productImages) {
     if (!firstImageByProduct.has(img.product_id)) firstImageByProduct.set(img.product_id, img);
@@ -239,6 +242,14 @@ export default async function CatalogPage({
                     </p>
                     {p.description && <p className="mt-1.5 line-clamp-2 text-base leading-relaxed text-[var(--kg-muted)]">{p.description}</p>}
                     <p className="mt-2 text-xl font-extrabold tabular-nums text-[var(--kg-text)]">{formatBRL(p.price_cents)}</p>
+                    {(() => {
+                      const m = dishMargin(p.price_cents, p.cost_cents, marginThreshold);
+                      if (!m) return <p className="mt-1 text-sm font-semibold text-[var(--kg-muted)]">Custo não cadastrado — margem desconhecida.</p>;
+                      const pct = m.marginPercent === null ? "" : ` (${String(m.marginPercent).replace(".", ",")}%)`;
+                      if (m.state === "negative") return <p className="mt-1 text-sm font-bold text-[var(--kg-status-late-fg)]">⚠ No vermelho: margem {formatBRL(m.marginCents)}{pct} · custo {formatBRL(p.cost_cents ?? 0)}</p>;
+                      if (m.state === "low") return <p className="mt-1 text-sm font-bold text-[var(--kg-status-late-fg)]">⚠ Margem baixa: {formatBRL(m.marginCents)}{pct} · custo {formatBRL(p.cost_cents ?? 0)}</p>;
+                      return <p className="mt-1 text-sm font-semibold text-[var(--kg-muted)]">Margem {formatBRL(m.marginCents)}{pct} · custo {formatBRL(p.cost_cents ?? 0)}</p>;
+                    })()}
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       <Link
                         href={`/manager/catalog/products/${p.id}`}
@@ -282,6 +293,10 @@ export default async function CatalogPage({
               <label className="kg-label w-32">
                 Preço (R$)
                 <Input name="price" required inputMode="decimal" placeholder="12,50" className="w-full" />
+              </label>
+              <label className="kg-label w-32">
+                Custo do prato (R$, opcional)
+                <Input name="cost" inputMode="decimal" placeholder="5,00" className="w-full" />
               </label>
               <label className="kg-label min-w-0 flex-1 basis-56">
                 Descrição

@@ -8,6 +8,7 @@ import {
   createFinanceEntry,
   deleteFinanceEntry,
   financeEntrySchema,
+  setLowMarginThreshold,
   setMonthlyGoal,
   updateFinanceEntry,
 } from "@/modules/finance/service";
@@ -118,5 +119,26 @@ export async function setMonthlyGoalAction(formData: FormData): Promise<void> {
     redirect(errorUrl(formData, "save"));
   }
   revalidatePath("/manager/finance");
+  redirect(savedUrl(formData));
+}
+
+export async function setLowMarginThresholdAction(formData: FormData): Promise<void> {
+  const { manager, client } = await requireCatalogWriter();
+  const percent = Number(formText(formData, "threshold"));
+  if (!Number.isInteger(percent) || percent < 0 || percent > 100) {
+    redirect(errorUrl(formData, "Limiar inválido: use um número inteiro entre 0 e 100."));
+  }
+  try {
+    await setLowMarginThreshold(client, manager.tenantId, percent);
+    await recordManagerAudit(client, {
+      actorId: manager.user.id, tenantId: manager.tenantId,
+      action: "finance.threshold.update", entity: "finance_settings", entityId: manager.tenantId,
+      after: { low_margin_threshold_percent: percent },
+    });
+  } catch {
+    redirect(errorUrl(formData, "save"));
+  }
+  revalidatePath("/manager/finance");
+  revalidatePath("/manager/catalog");
   redirect(savedUrl(formData));
 }

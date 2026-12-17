@@ -19,6 +19,8 @@ export interface Product {
   name: string;
   description: string | null;
   price_cents: number;
+  /** Custo direto interno (0024); null = nao cadastrado. */
+  cost_cents: number | null;
   is_available: boolean;
   is_featured: boolean;
   sort_order: number;

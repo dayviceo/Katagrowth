@@ -167,6 +167,10 @@ export default async function ProductDetailPage({
               Preço (R$)
               <Input name="price" required inputMode="decimal" defaultValue={(product.price_cents / 100).toFixed(2).replace(".", ",")} className="w-full" />
             </label>
+            <label className="kg-label w-40">
+              Custo do prato (R$, opcional)
+              <Input name="cost" inputMode="decimal" placeholder="Sem custo" defaultValue={product.cost_cents === null ? "" : (product.cost_cents / 100).toFixed(2).replace(".", ",")} className="w-full" />
+            </label>
             <label className="kg-label min-w-0 flex-1 basis-56">
               Descrição
               <Input name="description" maxLength={500} defaultValue={product.description ?? ""} className="w-full" />

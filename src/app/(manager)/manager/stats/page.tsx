@@ -4,157 +4,244 @@ export const runtime = "edge";
 import Link from "next/link";
 import { requireManager } from "@/lib/auth/manager";
 import { createSessionClient } from "@/lib/supabase/server";
-import { countBy, listRecentDomainEvents } from "@/modules/analytics/service";
-import { countTenantRows } from "@/lib/manager/limits";
-import { listCategories, listProducts } from "@/modules/catalog/service";
+import { formatBRL, formatDate } from "@/lib/format";
 import { Card } from "@/components/ui/card";
 import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  FINANCE_PERIODS, parseCustomRange, periodRange, periodRangeLabel, spDateKey,
+  type FinancePeriod,
+} from "@/modules/finance/calc";
+import { deltaPercent, previousRange, summarizeStats } from "@/modules/stats/calc";
+import { listStatsOrders, listStatusEvents } from "@/modules/stats/service";
+
+const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const pct = (v: number | null) => (v === null ? "—" : `${String(v).replace(".", ",")}%`);
+const deltaLabel = (v: number | null) =>
+  v === null ? "sem base no período anterior" : `${v > 0 ? "+" : ""}${String(v).replace(".", ",")}% vs. período anterior`;
 
 /**
- * FOOD MANAGER - Estatísticas basicas (Fase 4, defensiva desde o
- * vídeo de 2026-12-15: consulta que falha vira aviso, nunca tela de
- * erro; causa raiz era grant faltando, migration 0018).
- * Receita/resultado vivem no Financeiro — aqui só contagens, para
- * não duplicar números divergentes.
+ * Estatísticas inteligente (P1 2026-12-17): substitui as contagens
+ * mortas por decisão — pico, tempos, cancelamento, avaliação,
+ * comparação e giro de mesa. Sem dado = "dados insuficientes".
  */
-const EVENT_LABELS: Record<string, string> = {
-  novo_lead: "Novo interessado", novo_cliente: "Novo cliente",
-  pagamento_confirmado: "Pagamento confirmado", briefing_enviado: "Informações enviadas",
-  personalizacao_concluida: "Personalização concluída", previa_aprovada: "Prévia aprovada",
-  site_publicado: "Cardápio publicado", novo_pedido: "Novo pedido",
-  pagamento_atrasado: "Pagamento atrasado", cancelamento: "Cancelamento",
-  erro_operacional: "Problema na operação",
-};
-
-export default async function StatsPage() {
+export default async function StatsPage({
+  searchParams,
+}: {
+  searchParams: { period?: string; start?: string; end?: string };
+}) {
   const manager = await requireManager();
   const client = createSessionClient();
+  const period: FinancePeriod = FINANCE_PERIODS.some((p) => p.value === searchParams.period)
+    ? (searchParams.period as FinancePeriod) : "30d";
+  const now = new Date();
+  const today = spDateKey(now);
+  const custom = parseCustomRange(searchParams.start, searchParams.end);
+  const range = periodRange(period, now, custom);
+  const prev = previousRange(period, now, custom);
+
   const warnings: string[] = [];
-  const settled = await Promise.allSettled([
-    listCategories(client, manager.tenantId),
-    listProducts(client, manager.tenantId),
-    countTenantRows(client, "product_images", manager.tenantId),
-    countTenantRows(client, "addon_groups", manager.tenantId),
-    listRecentDomainEvents(client, 100),
+  const [ordersRes, prevRes] = await Promise.allSettled([
+    listStatsOrders(client, manager.tenantId, range),
+    listStatsOrders(client, manager.tenantId, prev),
   ]);
-  const pick = <T,>(i: number, fallback: T, label: string): T => {
-    const r = settled[i];
-    if (r.status === "fulfilled") return r.value as T;
-    warnings.push(label);
-    return fallback;
-  };
-  const categories = pick<Awaited<ReturnType<typeof listCategories>>>(0, [], "Não foi possível carregar as categorias.");
-  const products = pick<Awaited<ReturnType<typeof listProducts>>>(1, [], "Não foi possível carregar os produtos.");
-  const imageCount = pick<number>(2, 0, "Não foi possível contar as imagens.");
-  const addonGroupCount = pick<number>(3, 0, "Não foi possível contar os grupos de adicionais.");
-  const events = pick<Awaited<ReturnType<typeof listRecentDomainEvents>>>(
-    4, [], "Parte dos números está indisponível agora.",
-  );
-  const productsByCategory = countBy(products, "category_id");
-  const availableCount = products.filter((p) => p.is_available).length;
-  const featuredCount = products.filter((p) => p.is_featured).length;
-  const eventsByType = countBy(
-    events.filter((e) => e.tenant_id === manager.tenantId),
-    "type",
-  );
-  const maxCategoryCount = Math.max(1, ...categories.map((c) => productsByCategory[c.id] ?? 0));
-  const maxEventCount = Math.max(1, ...Object.values(eventsByType));
+  const orders = ordersRes.status === "fulfilled" ? ordersRes.value : [];
+  if (ordersRes.status !== "fulfilled") warnings.push("Não foi possível carregar os pedidos das estatísticas agora.");
+  const prevOrders = prevRes.status === "fulfilled" ? prevRes.value : [];
+  const events = orders.length
+    ? await listStatusEvents(client, manager.tenantId, orders.map((o) => o.id)).catch(() => {
+        warnings.push("Tempos de preparo/entrega indisponíveis agora.");
+        return [];
+      })
+    : [];
+  const s = summarizeStats(orders, events);
+  const p = summarizeStats(prevOrders, []);
+  const maxHeat = Math.max(1, ...s.heatmap.flat());
+  const hours = Array.from({ length: 24 }, (_, h) => h);
 
   return (
     <div className={`${pageIdentityClass("analysis")} flex flex-col gap-5 tabular-nums`}>
       <IdentityHeader
         identity="analysis"
         title="Estatísticas"
-        subtitle={
-          <>
-            Contagens do catálogo. Receita e resultado ficam no{" "}
-            <Link href="/manager/finance" className="font-bold text-[var(--kg-on-primary-soft)] underline underline-offset-4">Financeiro</Link>.
-          </>
-        }
-      >
-        <span className="kg-chip max-w-full border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">{products.length} produto(s)</span>
-      </IdentityHeader>
-
+        subtitle={<>Pico, tempos, cancelamentos e avaliação. Receita detalhada no{" "}
+          <Link href="/manager/finance" className="font-bold text-[var(--kg-on-primary-soft)] underline underline-offset-4">Financeiro</Link>.</>}
+      />
+      <nav className="flex flex-wrap gap-2" aria-label="Período">
+        {FINANCE_PERIODS.map((item) => (
+          <Link key={item.value} href={`/manager/stats?period=${item.value}`}
+            aria-current={period === item.value ? "page" : undefined}
+            className={`kg-chip ${period === item.value ? "kg-active" : "border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]"}`}>
+            {item.label}
+          </Link>
+        ))}
+      </nav>
+      <p className="-mt-2 text-base font-semibold text-[var(--kg-text)]">
+        Mostrando: {periodRangeLabel(period, now, custom)}.
+      </p>
+      {period === "custom" && (
+        <form method="get" className="flex flex-wrap items-end gap-2">
+          <input type="hidden" name="period" value="custom" />
+          <label className="kg-label">De<Input name="start" type="date" required defaultValue={custom?.start ?? today} /></label>
+          <label className="kg-label">Até<Input name="end" type="date" required defaultValue={custom?.end ?? today} /></label>
+          <Button type="submit" variant="secondary">Aplicar período</Button>
+        </form>
+      )}
       {warnings.map((w) => (
         <p key={w} className="kg-alert-warn" role="alert">{w} O restante da página continua utilizável.</p>
       ))}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 [&_.kg-card]:p-4 sm:[&_.kg-card]:p-5">
+      {s.orders === 0 ? (
         <Card>
-          <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Categorias</p>
-          <p className="mt-1 text-3xl font-extrabold tracking-tight text-[var(--kg-text)]">{categories.length}</p>
-        </Card>
-        <Card>
-          <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Produtos</p>
-          <p className="mt-1 text-3xl font-extrabold tracking-tight text-[var(--kg-text)]">{products.length}</p>
-          <p className="mt-1 text-sm text-[var(--kg-muted)]">
-            {availableCount} disponíveis · {featuredCount} em destaque
+          <h2 className="kg-section-title">Dados insuficientes</h2>
+          <p className="mt-2 text-base leading-relaxed text-[var(--kg-muted)]">
+            Nenhum pedido neste período — nada para medir ainda. Assim que os pedidos entrarem,
+            pico, tempos, cancelamentos e avaliação aparecem aqui com número real.
           </p>
         </Card>
-        <Card>
-          <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Imagens</p>
-          <p className="mt-1 text-3xl font-extrabold tracking-tight text-[var(--kg-text)]">{imageCount}</p>
-        </Card>
-        <Card>
-          <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Grupos de adicionais</p>
-          <p className="mt-1 text-3xl font-extrabold tracking-tight text-[var(--kg-text)]">{addonGroupCount}</p>
-        </Card>
-      </div>
+      ) : (
+        <>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 [&_.kg-card]:p-4 sm:[&_.kg-card]:p-5">
+            <Card>
+              <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Receita de concluídos</p>
+              <p className="mt-1 break-words text-2xl font-extrabold text-[var(--kg-text)]">{formatBRL(s.revenueCents)}</p>
+              <p className="mt-1 text-sm font-semibold text-[var(--kg-muted)]">{deltaLabel(deltaPercent(s.revenueCents, p.revenueCents))}</p>
+            </Card>
+            <Card>
+              <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Pedidos</p>
+              <p className="mt-1 text-2xl font-extrabold text-[var(--kg-text)]">{s.orders}</p>
+              <p className="mt-1 text-sm font-semibold text-[var(--kg-muted)]">{s.completed} concluídos · {deltaLabel(deltaPercent(s.orders, p.orders))}</p>
+            </Card>
+            <Card>
+              <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Ticket médio</p>
+              <p className="mt-1 break-words text-2xl font-extrabold text-[var(--kg-text)]">{s.ticketCents === null ? "—" : formatBRL(s.ticketCents)}</p>
+              <p className="mt-1 text-sm font-semibold text-[var(--kg-muted)]">{s.ticketCents !== null && p.ticketCents !== null ? deltaLabel(deltaPercent(s.ticketCents, p.ticketCents)) : "sem base no período anterior"}</p>
+            </Card>
+            <Card>
+              <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Avaliação média</p>
+              <p className="mt-1 text-2xl font-extrabold text-[var(--kg-text)]">{s.ratingAvg === null ? "—" : `${String(s.ratingAvg).replace(".", ",")} ★`}</p>
+              <p className="mt-1 text-sm font-semibold text-[var(--kg-muted)]">
+                {s.ratingCount > 0 ? `${s.ratingCount} avaliação(ões)${p.ratingAvg !== null ? ` · antes ${String(p.ratingAvg).replace(".", ",")} ★` : ""}` : "nenhuma avaliação no período"}
+              </p>
+            </Card>
+          </div>
 
-      <Card>
-        <h2 className="kg-section-title">Produtos por categoria</h2>
-        {products.length === 0 ? (
-          <p className="mt-3 text-base leading-relaxed text-[var(--kg-muted)]">Nenhum produto cadastrado ainda. Cadastre produtos no Cardápio para ver a distribuição por categoria aqui.</p>
-        ) : (
-          <ul className="mt-4 flex flex-col gap-3 text-base">
-            {categories.map((c) => {
-              const count = productsByCategory[c.id] ?? 0;
-              return (
-                <li key={c.id}>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="min-w-0 break-words font-semibold text-[var(--kg-text)]">{c.name}</span>
-                    <span className="text-lg font-extrabold tabular-nums text-[var(--kg-text)]">{count}</span>
-                  </div>
-                  <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-[var(--kg-surface-2)]" aria-hidden="true">
-                    <div
-                      className="h-full rounded-full bg-[var(--kg-chart)]"
-                      style={{ width: `${Math.round((count / maxCategoryCount) * 100)}%` }}
-                    />
-                  </div>
+          <Card>
+            <h2 className="kg-section-title">Horário de pico</h2>
+            {s.peak ? (
+              <p className="mt-1 text-base font-semibold text-[var(--kg-text)]">
+                Pico: {WEEKDAYS[s.peak.weekday]} às {String(s.peak.hour).padStart(2, "0")}h — {s.peak.orders} pedido(s).
+                Reforce equipe e preparo antes desse horário.
+              </p>
+            ) : null}
+            <div className="mt-3 overflow-x-auto pb-1" role="img" aria-label="Mapa de calor de pedidos por dia da semana e hora">
+              <table className="border-separate" style={{ borderSpacing: 2 }}>
+                <thead>
+                  <tr>
+                    <th className="pr-1 text-left text-xs font-bold text-[var(--kg-muted)]">Dia</th>
+                    {hours.map((h) => (
+                      <th key={h} className="w-6 text-center text-xs font-bold text-[var(--kg-muted)]">
+                        {h % 3 === 0 ? h : ""}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {s.heatmap.map((row, weekday) => (
+                    <tr key={weekday}>
+                      <th className="pr-1 text-left text-xs font-bold text-[var(--kg-text)]">{WEEKDAYS[weekday]}</th>
+                      {row.map((count, hour) => (
+                        <td key={hour} title={`${WEEKDAYS[weekday]} ${String(hour).padStart(2, "0")}h: ${count} pedido(s)`}
+                          className="h-6 w-6 rounded text-center text-xs font-bold"
+                          style={{
+                            background: count === 0 ? "var(--kg-surface-2)" : "var(--kg-chart)",
+                            opacity: count === 0 ? 1 : 0.25 + 0.75 * (count / maxHeat),
+                            color: count === 0 ? "var(--kg-muted)" : "var(--kg-on-primary)",
+                          }}>
+                          {count > 0 ? count : ""}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-2 text-sm font-semibold text-[var(--kg-muted)]">Cada célula: pedidos criados naquele dia/hora (horário de Brasília).</p>
+          </Card>
+
+          <div className="grid gap-3 sm:gap-4 lg:grid-cols-2">
+            <Card>
+              <h2 className="kg-section-title">Tempos da operação</h2>
+              <ul className="mt-3 flex flex-col gap-3 text-base text-[var(--kg-text)]">
+                <li>
+                  <strong>Preparo médio:</strong>{" "}
+                  {s.prepMinutesAvg === null
+                    ? "dados insuficientes (sem registro de pronto/concluído no período)"
+                    : `${s.prepMinutesAvg} min (base: ${s.prepSample} pedido(s))`}
                 </li>
-              );
-            })}
-          </ul>
-        )}
-      </Card>
+                <li>
+                  <strong>Entrega média (pronto → entregue):</strong>{" "}
+                  {s.deliveryMinutesAvg === null
+                    ? "dados insuficientes (delivery precisa passar por “pronto”)"
+                    : `${s.deliveryMinutesAvg} min (base: ${s.deliverySample} pedido(s))`}
+                </li>
+                <li>
+                  <strong>Giro de mesa:</strong>{" "}
+                  {s.tableTurns === null
+                    ? "dados insuficientes (sem pedido de mesa concluído)"
+                    : `${String(s.tableTurns).replace(".", ",")} pedido(s) por mesa usada (${s.tablesUsed} mesa(s))`}
+                </li>
+              </ul>
+            </Card>
 
-      <Card>
-        <h2 className="kg-section-title">Acontecimentos recentes</h2>
-        {Object.keys(eventsByType).length === 0 ? (
-          <p className="mt-3 text-base leading-relaxed text-[var(--kg-muted)]">Nenhum acontecimento registrado para este restaurante ainda.</p>
-        ) : (
-          <ul className="mt-4 flex flex-col gap-3 text-base">
-            {Object.entries(eventsByType).map(([type, count]) => (
-              <li key={type}>
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="min-w-0 break-words text-base font-semibold text-[var(--kg-text)]">{EVENT_LABELS[type] ?? "Registro da operação"}</span>
-                  <span className="text-lg font-extrabold tabular-nums text-[var(--kg-text)]">{count}</span>
-                </div>
-                <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-[var(--kg-surface-2)]" aria-hidden="true">
-                  <div
-                    className="h-full rounded-full bg-[var(--kg-active-bg)]"
-                    style={{ width: `${Math.round((count / maxEventCount) * 100)}%` }}
-                  />
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-        <p className="mt-3 text-sm text-[var(--kg-muted)]">
-          Pedidos, ticket médio e produtos mais vendidos:{" "}
-          <Link href="/manager/finance" className="font-bold text-[var(--kg-on-primary-soft)] underline underline-offset-4">abrir o Financeiro</Link>.
-        </p>
-      </Card>
+            <Card>
+              <h2 className="kg-section-title">Cancelamentos</h2>
+              {s.cancelled === 0 ? (
+                <p className="mt-2 text-base leading-relaxed text-[var(--kg-muted)]">Nenhum cancelamento no período. 🎉</p>
+              ) : (
+                <>
+                  <p className="mt-2 text-base font-semibold text-[var(--kg-text)]">
+                    {s.cancelled} de {s.orders} pedidos ({pct(s.cancelPercent)}) — cliente: {s.cancelledBy.customer},
+                    restaurante: {s.cancelledBy.restaurant}
+                    {s.cancelledBy.unknown > 0 ? `, sem registro: ${s.cancelledBy.unknown}` : ""}.
+                  </p>
+                  <ul className="mt-3 flex flex-col gap-2 text-base">
+                    {s.cancelReasons.map((r) => (
+                      <li key={r.reason} className="flex items-baseline justify-between gap-3">
+                        <span className="min-w-0 break-words font-semibold text-[var(--kg-text)]">{r.reason}</span>
+                        <span className="font-extrabold text-[var(--kg-text)]">{r.count}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </Card>
+          </div>
+
+          <Card>
+            <h2 className="kg-section-title">Notas baixas recentes (1–2 ★)</h2>
+            {s.lowRatings.length === 0 ? (
+              <p className="mt-2 text-base leading-relaxed text-[var(--kg-muted)]">
+                {s.ratingCount === 0 ? "Nenhuma avaliação no período ainda." : "Nenhuma nota baixa no período. 🎉"}
+              </p>
+            ) : (
+              <ul className="mt-3 flex flex-col gap-3">
+                {s.lowRatings.map((r, i) => (
+                  <li key={i} className="rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-4 py-3">
+                    <p className="font-extrabold text-[var(--kg-status-late-fg)]">
+                      {r.rating} ★{r.rated_at ? ` · ${formatDate(r.rated_at)}` : ""}
+                    </p>
+                    <p className="mt-1 break-words text-base leading-relaxed text-[var(--kg-text)]">
+                      {r.comment?.trim() ? r.comment : "Sem comentário do cliente."}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        </>
+      )}
     </div>
   );
 }

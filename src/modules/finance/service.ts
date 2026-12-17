@@ -59,13 +59,13 @@ export async function listFinanceOrders(
     throw new Error(`Falha ao listar pedidos do financeiro: ${e.message}`);
   });
   if (orders.length === 0) return [];
-  const itemRows: { id: string; order_id: string; product_name: string | null; quantity: number; unit_price_cents: number }[] = [];
+  const itemRows: { id: string; order_id: string; product_id: string | null; product_name: string | null; quantity: number; unit_price_cents: number }[] = [];
   for (const ids of chunkIds(orders.map((o) => o.id))) {
     itemRows.push(
       ...(await fetchAllPages((from, to) =>
         client
           .from("order_items")
-          .select("id, order_id, product_name, quantity, unit_price_cents")
+          .select("id, order_id, product_id, product_name, quantity, unit_price_cents")
           .eq("tenant_id", tenantId)
           .in("order_id", ids)
           .order("id", { ascending: true })
@@ -98,6 +98,7 @@ export async function listFinanceOrders(
   for (const item of itemRows) {
     const list = itemsByOrder.get(item.order_id) ?? [];
     list.push({
+      product_id: item.product_id,
       product_name: item.product_name,
       quantity: item.quantity,
       unit_price_cents: item.unit_price_cents,
@@ -180,6 +181,38 @@ export async function getMonthlyGoal(client: SupabaseClient, tenantId: string): 
     .maybeSingle();
   if (error) throw new Error(`Falha ao buscar meta mensal: ${error.message}`);
   return (data?.monthly_goal_cents as number | null) ?? null;
+}
+
+/** Custos atuais por produto (P1) + limiar de margem baixa. */
+export async function listProductCosts(
+  client: SupabaseClient, tenantId: string,
+): Promise<Map<string, number | null>> {
+  const rows = await fetchAllPages<{ id: string; cost_cents: number | null }>((from, to) =>
+    client.from("products").select("id, cost_cents")
+      .eq("tenant_id", tenantId).is("deleted_at", null)
+      .order("id", { ascending: true }).range(from, to),
+  ).catch((e: Error) => { throw new Error(`Falha ao listar custos: ${e.message}`); });
+  return new Map(rows.map((r) => [r.id, r.cost_cents]));
+}
+
+export async function getLowMarginThreshold(client: SupabaseClient, tenantId: string): Promise<number> {
+  const { data, error } = await client
+    .from("finance_settings").select("low_margin_threshold_percent")
+    .eq("tenant_id", tenantId).maybeSingle();
+  if (error) throw new Error(`Falha ao buscar limiar de margem: ${error.message}`);
+  return (data?.low_margin_threshold_percent as number | undefined) ?? 20;
+}
+
+export async function setLowMarginThreshold(
+  client: SupabaseClient, tenantId: string, percent: number,
+): Promise<void> {
+  if (!Number.isInteger(percent) || percent < 0 || percent > 100) {
+    throw new Error("Limiar precisa ser um número inteiro entre 0 e 100.");
+  }
+  const { error } = await client
+    .from("finance_settings")
+    .upsert({ tenant_id: tenantId, low_margin_threshold_percent: percent }, { onConflict: "tenant_id" });
+  if (error) throw new Error(`Falha ao salvar limiar de margem: ${error.message}`);
 }
 
 export async function setMonthlyGoal(

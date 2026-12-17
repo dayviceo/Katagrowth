@@ -31,11 +31,13 @@ import {
   type FinanceOrder,
   type FinancePeriod,
 } from "@/modules/finance/calc";
-import { getMonthlyGoal, listFinanceEntries, listFinanceOrders } from "@/modules/finance/service";
+import { getLowMarginThreshold, getMonthlyGoal, listFinanceEntries, listFinanceOrders, listProductCosts } from "@/modules/finance/service";
+import { summarizeCmv } from "@/modules/finance/margin";
 import { FULFILLMENT_LABELS, ORDER_STATUS_LABELS } from "@/modules/orders/types";
 import {
   createFinanceEntryAction,
   deleteFinanceEntryAction,
+  setLowMarginThresholdAction,
   setMonthlyGoalAction,
   updateFinanceEntryAction,
 } from "@/app/(manager)/manager/finance/actions";
@@ -123,10 +125,12 @@ export default async function FinancePage({
   let entries: FinanceEntry[] = [];
   let goal: number | null = null;
   const warnings: string[] = [];
-  const [ordersRes, entriesRes, goalRes] = await Promise.allSettled([
+  const [ordersRes, entriesRes, goalRes, costsRes, thresholdRes] = await Promise.allSettled([
     listFinanceOrders(client, manager.tenantId, fetchRange),
     listFinanceEntries(client, manager.tenantId, fetchRange),
     getMonthlyGoal(client, manager.tenantId),
+    listProductCosts(client, manager.tenantId),
+    getLowMarginThreshold(client, manager.tenantId),
   ]);
   if (ordersRes.status === "fulfilled") orders = ordersRes.value;
   else warnings.push("Não foi possível carregar os pedidos para o financeiro agora.");
@@ -135,6 +139,12 @@ export default async function FinancePage({
   if (goalRes.status === "fulfilled") goal = goalRes.value;
 
   const s = summarizeFinance(orders, entries, period, now, custom);
+  const periodOrdersOnly = orders.filter((o) => {
+    const key = spDateKey(new Date(o.created_at));
+    return key >= range.start && key <= range.end;
+  });
+  const cmv = costsRes.status === "fulfilled" ? summarizeCmv(periodOrdersOnly, costsRes.value) : null;
+  const marginThreshold = thresholdRes.status === "fulfilled" ? thresholdRes.value : 20;
   const monthRevenue = monthRevenueCents(orders, entries, now);
   const progress = goalProgressPercent(monthRevenue, goal);
   const goalCtx = goalContext(monthRevenue, goal, now);
@@ -256,6 +266,49 @@ export default async function FinancePage({
           </p>
         </Card>
       </div>
+
+      <Card>
+        <h2 className="kg-section-title">CMV — custo dos pratos vendidos</h2>
+        {cmv === null || cmv.itemsTotal === 0 ? (
+          <p className="mt-2 text-base leading-relaxed text-[var(--kg-muted)]">
+            Dados insuficientes: nenhum item vendido no período ou custos indisponíveis agora.
+            Cadastre o custo no produto (Cardápio) para o CMV aparecer — custo não cadastrado nunca é inventado.
+          </p>
+        ) : cmv.cmvPercent === null ? (
+          <p className="mt-2 text-base leading-relaxed text-[var(--kg-muted)]">
+            Nenhum dos {cmv.itemsTotal} item(ns) vendidos tem custo cadastrado. Cadastre o custo
+            dos pratos no Cardápio para ver margem e CMV de verdade.
+          </p>
+        ) : (
+          <div className="mt-2 flex flex-col gap-1 text-base leading-relaxed text-[var(--kg-text)]">
+            <p className="text-2xl font-extrabold tabular-nums">
+              CMV {String(cmv.cmvPercent).replace(".", ",")}%
+              <span className="ml-2 text-base font-semibold text-[var(--kg-muted)]">
+                {formatBRL(cmv.knownCostCents)} de custo sobre {formatBRL(cmv.coveredRevenueCents)} de itens com custo
+              </span>
+            </p>
+            <p className="font-semibold text-[var(--kg-muted)]">
+              Cobertura: {String(cmv.coveragePercent ?? 0).replace(".", ",")}% da receita de itens
+              ({cmv.itemsWithCost} de {cmv.itemsTotal} itens) tem custo cadastrado.
+              {cmv.coveragePercent !== null && cmv.coveragePercent < 100
+                ? " O restante fica fora do CMV até o custo ser cadastrado."
+                : ""}
+              {" "}Usa o custo atual do cadastro, não o da época da venda.
+            </p>
+          </div>
+        )}
+        {canWrite && (
+          <form action={setLowMarginThresholdAction} className="mt-4 flex flex-wrap items-end gap-2">
+            <input type="hidden" name="period" value={period} />
+            <label className="kg-label w-56">
+              Alertar margem abaixo de (%)
+              <Input name="threshold" type="number" min={0} max={100} required defaultValue={marginThreshold} className="w-full" />
+            </label>
+            <Button type="submit" variant="secondary">Salvar limiar</Button>
+            <span className="text-sm font-semibold text-[var(--kg-muted)]">Vale para o alerta de margem baixa no Cardápio.</span>
+          </form>
+        )}
+      </Card>
 
       <Card>
         <h2 className="kg-section-title">Meta mensal de receita</h2>

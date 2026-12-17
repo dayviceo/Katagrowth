@@ -34,7 +34,7 @@ import type { AssemblyStepInput } from "@/modules/catalog/assembly";
 
 const CATEGORY_COLS = "id, tenant_id, name, sort_order, is_active, deleted_at, created_at, updated_at";
 const PRODUCT_COLS =
-  "id, tenant_id, category_id, name, description, price_cents, is_available, is_featured, sort_order, deleted_at, created_at, updated_at";
+  "id, tenant_id, category_id, name, description, price_cents, cost_cents, is_available, is_featured, sort_order, deleted_at, created_at, updated_at";
 const IMAGE_COLS = "id, tenant_id, product_id, storage_path, sort_order, approved, deleted_at, created_at";
 const GROUP_COLS = "id, tenant_id, name, is_required, min_choices, max_choices, deleted_at, created_at";
 const OPTION_COLS = "id, tenant_id, group_id, name, extra_price_cents, is_available, deleted_at, created_at";
@@ -150,6 +150,7 @@ export async function createProduct(client: SupabaseClient, input: unknown): Pro
       name: parsed.name,
       description: parsed.description ?? null,
       price_cents: parsed.price_cents,
+      cost_cents: parsed.cost_cents ?? null,
       is_available: parsed.is_available,
       is_featured: parsed.is_featured,
       sort_order: parsed.sort_order,
@@ -169,6 +170,7 @@ export async function updateProduct(client: SupabaseClient, input: unknown): Pro
       name: parsed.name,
       description: parsed.description ?? null,
       price_cents: parsed.price_cents,
+      cost_cents: parsed.cost_cents ?? null,
       is_available: parsed.is_available,
       is_featured: parsed.is_featured,
       sort_order: parsed.sort_order,
