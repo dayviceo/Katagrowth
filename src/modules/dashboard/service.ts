@@ -6,6 +6,7 @@
  * (alerta global / orders-version continuam como estão).
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { chunkIds, fetchAllPages } from "@/lib/supabase/paginate";
 import { OPEN_ORDER_STATUSES, OPEN_ORDERS_LIMIT } from "@/modules/orders/polling";
 import { parseOrderSettings } from "@/modules/orders/pricing";
 import {
@@ -22,8 +23,10 @@ import {
 const ORDER_COLS =
   "id, short_code, status, fulfillment, table_number, customer_name, total_cents, delivery_fee_cents, created_at";
 
-/** Teto da consulta "pedidos de hoje" (dia real cabe folgado). */
-const TODAY_ORDERS_LIMIT = 5000;
+// P0 2026-12-17: sem teto nos pedidos do período (antes teto de 5.000
+// truncava o período "ano" em silêncio). Paginação exaustiva soma
+// tudo; só a LISTA de abertos exibida tem teto, com total exato ao
+// lado (openCount) e aviso "e mais N" na tela.
 
 export interface DashboardOrders {
   orders: DashboardOrder[];
@@ -52,15 +55,20 @@ export async function listDashboardOrders(
   );
   const dayStart = new Date(startOfAppDayUtc(now).getTime() - daysBack * 86400000).toISOString();
   void end;
-  const [todayRes, openRes, openCountRes] = await Promise.all([
-    client
-      .from("orders")
-      .select(ORDER_COLS)
-      .eq("tenant_id", tenantId)
-      .is("deleted_at", null)
-      .gte("created_at", dayStart)
-      .order("created_at", { ascending: true })
-      .limit(TODAY_ORDERS_LIMIT),
+  const [periodOrders, openRes, openCountRes] = await Promise.all([
+    fetchAllPages<Record<string, unknown>>((from, to) =>
+      client
+        .from("orders")
+        .select(ORDER_COLS)
+        .eq("tenant_id", tenantId)
+        .is("deleted_at", null)
+        .gte("created_at", dayStart)
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true })
+        .range(from, to),
+    ).catch((e: Error) => {
+      throw new Error(`Falha ao listar pedidos do período: ${e.message}`);
+    }),
     client
       .from("orders")
       .select(ORDER_COLS)
@@ -76,47 +84,57 @@ export async function listDashboardOrders(
       .is("deleted_at", null)
       .in("status", [...OPEN_ORDER_STATUSES]),
   ]);
-  if (todayRes.error) throw new Error(`Falha ao listar pedidos de hoje: ${todayRes.error.message}`);
   if (openRes.error) throw new Error(`Falha ao listar pedidos abertos: ${openRes.error.message}`);
 
   const byId = new Map<string, DashboardOrder>();
-  for (const row of [...(todayRes.data ?? []), ...(openRes.data ?? [])]) {
+  for (const row of [...periodOrders, ...(openRes.data ?? [])]) {
     const order = row as Omit<DashboardOrder, "items">;
     if (!byId.has(order.id)) byId.set(order.id, { ...order, items: [] });
   }
   const orders = [...byId.values()];
 
   // Itens apenas dos concluidos do periodo (mais vendidos).
-  const completedTodayIds = (todayRes.data ?? [])
+  const completedTodayIds = periodOrders
     .filter((o) => (o as { status: string }).status === "completed")
     .map((o) => (o as { id: string }).id);
   if (completedTodayIds.length > 0) {
-    const { data: items, error: itemsError } = await client
-      .from("order_items")
-      .select("id, order_id, product_name, quantity, unit_price_cents")
-      .eq("tenant_id", tenantId)
-      .in("order_id", completedTodayIds);
-    if (itemsError) throw new Error(`Falha ao listar itens de hoje: ${itemsError.message}`);
-    const itemRows = (items ?? []) as {
-      id: string;
-      order_id: string;
-      product_name: string | null;
-      quantity: number;
-      unit_price_cents: number;
-    }[];
-    const { data: addons, error: addonsError } = itemRows.length
-      ? await client
+    const itemRows: {
+      id: string; order_id: string; product_name: string | null;
+      quantity: number; unit_price_cents: number;
+    }[] = [];
+    for (const ids of chunkIds(completedTodayIds)) {
+      itemRows.push(
+        ...(await fetchAllPages((from, to) =>
+          client
+            .from("order_items")
+            .select("id, order_id, product_name, quantity, unit_price_cents")
+            .eq("tenant_id", tenantId)
+            .in("order_id", ids)
+            .order("id", { ascending: true })
+            .range(from, to),
+        ).catch((e: Error) => {
+          throw new Error(`Falha ao listar itens do período: ${e.message}`);
+        })),
+      );
+    }
+    const addonsByItem = new Map<string, { price_cents: number }[]>();
+    for (const ids of chunkIds(itemRows.map((i) => i.id))) {
+      const addons = await fetchAllPages<{ item_id: string; price_cents: number }>((from, to) =>
+        client
           .from("order_item_addons")
           .select("item_id, price_cents")
           .eq("tenant_id", tenantId)
-          .in("item_id", itemRows.map((i) => i.id))
-      : { data: [], error: null };
-    if (addonsError) throw new Error(`Falha ao listar adicionais de hoje: ${addonsError.message}`);
-    const addonsByItem = new Map<string, { price_cents: number }[]>();
-    for (const addon of (addons ?? []) as { item_id: string; price_cents: number }[]) {
+          .in("item_id", ids)
+          .order("item_id", { ascending: true })
+          .range(from, to),
+      ).catch((e: Error) => {
+        throw new Error(`Falha ao listar adicionais do período: ${e.message}`);
+      });
+      for (const addon of addons) {
       const list = addonsByItem.get(addon.item_id) ?? [];
       list.push({ price_cents: addon.price_cents });
-      addonsByItem.set(addon.item_id, list);
+        addonsByItem.set(addon.item_id, list);
+      }
     }
     for (const item of itemRows) {
       byId.get(item.order_id)?.items.push({
@@ -227,14 +245,21 @@ export async function listDashboardFinanceEntries(
   now: Date,
 ): Promise<{ entries: DashboardFinanceEntry[]; failed: boolean }> {
   const { start, end } = dashboardPeriodRange(period, now);
-  const { data, error } = await client
-    .from("finance_entries")
-    .select("kind, entry_date, amount_cents")
-    .eq("tenant_id", tenantId)
-    .is("deleted_at", null)
-    .gte("entry_date", start)
-    .lte("entry_date", end)
-    .limit(5000);
-  if (error) return { entries: [], failed: true };
-  return { entries: (data ?? []) as DashboardFinanceEntry[], failed: false };
+  try {
+    const entries = await fetchAllPages<DashboardFinanceEntry>((from, to) =>
+      client
+        .from("finance_entries")
+        .select("kind, entry_date, amount_cents")
+        .eq("tenant_id", tenantId)
+        .is("deleted_at", null)
+        .gte("entry_date", start)
+        .lte("entry_date", end)
+        .order("entry_date", { ascending: true })
+        .order("id", { ascending: true })
+        .range(from, to),
+    );
+    return { entries, failed: false };
+  } catch {
+    return { entries: [], failed: true };
+  }
 }

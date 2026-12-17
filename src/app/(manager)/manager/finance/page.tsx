@@ -22,6 +22,8 @@ import {
   goalContext,
   goalProgressPercent,
   monthRevenueCents,
+  parseCustomRange,
+  periodRange,
   periodRangeLabel,
   spDateKey,
   summarizeFinance,
@@ -97,7 +99,7 @@ function EntryFields({ entry, today }: { entry?: FinanceEntry; today: string }) 
 export default async function FinancePage({
   searchParams,
 }: {
-  searchParams: { period?: string; error?: string; saved?: string };
+  searchParams: { period?: string; start?: string; end?: string; error?: string; saved?: string };
 }) {
   const manager = await requireManager();
   const client = createSessionClient();
@@ -107,14 +109,23 @@ export default async function FinancePage({
     : "month";
   const now = new Date();
   const today = spDateKey(now);
+  const custom = parseCustomRange(searchParams.start, searchParams.end);
+  // União período ∪ mês atual (meta), leitura exaustiva sem teto.
+  const range = periodRange(period, now, custom);
+  const monthRange = periodRange("month", now);
+  const fetchRange = {
+    start: range.start < monthRange.start ? range.start : monthRange.start,
+    end: range.end > monthRange.end ? range.end : monthRange.end,
+  };
+  const exportQuery = `period=${period}${period === "custom" && custom ? `&start=${custom.start}&end=${custom.end}` : ""}`;
 
   let orders: FinanceOrder[] = [];
   let entries: FinanceEntry[] = [];
   let goal: number | null = null;
   const warnings: string[] = [];
   const [ordersRes, entriesRes, goalRes] = await Promise.allSettled([
-    listFinanceOrders(client, manager.tenantId),
-    listFinanceEntries(client, manager.tenantId),
+    listFinanceOrders(client, manager.tenantId, fetchRange),
+    listFinanceEntries(client, manager.tenantId, fetchRange),
     getMonthlyGoal(client, manager.tenantId),
   ]);
   if (ordersRes.status === "fulfilled") orders = ordersRes.value;
@@ -123,12 +134,25 @@ export default async function FinancePage({
   else warnings.push("Lançamentos indisponíveis agora: despesas e meta podem não aparecer. Tente de novo em alguns instantes.");
   if (goalRes.status === "fulfilled") goal = goalRes.value;
 
-  const s = summarizeFinance(orders, entries, period, now);
+  const s = summarizeFinance(orders, entries, period, now, custom);
   const monthRevenue = monthRevenueCents(orders, entries, now);
   const progress = goalProgressPercent(monthRevenue, goal);
   const goalCtx = goalContext(monthRevenue, goal, now);
-  const maxDaily = Math.max(1, ...s.dailyRevenue.map((d) => d.revenueCents));
-  const chartBars = dailyChartBars(s.dailyRevenue, today);
+  // Período longo (ano/personalizado): gráfico agrupa por mês para
+  // continuar legível no celular; valores por dia seguem na lista.
+  const chartDaily =
+    s.dailyRevenue.length > 62
+      ? Object.values(
+          s.dailyRevenue.reduce<Record<string, { date: string; revenueCents: number }>>((acc, d) => {
+            const month = d.date.slice(0, 7);
+            acc[month] = acc[month] ?? { date: `${month}-01`, revenueCents: 0 };
+            acc[month].revenueCents += d.revenueCents;
+            return acc;
+          }, {}),
+        )
+      : s.dailyRevenue;
+  const maxDaily = Math.max(1, ...chartDaily.map((d) => d.revenueCents));
+  const chartBars = dailyChartBars(chartDaily, today);
   const errorMessage = searchParams.error
     ? ERROR_MESSAGES[searchParams.error] ?? decodeURIComponent(searchParams.error)
     : null;
@@ -154,9 +178,41 @@ export default async function FinancePage({
         ))}
       </nav>
       <p className="-mt-2 text-base font-semibold text-[var(--kg-text)]">
-        Mostrando: {periodRangeLabel(period, now)}. Estimativa dos pedidos concluídos e lançamentos
+        Mostrando: {periodRangeLabel(period, now, custom)}. Estimativa dos pedidos concluídos e lançamentos
         manuais — não é contabilidade.
       </p>
+
+      {period === "custom" && (
+        <form method="get" className="flex flex-wrap items-end gap-2">
+          <input type="hidden" name="period" value="custom" />
+          <label className="kg-label">
+            De
+            <Input name="start" type="date" required defaultValue={custom?.start ?? today} />
+          </label>
+          <label className="kg-label">
+            Até
+            <Input name="end" type="date" required defaultValue={custom?.end ?? today} />
+          </label>
+          <Button type="submit" variant="secondary">Aplicar período</Button>
+          {!custom && (
+            <span className="text-sm font-semibold text-[var(--kg-status-late-fg)]">
+              Escolha as datas para ver o período personalizado.
+            </span>
+          )}
+        </form>
+      )}
+
+      <div className="flex flex-wrap gap-2">
+        <a href={`/manager/finance/export?kind=orders&${exportQuery}`} className="kg-chip border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">
+          Exportar pedidos (CSV)
+        </a>
+        <a href={`/manager/finance/export?kind=entries&${exportQuery}`} className="kg-chip border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">
+          Exportar lançamentos (CSV)
+        </a>
+        <Link href={`/manager/finance/print?${exportQuery}`} className="kg-chip border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">
+          Relatório para imprimir / PDF
+        </Link>
+      </div>
 
       {searchParams.saved && !errorMessage && <p className="kg-alert-ok" role="status">Salvo.</p>}
       {errorMessage && <p className="kg-alert-error" role="alert">{errorMessage}</p>}
@@ -246,9 +302,56 @@ export default async function FinancePage({
         )}
       </Card>
 
+      <Card>
+        <h2 className="kg-section-title">Fechamento de caixa — por forma de pagamento</h2>
+        <p className="mt-1 text-sm leading-relaxed text-[var(--kg-muted)]">
+          Só pedidos concluídos do período, pela forma registrada no pedido. O total confere com a
+          receita de pedidos acima.
+        </p>
+        <ul className="mt-3 flex flex-col gap-1.5 text-base text-[var(--kg-text)]">
+          {s.revenueByPayment.map((p) => (
+            <li key={p.method} className="flex flex-wrap justify-between gap-3">
+              <span>
+                {p.label}{" "}
+                <span className="text-[var(--kg-muted)]">
+                  ({p.orders} pedido(s) · {String(p.sharePercent).replace(".", ",")}%)
+                </span>
+              </span>
+              <strong className="tabular-nums">{formatBRL(p.totalCents)}</strong>
+            </li>
+          ))}
+          <li className="flex justify-between gap-3 border-t border-[var(--kg-border)] pt-2 font-bold">
+            <span>Total do caixa do período</span>
+            <span className="tabular-nums">
+              {formatBRL(s.revenueByPayment.reduce((n, p) => n + p.totalCents, 0))}
+            </span>
+          </li>
+        </ul>
+        {s.dailyPayment.length > 1 && (
+          <details className="mt-3">
+            <summary className="flex min-h-11 cursor-pointer items-center text-base font-bold text-[var(--kg-text)]">
+              Fechamento por dia
+            </summary>
+            <ul className="mt-1 flex flex-col text-base text-[var(--kg-text)]">
+              {s.dailyPayment.map((d) => (
+                <li key={d.date} className="flex flex-wrap justify-between gap-3 border-b border-[var(--kg-border)] py-2 last:border-0">
+                  <span>{formatDate(d.date)}</span>
+                  <span className="text-[var(--kg-muted)]">
+                    Pix {formatBRL(d.byMethod.pix)} · Dinheiro {formatBRL(d.byMethod.cash)} · Cartão{" "}
+                    {formatBRL(d.byMethod.card)}
+                    {d.byMethod.unknown > 0 ? ` · Não informado ${formatBRL(d.byMethod.unknown)}` : ""}
+                  </span>
+                  <strong className="tabular-nums">{formatBRL(d.totalCents)}</strong>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </Card>
+
       <div className="flex flex-col gap-4">
         <Card>
-          <h2 className="kg-section-title">Receita de pedidos por dia</h2>
+          <h2 className="kg-section-title">Receita de pedidos por {s.dailyRevenue.length > 62 ? "mês" : "dia"}</h2>
           {s.dailyRevenue.every((d) => d.revenueCents === 0) ? (
             <p className="mt-3 text-base leading-relaxed text-[var(--kg-muted)]">Nenhum pedido concluído no período.</p>
           ) : (
@@ -393,6 +496,12 @@ export default async function FinancePage({
 
       <Card>
         <h2 className="kg-section-title">Lançamentos recentes</h2>
+        {entries.length > 50 && (
+          <p className="mt-1 text-sm text-[var(--kg-muted)]">
+            Mostrando os 50 mais recentes de {entries.length} no período buscado — a exportação CSV
+            traz todos.
+          </p>
+        )}
         {entries.length === 0 ? (
           <p className="mt-3 text-base leading-relaxed text-[var(--kg-muted)]">Nenhum lançamento manual ainda. Use o formulário acima para lançar a primeira despesa ou receita.</p>
         ) : (

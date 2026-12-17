@@ -7,13 +7,30 @@
 import type { Fulfillment, OrderStatus } from "@/modules/orders/types";
 import { dateKeyInAppTimeZone } from "@/lib/format";
 
-export type FinancePeriod = "today" | "7d" | "30d" | "month";
+export type FinancePeriod = "today" | "7d" | "30d" | "month" | "year" | "custom";
 export const FINANCE_PERIODS: { value: FinancePeriod; label: string }[] = [
   { value: "today", label: "Hoje" },
   { value: "7d", label: "7 dias" },
   { value: "30d", label: "30 dias" },
   { value: "month", label: "Mês atual" },
+  { value: "year", label: "Ano atual" },
+  { value: "custom", label: "Personalizado" },
 ];
+
+/** Intervalo personalizado validado (YYYY-MM-DD, início <= fim). */
+export interface CustomRange { start: string; end: string }
+const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
+export function parseCustomRange(start?: string, end?: string): CustomRange | null {
+  if (!start || !end || !DATE_KEY_RE.test(start) || !DATE_KEY_RE.test(end)) return null;
+  if (start > end) return null;
+  // Data real (rejeita 2026-02-31).
+  for (const key of [start, end]) {
+    const [y, m, d] = key.split("-").map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return null;
+  }
+  return { start, end };
+}
 
 export type EntryKind = "expense" | "income";
 export const EXPENSE_CATEGORIES = ["insumos", "aluguel", "equipe", "taxas", "marketing", "outros"] as const;
@@ -34,6 +51,9 @@ export interface FinanceOrder {
   status: OrderStatus;
   fulfillment: Fulfillment;
   total_cents: number;
+  /** Forma registrada: pix/cash/card; null = não informado/outro. */
+  payment_method?: string | null;
+  short_code?: string | null;
   created_at: string;
   items: {
     product_name: string | null;
@@ -64,11 +84,17 @@ function addDaysKey(key: string, days: number): string {
 }
 
 /** Intervalo de datas (inclusive) do periodo, ancorado em `now`. */
-export function periodRange(period: FinancePeriod, now: Date): { start: string; end: string } {
+export function periodRange(
+  period: FinancePeriod,
+  now: Date,
+  custom?: CustomRange | null,
+): { start: string; end: string } {
   const today = spDateKey(now);
   if (period === "today") return { start: today, end: today };
   if (period === "7d") return { start: addDaysKey(today, -6), end: today };
   if (period === "30d") return { start: addDaysKey(today, -29), end: today };
+  if (period === "year") return { start: `${today.slice(0, 5)}01-01`, end: today };
+  if (period === "custom" && custom) return { start: custom.start, end: custom.end };
   return { start: `${today.slice(0, 8)}01`, end: today };
 }
 
@@ -82,12 +108,39 @@ export function periodRange(period: FinancePeriod, now: Date): { start: string; 
  */
 export type MarginState = "no-revenue" | "no-expenses" | "ok";
 
+export type PaymentBucket = "pix" | "cash" | "card" | "unknown";
+export const PAYMENT_BUCKET_LABELS: Record<PaymentBucket, string> = {
+  pix: "Pix",
+  cash: "Dinheiro",
+  card: "Cartão",
+  unknown: "Não informado / outro",
+};
+export function paymentBucket(method: string | null | undefined): PaymentBucket {
+  return method === "pix" || method === "cash" || method === "card" ? method : "unknown";
+}
+export interface PaymentBreakdown {
+  method: PaymentBucket;
+  label: string;
+  orders: number;
+  totalCents: number;
+  sharePercent: number;
+}
+export interface DailyPayment {
+  date: string;
+  totalCents: number;
+  byMethod: Record<PaymentBucket, number>;
+}
+
 export interface FinanceSummary {
   orderRevenueCents: number;
   completedOrders: number;
   ticketMedioCents: number;
   ordersByStatus: Record<OrderStatus, number>;
   revenueByFulfillment: Record<Fulfillment, number>;
+  /** Fechamento de caixa: receita de concluídos por forma de pagamento. */
+  revenueByPayment: PaymentBreakdown[];
+  /** Mesmo fechamento por dia (só dias com receita), p/ conferir o caixa. */
+  dailyPayment: DailyPayment[];
   topProducts: { name: string; quantity: number; revenueCents: number }[];
   dailyRevenue: { date: string; revenueCents: number }[];
   otherIncomeCents: number;
@@ -107,8 +160,9 @@ export function summarizeFinance(
   entries: FinanceEntry[],
   period: FinancePeriod,
   now: Date,
+  custom?: CustomRange | null,
 ): FinanceSummary {
-  const { start, end } = periodRange(period, now);
+  const { start, end } = periodRange(period, now, custom);
   const inRange = (key: string) => key >= start && key <= end;
   const periodOrders = orders.filter((o) => inRange(spDateKey(new Date(o.created_at))));
   const completed = periodOrders.filter((o) => o.status === "completed");
@@ -134,6 +188,36 @@ export function summarizeFinance(
       productMap.set(name, cur);
     }
   }
+  const paymentMap = new Map<PaymentBucket, { orders: number; totalCents: number }>();
+  const dailyPaymentMap = new Map<string, DailyPayment>();
+  for (const o of completed) {
+    const bucket = paymentBucket(o.payment_method);
+    const cur = paymentMap.get(bucket) ?? { orders: 0, totalCents: 0 };
+    cur.orders += 1;
+    cur.totalCents += o.total_cents;
+    paymentMap.set(bucket, cur);
+    const dayKey = spDateKey(new Date(o.created_at));
+    const day = dailyPaymentMap.get(dayKey) ?? {
+      date: dayKey, totalCents: 0, byMethod: { pix: 0, cash: 0, card: 0, unknown: 0 },
+    };
+    day.totalCents += o.total_cents;
+    day.byMethod[bucket] += o.total_cents;
+    dailyPaymentMap.set(dayKey, day);
+  }
+  const revenueByPayment: PaymentBreakdown[] = (
+    Object.keys(PAYMENT_BUCKET_LABELS) as PaymentBucket[]
+  ).map((bucket) => {
+    const v = paymentMap.get(bucket) ?? { orders: 0, totalCents: 0 };
+    return {
+      method: bucket,
+      label: PAYMENT_BUCKET_LABELS[bucket],
+      orders: v.orders,
+      totalCents: v.totalCents,
+      sharePercent: orderRevenueCents > 0 ? Math.round((v.totalCents / orderRevenueCents) * 1000) / 10 : 0,
+    };
+  });
+  const dailyPayment = [...dailyPaymentMap.values()].sort((a, b) => a.date.localeCompare(b.date));
+
   const topProducts = [...productMap.values()]
     .sort((a, b) => b.revenueCents - a.revenueCents || b.quantity - a.quantity)
     .slice(0, 10);
@@ -167,6 +251,8 @@ export function summarizeFinance(
     ticketMedioCents: completed.length > 0 ? Math.round(orderRevenueCents / completed.length) : 0,
     ordersByStatus,
     revenueByFulfillment,
+    revenueByPayment,
+    dailyPayment,
     topProducts,
     dailyRevenue,
     otherIncomeCents,
@@ -215,12 +301,18 @@ function dayMonthLabel(key: string): string {
  * Ex.: "Hoje, 16/12/2026" / "De 10/12 a 16/12/2026 (últimos 7 dias,
  * contando hoje)" / "De 01/12 a 16/12/2026 (mês atual, até hoje)".
  */
-export function periodRangeLabel(period: FinancePeriod, now: Date): string {
-  const { start, end } = periodRange(period, now);
+export function periodRangeLabel(period: FinancePeriod, now: Date, custom?: CustomRange | null): string {
+  const { start, end } = periodRange(period, now, custom);
   const year = end.slice(0, 4);
   if (period === "today") return `Hoje, ${dayMonthLabel(end)}/${year}`;
   if (period === "month") {
     return `De ${dayMonthLabel(start)} a ${dayMonthLabel(end)}/${year} (mês atual, até hoje)`;
+  }
+  if (period === "year") {
+    return `De ${dayMonthLabel(start)} a ${dayMonthLabel(end)}/${year} (ano atual, até hoje)`;
+  }
+  if (period === "custom") {
+    return `De ${dayMonthLabel(start)}/${start.slice(0, 4)} a ${dayMonthLabel(end)}/${year} (personalizado)`;
   }
   const days = period === "7d" ? 7 : 30;
   return `De ${dayMonthLabel(start)} a ${dayMonthLabel(end)}/${year} (últimos ${days} dias, contando hoje)`;

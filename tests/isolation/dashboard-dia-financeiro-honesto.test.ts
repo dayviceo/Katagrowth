@@ -362,6 +362,6 @@ describe("Financeiro honesto - periodo claro e grafico com valores", () => {
     const page = read("src/app/(manager)/manager/finance/page.tsx");
     expect(page).toContain("Valores por dia");
     expect(page).toContain("var(--kg-chart)"); // barras nos tokens, visiveis nos dois temas
-    expect(page).toContain("periodRangeLabel(period, now)");
+    expect(page).toContain("periodRangeLabel(period, now, custom)");
   });
 });
