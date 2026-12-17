@@ -12,7 +12,8 @@
  * rede dependem dela e do sistema — o navegador só entrega a página.
  * Telefone do cliente nunca entra no cupom (ver receipt.ts).
  */
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { Dialog } from "@/components/ui/dialog";
 import { createPortal } from "react-dom";
 import { formatBRL, formatDateTime } from "@/lib/format";
 import { Button } from "@/components/ui/button";
@@ -36,19 +37,6 @@ export function ReceiptPrint({
   const [open, setOpen] = useState(false);
   const [widthMm, setWidthMm] = useState<ReceiptWidthMm>(80);
   const closeRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (open) closeRef.current?.focus();
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
 
   const width = receiptWidthMm(widthMm);
   const printCss = `
@@ -147,17 +135,11 @@ export function ReceiptPrint({
         Imprimir cupom
       </Button>
       {open && (
-        <div
-          className="fixed inset-0 z-40 flex items-end justify-center bg-ink-950/70 sm:items-center sm:p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={`receipt-sheet-${order.id}`}
-          onClick={() => setOpen(false)}
+        <Dialog
+          onClose={() => setOpen(false)}
+          labelledBy={`receipt-sheet-${order.id}`}
+          initialFocusRef={closeRef}
         >
-          <div
-            className="max-h-[92dvh] w-full min-w-0 max-w-md animate-fade-up overflow-y-auto overscroll-contain rounded-t-3xl bg-[var(--kg-surface)] p-5 text-[var(--kg-text)] shadow-soft sm:rounded-3xl"
-            onClick={(e) => e.stopPropagation()}
-          >
             <div className="flex min-w-0 items-start justify-between gap-3">
               <h2 id={`receipt-sheet-${order.id}`} className="kg-section-title min-w-0 break-words">
                 Imprimir cupom{order.short_code ? ` · ${order.short_code}` : ""}
@@ -204,8 +186,7 @@ export function ReceiptPrint({
               impressora e do sistema — escolha a largura do papel dela (58mm portátil, 80mm
               balcão).
             </p>
-          </div>
-        </div>
+        </Dialog>
       )}
       {open && typeof document !== "undefined" && createPortal(
         <>

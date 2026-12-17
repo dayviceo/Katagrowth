@@ -169,13 +169,13 @@ export function OrderTracking({ token }: { token: string }) {
 
   if (!order) {
     return (
-      <main className="relative min-h-screen overflow-hidden bg-cream-50">
+      <main className="relative min-h-screen overflow-hidden bg-[var(--kg-bg)] text-[var(--kg-text)]">
         <div className="relative mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col items-center justify-center px-5 py-16 text-center">
           {!error && (
-            <span className="h-12 w-12 animate-spin rounded-full border-4 border-ink-200 border-t-brand-700" aria-hidden="true" />
+            <span className="h-12 w-12 animate-spin rounded-full border-4 border-[var(--kg-border)] border-t-[var(--kg-primary)]" aria-hidden="true" />
           )}
           <h1 className="kg-title mt-6">Seu pedido</h1>
-          <p className="mt-3 text-base leading-relaxed text-ink-700" role="status">
+          <p className="mt-3 text-base leading-relaxed text-[var(--kg-muted)]" role="status">
             {error ?? "Carregando seu pedido…"}
           </p>
         </div>

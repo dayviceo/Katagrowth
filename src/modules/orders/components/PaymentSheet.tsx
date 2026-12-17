@@ -8,7 +8,8 @@
  * regra de desconto no sistema). Quem vê/executa: dono, gerente e
  * atendente (canRegisterPayment, travado também no servidor).
  */
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { Dialog } from "@/components/ui/dialog";
 import { formatBRL } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { registerPaymentAction } from "@/app/(manager)/manager/orders/actions";
@@ -29,19 +30,6 @@ export function PaymentSheet({
   const [open, setOpen] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    if (open) closeRef.current?.focus();
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
-
   return (
     <>
       <Button
@@ -53,17 +41,11 @@ export function PaymentSheet({
         Registrar pagamento
       </Button>
       {open && (
-        <div
-          className="fixed inset-0 z-40 flex items-end justify-center bg-ink-950/70 sm:items-center sm:p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={`payment-sheet-${orderId}`}
-          onClick={() => setOpen(false)}
+        <Dialog
+          onClose={() => setOpen(false)}
+          labelledBy={`payment-sheet-${orderId}`}
+          initialFocusRef={closeRef}
         >
-          <div
-            className="max-h-[92dvh] w-full min-w-0 max-w-md animate-fade-up overflow-y-auto overscroll-contain rounded-t-3xl bg-[var(--kg-surface)] p-5 text-[var(--kg-text)] shadow-soft sm:rounded-3xl"
-            onClick={(e) => e.stopPropagation()}
-          >
             <div className="flex min-w-0 items-start justify-between gap-3">
               <h2 id={`payment-sheet-${orderId}`} className="kg-section-title min-w-0 break-words">
                 Registrar pagamento{shortCode ? ` · ${shortCode}` : ""}
@@ -111,8 +93,7 @@ export function PaymentSheet({
               Crédito e débito ficam registrados como cartão no pedido, com a forma exata guardada
               no histórico. &ldquo;Outros&rdquo; fica registrado no histórico do pedido.
             </p>
-          </div>
-        </div>
+        </Dialog>
       )}
     </>
   );

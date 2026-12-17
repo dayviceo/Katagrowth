@@ -22,7 +22,7 @@
   --kg-status-info-bg: #e0eefb; --kg-status-info-fg: #0b4a7a; --kg-status-info-dot: #0369a1;
   --kg-status-late-bg: #fdecea; --kg-status-late-fg: #b42318; --kg-status-late-dot: #b42318;
   --kg-danger: #b42318; --kg-on-danger: #ffffff;
-  --kg-chart: #1d7f4c; --kg-chart-alt: #f2a65a;
+  --kg-chart: #1d7f4c; --kg-chart-alt: #b45309; /* alt 4,37:1 sobre surface-2 (era #f2a65a, 1,76:1) */
   --kg-radius: 1rem; --kg-radius-lg: 1.25rem;
 }
 [data-theme="dark"] {

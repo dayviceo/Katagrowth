@@ -242,7 +242,7 @@ describe("Parte B — service worker versionado, sem cache autenticado", () => {
 describe("Parte B — carregamento visível", () => {
   const areas: Record<string, string> = {
     orders: "list",
-    kitchen: "dark",
+    kitchen: "kitchen",
     waiter: "list",
     courier: "list",
     catalog: "grid",
@@ -271,11 +271,11 @@ describe("Parte B — carregamento visível", () => {
     expect(read("src/app/(manager)/loading.tsx")).toContain("LoadingSkeleton");
   });
 
-  it("esqueleto anuncia o carregamento (status + aria-busy), cozinha escura", () => {
+  it("esqueleto anuncia o carregamento (status + aria-busy), cozinha segue o tema", () => {
     const skeleton = read("src/components/ui/loading-skeleton.tsx");
     expect(skeleton).toContain('role="status"');
     expect(skeleton).toContain('aria-busy="true"');
-    expect(skeleton).toContain("bg-ink-950"); // variante dark sem flash claro
+    expect(skeleton).toContain("var(--kg-bg)"); // fundo opaco nos tokens, segue o tema
   });
 
   it("Button mostra pendente e bloqueia clique-duplo via useFormStatus", () => {

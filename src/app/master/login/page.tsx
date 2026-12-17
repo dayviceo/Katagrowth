@@ -97,7 +97,7 @@ export default async function MasterLoginPage({
             <Button
               type="submit"
               disabled={!configured}
-              className="min-h-12 w-full bg-brand-600 bg-none text-base text-white shadow-none hover:bg-brand-700"
+              className="min-h-12 w-full text-base"
             >
               Entrar no Master
             </Button>

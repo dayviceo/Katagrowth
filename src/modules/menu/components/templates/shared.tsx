@@ -39,6 +39,20 @@ export interface TemplateProps {
 export type MenuTone = "light" | "dark";
 
 /**
+ * Largura do cardápio público (auditoria comercial 2026-12-16):
+ * celular igual ao de antes (teto 672px, que em 320–480 nem aparece);
+ * tablet aproveita a tela (768px em md), desktop abre para 1024px
+ * (lg) e 1152px (xl) com grade/lista em mais colunas nos templates —
+ * o texto de cada produto continua em coluna curta, sem esticar.
+ * Cabeçalho, corpo, contatos, rodapé e barra de conta usam a mesma
+ * largura para alinhar. Sem rolagem horizontal: teto sempre com
+ * padding lateral do template.
+ */
+export const MENU_CONTAINER_CLASS =
+  "mx-auto w-full max-w-2xl md:max-w-3xl lg:max-w-5xl xl:max-w-6xl";
+
+
+/**
  * Botão de pedir: só para item disponível e pedidos abertos.
  * `solid` = preenchido na cor do restaurante (Premium/Fast/Natural);
  * `outline` = contorno editorial (Minimal).
@@ -189,7 +203,7 @@ export function MenuToolbar({
       style={{ top: "var(--menu-sticky-top, 0px)" }}
     >
       <div className="flex items-center gap-2">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 lg:max-w-xl">
           <MenuSearchInput query={query} onQueryChange={onQueryChange} tone={tone} />
         </div>
         <div
@@ -418,7 +432,7 @@ export function ContactBar({ settings, tone = "light" }: { settings: MenuSetting
         dark ? "border-t border-ink-700 bg-ink-950" : "border-t border-ink-200 bg-white"
       }`}
     >
-      <div className="mx-auto flex max-w-2xl gap-2 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
+      <div className={`${MENU_CONTAINER_CLASS} flex gap-2 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3`}>
         {whatsappUrl && (
           <a
             href={whatsappUrl}
@@ -465,7 +479,7 @@ export function ContactBar({ settings, tone = "light" }: { settings: MenuSetting
 export function MenuFooterNote({ tone = "light" }: { tone?: MenuTone }) {
   return (
     <footer
-      className={`mx-auto max-w-2xl px-4 pt-8 text-center text-xs leading-relaxed ${
+      className={`${MENU_CONTAINER_CLASS} px-4 pt-8 text-center text-xs leading-relaxed ${
         tone === "dark" ? "text-ink-200" : "text-ink-600"
       }`}
     >

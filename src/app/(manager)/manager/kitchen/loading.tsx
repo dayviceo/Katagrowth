@@ -1,6 +1,6 @@
 import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
 
-/** Carregamento imediato da area (esqueleto discreto, Parte B). */
+/** Carregamento da Cozinha seguindo o tema (sem flash preto no claro). */
 export default function KitchenLoading() {
-  return <LoadingSkeleton label="Carregando cozinha…" variant="dark" />;
+  return <LoadingSkeleton label="Carregando cozinha…" variant="kitchen" />;
 }

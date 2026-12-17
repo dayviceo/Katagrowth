@@ -71,7 +71,8 @@ describe("rebrand fase 1 — cozinha sem bloco preto nem banner saturado", () =>
     expect(kitchen).not.toContain("bg-amber-400");
     expect(kitchen).not.toContain("bg-ink-900");
     expect(kitchen).toContain("kg-kitchen-empty");
-    expect(kitchen).toContain("md:grid-cols-3");
+    expect(kitchen).toContain("md:grid-cols-2");
+    expect(kitchen).toContain("xl:grid-cols-3");
     expect(kitchen).toContain("advanceKitchenAction");
   });
 });

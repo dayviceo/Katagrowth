@@ -576,3 +576,26 @@ planos de IA para otimizar a operacao e evoluir para operacao 100% automatica.
   Teste trava a varredura de strings visíveis.
 - Relatório: docs/cliente-ortografia-relatorio.md. Aguardando
   aprovação e reteste no aparelho; sem push/deploy/migration.
+
+## Auditoria UX comercial — etapa 2 estrutura/responsividade (2026-12-16, v0.26.0)
+- Diagnóstico aprovado por ele 22:16 -03. Transições fantasma:
+  skeleton com fundo opaco nos tokens sem título duplicado, loading
+  por área (Master/entrada/cliente/auth/convite/acompanhamento),
+  not-found pt-BR próprio, folha sem fade de opacidade.
+- Casca única de diálogo (ui/dialog.tsx): portal, foco preso,
+  Escape, retorno de foco, escala z-70 folhas / z-80 alerta global /
+  z-90 anti-distração acima da barra z-40; Cancelar foca o seguro.
+  Diálogos do cliente (OrderCart/OrderTracking) ficam para etapa 3.
+- Contraste P0/P1 AA medido e travado: título público no escuro,
+  QR cartão branco inteiro, aba ativa Pedidos nos tokens, gráfico
+  Financeiro (token chart-alt claro #b45309), CTA de entrada sem
+  override brand-600.
+- Becos fechados: suspended com próximo passo sem contato
+  inventado, reset sem spinner infinito, esqueci-senha do cliente,
+  login do cardápio preserva mesa/QR com next validado, erro do
+  acompanhamento com tentar/voltar, Master confirma destrutivo.
+- Larguras: cardápio até 1152px/grade 4 no xl, Manager 1280 no xl,
+  Cozinha 2 colunas md/lg e 3 no xl. Etapa 3 (preto/branco x verde,
+  home planos, jargão) não antecipada.
+- Relatório: docs/auditoria-etapa2-relatorio.md. Aguardando
+  aprovação e reteste no aparelho; sem push/deploy/migration.

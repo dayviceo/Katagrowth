@@ -11,13 +11,18 @@
 import { useEffect, useState } from "react";
 
 export interface ErrorScreenProps {
-  error: Error & { digest?: string };
-  reset: () => void;
+  /** Ausente na tela de "página não encontrada" (not-found). */
+  error?: Error & { digest?: string };
+  /** Sem reset, o botão "Tentar de novo" não aparece. */
+  reset?: () => void;
   title: string;
   description: string;
   /** Caminho de volta; sem ele, deduz da tela atual. */
   backHref?: string;
   backLabel?: string;
+  /** Segundo caminho opcional (ex.: painel, a partir do not-found). */
+  extraHref?: string;
+  extraLabel?: string;
   /**
    * Acompanhamento do pedido: se houver cardápio salvo neste aparelho
    * (último cardápio aberto), voltar para ele; senao, início.
@@ -61,6 +66,8 @@ export function ErrorScreen({
   description,
   backHref,
   backLabel,
+  extraHref,
+  extraLabel,
   savedMenuBack = false,
 }: ErrorScreenProps) {
   const [back, setBack] = useState<{ href: string; label: string }>(() => {
@@ -70,6 +77,7 @@ export function ErrorScreen({
   });
 
   useEffect(() => {
+    if (!error) return;
     console.error("[KataGrowth] Erro de tela", {
       digest: error.digest ?? null,
       message: error.message,
@@ -98,21 +106,31 @@ export function ErrorScreen({
         <h1 className="kg-title mt-3">{title}</h1>
         <p className="mt-2 text-base leading-relaxed text-[var(--kg-muted)]">{description}</p>
         <div className="mt-6 flex flex-col gap-3">
-          <button
-            type="button"
-            onClick={() => reset()}
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-brand-600 px-5 py-3 text-base font-bold text-white transition-colors hover:bg-brand-700 active:scale-[0.99]"
-          >
-            Tentar de novo
-          </button>
+          {reset && (
+            <button
+              type="button"
+              onClick={() => reset()}
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-brand-600 px-5 py-3 text-base font-bold text-white transition-colors hover:bg-brand-700 active:scale-[0.99]"
+            >
+              Tentar de novo
+            </button>
+          )}
           <a
             href={back.href}
             className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-5 py-3 text-base font-bold text-[var(--kg-text)] transition-colors hover:bg-[var(--kg-surface-2)]"
           >
             {back.label}
           </a>
+          {extraHref && (
+            <a
+              href={extraHref}
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-5 py-3 text-base font-bold text-[var(--kg-text)] transition-colors hover:bg-[var(--kg-surface-2)]"
+            >
+              {extraLabel ?? "Continuar"}
+            </a>
+          )}
         </div>
-        {error.digest && (
+        {error?.digest && (
           <p className="mt-5 text-sm text-[var(--kg-muted)]">
             Se precisar de ajuda, informe este código:{" "}
             <span className="font-semibold text-[var(--kg-text)]">{error.digest}</span>

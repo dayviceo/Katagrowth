@@ -18,6 +18,7 @@ import {
   ProductBadges,
   ProductPhoto,
   RestaurantLogo,
+  MENU_CONTAINER_CLASS,
   type TemplateProps,
   AddToCartButton,
 } from "@/modules/menu/components/templates/shared";
@@ -31,7 +32,7 @@ export function FastFoodMenu({ data, categories, query, onQueryChange, onAddProd
   return (
     <div className="min-h-screen bg-cream-50 pb-44 text-ink-950">
       <header className="bg-[var(--menu-primary-strong,#146c3e)] px-4 pb-5 pt-5 text-white sm:pb-7 sm:pt-7">
-        <div className="mx-auto flex max-w-2xl items-center gap-4">
+        <div className={`${MENU_CONTAINER_CLASS} flex items-center gap-4`}>
           <RestaurantLogo
             logoUrl={branding?.logo_url}
             restaurantName={data.tenant.name}
@@ -42,13 +43,13 @@ export function FastFoodMenu({ data, categories, query, onQueryChange, onAddProd
             <p className="inline-block rounded-md bg-ink-950 px-2 py-1 text-xs font-extrabold uppercase tracking-[0.18em] text-white">
               Cardápio
             </p>
-            <h1 className="mt-1.5 break-words text-[26px] font-black uppercase leading-[1.08] tracking-tight sm:mt-2 sm:text-4xl">
+            <h1 className="mt-1.5 max-w-3xl break-words text-[26px] font-black uppercase leading-[1.08] tracking-tight sm:mt-2 sm:text-4xl">
               {data.tenant.name}
             </h1>
           </div>
         </div>
-        <div className="mx-auto max-w-2xl">
-          {address && <p className="mt-2 break-words text-sm font-semibold text-white sm:mt-3 sm:text-base">{address}</p>}
+        <div className={MENU_CONTAINER_CLASS}>
+          {address && <p className="mt-2 max-w-2xl break-words text-sm font-semibold text-white sm:mt-3 sm:text-base">{address}</p>}
           {hours && (
             <p className="mt-0.5 text-sm font-semibold text-white sm:text-base">
               Hoje: {hours.open} – {hours.close}
@@ -61,7 +62,7 @@ export function FastFoodMenu({ data, categories, query, onQueryChange, onAddProd
         <img src={branding.banner_url} alt="" aria-hidden="true" className="h-24 w-full object-cover sm:h-32" />
       )}
 
-      <main className="mx-auto max-w-2xl px-4 pt-4 sm:pt-5">
+      <main className={`${MENU_CONTAINER_CLASS} px-4 pt-4 sm:pt-5`}>
         {totalProducts === 0 ? (
           <EmptyMenuNotice />
         ) : (
@@ -75,7 +76,7 @@ export function FastFoodMenu({ data, categories, query, onQueryChange, onAddProd
                   <h2 className="inline-block max-w-full break-words rounded-xl bg-ink-950 px-3.5 py-2 text-lg font-black uppercase tracking-wide text-white">
                     {category.name}
                   </h2>
-                  <div className={viewMode === "grid" ? "mt-4 grid grid-cols-2 gap-3" : "mt-4 flex flex-col gap-3"}>
+                  <div className={viewMode === "grid" ? "mt-4 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3" : "mt-4 flex flex-col gap-3 md:grid md:grid-cols-2"}>
                     {category.products.map((product) => (
                       <article
                         key={product.id}

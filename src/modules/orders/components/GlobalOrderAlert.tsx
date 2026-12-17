@@ -27,6 +27,7 @@ import {
 } from "@/modules/orders/operation";
 import { operateOrderAction } from "@/app/(manager)/manager/orders/actions";
 import { useAdaptivePoll } from "@/modules/orders/components/useAdaptivePolling";
+import { Dialog } from "@/components/ui/dialog";
 
 interface AlertOrder {
   id: string;
@@ -187,20 +188,23 @@ export function GlobalOrderAlert({
   const acceptAssignmentLabel =
     role === "courier" ? "Aceitar e indo entregar" : "Aceitar e indo levar";
 
+  // Casca única de diálogo, camada de alerta (z-[80]): foco preso e
+  // movido para o painel (nenhum botão nasce armado), sem fechar por
+  // fundo/Escape — sair é "Agora não" ou uma ação real do pedido.
   return (
-    <div
+    <Dialog
       role="alertdialog"
-      aria-modal="true"
-      aria-label={`${visible.length} ${visible.length === 1 ? "pedido aguardando" : "pedidos aguardando"} você`}
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-red-800 p-4 text-white sm:items-center"
+      layer="alert"
+      label={`${visible.length} ${visible.length === 1 ? "pedido aguardando" : "pedidos aguardando"} você`}
+      overlayClassName="flex items-start justify-center overflow-y-auto bg-red-800 p-4 text-white sm:items-center"
+      panelClassName="w-full min-w-0 max-w-lg py-6"
     >
-      <div className="w-full min-w-0 max-w-lg py-6">
         <p className="animate-alert-pulse break-words text-center text-base font-extrabold uppercase tracking-[0.14em] text-white">
           Pedido aguardando — prioridade
         </p>
         <div className="mt-4 flex flex-col gap-3">
           {visible.map((order) => (
-            <section key={order.id} className="animate-fade-up min-w-0 rounded-2xl bg-[var(--kg-surface)] p-5 text-[var(--kg-text)] shadow-soft">
+            <section key={order.id} className="min-w-0 rounded-2xl bg-[var(--kg-surface)] p-5 text-[var(--kg-text)] shadow-soft">
               <p className="break-words text-2xl font-black leading-tight">{order.destination}</p>
               <p className="mt-1 break-words text-base font-semibold text-[var(--kg-text)]">
                 {order.shortCode ?? "Pedido"} · {formatBRL(order.totalCents)}
@@ -261,7 +265,6 @@ export function GlobalOrderAlert({
           O selo em Pedidos continua enquanto houver pendência. Com a aba fechada não há som —
           mantenha o KataGrowth aberto ou instalado durante o turno.
         </p>
-      </div>
-    </div>
+    </Dialog>
   );
 }

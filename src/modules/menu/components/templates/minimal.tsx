@@ -19,6 +19,7 @@ import {
   ProductBadges,
   ProductPhoto,
   RestaurantLogo,
+  MENU_CONTAINER_CLASS,
   type TemplateProps,
   AddToCartButton,
 } from "@/modules/menu/components/templates/shared";
@@ -35,7 +36,7 @@ export function MinimalMenu({ data, categories, query, onQueryChange, onAddProdu
         // eslint-disable-next-line @next/next/no-img-element
         <img src={branding.banner_url} alt="" aria-hidden="true" className="h-28 w-full object-cover sm:h-60" />
       )}
-      <header className="mx-auto max-w-2xl px-5 pt-6 sm:pt-10">
+      <header className={`${MENU_CONTAINER_CLASS} px-5 pt-6 sm:pt-10`}>
         <div className="flex items-start gap-4 sm:gap-5">
           <RestaurantLogo
             logoUrl={branding?.logo_url}
@@ -46,7 +47,7 @@ export function MinimalMenu({ data, categories, query, onQueryChange, onAddProdu
             <p className="text-xs font-extrabold uppercase tracking-[0.28em] text-[var(--menu-primary-strong,#146c3e)]">
               Cardápio
             </p>
-            <h1 className="mt-1.5 break-words text-3xl font-extrabold leading-[1.08] tracking-tight sm:mt-2 sm:text-5xl">
+            <h1 className="mt-1.5 max-w-3xl break-words text-3xl font-extrabold leading-[1.08] tracking-tight sm:mt-2 sm:text-5xl">
               {data.tenant.name}
             </h1>
           </div>
@@ -63,7 +64,7 @@ export function MinimalMenu({ data, categories, query, onQueryChange, onAddProdu
         )}
       </header>
 
-      <main className="mx-auto max-w-2xl px-5 pt-4">
+      <main className={`${MENU_CONTAINER_CLASS} px-5 pt-4`}>
         {totalProducts === 0 ? (
           <div className="pt-6">
             <EmptyMenuNotice />
@@ -83,7 +84,7 @@ export function MinimalMenu({ data, categories, query, onQueryChange, onAddProdu
                     <h2 className="min-w-0 break-words text-[24px] font-extrabold leading-tight tracking-tight sm:text-[26px]">{category.name}</h2>
                     <span className="h-px flex-1 bg-ink-100" aria-hidden="true" />
                   </div>
-                  <div className={viewMode === "grid" ? "mt-6 grid grid-cols-2 gap-x-4 gap-y-8" : "mt-2 flex flex-col"}>
+                  <div className={viewMode === "grid" ? "mt-6 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-8" : "mt-2 flex flex-col md:grid md:grid-cols-2 md:gap-x-8 lg:gap-x-10"}>
                     {category.products.map((product) => (
                       <article
                         key={product.id}

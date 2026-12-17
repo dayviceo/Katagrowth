@@ -247,7 +247,12 @@ export default async function KitchenPage({
       )}
       {loadError && <div className="kg-alert-warn text-base" role="alert">{loadError}</div>}
 
-      <div className="grid min-w-0 gap-5 md:grid-cols-3">
+      {/* Colunas sem espremer (auditoria comercial 2026-12-16):
+          3 colunas em 768px davam ~230px cada (ilegível de longe);
+          tablet fica em 2 colunas largas (~358px) e as 3 colunas
+          só entram no xl, quando cada uma passa de ~315px — na TV
+          (1920, teto 1280 do Manager) chegam a ~400px. */}
+      <div className="grid min-w-0 gap-5 md:grid-cols-2 xl:grid-cols-3">
         {columns.map((column) => (
           <section key={column.title} aria-label={column.title} className="min-w-0">
             <h2 className="kg-kitchen-col-title">

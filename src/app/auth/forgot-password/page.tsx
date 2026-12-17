@@ -112,7 +112,7 @@ export default function ForgotPasswordPage() {
               <Button
                 type="submit"
                 disabled={status === "sending" || !email.trim()}
-                className="min-h-12 w-full bg-brand-600 text-base hover:bg-brand-700"
+                className="min-h-12 w-full text-base"
               >
                 {status === "sending" ? "Enviando…" : "Enviar link de recuperação"}
               </Button>
@@ -131,6 +131,10 @@ export default function ForgotPasswordPage() {
           <span className="mx-2 text-[var(--kg-muted)]" aria-hidden="true">·</span>
           <Link href="/master/login" className="inline-flex min-h-11 items-center font-semibold text-[var(--kg-text)] underline underline-offset-4">
             Login do Master
+          </Link>
+          <span className="mx-2 text-[var(--kg-muted)]" aria-hidden="true">·</span>
+          <Link href="/cliente/login" className="inline-flex min-h-11 items-center font-semibold text-[var(--kg-text)] underline underline-offset-4">
+            Login do cliente
           </Link>
         </p>
       </div>

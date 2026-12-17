@@ -33,8 +33,11 @@ export function QrCard({
     }
   }
 
+  // Cartao de impressao sempre branco com texto escuro fixo: fundo e
+  // texto do mesmo tema nos dois modos, QR preto sobre branco
+  // escaneavel (titulo 18,52:1, URL 10,60:1 sobre branco).
   return (
-    <div className="flex min-w-0 flex-col items-center gap-3 p-2 text-center">
+    <div className="flex min-w-0 flex-col items-center gap-3 rounded-2xl border border-ink-200 bg-white p-4 text-center text-ink-950">
       <p className="max-w-full break-words text-base font-bold text-ink-950">{title}</p>
       <svg
         viewBox={`0 0 ${size} ${size}`}

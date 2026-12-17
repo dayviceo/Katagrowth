@@ -24,9 +24,15 @@ export default function CustomerSignupPage({
 }: {
   searchParams: { next?: string; error?: string; email?: string };
 }) {
+  // Mesmo retorno validado do login do cliente: cardápio com
+  // ?mesa=&qr= passa; redirect externo (//, barra invertida) não.
+  const rawNext = searchParams.next ?? "";
   const next =
-    searchParams.next?.startsWith("/") && !searchParams.next.startsWith("//")
-      ? searchParams.next
+    rawNext.startsWith("/") &&
+    !rawNext.startsWith("//") &&
+    !rawNext.includes("\\") &&
+    !/[\u0000-\u0020\u007f]/.test(rawNext)
+      ? rawNext.slice(0, 500)
       : "/";
   return (
     <main className="min-h-screen bg-[var(--kg-surface-2)]">
@@ -82,7 +88,7 @@ export default function CustomerSignupPage({
             </label>
             <Button
               type="submit"
-              className="min-h-12 w-full bg-brand-600 text-base hover:bg-brand-700"
+              className="min-h-12 w-full text-base"
             >
               Criar conta
             </Button>

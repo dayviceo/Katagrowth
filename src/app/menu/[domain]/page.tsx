@@ -58,9 +58,9 @@ function MenuStateShell({
   children: React.ReactNode;
 }) {
   return (
-    <main className="min-h-screen bg-cream-50">
+    <main className="min-h-screen bg-[var(--kg-bg)] text-[var(--kg-text)]">
       <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col items-center justify-center px-5 py-10 text-center sm:py-16">
-        <span className="flex h-16 w-16 items-center justify-center rounded-full border border-ink-200 bg-white text-ink-700 shadow-soft sm:h-20 sm:w-20" aria-hidden="true">
+        <span className="flex h-16 w-16 items-center justify-center rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-muted)] shadow-soft sm:h-20 sm:w-20" aria-hidden="true">
           <svg viewBox="0 0 24 24" className="h-9 w-9 fill-current">
             <path d={icon} />
           </svg>
@@ -70,7 +70,7 @@ function MenuStateShell({
         <p className="mt-7 w-full sm:w-auto">
           <a
             href="/"
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-brand-600 px-6 text-center text-base font-bold text-white transition-colors hover:bg-brand-700 active:scale-[0.98] sm:w-auto"
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[var(--kg-primary)] px-6 text-center text-base font-bold text-[var(--kg-on-primary)] transition-colors hover:bg-[var(--kg-primary-hover)] active:scale-[0.98] sm:w-auto"
           >
             Voltar para a KataGrowth
           </a>
@@ -86,14 +86,14 @@ function MenuNotFound({ identifier }: { identifier: string }) {
       icon="M11 4a7 7 0 1 0 4.9 12.3l4.4 4.4 1.7-1.7-4.4-4.4A7 7 0 0 0 11 4Zm0 2.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Z"
       title="Restaurante não encontrado"
     >
-      <p className="mt-3 break-words text-base leading-relaxed text-ink-700">
+      <p className="mt-3 break-words text-base leading-relaxed text-[var(--kg-muted)]">
         Não encontramos um restaurante publicado para{" "}
-        <span className="break-all rounded-md bg-cream-100 px-1.5 py-0.5 font-mono text-sm font-semibold text-ink-950">
+        <span className="break-all rounded-md bg-[var(--kg-surface-2)] px-1.5 py-0.5 font-mono text-sm font-semibold text-[var(--kg-text)]">
           {identifier}
         </span>
         .
       </p>
-      <p className="mt-2 text-base text-ink-700">
+      <p className="mt-2 text-base text-[var(--kg-muted)]">
         Confira o endereço digitado — ou o QR Code escaneado — e tente de novo.
       </p>
     </MenuStateShell>
@@ -106,7 +106,7 @@ function MenuUnavailable() {
       icon="M12 2a10 10 0 1 0 10 10h-2.2A7.8 7.8 0 1 1 12 4.2c2 0 3.8.8 5.2 2L15 8.4h7V1.4l-2.6 2.6A10 10 0 0 0 12 2Z"
       title="Cardápio indisponível no momento"
     >
-      <p className="mt-3 break-words text-base leading-relaxed text-ink-700">
+      <p className="mt-3 break-words text-base leading-relaxed text-[var(--kg-muted)]">
         Não foi possível carregar o cardápio agora. Aguarde alguns instantes e recarregue a página.
       </p>
     </MenuStateShell>

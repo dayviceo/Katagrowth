@@ -161,7 +161,7 @@ export function MenuBrowser({
 
   return (
     <div style={style} className="min-w-0 overflow-x-clip">
-      <CustomerAccountBar tenantSlug={data.tenant.slug} tone={variant === "premium" ? "dark" : "light"} />
+      <CustomerAccountBar tenantSlug={data.tenant.slug} tone={variant === "premium" ? "dark" : "light"} tableNumber={tableNumber} qrToken={qrToken} />
       <ActiveOrderBar tenantSlug={data.tenant.slug} />
       {isTable && (
         <div

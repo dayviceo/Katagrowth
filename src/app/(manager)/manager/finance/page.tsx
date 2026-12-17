@@ -152,7 +152,7 @@ export default async function FinancePage({
             key={p.value}
             href={`/manager/finance?period=${p.value}`}
             aria-current={period === p.value ? "page" : undefined}
-            className={`kg-chip ${period === p.value ? "border-brand-600 bg-brand-600 text-white" : "border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]"}`}
+            className={`kg-chip ${period === p.value ? "border-[var(--kg-primary)] bg-[var(--kg-primary)] text-[var(--kg-on-primary)]" : "border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]"}`}
           >
             {p.label}
           </Link>
@@ -214,7 +214,7 @@ export default async function FinancePage({
               <strong className="text-[var(--kg-text)]">{formatBRL(monthRevenue)}</strong> de <strong className="text-[var(--kg-text)]">{formatBRL(goal)}</strong> neste mês ({String(progress ?? 0).replace(".", ",")}%)
             </p>
             <div className="mt-3 h-3.5 w-full overflow-hidden rounded-full bg-[var(--kg-surface-2)]">
-              <div className="h-full rounded-full bg-brand-600" style={{ width: `${progress ?? 0}%` }} />
+              <div className="h-full rounded-full bg-[var(--kg-chart)]" style={{ width: `${progress ?? 0}%` }} />
             </div>
             {goalCtx &&
               (goalCtx.reached ? (
@@ -259,7 +259,7 @@ export default async function FinancePage({
           ) : (
             <>
               <p className="mt-1 text-sm leading-relaxed text-[var(--kg-muted)]">
-                Só pedidos concluídos. Barra escura é hoje; o valor exato de cada dia está na
+                Só pedidos concluídos. Barra laranja com contorno é hoje; o valor exato de cada dia está na
                 lista abaixo do gráfico.
               </p>
               <div
@@ -278,7 +278,7 @@ export default async function FinancePage({
                       </span>
                       <div className="flex h-40 w-full items-end border-b-2 border-[var(--kg-border-strong)] bg-[var(--kg-surface-2)] sm:h-48">
                         <div
-                          className={`w-full rounded-t-md ${d.isToday ? "bg-ink-900" : "bg-brand-700"}`}
+                          className={`w-full rounded-t-md ${d.isToday ? "bg-[var(--kg-chart-alt)] ring-2 ring-inset ring-[var(--kg-text)]" : "bg-[var(--kg-chart)]"}`}
                           style={{ height: `${dailyBarHeightPercent(d.revenueCents, maxDaily)}%` }}
                         />
                       </div>

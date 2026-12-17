@@ -11,6 +11,7 @@
  * instalado como PWA, o alerta domina esta tela.
  */
 import { useEffect, useRef, useState } from "react";
+import { Dialog } from "@/components/ui/dialog";
 
 export interface AlertOrder {
   id: string;
@@ -86,12 +87,16 @@ export function AssignmentAlert({
     };
   }, [order.id, order.deadlineAt]);
 
+  // Casca única de diálogo, camada anti-distração (z-[90], a mais
+  // alta): foco preso e movido para o painel (nenhum botão nasce
+  // armado), sem fechar por fundo/Escape — sair é aceitar/recusar.
   return (
-    <div
+    <Dialog
       role="alertdialog"
-      aria-modal="true"
-      aria-label={`Novo pedido atribuído: ${order.destination}`}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 overflow-y-auto bg-red-800 p-4 text-center text-white sm:p-6"
+      layer="antidistraction"
+      label={`Novo pedido atribuído: ${order.destination}`}
+      overlayClassName="overflow-y-auto bg-red-800 text-white"
+      panelClassName="flex min-h-full flex-col items-center justify-center gap-5 p-4 text-center sm:p-6"
     >
       <p className="animate-alert-pulse max-w-full break-words text-base font-extrabold uppercase tracking-[0.14em]">Novo pedido para você</p>
       <p className="max-w-full break-words text-3xl font-black leading-tight sm:text-5xl">{order.destination}</p>
@@ -125,7 +130,7 @@ export function AssignmentAlert({
         Este alerta domina o KataGrowth aberto/instalado. Ele não bloqueia outros aplicativos do
         celular — para isso seria preciso um aplicativo nativo.
       </p>
-    </div>
+    </Dialog>
   );
 }
 

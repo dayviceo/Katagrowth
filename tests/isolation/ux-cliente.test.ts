@@ -262,7 +262,8 @@ describe("UX cliente - cancelamento e avaliacao (regras)", () => {
     expect(page).toContain("ManagerCancelOrder");
     expect(actions).not.toContain("confirm_cancel");
     expect(actions).toContain("cancel_reason");
-    expect(modal).toContain('aria-modal="true"');
+    expect(modal).toContain("Dialog"); // casca unica com aria-modal em ui/dialog.tsx
+expect(read("src/components/ui/dialog.tsx")).toContain('aria-modal="true"');
     expect(modal).toContain("Sim, cancelar pedido");
     expect(modal).not.toContain('type="checkbox"');
   });

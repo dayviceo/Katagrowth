@@ -14,16 +14,31 @@ import { Input } from "@/components/ui/input";
  * Login opcional do cliente. Convidado pede sem conta, igual.
  * Visual neutro e legível, com o caminho de convidado sempre
  * visível — nunca um beco sem saída.
+ *
+ * Auditoria comercial 2026-12-16 (P1-10): "Esqueci minha senha" liga
+ * no fluxo existente /auth/forgot-password levando o retorno
+ * (/cliente/login?next=cardápio com mesa/QR) — sanitizePostResetPath
+ * preserva esse next interno e o cliente volta para a mesa depois de
+ * trocar a senha. O `next` daqui é validado como no callback do
+ * Google (sem //, barra invertida nem controle), então o retorno ao
+ * cardápio com ?mesa=&qr= passa e redirect externo não.
  */
 export default function CustomerLoginPage({
   searchParams,
 }: {
   searchParams: { next?: string; error?: string; message?: string; email?: string };
 }) {
+  const rawNext = searchParams.next ?? "";
   const next =
-    searchParams.next?.startsWith("/") && !searchParams.next.startsWith("//")
-      ? searchParams.next
+    rawNext.startsWith("/") &&
+    !rawNext.startsWith("//") &&
+    !rawNext.includes("\\") &&
+    !/[\u0000-\u0020\u007f]/.test(rawNext)
+      ? rawNext.slice(0, 500)
       : "/";
+  const forgotHref = `/auth/forgot-password?next=${encodeURIComponent(
+    `/cliente/login?next=${encodeURIComponent(next)}`,
+  )}`;
   return (
     <main className="min-h-screen bg-[var(--kg-surface-2)]">
       <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-12">
@@ -53,6 +68,11 @@ export default function CustomerLoginPage({
 
         {searchParams.error && (
           <div className="kg-alert-error mt-6" role="alert">{decodeURIComponent(searchParams.error)}</div>
+        )}
+        {searchParams.message === "password-updated" && (
+          <div className="kg-alert-ok mt-6" role="status">
+            Senha nova salva. Entre com ela para continuar — você volta para onde estava.
+          </div>
         )}
         {(searchParams.message === "confirm-email" || searchParams.message === "confirmation-resent") && (
           <Card className="mt-6 border-[var(--kg-status-new-dot)] bg-[var(--kg-status-new-bg)]">
@@ -86,9 +106,17 @@ export default function CustomerLoginPage({
               Senha
               <Input name="password" type="password" required autoComplete="current-password" placeholder="Sua senha" />
             </label>
+            <p className="-mt-2 text-right">
+              <Link
+                href={forgotHref}
+                className="inline-flex min-h-11 items-center font-bold text-[var(--kg-on-primary-soft)] underline underline-offset-4"
+              >
+                Esqueci minha senha
+              </Link>
+            </p>
             <Button
               type="submit"
-              className="min-h-12 w-full bg-brand-600 text-base hover:bg-brand-700"
+              className="min-h-12 w-full text-base"
             >
               Entrar
             </Button>

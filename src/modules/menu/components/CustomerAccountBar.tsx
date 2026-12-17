@@ -7,6 +7,13 @@
  * da conta (customer_profiles) gravando no perfil do aparelho que o
  * OrderCart já usa, e permite sair. `tone="dark"` acompanha o
  * template Premium (fundo escuro).
+ *
+ * Mesa do QR preservada (auditoria comercial 2026-12-16, P1-10):
+ * Entrar/Criar conta (e Sair) carregam o retorno completo
+ * /menu/<slug>?mesa=N&qr=TOKEN no `next`; login/cadastro/Google e o
+ * esqueci-senha devolvem o cliente ao mesmo cardápio, na mesma mesa.
+ * A barra alinha na largura do cardápio (MENU_CONTAINER_CLASS) sem
+ * perder o fundo de ponta a ponta.
  */
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -23,6 +30,7 @@ import {
 import { formatDateTime } from "@/lib/format";
 import type { Fulfillment, OrderStatus } from "@/modules/orders/types";
 import { signOutCustomer } from "@/app/cliente/actions";
+import { MENU_CONTAINER_CLASS } from "@/modules/menu/components/templates/shared";
 
 
 interface RecentOrder extends SavedOrder {
@@ -130,10 +138,24 @@ function MyOrders({ dark }: { dark: boolean }) {
   );
 }
 
-export function CustomerAccountBar({ tenantSlug, tone = "light" }: { tenantSlug: string; tone?: "light" | "dark" }) {
+export function CustomerAccountBar({
+  tenantSlug,
+  tone = "light",
+  tableNumber = null,
+  qrToken = null,
+}: {
+  tenantSlug: string;
+  tone?: "light" | "dark";
+  /** Mesa do QR (?mesa=N&qr=TOKEN), para o retorno do login não perdê-la. */
+  tableNumber?: number | null;
+  qrToken?: string | null;
+}) {
   const [name, setName] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
-  const menuPath = `/menu/${tenantSlug}`;
+  const tableQuery = new URLSearchParams();
+  if (tableNumber !== null) tableQuery.set("mesa", String(tableNumber));
+  if (qrToken) tableQuery.set("qr", qrToken);
+  const menuPath = `/menu/${tenantSlug}${tableQuery.size > 0 ? `?${tableQuery.toString()}` : ""}`;
 
   useEffect(() => {
     let cancelled = false;
@@ -195,7 +217,8 @@ export function CustomerAccountBar({ tenantSlug, tone = "light" }: { tenantSlug:
 
   if (name) {
     return (
-      <div className={`flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-1.5 text-sm ${shell}`}>
+      <div className={`text-sm ${shell}`}>
+        <div className={`${MENU_CONTAINER_CLASS} flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-1.5`}>
         <span className="flex min-w-0 items-center gap-2">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--menu-primary-strong,#146c3e)] text-sm font-extrabold text-white" aria-hidden="true">
             {name.trim().charAt(0).toUpperCase() || "C"}
@@ -213,12 +236,14 @@ export function CustomerAccountBar({ tenantSlug, tone = "light" }: { tenantSlug:
             Sair da conta
           </button>
         </form>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className={`flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-1.5 text-sm ${shell}`}>
+    <div className={`text-sm ${shell}`}>
+        <div className={`${MENU_CONTAINER_CLASS} flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-1.5`}>
       <span className={dark ? "text-ink-100" : "text-ink-700"}>
         Convidado · conta opcional
       </span>
@@ -231,6 +256,7 @@ export function CustomerAccountBar({ tenantSlug, tone = "light" }: { tenantSlug:
           Criar conta
         </Link>
       </span>
-    </div>
+        </div>
+      </div>
   );
 }

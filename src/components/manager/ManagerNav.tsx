@@ -47,6 +47,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Dialog } from "@/components/ui/dialog";
 import { isManagerNavActive } from "@/lib/manager/nav-active";
 import { groupNavItems, quickActionsForItems } from "@/lib/manager/nav-groups";
 
@@ -183,10 +184,11 @@ function PendingBar({ pending }: { pending: boolean }) {
 type NavSheetKind = "more" | "quick";
 
 /**
- * Casca das folhas da barra inferior ("Mais" e "Ação rápida").
- * Fica abaixo do alerta global de pedido (z-40 < z-50): pedido
- * novo continua prioridade mesmo com a folha aberta. Fecha no X,
- * no fundo e no Escape; quem chama devolve o foco ao botão.
+ * Folhas da barra inferior ("Mais" e "Ação rápida") sobre a casca
+ * única de diálogo (camada de folha z-[70], acima da barra z-40 e
+ * abaixo do alerta global z-[80]): pedido novo continua prioridade
+ * mesmo com a folha aberta. Fecha no X, no fundo e no Escape, com
+ * foco preso e devolvido ao botão que abriu.
  */
 function NavSheet({
   title,
@@ -203,36 +205,14 @@ function NavSheet({
 }) {
   const closeRef = useRef<HTMLButtonElement | null>(null);
 
-  // Fecha com Escape, trava a rolagem do fundo e foca o fechar.
-  useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    closeRef.current?.focus({ preventScroll: true });
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [onClose]);
-
   return (
-    <div className="fixed inset-0 z-40 lg:hidden">
-      <button
-        type="button"
-        aria-label={closeLabel}
-        onClick={onClose}
-        className="absolute inset-0 h-full w-full"
-        style={{ background: "color-mix(in srgb, var(--kg-text) 55%, transparent)" }}
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={ariaLabel}
-        className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto overscroll-contain rounded-t-3xl px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 shadow-pop" style={{ background: "var(--kg-surface)", color: "var(--kg-text)" }}
-      >
+    <Dialog
+      onClose={onClose}
+      label={ariaLabel}
+      initialFocusRef={closeRef}
+      overlayClassName="bg-ink-950/70 lg:hidden"
+      panelClassName="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto overscroll-contain rounded-t-3xl bg-[var(--kg-surface)] px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 text-[var(--kg-text)] shadow-pop"
+    >
         <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-[var(--kg-surface-2)]" aria-hidden="true" />
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="min-w-0 break-words text-lg font-extrabold tracking-tight">{title}</h2>
@@ -249,8 +229,7 @@ function NavSheet({
           </button>
         </div>
         {children}
-      </div>
-    </div>
+    </Dialog>
   );
 }
 
@@ -401,20 +380,14 @@ export function ManagerNav({
   const pathname = usePathname();
   const { pendingHref, startPending } = usePendingNav(pathname);
   const [sheet, setSheet] = useState<NavSheetKind | null>(null);
-  const moreButtonRef = useRef<HTMLButtonElement | null>(null);
-  const quickButtonRef = useRef<HTMLButtonElement | null>(null);
 
   // Trocar de tela fecha a folha (ex.: navegação pelo alerta global).
   useEffect(() => {
     setSheet(null);
   }, [pathname]);
 
-  const closeSheet = useCallback(() => {
-    // Devolve o foco ao botão que abriu a folha.
-    if (sheet === "more") moreButtonRef.current?.focus({ preventScroll: true });
-    if (sheet === "quick") quickButtonRef.current?.focus({ preventScroll: true });
-    setSheet(null);
-  }, [sheet]);
+  // A casca de diálogo devolve o foco ao botão que abriu a folha.
+  const closeSheet = useCallback(() => setSheet(null), []);
 
   if (variant === "sidebar") {
     return (
@@ -514,7 +487,6 @@ export function ManagerNav({
         {bottomItems.map(renderBottomItem)}
         {hasMore && (
           <button
-            ref={quickButtonRef}
             type="button"
             onClick={() => setSheet("quick")}
             aria-haspopup="dialog"
@@ -535,7 +507,6 @@ export function ManagerNav({
         )}
         {hasMore && (
           <button
-            ref={moreButtonRef}
             type="button"
             onClick={() => setSheet("more")}
             aria-haspopup="dialog"

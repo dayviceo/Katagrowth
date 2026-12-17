@@ -15,6 +15,15 @@ import { Button } from "@/components/ui/button";
  * Lê a sessão sem exigir acesso (getCurrentManager não redireciona)
  * apenas para mostrar o nome do restaurante, quando houver sessão.
  * Visual: pausa contida (âmbar), sem alarmismo — nenhum dado é apagado.
+ *
+ * Beco sem saída (auditoria comercial 2026-12-16, P1-10): não há
+ * contato público da plataforma configurado no código (o Suporte do
+ * painel fica dentro do Manager e tenant suspenso não chega lá —
+ * linkar para ele viraria loop para esta página; EMAIL_FROM é só o
+ * remetente dos convites, não caixa de suporte). Sem inventar
+ * e-mail/WhatsApp: a tela dá o próximo passo em passos, diz o que
+ * informar e oferece ação real clicável (voltar ao login para tentar
+ * de novo após a regularização, ou sair e entrar com outra conta).
  */
 export const dynamic = "force-dynamic";
 
@@ -66,13 +75,35 @@ export default async function ManagerSuspendedPage() {
             )}
           </p>
           <p className="mt-3 text-base leading-relaxed text-[var(--kg-text)]">
-            Se você acredita que isso é um engano, fale com o suporte da plataforma (KataGrowth)
-            informando o nome do restaurante. Assim que a situação for regularizada, o acesso volta
-            automaticamente — nenhum dado é apagado.
+            Se você acredita que isso é um engano, o caminho é este:
           </p>
+          <ol className="mt-2 flex list-decimal flex-col gap-1.5 pl-5 text-base leading-relaxed text-[var(--kg-text)]">
+            <li>
+              Fale com a KataGrowth pelo canal em que você contratou ou já conversa com a
+              plataforma, informando o nome do restaurante
+              {tenantName ? (
+                <>
+                  {" "}
+                  (<strong className="break-words">{tenantName}</strong>)
+                </>
+              ) : null}{" "}
+              e o e-mail desta conta.
+            </li>
+            <li>Peça a regularização do acesso e aguarde a confirmação.</li>
+            <li>
+              Depois de regularizado, volte ao login e entre de novo — o acesso volta
+              automaticamente e nenhum dado é apagado.
+            </li>
+          </ol>
         </Card>
 
         <div className="mt-6 flex flex-col gap-3">
+          <Link
+            href="/manager/login"
+            className="kg-btn-primary inline-flex min-h-12 w-full items-center justify-center rounded-full px-5 py-3 text-center text-base font-bold transition-colors active:scale-[0.99]"
+          >
+            Voltar para o login e tentar de novo
+          </Link>
           {manager && (
             <form action={signOutManager}>
               <Button type="submit" variant="secondary" className="min-h-12 w-full">
@@ -80,12 +111,9 @@ export default async function ManagerSuspendedPage() {
               </Button>
             </form>
           )}
-          <Link
-            href="/manager/login"
-            className="inline-flex min-h-11 items-center justify-center text-center text-base font-semibold text-[var(--kg-text)] underline-offset-4 hover:text-[var(--kg-on-primary-soft)] hover:underline"
-          >
-            Voltar para o login
-          </Link>
+          <p className="text-center text-sm leading-relaxed text-[var(--kg-muted)]">
+            Entrou com a conta errada? Saia desta conta e entre com o e-mail do restaurante certo.
+          </p>
         </div>
       </div>
     </main>

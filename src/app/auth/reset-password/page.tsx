@@ -8,6 +8,12 @@
 // via ?code= ou hash #access_token). Trocamos o code quando presente,
 // ouvimos o evento PASSWORD_RECOVERY e só então liberamos o formulário.
 // Nunca mostramos a senha digitada em lugar nenhum.
+//
+// Sem spinner infinito (auditoria comercial 2026-12-16, P1-10): sem
+// code/token e sem sessão, com erro do provedor na URL, com code
+// recusado ou após o timeout da conferência, a tela cai num erro
+// claro com caminho para pedir um link novo (preservando o retorno)
+// e para voltar ao login. "Conferindo…" tem prazo máximo.
 import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -36,7 +42,7 @@ function ResetPasswordForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = sanitizePostResetPath(searchParams.get("next"));
-  const [ready, setReady] = useState(false);
+  const [phase, setPhase] = useState<"checking" | "ready" | "invalid">("checking");
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [error, setError] = useState("");
@@ -45,28 +51,50 @@ function ResetPasswordForm() {
   useEffect(() => {
     const supabase = createClient();
     let active = true;
+    // Prazo máximo da conferência: rede lenta/travada também vira
+    // erro com saída, nunca carregando para sempre.
+    const timeout = window.setTimeout(() => {
+      if (active) setPhase((current) => (current === "checking" ? "invalid" : current));
+    }, 8000);
 
     const { data: listener } = supabase.auth.onAuthStateChange((event) => {
       if (!active) return;
-      if (event === "PASSWORD_RECOVERY" || event === "SIGNED_IN") setReady(true);
+      if (event === "PASSWORD_RECOVERY" || event === "SIGNED_IN") setPhase("ready");
     });
 
     (async () => {
-      const code = new URLSearchParams(window.location.search).get("code");
-      if (code) {
-        const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+      try {
+        const search = new URLSearchParams(window.location.search);
+        const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+        // Link expirado/recusado volta com erro na query ou no hash.
+        if (search.get("error") || hash.get("error")) {
+          if (active) setPhase("invalid");
+          return;
+        }
+        const code = search.get("code");
+        if (code) {
+          const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+          if (!active) return;
+          setPhase(exchangeError ? "invalid" : "ready");
+          return;
+        }
+        // Fluxo por hash (#access_token=...) ou sessão já montada.
+        // Sem token nenhum e sem sessão: link inválido na hora,
+        // sem esperar o timeout.
+        const { data } = await supabase.auth.getSession();
         if (!active) return;
-        if (!exchangeError) setReady(true);
-        else setError("Esse link de recuperação não vale mais. Peça um novo em Esqueci minha senha.");
-        return;
+        if (data.session) setPhase("ready");
+        else if (!hash.get("access_token")) setPhase("invalid");
+        // Com access_token mas sessão ainda montando, o evento
+        // PASSWORD_RECOVERY libera — ou o timeout fecha a tela.
+      } catch {
+        if (active) setPhase((current) => (current === "checking" ? "invalid" : current));
       }
-      // Fluxo por hash (#access_token=...): a sessão já vem montada.
-      const { data } = await supabase.auth.getSession();
-      if (active && data.session) setReady(true);
     })();
 
     return () => {
       active = false;
+      window.clearTimeout(timeout);
       listener.subscription.unsubscribe();
     };
   }, []);
@@ -88,27 +116,42 @@ function ResetPasswordForm() {
       return;
     }
     await supabase.auth.signOut();
-    router.replace(`${nextPath}?message=password-updated`);
+    // nextPath do cliente já pode trazer ?next= (cardápio/mesa).
+    router.replace(`${nextPath}${nextPath.includes("?") ? "&" : "?"}message=password-updated`);
   }
 
-  if (!ready) {
+  if (phase !== "ready") {
     return (
       <Card className="mt-6">
-        <p className="flex items-center gap-3 text-base leading-relaxed text-[var(--kg-text)]" role="status">
-          {!error && (
-            <span className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-[var(--kg-border)] border-t-brand-700" aria-hidden="true" />
-          )}
-          {error || "Conferindo o link de recuperação…"}
-        </p>
-        {error && (
-          <p className="mt-4">
-            <a
-              href="/auth/forgot-password"
-              className="inline-flex min-h-11 items-center rounded-full bg-brand-600 px-5 text-base font-bold text-white transition-colors hover:bg-brand-700 active:scale-[0.98]"
-            >
-              Pedir um link novo
-            </a>
+        {phase === "checking" ? (
+          <p className="flex items-center gap-3 text-base leading-relaxed text-[var(--kg-text)]" role="status">
+            <span className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-[var(--kg-border)] border-t-[var(--kg-primary)]" aria-hidden="true" />
+            Conferindo o link de recuperação…
           </p>
+        ) : (
+          <>
+            <p className="text-base font-bold leading-relaxed text-[var(--kg-text)]" role="alert">
+              Esse link de recuperação não vale mais.
+            </p>
+            <p className="mt-1.5 text-base leading-relaxed text-[var(--kg-muted)]">
+              Ele pode ter expirado, já ter sido usado ou estar incompleto. Peça um link novo e
+              abra ele neste aparelho — sua senha atual continua a mesma até você salvar a nova.
+            </p>
+            <div className="mt-4 flex flex-col gap-3">
+              <a
+                href={`/auth/forgot-password?next=${encodeURIComponent(nextPath)}`}
+                className="kg-btn-primary inline-flex min-h-12 w-full items-center justify-center rounded-full px-5 py-3 text-center text-base font-bold transition-colors active:scale-[0.99]"
+              >
+                Pedir um link novo
+              </a>
+              <a
+                href={nextPath}
+                className="kg-btn-secondary inline-flex min-h-12 w-full items-center justify-center rounded-full px-5 py-3 text-center text-base font-bold transition-colors active:scale-[0.99]"
+              >
+                Voltar para o login
+              </a>
+            </div>
+          </>
         )}
       </Card>
     );
@@ -151,7 +194,7 @@ function ResetPasswordForm() {
         <Button
           type="submit"
           disabled={saving}
-          className="min-h-12 w-full bg-brand-600 text-base hover:bg-brand-700"
+          className="min-h-12 w-full text-base"
         >
           {saving ? "Salvando…" : "Salvar senha nova"}
         </Button>

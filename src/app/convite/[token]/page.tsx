@@ -128,7 +128,7 @@ export default async function InvitePage({
                     Você já entrou como <strong className="break-all">{currentEmail}</strong>. É só confirmar para ativar o
                     acesso de {MEMBER_ROLE_LABELS[member.role]}.
                   </p>
-                  <Button type="submit" className="min-h-12 w-full bg-brand-600 text-base hover:bg-brand-700">
+                  <Button type="submit" className="min-h-12 w-full text-base">
                     Confirmar e liberar meu acesso
                   </Button>
                 </form>
@@ -163,7 +163,7 @@ export default async function InvitePage({
                       <Input name="password" type="password" required autoComplete="new-password" placeholder="Sua senha" />
                       <span className="kg-help">Sua senha é sua: o dono não vê nem define.</span>
                     </label>
-                    <Button type="submit" className="min-h-12 w-full bg-brand-600 text-base hover:bg-brand-700">
+                    <Button type="submit" className="min-h-12 w-full text-base">
                       Confirmar dados e criar minha conta
                     </Button>
                     <p className="text-base text-[var(--kg-muted)]">

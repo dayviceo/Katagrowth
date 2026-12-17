@@ -7,7 +7,8 @@
  * (compartilhar o cardápio, QR Codes das mesas, tela da cozinha),
  * cada um só para os papéis com acesso (quickActionAccess).
  */
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { Dialog } from "@/components/ui/dialog";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
@@ -24,19 +25,6 @@ export function QuickActions({
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (open) closeRef.current?.focus();
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
 
   async function shareMenu() {
     const url = `${window.location.origin}${menuPath}`;
@@ -73,17 +61,11 @@ export function QuickActions({
         Ações rápidas
       </Button>
       {open && (
-        <div
-          className="fixed inset-0 z-40 flex items-end justify-center bg-ink-950/70 sm:items-center sm:p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="quick-actions-title"
-          onClick={() => setOpen(false)}
+        <Dialog
+          onClose={() => setOpen(false)}
+          labelledBy="quick-actions-title"
+          initialFocusRef={closeRef}
         >
-          <div
-            className="max-h-[92dvh] w-full min-w-0 max-w-md animate-fade-up overflow-y-auto overscroll-contain rounded-t-3xl bg-[var(--kg-surface)] p-5 text-[var(--kg-text)] shadow-soft sm:rounded-3xl"
-            onClick={(e) => e.stopPropagation()}
-          >
             <div className="flex min-w-0 items-start justify-between gap-3">
               <h2 id="quick-actions-title" className="kg-section-title min-w-0 break-words">
                 Ações rápidas
@@ -120,8 +102,7 @@ export function QuickActions({
               Pedido novo entra pelo cardápio: compartilhe o link ou mostre o QR Code da mesa para o
               cliente pedir.
             </p>
-          </div>
-        </div>
+        </Dialog>
       )}
     </>
   );

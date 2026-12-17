@@ -101,7 +101,7 @@ const STATUS_BADGE: Record<OrderStatus, string> = {
 };
 
 function chipClass(active: boolean): string {
-  return `kg-chip min-h-11 shrink-0 whitespace-nowrap px-3.5 ${active ? "border-brand-600 bg-brand-600 text-white" : "border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]"}`;
+  return `kg-chip min-h-11 shrink-0 whitespace-nowrap px-3.5 ${active ? "border-[var(--kg-primary)] bg-[var(--kg-primary)] text-[var(--kg-on-primary)]" : "border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]"}`;
 }
 
 /**
@@ -446,7 +446,7 @@ export default async function ManagerOrdersPage({
   const channelTabClass = (active: boolean) =>
     `flex min-h-12 min-w-0 flex-col items-center justify-center break-words rounded-xl border px-1.5 py-2 text-center text-sm font-extrabold leading-tight sm:text-base ${
       active
-        ? "border-brand-600 bg-brand-600 text-white"
+        ? "border-[var(--kg-primary)] bg-[var(--kg-primary)] text-[var(--kg-on-primary)]"
         : "border-transparent bg-[var(--kg-surface)] text-[var(--kg-text)]"
     }`;
 

@@ -6,19 +6,16 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { getTenant, listTenantDomains, listTenantMembers } from "@/modules/tenancy/service";
 import { listPlans, listSubscriptions } from "@/modules/billing/service";
 import { getTenantBranding, listTemplates } from "@/modules/branding/service";
-import { TENANT_STATUS_LABELS, type TenantStatus } from "@/modules/tenancy/types";
-import { updateTenantStatusAction } from "@/app/(master)/master/tenants/actions";
+import { TENANT_STATUS_LABELS } from "@/modules/tenancy/types";
+import { TenantStatusForm } from "@/app/(master)/master/tenants/[id]/TenantStatusForm";
 import { Badge, Card, EmptyState } from "@/components/ui/card";
 import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
-import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/select";
 import { formatDate, formatDateTime } from "@/lib/format";
 
 const ERROR_MESSAGES: Record<string, string> = {
   save: "Não foi possível atualizar o status.",
 };
 
-const STATUSES: TenantStatus[] = ["trial", "active", "suspended", "cancelled"];
 /** Selo de status do Master: cor pelo significado, texto original. */
 function statusBadgeClass(status: string): string {
   const s = status.toLowerCase();
@@ -81,22 +78,7 @@ export default async function TenantDetailPage({
 
       <Card>
         <h2 className="kg-section-title">Status do cliente</h2>
-        <form action={updateTenantStatusAction} className="mt-3 flex flex-wrap items-end gap-2">
-          <input type="hidden" name="id" value={tenant.id} />
-          <label className="kg-label min-w-0 flex-1 basis-56 sm:flex-none">
-            Novo status
-            <Select name="status" defaultValue={tenant.status} className="w-full sm:w-64">
-              {STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {TENANT_STATUS_LABELS[status]}
-                </option>
-              ))}
-            </Select>
-          </label>
-          <Button type="submit" variant="secondary">
-            Atualizar status
-          </Button>
-        </form>
+        <TenantStatusForm tenantId={tenant.id} tenantName={tenant.name} currentStatus={tenant.status} />
         <p className="mt-2 text-sm text-[var(--kg-muted)]">A mudança de status é registrada em audit_logs.</p>
       </Card>
 
