@@ -537,7 +537,7 @@ export default async function ManagerOrdersPage({
     !isClosedTab && filter.fulfillment === "table" ? openTableOrders(visible) : [];
 
   const channelTabClass = (active: boolean) =>
-    `flex min-h-12 min-w-0 flex-col items-center justify-center break-words rounded-xl border px-1.5 py-2 text-center text-sm font-extrabold leading-tight sm:text-base ${
+    `flex min-h-12 min-w-0 flex-col items-center justify-center break-words rounded-xl border px-1.5 py-2 text-center text-sm font-extrabold leading-tight transition-colors sm:text-base ${
       active
         ? "kg-active"
         : "border-transparent bg-[var(--kg-surface)] text-[var(--kg-text)]"
@@ -592,7 +592,7 @@ export default async function ManagerOrdersPage({
       {/* Abas por canal real + Fechados. Contador = abertos do
           conjunto carregado (só na carga completa). */}
       <nav
-        className="grid w-full min-w-0 grid-cols-5 gap-1 rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] p-1"
+        className="grid w-full min-w-0 grid-cols-5 gap-1 rounded-[var(--kg-radius-lg)] border border-[var(--kg-border)] bg-[var(--kg-surface)] p-1" style={{ boxShadow: "var(--kg-shadow)" }}
         aria-label="Canal do pedido"
       >
         <Link

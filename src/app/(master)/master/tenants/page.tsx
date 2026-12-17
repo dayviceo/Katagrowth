@@ -38,18 +38,19 @@ export default async function TenantsPage() {
         title="Clientes"
         subtitle={`Restaurantes cadastrados na plataforma (${tenants.length}). Abra um cliente para ver domínios, membros e assinaturas.`}
       >
-        <Link href="/master/tenants/new" className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--kg-primary)] px-5 py-2.5 text-base font-bold text-[var(--kg-on-primary)] hover:bg-[var(--kg-primary-hover)]">
+        <Link href="/master/tenants/new" className="kg-btn-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-base font-bold">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-5 w-5 shrink-0" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
           Novo cliente
         </Link>
       </IdentityHeader>
 
-      <Card>
+      <Card className="kg-rise kg-rise-1">
         {tenants.length === 0 ? (
           <EmptyState>Nenhum restaurante cadastrado ainda. Use &quot;Novo cliente&quot; para cadastrar o primeiro.</EmptyState>
         ) : (
           <ul className="divide-y divide-[var(--kg-border)] text-base">
             {tenants.map((tenant) => (
-              <li key={tenant.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-3">
+              <li key={tenant.id} className="-mx-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl px-2 transition-colors hover:bg-[var(--kg-surface-2)] py-3">
                 <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full kg-active text-base font-extrabold">
                   {tenant.name.trim().charAt(0).toUpperCase() || "?"}
                 </span>

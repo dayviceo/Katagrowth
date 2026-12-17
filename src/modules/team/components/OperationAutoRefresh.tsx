@@ -120,7 +120,7 @@ export function OperationAutoRefresh({
   return (
     <div className="flex min-w-0 flex-col gap-1">
       {flash && (
-        <p className="w-full break-words rounded-xl bg-[var(--kg-primary)] px-4 py-3 text-center text-base font-bold text-[var(--kg-on-primary)]" role="alert">
+        <p className="kg-pop w-full break-words rounded-2xl bg-[var(--kg-primary)] px-4 py-3 text-center text-base font-bold text-[var(--kg-on-primary)] shadow-[var(--kg-shadow-lg)]" role="alert">
           {label}
         </p>
       )}

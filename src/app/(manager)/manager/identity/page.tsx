@@ -104,7 +104,7 @@ export default async function IdentityPage({
       </IdentityHeader>
 
       {/* Prévia da marca: o que o cliente vê no topo do cardápio. */}
-      <Card className="overflow-hidden p-0">
+      <Card className="kg-rise kg-rise-1 overflow-hidden p-0">
         <div className="relative">
           {bannerUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -125,7 +125,7 @@ export default async function IdentityPage({
           <div className="flex items-end gap-3 sm:gap-4">
             {logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={logoUrl} alt="Logo atual" className="-mt-8 h-14 w-14 shrink-0 rounded-full border-4 border-white object-cover shadow-soft sm:-mt-10 sm:h-20 sm:w-20" />
+              <img src={logoUrl} alt="Logo atual" className="-mt-8 h-14 w-14 shrink-0 rounded-full border-4 border-[var(--kg-surface)] object-cover shadow-soft sm:-mt-10 sm:h-20 sm:w-20" />
             ) : (
               <span aria-hidden="true" className="-mt-8 flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-4 border-[var(--kg-surface)] kg-active text-2xl font-extrabold shadow-soft sm:-mt-10 sm:h-20 sm:w-20 sm:text-3xl">
                 {manager.tenant.name.trim().charAt(0).toUpperCase() || "?"}
@@ -166,7 +166,7 @@ export default async function IdentityPage({
       )}
 
       <form action={saveIdentityAction}>
-        <Card>
+        <Card className="kg-rise kg-rise-2">
           <div className="flex flex-col gap-6">
             <fieldset>
               <legend className="kg-section-title">Modelo do cardápio</legend>
@@ -230,7 +230,7 @@ export default async function IdentityPage({
                 })}
               </div>
               {activeTemplates.length === 0 && (
-                <p className="mt-3 text-base text-[var(--kg-muted)]">Nenhum modelo ativo cadastrado. Fale com a equipe da plataforma.</p>
+                <p className="kg-empty mt-3">Nenhum modelo ativo cadastrado. Fale com a equipe da plataforma para liberar modelos de cardápio.</p>
               )}
             </fieldset>
 
@@ -299,7 +299,7 @@ export default async function IdentityPage({
         </Card>
       </form>
 
-      <Card>
+      <Card className="kg-rise kg-rise-3">
         <h2 className="kg-section-title">Logo e banner</h2>
         <p className="mt-1 text-sm leading-relaxed text-[var(--kg-muted)]">
           A logo e o banner aparecem no topo do seu cardápio público. Envie imagens em JPG, PNG ou WebP, até 5 MB cada.

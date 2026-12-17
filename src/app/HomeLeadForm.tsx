@@ -86,9 +86,14 @@ export function HomeLeadForm() {
         ref={successRef}
         tabIndex={-1}
         role="status"
-        className="kg-alert-ok flex flex-col items-start gap-3"
+        className="kg-alert-ok kg-pop flex flex-col items-start gap-3"
       >
-        <p className="font-bold">Contato registrado.</p>
+        <p className="flex items-center gap-2.5 font-bold">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--kg-primary)] text-[var(--kg-on-primary)]" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><path d="m5 13 4 4L19 7" /></svg>
+          </span>
+          Contato registrado.
+        </p>
         <p>{state.message}</p>
         <button
           type="button"
@@ -97,7 +102,7 @@ export function HomeLeadForm() {
             setValues({ restaurante: "", nomeResponsavel: "", whatsapp: "", cidade: "" });
             setPlano("indeciso");
           }}
-          className="inline-flex min-h-11 items-center rounded-full border border-current px-5 text-base font-bold"
+          className="inline-flex min-h-11 items-center rounded-full border border-current px-5 text-base font-bold transition-transform active:scale-[0.98]"
         >
           Enviar outro contato
         </button>
@@ -110,7 +115,7 @@ export function HomeLeadForm() {
     <form ref={formRef} action={formAction} noValidate className="relative flex min-w-0 flex-col gap-4">
       <AnalyticsHome />
       {state.status === "error" && state.message && (
-        <p className="kg-alert-error" role="alert">
+        <p className="kg-alert-error kg-pop" role="alert">
           {state.message}
         </p>
       )}
@@ -182,7 +187,7 @@ export function HomeLeadForm() {
 
       <TurnstileWidget resetKey={turnstileReset} />
 
-      <Button type="submit" pendingLabel="Enviando…" className="min-h-12 w-full text-base sm:w-auto">
+      <Button type="submit" pendingLabel="Enviando…" className="min-h-12 w-full text-base">
         Quero conversar sobre a implantação
       </Button>
       <p className="text-sm leading-relaxed text-[var(--kg-muted)]">

@@ -155,7 +155,7 @@ export function ReceiptPrint({
                 ref={closeRef}
                 aria-label="Fechar"
                 onClick={() => setOpen(false)}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] text-lg font-extrabold text-[var(--kg-text)]"
+                className="kg-btn-secondary flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg font-extrabold transition-transform active:scale-95"
               >
                 ×
               </button>
@@ -170,10 +170,10 @@ export function ReceiptPrint({
                   type="button"
                   aria-pressed={width === option}
                   onClick={() => setWidthMm(option)}
-                  className={`min-h-12 min-w-0 break-words rounded-full border px-4 py-3 text-base font-extrabold ${
+                  className={`min-h-12 min-w-0 break-words rounded-2xl border px-4 py-3 text-base font-extrabold tabular-nums transition-transform active:scale-[0.98] ${
                     width === option
-                      ? "border-brand-600 bg-brand-600 text-white"
-                      : "border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]"
+                      ? "kg-active shadow-[var(--kg-shadow)]"
+                      : "kg-btn-secondary"
                   }`}
                 >
                   {option}mm

@@ -46,8 +46,11 @@ export default async function FinancePrintPage({
   return (
     <div className="flex flex-col gap-5 tabular-nums">
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link href={`/manager/finance?period=${period}`} className="kg-chip border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">
-          ← Voltar ao Financeiro
+        <Link href={`/manager/finance?period=${period}`} className="kg-chip kg-btn-secondary gap-1.5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0" aria-hidden="true">
+            <path d="m14 6-6 6 6 6" />
+          </svg>
+          Voltar ao Financeiro
         </Link>
         <PrintButton />
       </div>

@@ -118,7 +118,7 @@ export default async function NotificationsPage() {
         </div>
       </IdentityHeader>
 
-      <Card>
+      <Card className="kg-rise kg-rise-1">
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
           <h2 className="kg-section-title">Minha escala</h2>
           <Badge tone={shiftBadge.tone}>{shiftBadge.label}</Badge>

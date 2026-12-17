@@ -160,7 +160,14 @@ export function OrderTracking({ token }: { token: string }) {
       <main className="relative min-h-screen overflow-hidden bg-[var(--kg-bg)] text-[var(--kg-text)]">
         <div className="relative mx-auto flex min-h-screen w-full max-w-md flex-col items-center justify-center px-5 py-16 text-center">
           {!error && (
-            <span className="h-12 w-12 animate-spin rounded-full border-4 border-[var(--kg-border)] border-t-[var(--kg-primary)]" aria-hidden="true" />
+            <>
+              <span className="h-12 w-12 animate-spin rounded-full border-4 border-[var(--kg-border)] border-t-[var(--kg-primary)]" aria-hidden="true" />
+              <span className="mt-8 flex w-full flex-col gap-3" aria-hidden="true">
+                <span className="kg-skeleton h-28 w-full" />
+                <span className="kg-skeleton h-16 w-full" />
+                <span className="kg-skeleton h-24 w-full" />
+              </span>
+            </>
           )}
           <h1 className="kg-title mt-6">Seu pedido</h1>
           {error ? (
@@ -171,7 +178,7 @@ export function OrderTracking({ token }: { token: string }) {
               <button
                 type="button"
                 onClick={() => void load()}
-                className="mt-4 min-h-12 rounded-full bg-[var(--kg-primary)] px-6 py-3 text-base font-extrabold text-[var(--kg-on-primary)] transition-colors hover:bg-[var(--kg-primary-hover)] active:scale-[0.99]"
+                className="kg-btn-primary mt-4 min-h-12 rounded-full px-6 py-3 text-base font-extrabold transition active:scale-[0.99]"
               >
                 Tentar de novo
               </button>
@@ -350,7 +357,7 @@ export function OrderTracking({ token }: { token: string }) {
   return (
     <main className="relative min-h-screen overflow-hidden bg-[var(--kg-bg)] text-[var(--kg-text)]">
       <div className="relative mx-auto w-full max-w-lg px-4 py-5 pb-10 sm:py-8 sm:pb-12">
-      <section className={`rounded-2xl border px-4 py-5 text-center shadow-soft sm:px-5 sm:py-7 ${heroTone}`} aria-label="Status do pedido">
+      <section className={`kg-rise rounded-[1.25rem] border px-4 py-5 text-center shadow-[var(--kg-shadow)] sm:px-5 sm:py-7 ${heroTone}`} aria-label="Status do pedido">
         {order.tenant_name && (
           <p className="break-words text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--kg-muted)]">{order.tenant_name}</p>
         )}
@@ -359,9 +366,9 @@ export function OrderTracking({ token }: { token: string }) {
             Pedido {order.short_code}
           </p>
         )}
-        <div aria-live="polite">
+        <div aria-live="polite" key={order.status}>
           {order.status === "completed" && (
-            <p className="mx-auto mt-4 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--kg-primary)] text-3xl font-extrabold text-[var(--kg-on-primary)] ring-4 ring-[var(--kg-primary-soft)] sm:mt-5 sm:h-20 sm:w-20 sm:text-4xl sm:ring-8" aria-hidden="true">
+            <p className="kg-pop mx-auto mt-4 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--kg-primary)] text-3xl font-extrabold text-[var(--kg-on-primary)] ring-4 ring-[var(--kg-primary-soft)] sm:mt-5 sm:h-20 sm:w-20 sm:text-4xl sm:ring-8" aria-hidden="true">
               ✓
             </p>
           )}
@@ -371,7 +378,7 @@ export function OrderTracking({ token }: { token: string }) {
             </p>
           )}
           {!isFinal && (
-            <p className="mx-auto mt-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--kg-primary-soft)] ring-4 ring-[var(--kg-primary-soft)] sm:mt-5 sm:h-16 sm:w-16 sm:ring-8" aria-hidden="true">
+            <p className="kg-pop mx-auto mt-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--kg-primary-soft)] ring-4 ring-[var(--kg-primary-soft)] sm:mt-5 sm:h-16 sm:w-16 sm:ring-8" aria-hidden="true">
               <span className="h-4 w-4 rounded-full bg-[var(--kg-primary)]" />
             </p>
           )}
@@ -403,11 +410,11 @@ export function OrderTracking({ token }: { token: string }) {
       </section>
 
       {order.status !== "cancelled" && (
-        <section className="mt-4 rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] px-2 py-4 shadow-soft sm:px-3 sm:py-5" aria-label="Progresso do pedido">
+        <section className="kg-rise kg-rise-1 mt-4 rounded-[1.25rem] border border-[var(--kg-border)] bg-[var(--kg-surface)] px-2 py-4 shadow-[var(--kg-shadow)] sm:px-3 sm:py-5" aria-label="Progresso do pedido">
           <ol className="relative flex items-start justify-between" aria-label="Status do pedido">
             <span className="absolute left-[10%] right-[10%] top-5 h-1 -translate-y-1/2 rounded-full bg-[var(--kg-border)]" aria-hidden="true" />
             <span
-              className="absolute left-[10%] top-5 h-1 -translate-y-1/2 rounded-full bg-[var(--kg-primary)]"
+              className="absolute left-[10%] top-5 h-1 -translate-y-1/2 rounded-full bg-[var(--kg-primary)] transition-[width] duration-500 ease-out"
               style={{ width: `${Math.max(0, Math.min(80, (stepIndex / (STATUS_FLOW.length - 1)) * 80))}%` }}
               aria-hidden="true"
             />
@@ -435,7 +442,7 @@ export function OrderTracking({ token }: { token: string }) {
         <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-sm text-[var(--kg-muted)]"><span className="h-2 w-2 shrink-0 rounded-full bg-[var(--kg-primary)]" aria-hidden="true" />Esta página atualiza sozinha. Guarde o link para acompanhar.</p>
       )}
 
-      <section className="mt-4 rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] p-4 shadow-soft sm:p-5" aria-label="Resumo">
+      <section className="kg-rise kg-rise-2 mt-4 rounded-[1.25rem] border border-[var(--kg-border)] bg-[var(--kg-surface)] p-4 shadow-[var(--kg-shadow)] sm:p-5" aria-label="Resumo">
         <h2 className="flex flex-wrap items-center justify-between gap-2 text-lg font-extrabold tracking-tight text-[var(--kg-text)]">Resumo do pedido{order.short_code && <span className="text-sm font-bold text-[var(--kg-muted)]">{order.short_code}</span>}</h2>
         <ul className="mt-3 flex flex-col gap-2 text-base text-[var(--kg-text)]">
           {order.items.map((item) => (
@@ -490,7 +497,7 @@ export function OrderTracking({ token }: { token: string }) {
       </section>
 
       {order.status === "completed" && (
-        <section className="mt-4 rounded-2xl border border-[var(--kg-status-new-dot)] bg-[var(--kg-surface)] p-4 text-center shadow-soft sm:p-5" aria-label="Avaliação">
+        <section className="kg-rise kg-rise-3 mt-4 rounded-[1.25rem] border border-[var(--kg-status-new-dot)] bg-[var(--kg-surface)] p-4 text-center shadow-[var(--kg-shadow)] sm:p-5" aria-label="Avaliação">
           {alreadyRated || ratingDone ? (
             <>
               <h2 className="text-lg font-extrabold tracking-tight text-[var(--kg-text)]">Sua avaliação</h2>
@@ -519,7 +526,7 @@ export function OrderTracking({ token }: { token: string }) {
                 type="button"
                 onClick={doRate}
                 disabled={ratingSending || rating < 1}
-                className="mt-3 min-h-12 w-full rounded-full bg-[var(--kg-primary)] px-4 py-3 text-base font-extrabold text-[var(--kg-on-primary)] transition-colors hover:bg-[var(--kg-primary-hover)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                className="kg-btn-primary mt-3 min-h-12 w-full rounded-full px-4 py-3 text-base font-extrabold transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {ratingSending ? "Enviando avaliação…" : "Enviar avaliação"}
               </button>
@@ -531,7 +538,7 @@ export function OrderTracking({ token }: { token: string }) {
 
       {canReportOrderIssue(order.status) && (
         <section
-          className="mt-4 rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] p-4 shadow-soft sm:p-5"
+          className="kg-rise kg-rise-3 mt-4 rounded-[1.25rem] border border-[var(--kg-border)] bg-[var(--kg-surface)] p-4 shadow-[var(--kg-shadow)] sm:p-5"
           aria-label="Relatar problema com o pedido"
         >
           <h2 className="text-lg font-extrabold tracking-tight text-[var(--kg-text)]">
@@ -596,7 +603,7 @@ export function OrderTracking({ token }: { token: string }) {
                 type="button"
                 onClick={doReportIssue}
                 disabled={issueSending || !issueCategory}
-                className="mt-3 min-h-12 w-full rounded-full bg-[var(--kg-primary)] px-4 py-3 text-base font-extrabold text-[var(--kg-on-primary)] transition-colors hover:bg-[var(--kg-primary-hover)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                className="kg-btn-primary mt-3 min-h-12 w-full rounded-full px-4 py-3 text-base font-extrabold transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {issueSending
                   ? "Enviando relato…"
@@ -636,7 +643,7 @@ export function OrderTracking({ token }: { token: string }) {
             type="button"
             onClick={doReorder}
             disabled={reordering}
-            className="min-h-14 w-full rounded-full bg-[var(--kg-primary)] px-4 py-3.5 text-base font-extrabold text-[var(--kg-on-primary)] shadow-soft transition-colors hover:bg-[var(--kg-primary-hover)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+            className="kg-btn-primary min-h-14 w-full rounded-full px-4 py-3.5 text-base font-extrabold transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {reordering ? "Montando seu carrinho…" : "Pedir de novo"}
           </button>
@@ -672,7 +679,7 @@ export function OrderTracking({ token }: { token: string }) {
           }}
           labelledBy="cancel-title"
           initialFocusRef={keepOrderRef}
-          panelClassName="max-h-[92dvh] w-full min-w-0 max-w-md overflow-y-auto overscroll-contain rounded-t-3xl bg-[var(--kg-surface)] p-5 text-[var(--kg-text)] shadow-soft sm:rounded-3xl"
+          panelClassName="max-h-[92dvh] w-full min-w-0 max-w-md overflow-y-auto overscroll-contain rounded-t-3xl bg-[var(--kg-surface)] p-5 text-[var(--kg-text)] shadow-[var(--kg-shadow-lg)] sm:rounded-3xl"
         >
             <h2 id="cancel-title" className="kg-section-title">
               Cancelar este pedido?

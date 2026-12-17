@@ -67,7 +67,7 @@ function destination(order: OrderWithItems): string {
 function DestinationBlock({ order, isWaiter }: { order: OrderWithItems; isWaiter: boolean }) {
   if (!isWaiter && order.fulfillment === "delivery") {
     return (
-      <div className="min-w-0 rounded-2xl border border-[var(--kg-border)] border-l-4 border-l-ink-900 bg-[var(--kg-surface-2)] px-4 py-3">
+      <div className="min-w-0 rounded-2xl border border-[var(--kg-border)] border-l-4 border-l-[var(--kg-text)] bg-[var(--kg-surface-2)] px-4 py-3.5 shadow-[var(--kg-shadow)]">
         <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--kg-muted)]">Endereço de entrega</p>
         <p className="mt-1 break-words text-xl font-extrabold leading-snug tracking-tight text-[var(--kg-text)] sm:text-3xl">
           {order.delivery_address ?? "Endereço não informado"}
@@ -90,10 +90,10 @@ function DestinationBlock({ order, isWaiter }: { order: OrderWithItems; isWaiter
           );
           return links ? (
             <div className="mt-3 flex flex-wrap gap-2">
-              <a href={links.googleMaps} target="_blank" rel="noreferrer" className="flex min-h-12 flex-1 items-center justify-center rounded-full bg-[var(--kg-active-bg)] px-4 py-3 text-base font-extrabold text-[var(--kg-active-fg)]">
+              <a href={links.googleMaps} target="_blank" rel="noreferrer" className="flex min-h-14 flex-1 items-center justify-center rounded-2xl bg-[var(--kg-active-bg)] px-4 py-3 text-base font-extrabold text-[var(--kg-active-fg)] shadow-[var(--kg-shadow)] transition-transform active:scale-[0.98]">
                 Navegar no Google Maps
               </a>
-              <a href={links.waze} target="_blank" rel="noreferrer" className="flex min-h-12 flex-1 items-center justify-center rounded-full border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-4 py-3 text-base font-extrabold text-[var(--kg-text)]">
+              <a href={links.waze} target="_blank" rel="noreferrer" className="flex min-h-14 flex-1 items-center justify-center rounded-2xl border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-4 py-3 text-base font-extrabold text-[var(--kg-text)] shadow-[var(--kg-shadow)] transition-transform active:scale-[0.98]">
                 Navegar no Waze
               </a>
             </div>
@@ -176,7 +176,7 @@ export async function DeliveryScreen({
   const isWaiter = kind === "waiter";
   const title = isWaiter ? "Garçom" : "Entregas";
   const identity = isWaiter ? "action" : "route";
-  const accentRing = "border-ink-900 ring-[var(--kg-border)]";
+  const accentRing = "ring-[var(--kg-status-ready-dot)]";
   const fulfillment = isWaiter ? "table" : "delivery";
   let orders: OrderWithItems[] = [];
   let loadError: string | null = null;
@@ -257,7 +257,7 @@ export async function DeliveryScreen({
           alvo grande; estado ativo preenchido e marcado. */}
       <section aria-label="Minha disponibilidade" className="min-w-0">
         <div
-          className="grid w-full min-w-0 grid-cols-3 gap-1 rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] p-1"
+          className="grid w-full min-w-0 grid-cols-3 gap-1 rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface-2)] p-1 shadow-[var(--kg-shadow)]"
           role="group"
           aria-label="Minha disponibilidade"
         >
@@ -268,7 +268,7 @@ export async function DeliveryScreen({
                 type="submit"
                 aria-pressed={availability === value}
                 className={`flex min-h-[52px] w-full min-w-0 items-center justify-center gap-1 break-words rounded-xl border px-1 py-2 text-center text-sm font-extrabold leading-tight transition-transform active:scale-[0.98] sm:text-base ${
-                  availability === value ? AVAILABILITY_STYLES[value] : "border-transparent bg-[var(--kg-surface)] text-[var(--kg-text)] hover:bg-[var(--kg-surface-2)]"
+                  availability === value ? `${AVAILABILITY_STYLES[value]} shadow-[var(--kg-shadow)]` : "border-transparent text-[var(--kg-muted)] hover:bg-[var(--kg-surface)] hover:text-[var(--kg-text)]"
                 }`}
               >
                 {availability === value && <span aria-hidden="true">✓</span>}
@@ -310,23 +310,24 @@ export async function DeliveryScreen({
 
 
       {(queueNew.length > 0 || queuePreparing.length > 0) && (
-        <section aria-label={isWaiter ? "Fila das mesas" : "Fila do delivery"}>
+        <section aria-label={isWaiter ? "Fila das mesas" : "Fila do delivery"} className="kg-rise kg-rise-1">
           <h2 className="flex flex-wrap items-center gap-2.5 text-lg font-extrabold tracking-tight text-[var(--kg-text)] sm:text-xl">
             {isWaiter ? "Fila das mesas" : "Fila do delivery"}
-            <span className="rounded-full bg-ink-900 px-2.5 py-0.5 text-sm font-extrabold tabular-nums text-white">
+            <span className="kg-counter">
               {queueNew.length + queuePreparing.length}
             </span>
+            <span className="h-px min-w-6 flex-1 bg-[var(--kg-border)]" aria-hidden="true" />
           </h2>
           <div className="mt-3 grid min-w-0 gap-4 md:grid-cols-2">
             {[...queueNew, ...queuePreparing].map((order) => {
               const actions = allowedOrderActions(manager.role, order, manager.member.id);
               return (
-                <Card key={order.id} className={order.status === "received" ? `ring-2 ${accentRing}` : ""}>
+                <Card key={order.id} className={order.status === "received" ? "border-l-4 border-l-[var(--kg-status-new-dot)] ring-2 ring-[var(--kg-status-new-dot)]" : "border-l-4 border-l-[var(--kg-status-prep-dot)]"}>
                   <DestinationBlock order={order} isWaiter={isWaiter} />
                   {isWaiter && <WaiterPlacePhoto order={order} visuals={visuals} />}
                   <p className="mt-1.5 break-words text-sm leading-relaxed text-[var(--kg-muted)]">
                     {order.short_code ?? "Pedido"} ·{" "}
-                    <span className={`kg-badge ${order.status === "received" ? "bg-red-700 text-white" : order.status === "accepted" ? "bg-[var(--kg-surface-2)] text-[var(--kg-text)]" : "bg-[var(--kg-status-new-bg)] text-[var(--kg-status-new-fg)]"}`}>
+                    <span className={`kg-badge ${order.status === "received" ? "kg-status-new border border-[var(--kg-status-new-dot)]" : order.status === "accepted" ? "bg-[var(--kg-surface-2)] text-[var(--kg-text)]" : "bg-[var(--kg-status-new-bg)] text-[var(--kg-status-new-fg)]"}`}>
                       {order.status === "received" ? "novo" : order.status === "accepted" ? "aceito" : "preparando"}
                     </span>{" "}
                     · {formatDateTime(order.created_at)} · <strong className="tabular-nums text-[var(--kg-text)]">{formatBRL(order.total_cents)}</strong>
@@ -373,12 +374,13 @@ export async function DeliveryScreen({
         </section>
       )}
 
-      <section aria-label="Minhas entregas">
+      <section aria-label="Minhas entregas" className="kg-rise kg-rise-2">
         <h2 className="flex flex-wrap items-center gap-2.5 text-lg font-extrabold tracking-tight text-[var(--kg-text)] sm:text-xl">
           Minhas entregas
-          <span className="rounded-full bg-ink-900 px-2.5 py-0.5 text-sm font-extrabold tabular-nums text-white">
+          <span className="kg-counter">
             {mine.length}
           </span>
+          <span className="h-px min-w-6 flex-1 bg-[var(--kg-border)]" aria-hidden="true" />
         </h2>
         {mine.length === 0 && !loadError ? (
           <div className="kg-empty mt-3 text-base">
@@ -392,7 +394,7 @@ export async function DeliveryScreen({
         ) : (
           <div className="mt-3 grid min-w-0 gap-4 md:grid-cols-2">
             {mine.map((order) => (
-              <Card key={order.id} className={`ring-2 ${accentRing}`}>
+              <Card key={order.id} className={`kg-pop border-l-4 border-l-[var(--kg-status-ready-dot)] ring-2 ${accentRing}`}>
                 <DestinationBlock order={order} isWaiter={isWaiter} />
                 {isWaiter && <WaiterPlacePhoto order={order} visuals={visuals} />}
                 <p className="mt-1.5 break-words text-sm leading-relaxed text-[var(--kg-muted)]">
@@ -443,12 +445,13 @@ export async function DeliveryScreen({
       </section>
 
       {waiting.length > 0 && (
-        <section aria-label="Aguardando responsável">
+        <section aria-label="Aguardando responsável" className="kg-rise kg-rise-3">
           <h2 className="flex flex-wrap items-center gap-2.5 text-lg font-extrabold tracking-tight text-[var(--kg-text)] sm:text-xl">
             Aguardando {isWaiter ? "garçom" : "entregador"}
-            <span className="rounded-full bg-amber-800 px-2.5 py-0.5 text-sm font-extrabold tabular-nums text-white">
+            <span className="kg-status-new inline-flex min-w-8 items-center justify-center rounded-full border border-[var(--kg-status-new-dot)] px-2.5 py-0.5 text-base font-extrabold tabular-nums">
               {waiting.length}
             </span>
+            <span className="h-px min-w-6 flex-1 bg-[var(--kg-border)]" aria-hidden="true" />
           </h2>
           <p className="mt-1.5 break-words text-sm leading-relaxed text-[var(--kg-muted)]">
             {canTakeMore
@@ -461,7 +464,7 @@ export async function DeliveryScreen({
           </p>
           <div className="mt-3 grid min-w-0 gap-4 md:grid-cols-2">
             {waiting.map((order) => (
-              <Card key={order.id} className="border-2 border-amber-700">
+              <Card key={order.id} className="border-l-4 border-l-[var(--kg-status-new-dot)] ring-1 ring-[var(--kg-status-new-dot)]">
                 <DestinationBlock order={order} isWaiter={isWaiter} />
                 {isWaiter && <WaiterPlacePhoto order={order} visuals={visuals} />}
                 <p className="mt-1.5 break-words text-sm leading-relaxed text-[var(--kg-muted)]">

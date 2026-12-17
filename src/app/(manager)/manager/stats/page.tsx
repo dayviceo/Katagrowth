@@ -102,7 +102,7 @@ export default async function StatsPage({
         </Card>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 [&_.kg-card]:p-4 sm:[&_.kg-card]:p-5">
+          <div className="kg-rise kg-rise-1 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 [&_.kg-card]:h-full [&_.kg-card]:p-4 sm:[&_.kg-card]:p-5">
             <Card>
               <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Receita de concluídos</p>
               <p className="mt-1 break-words text-2xl font-extrabold text-[var(--kg-text)]">{formatBRL(s.revenueCents)}</p>
@@ -120,9 +120,9 @@ export default async function StatsPage({
             </Card>
             <Card>
               <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Avaliação média</p>
-              <p className="mt-1 text-2xl font-extrabold text-[var(--kg-text)]">{s.ratingAvg === null ? "—" : `${String(s.ratingAvg).replace(".", ",")} ★`}</p>
+              <p className="mt-1 text-2xl font-extrabold text-[var(--kg-text)]">{s.ratingAvg === null ? "—" : `${String(s.ratingAvg).replace(".", ",")} de 5`}</p>
               <p className="mt-1 text-sm font-semibold text-[var(--kg-muted)]">
-                {s.ratingCount > 0 ? `${s.ratingCount} avaliação(ões)${p.ratingAvg !== null ? ` · antes ${String(p.ratingAvg).replace(".", ",")} ★` : ""}` : "nenhuma avaliação no período"}
+                {s.ratingCount > 0 ? `${s.ratingCount} avaliação(ões)${p.ratingAvg !== null ? ` · antes ${String(p.ratingAvg).replace(".", ",")} de 5` : ""}` : "nenhuma avaliação no período"}
               </p>
             </Card>
           </div>

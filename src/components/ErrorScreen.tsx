@@ -97,12 +97,17 @@ export function ErrorScreen({
   }, [backHref, savedMenuBack]);
 
   return (
-    <main className="flex min-h-[70vh] items-center justify-center bg-[var(--kg-surface-2)] px-5 py-12">
+    <main className="flex min-h-dvh items-center justify-center bg-[var(--kg-bg)] px-5 py-12 text-[var(--kg-text)]">
       <section
         role="alert"
-        className="w-full max-w-md rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] p-6 text-center shadow-soft sm:p-8"
+        className="kg-card kg-rise w-full max-w-md p-6 text-center shadow-[var(--kg-shadow-lg)] sm:p-8"
       >
-        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[var(--kg-on-primary-soft)]">KataGrowth</p>
+        <span className="kg-pop mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--kg-primary)] text-[var(--kg-on-primary)] shadow-[var(--kg-shadow)]" aria-hidden="true">
+          <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] fill-current">
+            <path d="M5 3h3.4v7.2L15.6 3h4.1l-7.4 8.2L20 21h-4.3l-5.6-7.4-1.7 1.9V21H5V3Z" />
+          </svg>
+        </span>
+        <p className="mt-4 text-xs font-extrabold uppercase tracking-[0.18em] text-[var(--kg-on-primary-soft)]">KataGrowth</p>
         <h1 className="kg-title mt-3">{title}</h1>
         <p className="mt-2 text-base leading-relaxed text-[var(--kg-muted)]">{description}</p>
         <div className="mt-6 flex flex-col gap-3">
@@ -110,21 +115,22 @@ export function ErrorScreen({
             <button
               type="button"
               onClick={() => reset()}
-              className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[var(--kg-primary)] px-5 py-3 text-base font-bold text-[var(--kg-on-primary)] transition-colors hover:bg-[var(--kg-primary-hover)] active:scale-[0.99]"
+              className="kg-btn-primary inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-base font-bold active:scale-[0.99]"
             >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" /></svg>
               Tentar de novo
             </button>
           )}
           <a
             href={back.href}
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-5 py-3 text-base font-bold text-[var(--kg-text)] transition-colors hover:bg-[var(--kg-surface-2)]"
+            className="kg-btn-secondary inline-flex min-h-12 w-full items-center justify-center rounded-full px-5 py-3 text-base font-bold active:scale-[0.99]"
           >
             {back.label}
           </a>
           {extraHref && (
             <a
               href={extraHref}
-              className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-5 py-3 text-base font-bold text-[var(--kg-text)] transition-colors hover:bg-[var(--kg-surface-2)]"
+              className="kg-btn-secondary inline-flex min-h-12 w-full items-center justify-center rounded-full px-5 py-3 text-base font-bold active:scale-[0.99]"
             >
               {extraLabel ?? "Continuar"}
             </a>
@@ -133,7 +139,7 @@ export function ErrorScreen({
         {error?.digest && (
           <p className="mt-5 text-sm text-[var(--kg-muted)]">
             Se precisar de ajuda, informe este código:{" "}
-            <span className="font-semibold text-[var(--kg-text)]">{error.digest}</span>
+            <span className="break-all rounded-md bg-[var(--kg-surface-2)] px-2 py-0.5 font-mono text-sm font-semibold text-[var(--kg-text)]">{error.digest}</span>
           </p>
         )}
       </section>

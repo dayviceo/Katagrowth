@@ -170,7 +170,7 @@ export function MenuBrowser({
       <ActiveOrderBar tenantSlug={data.tenant.slug} />
       {isTable && (
         <div
-          className="sticky top-[var(--active-order-h,0px)] z-40 flex h-9 items-center justify-center gap-2 bg-ink-950 px-4 text-sm font-bold text-white"
+          className="sticky top-[var(--active-order-h,0px)] z-40 flex h-9 items-center justify-center gap-2 bg-ink-950/95 px-4 text-sm font-bold text-white shadow-[0_10px_24px_-18px_rgba(0,0,0,0.7)] backdrop-blur-md"
           role="status"
         >
           {identifiedTable?.image_url ? (
@@ -210,7 +210,7 @@ export function MenuBrowser({
         onViewModeChange={changeViewMode}
       />
       {!orderSettings.accepting && (
-        <p className={`fixed inset-x-4 z-20 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center justify-center gap-2 rounded-full bg-ink-950 px-4 py-2.5 text-center text-sm font-bold text-white shadow-soft ${hasContactBar ? "bottom-20" : "bottom-[max(1rem,env(safe-area-inset-bottom))]"}`} role="status">
+        <p className={`kg-rise fixed inset-x-4 z-20 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center justify-center gap-2 rounded-full bg-ink-950 px-4 py-2.5 text-center text-sm font-bold text-white shadow-[0_16px_36px_-16px_rgba(0,0,0,0.65)] ${hasContactBar ? "bottom-20" : "bottom-[max(1rem,env(safe-area-inset-bottom))]"}`} role="status">
           <span className="h-2 w-2 rounded-full bg-amber-300" aria-hidden="true" />
           Pedidos pausados no momento
         </p>
@@ -219,7 +219,7 @@ export function MenuBrowser({
         <button
           type="button"
           onClick={() => setCartOpen(true)}
-          className={`fixed inset-x-4 z-30 mx-auto flex min-h-14 max-w-lg items-center justify-between gap-3 rounded-2xl bg-[var(--menu-primary-strong,#146c3e)] py-2 pl-4 pr-2 text-left font-extrabold text-white shadow-soft transition-transform active:scale-[0.99] ${hasContactBar ? "bottom-24" : "bottom-[max(1rem,env(safe-area-inset-bottom))]"}`}
+          className={`kg-rise fixed inset-x-4 z-30 mx-auto flex min-h-[3.75rem] max-w-lg items-center justify-between gap-3 rounded-[1.25rem] bg-[var(--menu-primary-strong,#146c3e)] py-2 pl-4 pr-2 text-left font-extrabold text-white shadow-[0_20px_40px_-16px_rgba(0,0,0,0.6)] transition hover:brightness-110 active:scale-[0.99] ${hasContactBar ? "bottom-24" : "bottom-[max(1rem,env(safe-area-inset-bottom))]"}`}
         >
           <span className="flex min-w-0 items-center gap-2.5">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-sm font-black text-ink-950" aria-hidden="true">

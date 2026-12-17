@@ -46,7 +46,7 @@ export function KitchenItemVisual({
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-label={`Ver montagem de ${productName}`}
-        className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl ring-1 lg:h-16 lg:w-16"
+        className="relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl ring-1 transition-transform active:scale-95 lg:h-16 lg:w-16"
         style={{ ["--tw-ring-color" as string]: "var(--kg-border)" }}
       >
         {visual.photoUrl ? (
@@ -81,7 +81,7 @@ export function KitchenItemVisual({
           onClose={() => setOpen(false)}
           labelledBy={titleId}
           initialFocusRef={closeRef}
-          panelClassName="max-h-[92dvh] w-full min-w-0 max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl bg-[var(--kg-surface)] p-5 text-[var(--kg-text)] shadow-soft sm:rounded-3xl"
+          panelClassName="max-h-[92dvh] w-full min-w-0 max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl bg-[var(--kg-surface)] p-5 text-[var(--kg-text)] shadow-[var(--kg-shadow-lg)] sm:rounded-3xl"
         >
           <div className="flex min-w-0 items-start justify-between gap-3">
             <h3 id={titleId} className="min-w-0 break-words text-2xl font-extrabold leading-tight">
@@ -152,7 +152,7 @@ export function KitchenItemVisual({
                   <li key={`${step.title}-${index}`} className="flex min-w-0 gap-3">
                     <span
                       aria-hidden="true"
-                      className="kg-btn-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg font-extrabold"
+                      className="kg-active flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg font-extrabold tabular-nums"
                     >
                       {index + 1}
                     </span>

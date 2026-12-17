@@ -77,10 +77,11 @@ function typeLabel(order: OrderWithItems): { text: string; className: string } {
   if (order.fulfillment === "table") {
     return {
       text: `MESA ${order.table_number ?? "?"}${order.table_selection === "manual" ? " (conferir)" : ""}`,
-      className: "kg-status-ready",
+      className: "kg-active",
     };
   }
-  if (order.fulfillment === "delivery") return { text: "DELIVERY", className: "kg-btn-primary" };
+  if (order.fulfillment === "delivery")
+    return { text: "DELIVERY", className: "bg-[var(--kg-status-info-bg)] text-[var(--kg-status-info-fg)]" };
   return { text: "RETIRADA", className: "kg-status-new" };
 }
 
@@ -107,28 +108,44 @@ function KitchenCard({
             ? { value: "pickup_done", label: "Entregue no balcão" }
             : null;
   const waiting = elapsedMinutes(order.created_at);
+  const accent =
+    order.status === "received" || order.status === "accepted"
+      ? "border-l-[var(--kg-status-new-dot)]"
+      : order.status === "preparing"
+        ? "border-l-[var(--kg-status-prep-dot)]"
+        : "border-l-[var(--kg-status-ready-dot)]";
   return (
-    <Card className={order.status === "received" ? "ring-2" : ""} >
+    <Card
+      className={`border-l-4 ${accent} ${
+        order.status === "received"
+          ? `ring-2 ring-[var(--kg-status-new-dot)] ${waiting <= 2 ? "kg-pop" : ""}`
+          : order.status === "ready"
+            ? "ring-1 ring-[var(--kg-status-ready-dot)]"
+            : ""
+      }`}
+    >
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
         <span className={`max-w-full break-words rounded-full px-4 py-1.5 text-center text-lg font-extrabold tracking-wide lg:px-5 lg:py-2 lg:text-xl ${type.className}`}>{type.text}</span>
         <span
-          className={`shrink-0 rounded-full px-3.5 py-1.5 text-base font-extrabold tabular-nums lg:text-lg ${
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-base font-extrabold tabular-nums lg:px-4 lg:py-2 lg:text-xl ${
             waiting >= 20
-              ? "kg-status-late"
+              ? "kg-status-late border-[var(--kg-status-late-dot)]"
               : waiting >= 10
-                ? "kg-status-new"
-                : "kg-status-ready"
+                ? "kg-status-new border-[var(--kg-status-new-dot)]"
+                : "kg-status-ready border-[var(--kg-status-ready-dot)]"
           }`}
+          aria-label={`Tempo de espera: ${elapsedLabel(order.created_at)}`}
         >
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-current" aria-hidden="true" />
           {elapsedLabel(order.created_at)}
         </span>
       </div>
       <p className="mt-2.5 break-words text-base font-bold lg:text-lg" style={{ color: "var(--kg-muted)" }}>
         {order.short_code ?? ""} · {ORDER_STATUS_LABELS[order.status]}
       </p>
-      <ul className="mt-3 flex min-w-0 flex-col gap-3 text-xl leading-snug lg:text-2xl">
+      <ul className="mt-3 flex min-w-0 flex-col divide-y divide-[var(--kg-border)] text-xl leading-snug lg:text-2xl">
         {order.items.map((item) => (
-          <li key={item.id} className="flex min-w-0 gap-3">
+          <li key={item.id} className="flex min-w-0 gap-3 py-3 first:pt-0 last:pb-0">
             {/* Foto real do prato (Etapa 3): toque abre a ficha de
                 montagem com adicionais deste pedido em destaque. */}
             <KitchenItemVisual
@@ -144,7 +161,10 @@ function KitchenCard({
             />
             <span className="min-w-0 flex-1">
               <span className="break-words font-bold">
-                {item.quantity}x {item.product_name ?? "Item"}
+                <span className="kg-active mr-1.5 inline-flex min-w-9 items-center justify-center rounded-lg px-1.5 py-0.5 align-middle text-lg font-extrabold tabular-nums lg:text-xl">
+                  {item.quantity}x
+                </span>
+                {item.product_name ?? "Item"}
               </span>
               {item.addons.length > 0 && (
                 <span className="mt-1.5 flex flex-wrap gap-1.5" aria-label="Adicionais escolhidos">
@@ -191,7 +211,7 @@ function KitchenCard({
         <form action={advanceKitchenAction} className="mt-4">
           <input type="hidden" name="order_id" value={order.id} />
           <input type="hidden" name="intent" value={intent.value} />
-          <Button type="submit" pendingLabel="Atualizando…" className="min-h-14 w-full whitespace-normal break-words px-4 py-4 text-xl lg:min-h-16 lg:text-2xl">
+          <Button type="submit" pendingLabel="Atualizando…" className="min-h-14 w-full whitespace-normal break-words px-4 py-4 text-xl shadow-[var(--kg-shadow)] lg:min-h-[4.5rem] lg:text-2xl">
             {intent.label}
           </Button>
         </form>
@@ -260,7 +280,7 @@ export default async function KitchenPage({
         }
       >
         <p
-          className="kg-status-new max-w-full break-words rounded-full px-4 py-2.5 text-center text-base font-extrabold tabular-nums lg:text-lg"
+          className="max-w-full break-words rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-4 py-2.5 text-center text-base font-extrabold tabular-nums text-[var(--kg-text)] lg:text-lg"
           role="status"
         >
           {columns[0].orders.length} {columns[0].orders.length === 1 ? "novo" : "novos"} ·{" "}
@@ -297,14 +317,19 @@ export default async function KitchenPage({
           só entram no xl, quando cada uma passa de ~315px — na TV
           (1920, teto 1280 do Manager) chegam a ~400px. */}
       <div className="grid min-w-0 gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {columns.map((column) => (
-          <section key={column.title} aria-label={column.title} className="min-w-0">
+        {columns.map((column, columnIndex) => (
+          <section
+            key={column.title}
+            aria-label={column.title}
+            className={`kg-rise min-w-0 ${columnIndex === 1 ? "kg-rise-1" : columnIndex === 2 ? "kg-rise-2" : ""}`}
+          >
             <h2 className="kg-kitchen-col-title">
               <span className="h-4 w-4 shrink-0 rounded-full" style={{ background: column.dot }} aria-hidden="true" />
               {column.title}
               <span className="kg-counter">
                 {column.orders.length}
               </span>
+              <span className="h-px min-w-6 flex-1 bg-[var(--kg-border)]" aria-hidden="true" />
             </h2>
             <div className="mt-3 flex flex-col gap-4">
               {column.orders.length === 0 ? (

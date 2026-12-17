@@ -118,7 +118,7 @@ export default async function QrPage({
         </p>
       )}
 
-      <Card>
+      <Card className="kg-rise kg-rise-1">
         <h2 className="kg-section-title">Áreas de serviço ({areas.length})</h2>
         <p className="mt-1 text-base leading-relaxed text-[var(--kg-muted)]">
           Ambientes do restaurante — Salão Interno, Varanda, Deck, Área VIP. A foto real do
@@ -215,7 +215,7 @@ export default async function QrPage({
         )}
       </Card>
 
-      <Card>
+      <Card className="kg-rise kg-rise-2">
         <h2 className="kg-section-title">Mesas do salão ({tables.length})</h2>
         {!tablesAllowed && (
           <p className="kg-alert-warn mt-3" role="status">
@@ -344,7 +344,7 @@ export default async function QrPage({
         )}
       </Card>
 
-      <Card>
+      <Card className="kg-rise kg-rise-3">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="kg-section-title">QR geral do cardápio</h2>
           {menuQr ? <Badge tone="brand">Registrado na plataforma</Badge> : <Badge tone="amber">Ainda não registrado</Badge>}

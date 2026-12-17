@@ -53,7 +53,7 @@ export default async function SubscriptionPage() {
           plano — recarregue a página em alguns instantes.
         </p>
       ) : subscription ? (
-        <section aria-label="Assinatura atual" className="kg-active overflow-hidden rounded-2xl p-5 shadow-soft sm:p-6">
+        <section aria-label="Assinatura atual" className="kg-active kg-rise kg-rise-1 overflow-hidden rounded-[var(--kg-radius-lg)] p-5 sm:p-6" style={{ boxShadow: "var(--kg-shadow-lg)" }}>
           <p className="text-xs font-extrabold uppercase tracking-[0.14em] opacity-80">Assinatura atual</p>
           <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
             <p className="min-w-0 break-words text-3xl font-extrabold tracking-tight">{plan?.name ?? "—"}</p>
@@ -91,10 +91,10 @@ export default async function SubscriptionPage() {
         Pagamento nunca é confirmado por esta tela: só vale o pagamento confirmado pela equipe da plataforma.
       </p>
 
-      <Card>
+      <Card className="kg-rise kg-rise-2">
         <h2 className="kg-section-title">Histórico de cobranças</h2>
         {events.length === 0 ? (
-          <p className="mt-3 text-base leading-relaxed text-[var(--kg-muted)]">Nenhuma cobrança registrada para esta assinatura ainda.</p>
+          <p className="kg-empty mt-3">Nenhuma cobrança registrada para esta assinatura ainda. Quando a plataforma confirmar um pagamento, ele aparece aqui.</p>
         ) : (
           <ul className="mt-1 flex flex-col text-base">
             {events.map((e) => (
@@ -109,7 +109,7 @@ export default async function SubscriptionPage() {
         )}
       </Card>
 
-      <Card>
+      <Card className="kg-rise kg-rise-3">
         <h2 className="kg-section-title">Planos disponíveis (somente leitura)</h2>
         <ul className="mt-4 grid gap-3 sm:grid-cols-3">
           {plans.map((p) => {

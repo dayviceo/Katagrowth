@@ -42,7 +42,7 @@ export function PremiumMenu({ data, categories, query, onQueryChange, onAddProdu
       {/* Cabeçalho estilo iFood: logo sobrepondo o banner, nome e
           selos de status/tempo/entrega à esquerda, sobre fundo sólido
           (nunca texto direto sobre a foto). */}
-      <header className={`${MENU_CONTAINER_CLASS} px-4 ${branding?.banner_url ? "" : "pt-5 sm:pt-8"}`}>
+      <header className={`kg-rise ${MENU_CONTAINER_CLASS} px-4 ${branding?.banner_url ? "" : "pt-5 sm:pt-8"}`}>
         <RestaurantLogo
           logoUrl={branding?.logo_url}
           restaurantName={data.tenant.name}
@@ -72,7 +72,7 @@ export function PremiumMenu({ data, categories, query, onQueryChange, onAddProdu
               <NoResultsNotice query={query} tone="dark" />
             ) : (
               categories.map((category) => (
-                <section key={category.id} id={categoryAnchorId(category.id)} className="mt-8 scroll-mt-36 sm:mt-12" aria-label={category.name}>
+                <section key={category.id} id={categoryAnchorId(category.id)} className="kg-rise mt-8 scroll-mt-36 sm:mt-12" aria-label={category.name}>
                   <div className="flex items-center gap-4">
                     <span className="h-px flex-1 bg-ink-700" aria-hidden="true" />
                     <h2 className="min-w-0 break-words text-center text-base font-extrabold uppercase tracking-[0.18em] text-white">
@@ -87,7 +87,7 @@ export function PremiumMenu({ data, categories, query, onQueryChange, onAddProdu
                       <article
                         key={product.id}
                         onClick={openProps.onClick}
-                        className={`min-w-0 overflow-hidden rounded-2xl border bg-ink-900 ${openProps.className} ${
+                        className={`min-w-0 overflow-hidden rounded-[1.125rem] border bg-[linear-gradient(165deg,#1d2620,#141a16)] shadow-[0_16px_36px_-24px_rgba(0,0,0,0.9)] transition hover:border-ink-500 ${openProps.className} ${
                           product.is_featured
                             ? "border-2 border-[var(--menu-primary-on-dark,#ffffff)]"
                             : "border-ink-700"

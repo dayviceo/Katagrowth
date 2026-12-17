@@ -38,8 +38,11 @@ export function FastFoodMenu({ data, categories, query, onQueryChange, onAddProd
       )}
       {/* Cabeçalho estilo iFood: banner, logo sobrepondo e faixa na
           cor do restaurante com nome e selos de status/tempo/entrega. */}
-      <header className="bg-[var(--menu-primary-strong,#146c3e)] px-4 pb-5 text-white sm:pb-7">
-        <div className={MENU_CONTAINER_CLASS}>
+      <header className="kg-rise relative bg-[var(--menu-primary-strong,#146c3e)] px-4 pb-5 text-white shadow-[0_18px_36px_-26px_rgba(0,0,0,0.65)] sm:pb-7">
+        {/* Decoração contida (sem overflow-hidden: a logo sobrepõe o banner). */}
+        <span className="pointer-events-none absolute right-4 top-4 h-24 w-24 rounded-full bg-white/10" aria-hidden="true" />
+        <span className="pointer-events-none absolute bottom-4 right-28 hidden h-16 w-16 rounded-full bg-black/10 sm:block" aria-hidden="true" />
+        <div className={`relative ${MENU_CONTAINER_CLASS}`}>
           <RestaurantLogo
             logoUrl={branding?.logo_url}
             restaurantName={data.tenant.name}
@@ -69,7 +72,7 @@ export function FastFoodMenu({ data, categories, query, onQueryChange, onAddProd
               <NoResultsNotice query={query} />
             ) : (
               categories.map((category) => (
-                <section key={category.id} id={categoryAnchorId(category.id)} className="mt-6 scroll-mt-36 sm:mt-9" aria-label={category.name}>
+                <section key={category.id} id={categoryAnchorId(category.id)} className="kg-rise mt-6 scroll-mt-36 sm:mt-9" aria-label={category.name}>
                   <h2 className="inline-block max-w-full break-words rounded-xl bg-ink-950 px-3.5 py-2 text-lg font-black uppercase tracking-wide text-white">
                     {category.name}
                   </h2>
@@ -80,7 +83,7 @@ export function FastFoodMenu({ data, categories, query, onQueryChange, onAddProd
                       <article
                         key={product.id}
                         onClick={openProps.onClick}
-                        className={`min-w-0 overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-soft ${openProps.className} ${
+                        className={`min-w-0 overflow-hidden rounded-[1.125rem] border border-ink-200 bg-white shadow-[0_1px_2px_rgba(23,33,28,0.06),0_14px_30px_-22px_rgba(23,33,28,0.4)] transition hover:-translate-y-0.5 hover:shadow-[0_2px_4px_rgba(23,33,28,0.07),0_20px_38px_-22px_rgba(23,33,28,0.45)] ${openProps.className} ${
                           viewMode === "list" ? "flex" : ""
                         } ${product.is_available ? "" : "[&_img]:grayscale"}`}
                         aria-label={product.is_available ? product.name : `${product.name} (indisponível)`}

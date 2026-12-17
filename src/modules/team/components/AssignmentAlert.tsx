@@ -14,6 +14,7 @@ import { useEffect, useRef, useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import type { VisualCheckItem } from "@/modules/orders/order-visual";
 import { ItemThumbStrip } from "@/modules/orders/components/OrderVisuals";
+import { soundEnabled } from "@/lib/sound";
 
 export interface AlertOrder {
   id: string;
@@ -63,6 +64,7 @@ export function AssignmentAlert({
 
     // Som repetido + vibracao até aceitar/recusar (ou vencer).
     const alert = () => {
+      if (!soundEnabled()) { if ("vibrate" in navigator) navigator.vibrate([300, 120, 300, 120, 500]); return; }
       try {
         audioRef.current ??= new AudioContext();
         if (audioRef.current.state === "suspended") void audioRef.current.resume();

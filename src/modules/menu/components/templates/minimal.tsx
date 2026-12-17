@@ -39,7 +39,7 @@ export function MinimalMenu({ data, categories, query, onQueryChange, onAddProdu
       )}
       {/* Cabeçalho estilo iFood em leitura editorial: logo sobrepondo
           o banner, nome grande e selos de status/tempo/entrega. */}
-      <header className={`${MENU_CONTAINER_CLASS} px-5 ${branding?.banner_url ? "" : "pt-6 sm:pt-10"}`}>
+      <header className={`kg-rise ${MENU_CONTAINER_CLASS} px-5 ${branding?.banner_url ? "" : "pt-6 sm:pt-10"}`}>
         <RestaurantLogo
           logoUrl={branding?.logo_url}
           restaurantName={data.tenant.name}
@@ -69,7 +69,7 @@ export function MinimalMenu({ data, categories, query, onQueryChange, onAddProdu
               <NoResultsNotice query={query} />
             ) : (
               categories.map((category, categoryIndex) => (
-                <section key={category.id} id={categoryAnchorId(category.id)} className="mt-8 scroll-mt-36 sm:mt-12" aria-label={category.name}>
+                <section key={category.id} id={categoryAnchorId(category.id)} className="kg-rise mt-8 scroll-mt-36 sm:mt-12" aria-label={category.name}>
                   <div className="flex items-baseline gap-3">
                     <span className="text-sm font-extrabold tabular-nums text-[var(--menu-primary-strong,#146c3e)]" aria-hidden="true">
                       {String(categoryIndex + 1).padStart(2, "0")}
@@ -86,8 +86,8 @@ export function MinimalMenu({ data, categories, query, onQueryChange, onAddProdu
                         onClick={openProps.onClick}
                         className={`${openProps.className} ${
                           viewMode === "grid"
-                            ? "flex min-w-0 flex-col gap-3"
-                            : "flex gap-3 border-b border-ink-100 py-4 last:border-b-0 sm:py-5"
+                            ? "flex min-w-0 flex-col gap-3 rounded-[1.125rem] p-2 transition hover:bg-ink-50"
+                            : "-mx-2 flex gap-3 rounded-[1.125rem] border-b border-ink-100 px-2 py-4 transition last:border-b-0 hover:bg-ink-50 sm:py-5"
                         } ${product.is_available ? "" : "[&_img]:grayscale"}`}
                         aria-label={product.is_available ? product.name : `${product.name} (indisponível)`}
                       >

@@ -10,7 +10,7 @@
    ou cinza-claro sobre fundo claro: texto sempre --kg-text/muted. */
 :root, [data-theme="light"] {
   color-scheme: light;
-  --kg-bg: #f7f4ec; --kg-surface: #ffffff; --kg-surface-2: #f3efe4;
+  --kg-bg: #f5f4ef; --kg-surface: #ffffff; --kg-surface-2: #efede4;
   --kg-text: #17211c; --kg-muted: #43544b; --kg-faint: #52645a;
   --kg-border: #ddd8c8; --kg-border-strong: #857d62; /* >=3:1 sobre bg/surface/surface-2 (3,74/4,11/3,58) */
   --kg-active-bg: #17211c; --kg-active-fg: #ffffff; /* ativo preto/branco: 16,53:1 */
@@ -28,7 +28,7 @@
 }
 [data-theme="dark"] {
   color-scheme: dark;
-  --kg-bg: #101613; --kg-surface: #1a211d; --kg-surface-2: #222b26;
+  --kg-bg: #0e1310; --kg-surface: #171e1a; --kg-surface-2: #1f2922;
   --kg-text: #f2f5f0; --kg-muted: #c3cec6; --kg-faint: #a7b8ad;
   --kg-border: #33413a; --kg-border-strong: #718578; /* >=3:1 sobre bg/surface/surface-2 (4,65/4,17/3,70) */
   --kg-active-bg: #f2f5f0; --kg-active-fg: #101613; /* ativo branco/preto: 16,66:1 */
@@ -179,4 +179,60 @@
   .kg-kitchen-empty { @apply break-words px-4 py-4 text-center text-base font-semibold leading-snug lg:px-5 lg:py-8 lg:text-xl; background: var(--kg-surface); color: var(--kg-muted); border: 1.5px dashed var(--kg-border-strong); border-radius: var(--kg-radius-lg); }
   .kg-kitchen-next { @apply mt-3 break-words rounded-xl px-3.5 py-3 text-lg font-extrabold lg:text-xl; background: var(--kg-primary-soft); color: var(--kg-on-primary-soft); }
   .kg-kitchen-assignee { @apply mt-3 break-words rounded-xl px-3.5 py-3 text-lg font-bold lg:text-xl; background: var(--kg-surface-2); color: var(--kg-text); }
+}
+
+/* ===== Redesign v0.38 — sistema visual profissional =====
+   Direção (Brand+UX engines): neutro quente refinado, tinta profunda,
+   verde-marca contido, profundidade por camadas (borda+ sombra curta),
+   raio consistente, motion curto com easing único. Contraste AA
+   mantido: tokens de texto/status não mudam de valor-luminância. */
+:root, [data-theme="light"] {
+  --kg-shadow: 0 1px 2px rgb(23 33 28 / .05), 0 12px 32px -20px rgb(23 33 28 / .28);
+  --kg-shadow-lg: 0 2px 4px rgb(23 33 28 / .06), 0 24px 48px -24px rgb(23 33 28 / .35);
+  --kg-radius: .875rem; --kg-radius-lg: 1.125rem;
+  --kg-ease: cubic-bezier(.22, 1, .36, 1);
+}
+[data-theme="dark"] {
+  --kg-shadow: 0 1px 2px rgb(0 0 0 / .45), 0 12px 32px -20px rgb(0 0 0 / .8);
+  --kg-shadow-lg: 0 2px 4px rgb(0 0 0 / .5), 0 24px 48px -24px rgb(0 0 0 / .9);
+  --kg-ease: cubic-bezier(.22, 1, .36, 1);
+}
+@layer base {
+  body { font-feature-settings: "cv11", "ss01"; text-rendering: optimizeLegibility; letter-spacing: -0.005em; }
+  h1, h2, h3 { letter-spacing: -0.02em; text-wrap: balance; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--kg-border-strong); border-radius: 8px; border: 2px solid var(--kg-bg); }
+  ::-webkit-scrollbar-track { background: transparent; }
+  main { animation: kg-page-in .32s var(--kg-ease) both; }
+  @keyframes kg-page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes kg-rise { from { opacity: 0; transform: translateY(10px) scale(.995); } to { opacity: 1; transform: none; } }
+  @keyframes kg-pop { 0% { transform: scale(.96); } 60% { transform: scale(1.015); } 100% { transform: scale(1); } }
+  @keyframes kg-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  @media (prefers-reduced-motion: reduce) { main { animation: none; } }
+}
+@layer components {
+  .kg-card { transition: box-shadow .25s var(--kg-ease), transform .25s var(--kg-ease), border-color .25s; }
+  a.kg-card:hover, button.kg-card:hover { box-shadow: var(--kg-shadow-lg); transform: translateY(-1px); }
+  .kg-rise { animation: kg-rise .45s var(--kg-ease) both; }
+  .kg-rise-1 { animation-delay: .04s; } .kg-rise-2 { animation-delay: .09s; } .kg-rise-3 { animation-delay: .14s; }
+  .kg-pop { animation: kg-pop .3s var(--kg-ease) both; }
+  .kg-skeleton { border-radius: var(--kg-radius); background: linear-gradient(100deg, var(--kg-surface-2) 40%, var(--kg-surface) 50%, var(--kg-surface-2) 60%); background-size: 200% 100%; animation: kg-shimmer 1.4s linear infinite; }
+  .kg-btn-primary { box-shadow: 0 6px 16px -8px rgb(20 108 62 / .55); transition: background .2s, transform .15s var(--kg-ease), box-shadow .2s; }
+  .kg-btn-primary:active { transform: scale(.985); }
+  .kg-btn-secondary { transition: background .2s, transform .15s var(--kg-ease); }
+  .kg-input { transition: border-color .2s, box-shadow .2s; }
+  .kg-input:focus { box-shadow: 0 0 0 3px var(--kg-primary-soft); outline: none; }
+  .kg-nav-link { position: relative; transition: background .2s, color .2s; }
+  .kg-nav-link[aria-current="page"] { background: var(--kg-active-bg); color: var(--kg-active-fg); }
+  .kg-bottom-link { transition: color .2s; }
+  .kg-bottom-link[aria-current="page"] { color: var(--kg-text); }
+  .kg-bottom-link[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 28px; height: 3px; border-radius: 0 0 4px 4px; background: var(--kg-primary); }
+  .kg-glass { background: color-mix(in srgb, var(--kg-surface) 88%, transparent); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); }
+  .kg-id-icon { box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), var(--kg-shadow); }
+  .kg-metric-value { font-variant-numeric: tabular-nums; }
+  .kg-divider { height: 1px; background: var(--kg-border); }
+  .kg-switch { position: relative; width: 52px; height: 32px; border-radius: 999px; background: var(--kg-surface-2); border: 1px solid var(--kg-border-strong); transition: background .2s; flex-shrink: 0; }
+  .kg-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--kg-surface); box-shadow: var(--kg-shadow); transition: transform .22s var(--kg-ease); }
+  .kg-switch[aria-checked="true"] { background: var(--kg-primary); border-color: var(--kg-primary); }
+  .kg-switch[aria-checked="true"]::after { transform: translateX(20px); background: #fff; }
 }

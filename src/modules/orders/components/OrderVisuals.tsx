@@ -75,7 +75,7 @@ export function PlacePhoto({
             onClick={() => setOpen(true)}
             aria-haspopup="dialog"
             aria-label={`Ampliar foto do local: ${title}`}
-            className="h-16 w-20 shrink-0 overflow-hidden rounded-xl ring-1"
+            className="h-16 w-20 shrink-0 overflow-hidden rounded-2xl ring-1 transition-transform active:scale-95"
             style={{ ["--tw-ring-color" as string]: "var(--kg-border)" }}
           >
             {/* Miniatura leve e preguiçosa, direto no card. */}
@@ -91,7 +91,7 @@ export function PlacePhoto({
         ) : (
           <span
             aria-hidden="true"
-            className="flex h-16 w-20 shrink-0 items-center justify-center rounded-xl ring-1"
+            className="flex h-16 w-20 shrink-0 items-center justify-center rounded-2xl ring-1"
             style={{
               background: "var(--kg-surface-2)",
               color: "var(--kg-muted)",
@@ -131,7 +131,7 @@ export function PlacePhoto({
           labelledBy={titleId}
           layer="sheet"
           initialFocusRef={closeRef}
-          panelClassName="max-h-[92dvh] w-full min-w-0 max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl bg-[var(--kg-surface)] p-5 text-[var(--kg-text)] shadow-soft sm:rounded-3xl"
+          panelClassName="max-h-[92dvh] w-full min-w-0 max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl bg-[var(--kg-surface)] p-5 text-[var(--kg-text)] shadow-[var(--kg-shadow-lg)] sm:rounded-3xl"
         >
           <div className="flex min-w-0 items-start justify-between gap-3">
             <div className="min-w-0">
@@ -187,7 +187,7 @@ export function ItemCheckList({ items }: { items: VisualCheckItem[] }) {
       {items.map((item) => (
         <li key={item.id} className="flex min-w-0 items-start gap-3">
           <span
-            className="h-12 w-12 shrink-0 overflow-hidden rounded-xl ring-1 sm:h-14 sm:w-14"
+            className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl ring-1 sm:h-14 sm:w-14"
             style={{ ["--tw-ring-color" as string]: "var(--kg-border)" }}
           >
             {item.photoUrl ? (
@@ -248,7 +248,7 @@ export function ItemThumbStrip({ items }: { items: VisualCheckItem[] }) {
         <li
           key={item.id}
           title={`${item.quantity}x ${item.name}`}
-          className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl ring-1"
+          className="relative h-12 w-12 shrink-0 overflow-hidden rounded-2xl ring-1"
           style={{ ["--tw-ring-color" as string]: "var(--kg-border)" }}
         >
           {item.photoUrl ? (

@@ -51,8 +51,8 @@ export default async function InvitePage({
     valid && currentEmail !== null && member!.invited_email?.toLowerCase() === currentEmail;
 
   return (
-    <main className="min-h-screen bg-[var(--kg-surface-2)]">
-      <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-12">
+    <main className="min-h-dvh bg-[var(--kg-bg)]">
+      <div className="mx-auto flex min-h-screen w-full max-w-md kg-rise flex-col justify-center px-5 py-6 sm:py-12">
         <p className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--kg-primary)] text-[var(--kg-on-primary)]" aria-hidden="true">
             <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] fill-current">
@@ -101,7 +101,7 @@ export default async function InvitePage({
           <>
             {/* Crachá: onde e em qual função */}
             <section
-              className="kg-active mt-5 rounded-2xl p-5 shadow-soft"
+              className="kg-active kg-rise kg-rise-1 mt-5 rounded-[var(--kg-radius-lg)] p-5 shadow-[var(--kg-shadow-lg)] sm:p-6"
               aria-label="Detalhes do convite"
             >
               <div>
@@ -124,7 +124,7 @@ export default async function InvitePage({
               </div>
             </section>
 
-            <Card className="mt-4">
+            <Card className="kg-rise kg-rise-2 mt-4 shadow-[var(--kg-shadow-lg)] sm:p-6">
               {loggedInAsInvited ? (
                 <form action={acceptInviteLoggedIn.bind(null, params.token)} className="flex flex-col gap-4">
                   <p className="break-words text-base leading-relaxed text-[var(--kg-text)]">
@@ -139,9 +139,9 @@ export default async function InvitePage({
                 <>
                   <GoogleButton next={`/convite/${params.token}`} label="Confirmar com Google" />
                   <p className="my-4 flex items-center gap-3 text-center text-sm text-[var(--kg-muted)]" aria-hidden="true">
-                    <span className="h-px flex-1 bg-[var(--kg-surface-2)]" />
+                    <span className="h-px flex-1 bg-[var(--kg-border)]" />
                     use a conta Google do e-mail convidado, ou crie uma senha
-                    <span className="h-px flex-1 bg-[var(--kg-surface-2)]" />
+                    <span className="h-px flex-1 bg-[var(--kg-border)]" />
                   </p>
                   <form
                     action={acceptInviteWithPassword.bind(null, params.token)}

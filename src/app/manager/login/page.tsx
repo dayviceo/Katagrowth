@@ -79,10 +79,12 @@ export default async function ManagerLoginPage({
   const configured = isSupabaseConfigured();
 
   return (
-    <main className="min-h-screen bg-[var(--kg-surface-2)] lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    <main className="min-h-dvh bg-[var(--kg-bg)] lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       {/* Identidade da porta: painel do restaurante */}
       <section className="kg-active relative overflow-hidden px-5 pb-5 pt-5 sm:pb-8 sm:pt-8 lg:flex lg:flex-col lg:justify-between lg:px-12 lg:py-12">
-        <div className="relative">
+        <span aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border border-current opacity-10" />
+        <span aria-hidden="true" className="pointer-events-none absolute -bottom-32 -left-20 hidden h-80 w-80 rounded-full border border-current opacity-10 lg:block" />
+        <div className="kg-rise relative">
           <p className="flex items-center gap-2.5">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--kg-primary)] text-[var(--kg-on-primary)]" aria-hidden="true">
               <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] fill-current">
@@ -103,11 +105,11 @@ export default async function ManagerLoginPage({
             Dono e equipe entram por aqui, cada um na tela da sua função.
           </p>
         </div>
-        <ul className="relative mt-8 hidden flex-col gap-3 lg:flex" aria-label="O que você encontra no painel">
+        <ul className="kg-rise kg-rise-2 relative mt-8 hidden flex-col gap-3 lg:flex" aria-label="O que você encontra no painel">
           {PANEL_POINTS.map((point) => (
             <li key={point} className="flex items-start gap-2.5 text-base font-medium">
               <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--kg-primary)] text-[var(--kg-on-primary)]" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3">
                   <path d="m5 13 4 4L19 7" />
                 </svg>
               </span>
@@ -118,7 +120,7 @@ export default async function ManagerLoginPage({
       </section>
 
       {/* Formulário */}
-      <section className="mx-auto flex w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-10 lg:py-12">
+      <section className="mx-auto flex w-full max-w-md kg-rise kg-rise-1 flex-col justify-center px-5 py-6 sm:py-10 lg:py-12">
         <h2 className="kg-title">Entrar</h2>
         <p className="mt-1.5 text-base leading-relaxed text-[var(--kg-muted)]">
           Use o e-mail cadastrado no restaurante.
@@ -161,12 +163,12 @@ export default async function ManagerLoginPage({
           </div>
         )}
 
-        <Card className="mt-6">
+        <Card className="mt-6 shadow-[var(--kg-shadow-lg)] sm:p-6">
           <GoogleButton next={returnTo ?? "/manager"} />
           <p className="my-4 flex items-center gap-3 text-center text-sm font-medium text-[var(--kg-muted)]" aria-hidden="true">
-            <span className="h-px flex-1 bg-[var(--kg-surface-2)]" />
+            <span className="h-px flex-1 bg-[var(--kg-border)]" />
             ou entre com e-mail e senha
-            <span className="h-px flex-1 bg-[var(--kg-surface-2)]" />
+            <span className="h-px flex-1 bg-[var(--kg-border)]" />
           </p>
           <form action={signInManager} className="flex flex-col gap-4">
             {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
@@ -221,7 +223,7 @@ export default async function ManagerLoginPage({
           <div className="kg-alert-ok mt-4" role="status">Senha atualizada. Entre com a senha nova.</div>
         )}
 
-        <p className="mt-6 rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-4 py-3 text-sm leading-relaxed text-[var(--kg-muted)]">
+        <p className="mt-6 rounded-[var(--kg-radius-lg)] border border-[var(--kg-border)] bg-[var(--kg-surface)] px-4 py-3 shadow-[var(--kg-shadow)] text-sm leading-relaxed text-[var(--kg-muted)]">
           <strong className="text-[var(--kg-text)]">Primeiro acesso de funcionário:</strong> o dono cadastra
           seu nome, e-mail e função em Equipe e te manda o link do convite; você confirma seus
           dados, cria sua senha (ou entra com Google) e a tela da sua função abre sozinha.

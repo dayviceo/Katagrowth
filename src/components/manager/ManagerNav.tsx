@@ -80,7 +80,7 @@ const NAV_ICONS: Record<string, string> = {
 
 function NavIcon({ href, className = "h-5 w-5" }: { href: string; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={`${className} shrink-0`} aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`${className} shrink-0`} aria-hidden="true">
       <path d={NAV_ICONS[href] ?? NAV_ICONS["/manager"]} />
     </svg>
   );
@@ -88,7 +88,7 @@ function NavIcon({ href, className = "h-5 w-5" }: { href: string; className?: st
 
 function BellIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className={`${className} shrink-0`} aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={`${className} shrink-0`} aria-hidden="true">
       <path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 20a2 2 0 0 0 4 0" />
     </svg>
   );
@@ -96,7 +96,7 @@ function BellIcon({ className = "h-5 w-5" }: { className?: string }) {
 
 function MoreIcon({ className = "h-6 w-6" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className={`${className} shrink-0`} aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={`${className} shrink-0`} aria-hidden="true">
       <path d="M4 7h16M4 12h16M4 17h16" />
     </svg>
   );
@@ -104,7 +104,7 @@ function MoreIcon({ className = "h-6 w-6" }: { className?: string }) {
 
 function PlusIcon({ className = "h-6 w-6" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className={`${className} shrink-0`} aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={`${className} shrink-0`} aria-hidden="true">
       <path d="M12 5v14M5 12h14" />
     </svg>
   );
@@ -136,11 +136,14 @@ function OrdersBadge({ className = "ml-auto" }: { className?: string }) {
 }
 
 /** Item ativo: preto no claro, branco no escuro (tokens --kg-active-*). */
-const SIDEBAR_ACTIVE_CLASS = "kg-active font-extrabold hover:bg-[var(--kg-active-bg)] hover:text-[var(--kg-active-fg)]";
+const SIDEBAR_ACTIVE_CLASS = "font-extrabold"; // fundo ativo vem de .kg-nav-link[aria-current] (preto/branco)
 
-/** Item ativo da barra inferior (mesmo preto/branco, sem verde). */
-const BOTTOM_ACTIVE_CLASS =
-  "kg-active font-extrabold shadow-[inset_0_3px_0_0_var(--kg-active-fg)]";
+/**
+ * Item ativo da barra inferior: indicador da fundação v0.38
+ * (.kg-bottom-link[aria-current] — traço verde no topo + texto em
+ * tinta cheia); aqui só o peso. Sem bloco preto na barra de vidro.
+ */
+const BOTTOM_ACTIVE_CLASS = "font-extrabold";
 
 const PENDING_TIMEOUT_MS = 10000;
 
@@ -211,7 +214,7 @@ function NavSheet({
       label={ariaLabel}
       initialFocusRef={closeRef}
       overlayClassName="bg-ink-950/70 lg:hidden"
-      panelClassName="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto overscroll-contain rounded-t-3xl bg-[var(--kg-surface)] px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2 text-[var(--kg-text)] shadow-pop"
+      panelClassName="kg-pop absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto overscroll-contain rounded-t-3xl bg-[var(--kg-surface)] px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2 text-[var(--kg-text)] shadow-pop"
     >
         <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-[var(--kg-surface-2)]" aria-hidden="true" />
         <div className="mb-2 flex items-center justify-between gap-3">
@@ -343,7 +346,7 @@ function QuickActionsSheet({
             >
               <span
                 aria-hidden="true"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--kg-primary-soft)] text-[var(--kg-on-primary-soft)]"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--kg-surface-2)] text-[var(--kg-text)]"
               >
                 <NavIcon href={action.href} className="h-6 w-6" />
               </span>
@@ -395,11 +398,10 @@ export function ManagerNav({
         <PendingBar pending={pendingHref !== null} />
         {groupNavItems(items).map((group) => (
           <section key={group.id} aria-labelledby={`nav-group-${group.id}`}>
-            {/* Título discreto: herda o texto claro da sidebar escura
-                fixa do layout (opacity, sem cor fixa nova). */}
+            {/* Título discreto em token faint (AA nos dois temas). */}
             <h2
               id={`nav-group-${group.id}`}
-              className="px-3.5 pb-1.5 text-xs font-extrabold uppercase tracking-[0.14em] opacity-60"
+              className="px-3.5 pb-1.5 text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--kg-faint)]"
             >
               {group.title}
             </h2>
@@ -478,7 +480,7 @@ export function ManagerNav({
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] shadow-soft lg:hidden" style={{ background: "var(--kg-surface)", borderTop: "1px solid var(--kg-border)" }}
+      className="kg-glass fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] lg:hidden" style={{ borderTop: "1px solid var(--kg-border)", boxShadow: "0 -8px 24px -18px rgb(0 0 0 / .35)" }}
       aria-label="Ações principais"
     >
       <PendingBar pending={pendingHref !== null} />
@@ -498,7 +500,7 @@ export function ManagerNav({
                 o rótulo alinhar com os vizinhos sem a barra crescer. */}
             <span
               aria-hidden="true"
-              className="-mt-5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--kg-primary)] text-[var(--kg-on-primary)] shadow-pop ring-4 ring-[var(--kg-surface)]"
+              className="-mt-5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--kg-primary)] text-[var(--kg-on-primary)] shadow-pop ring-4 ring-[var(--kg-bg)]"
             >
               <PlusIcon />
             </span>
@@ -600,7 +602,7 @@ export function ManagerNotificationsLink({
       }`}
     >
       <BellIcon className="h-5 w-5" />
-      Avisos
+      <span className="hidden min-[400px]:inline">Avisos</span>
       {unread > 0 && <span className="shrink-0 rounded-full bg-[var(--kg-danger)] px-1.5 py-0.5 text-xs font-extrabold text-[var(--kg-on-danger)]">{unread}</span>}
       <PendingSpinner pending={pending} />
     </Link>

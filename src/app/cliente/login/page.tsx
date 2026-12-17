@@ -43,8 +43,8 @@ export default function CustomerLoginPage({
     `/cliente/login?next=${encodeURIComponent(next)}`,
   )}`;
   return (
-    <main className="min-h-screen bg-[var(--kg-surface-2)]">
-      <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-12">
+    <main className="min-h-dvh bg-[var(--kg-bg)]">
+      <div className="mx-auto flex min-h-screen w-full max-w-md kg-rise flex-col justify-center px-5 py-6 sm:py-12">
         <p className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--kg-primary)] text-[var(--kg-on-primary)]" aria-hidden="true">
             <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] fill-current">
@@ -54,12 +54,12 @@ export default function CustomerLoginPage({
           <span className="text-base font-extrabold tracking-tight text-[var(--kg-text)]">
             Kata<span className="text-[var(--kg-on-primary-soft)]">Growth</span>
           </span>
-          <span className="ml-auto inline-flex rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[var(--kg-text)]">
+          <span className="ml-auto inline-flex rounded-full border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[var(--kg-text)]">
             Cliente
           </span>
         </p>
 
-        <span className="mt-6 hidden h-14 w-14 items-center justify-center rounded-2xl kg-active sm:mt-9 sm:flex" aria-hidden="true">
+        <span className="mt-6 hidden h-14 w-14 items-center justify-center rounded-2xl kg-active kg-pop shadow-[var(--kg-shadow)] sm:mt-9 sm:flex" aria-hidden="true">
           <svg viewBox="0 0 24 24" className="h-7 w-7 fill-current">
             <path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4 0-7.5 2-8.5 5.5a1 1 0 0 0 1 1.5h15a1 1 0 0 0 1-1.5C19.5 16 16 14 12 14Z" />
           </svg>
@@ -92,12 +92,12 @@ export default function CustomerLoginPage({
           </Card>
         )}
 
-        <Card className="mt-6">
+        <Card className="kg-rise kg-rise-2 mt-6 shadow-[var(--kg-shadow-lg)] sm:p-6">
           <GoogleButton next={next} />
           <p className="my-4 flex items-center gap-3 text-center text-sm text-[var(--kg-muted)]" aria-hidden="true">
-            <span className="h-px flex-1 bg-[var(--kg-surface-2)]" />
+            <span className="h-px flex-1 bg-[var(--kg-border)]" />
             ou entre com e-mail e senha
-            <span className="h-px flex-1 bg-[var(--kg-surface-2)]" />
+            <span className="h-px flex-1 bg-[var(--kg-border)]" />
           </p>
           <form action={signInCustomer} className="flex flex-col gap-4">
             <input type="hidden" name="next" value={next} />
@@ -135,10 +135,10 @@ export default function CustomerLoginPage({
 
         <Link
           href={next}
-          className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-dashed border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-5 text-center text-base font-bold text-[var(--kg-text)] transition-colors hover:border-[var(--kg-border-strong)]"
+          className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-dashed border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-5 text-center text-base font-bold text-[var(--kg-text)] transition-colors hover:bg-[var(--kg-surface-2)]"
         >
           Continuar como convidado — pedir sem conta
-          <span aria-hidden="true">→</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0" aria-hidden="true"><path d="M4 12h15m-6-7 7 7-7 7" /></svg>
         </Link>
         <p className="mt-3 text-center text-sm text-[var(--kg-muted)]">
           Sem conta, o pedido funciona igual: só pedimos seus dados na hora de enviar.

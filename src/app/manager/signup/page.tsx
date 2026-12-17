@@ -39,8 +39,8 @@ export default async function ManagerSignupPage({
   const configured = isSupabaseConfigured();
 
   return (
-    <main className="relative min-h-screen bg-[var(--kg-surface-2)]">
-      <div className="relative mx-auto flex w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-12">
+    <main className="relative min-h-dvh bg-[var(--kg-bg)]">
+      <div className="relative mx-auto flex w-full max-w-md kg-rise flex-col justify-center px-5 py-6 sm:py-12">
         <p className="flex items-center gap-2.5">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--kg-primary)] text-[var(--kg-on-primary)]" aria-hidden="true">
             <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] fill-current">
@@ -50,7 +50,7 @@ export default async function ManagerSignupPage({
           <span className="text-base font-extrabold tracking-tight text-[var(--kg-text)]">
             Kata<span className="text-[var(--kg-on-primary-soft)]">Growth</span>
           </span>
-          <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-[var(--kg-surface-2)] px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-[var(--kg-text)]">
+          <span className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-[var(--kg-text)]">
             Equipe
           </span>
         </p>
@@ -68,12 +68,12 @@ export default async function ManagerSignupPage({
           <div id="form-erro" className="kg-alert-error mt-6" role="alert">{friendlyFormError(searchParams.error)}</div>
         )}
 
-        <Card className="mt-6">
+        <Card className="kg-rise kg-rise-2 mt-6 shadow-[var(--kg-shadow-lg)] sm:p-6">
           <GoogleButton next="/manager" label="Criar conta com Google" />
           <p className="my-4 flex items-center gap-3 text-center text-sm font-medium text-[var(--kg-muted)]" aria-hidden="true">
-            <span className="h-px flex-1 bg-[var(--kg-surface-2)]" />
+            <span className="h-px flex-1 bg-[var(--kg-border)]" />
             ou crie com e-mail e senha
-            <span className="h-px flex-1 bg-[var(--kg-surface-2)]" />
+            <span className="h-px flex-1 bg-[var(--kg-border)]" />
           </p>
           <form action={signUpManager} className="flex flex-col gap-4">
             <label className="kg-label">
@@ -102,7 +102,7 @@ export default async function ManagerSignupPage({
           </form>
         </Card>
 
-        <ol className="mt-5 flex flex-col" aria-label="Como funciona o primeiro acesso">
+        <ol className="kg-rise kg-rise-3 mt-5 flex flex-col" aria-label="Como funciona o primeiro acesso">
           {STEPS.map((step, i) => (
             <li key={step} className="flex items-center gap-3 border-b border-[var(--kg-border)] py-2.5 text-base font-medium text-[var(--kg-text)] last:border-0">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full kg-active text-sm font-extrabold" aria-hidden="true">

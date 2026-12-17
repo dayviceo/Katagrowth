@@ -142,19 +142,27 @@ export default async function ManagerDashboardPage({
       )}
 
       {/* Visao geral do periodo: só dado real, receita de concluidos. */}
-      <section aria-label={`Resumo do período: ${periodLabel}`} className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4 [&_.kg-card]:p-4 sm:[&_.kg-card]:p-5">
+      <section aria-label={`Resumo do período: ${periodLabel}`} className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4 [&_.kg-card]:h-full [&_.kg-card]:p-4 sm:[&_.kg-card]:p-5">
+        <div className="kg-rise kg-rise-1 col-span-2 min-w-0 xl:col-span-1">
         <MetricCard highlight label={`Faturamento · ${periodLabel}`} value={summary ? formatBRL(summary.revenueCents) : "—"}
           note={summary ? (summary.completed > 0 ? `Só pedidos concluídos (${summary.completed})` : "Nenhum pedido concluído no período") : "Indisponível agora"} />
+        </div>
+        <div className="kg-rise kg-rise-2 min-w-0">
         <MetricCard label="Pedidos" value={summary ? summary.orders : "—"}
           note={summary ? `${summary.completed} concluído(s)${summary.cancelled > 0 ? ` · ${summary.cancelled} cancelado(s)` : ""}` : "Indisponível agora"} />
+        </div>
+        <div className="kg-rise kg-rise-2 min-w-0">
         <MetricCard label="Ticket médio" value={summary && summary.completed > 0 ? formatBRL(summary.ticketMedioCents) : "—"}
           note={summary && summary.completed > 0 ? "Faturamento ÷ concluídos" : "Aparece no primeiro concluído"} />
+        </div>
+        <div className="kg-rise kg-rise-3 col-span-2 min-w-0 xl:col-span-1">
         <MetricCard label="Abertos agora" value={openCount ?? "—"}
           note={openCount !== null && openCount > 0 ? "Pedindo ação na fila" : "Nada esperando ação"} />
+        </div>
       </section>
 
       {summary && (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="kg-rise kg-rise-2 grid gap-4 lg:grid-cols-2">
           <Card>
             <h2 className="kg-section-title">Faturamento no período</h2>
             <p className="kg-help mt-1">{period === "today" ? "Por bloco de 3 horas, só concluídos." : period === "year" ? "Por mês, só concluídos." : "Por dia, só concluídos."}</p>
@@ -223,7 +231,7 @@ export default async function ManagerDashboardPage({
           <Card>
             <h2 className="kg-section-title">Mais vendidos · {periodLabel}</h2>
             {summary.topProducts.length === 0 ? (
-              <p className="kg-help mt-1">Sem vendas concluídas no período ainda. O ranking aparece com o primeiro concluído.</p>
+              <p className="kg-empty mt-3">Sem vendas concluídas no período ainda. O ranking aparece com o primeiro pedido concluído.</p>
             ) : (
               <ul className="mt-2 flex flex-col">
                 {summary.topProducts.map((product, index) => (
@@ -242,7 +250,7 @@ export default async function ManagerDashboardPage({
       )}
 
       {day?.isEmptyDay && openCount === 0 && (
-        <Card>
+        <Card className="kg-rise kg-rise-2">
           <h2 className="kg-section-title">Nenhum pedido hoje ainda</h2>
           <p className="mt-1 text-base leading-relaxed ">
             Quando o primeiro pedido entrar pelo cardápio, ele aparece aqui e na fila de pedidos.
@@ -269,7 +277,7 @@ export default async function ManagerDashboardPage({
       )}
 
       {day && day.openOrders.length > 0 && (
-        <Card>
+        <Card className="kg-rise kg-rise-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="kg-section-title">Pedidos abertos agora</h2>
             <Link href="/manager/orders" className="kg-btn-secondary inline-flex min-h-11 items-center rounded-full px-4 py-2 text-base font-bold">
@@ -321,7 +329,7 @@ export default async function ManagerDashboardPage({
         </Card>
       )}
 
-      <Card>
+      <Card className="kg-rise kg-rise-3">
           <h2 className="kg-section-title">Pendências</h2>
           {pendencies.length === 0 ? (
             <p className="mt-1 text-base leading-relaxed ">
@@ -360,7 +368,7 @@ export default async function ManagerDashboardPage({
         </Card>
 
       {/* Cadastro e assinatura: resumo discreto, fora da primeira tela. */}
-      <Card>
+      <Card className="kg-rise kg-rise-3">
         <h2 className="kg-section-title">Cardápio e cadastro</h2>
         <p className="mt-1 text-base leading-relaxed ">
           {categoryCount ?? "—"} categoria(s) · {productCount ?? "—"} produto(s) ·{" "}

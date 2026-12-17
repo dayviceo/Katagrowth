@@ -63,8 +63,8 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[var(--kg-surface-2)]">
-      <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-12">
+    <main className="min-h-dvh bg-[var(--kg-bg)]">
+      <div className="mx-auto flex min-h-screen w-full max-w-md kg-rise flex-col justify-center px-5 py-6 sm:py-12">
         <p className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--kg-primary)] text-[var(--kg-on-primary)]" aria-hidden="true">
             <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] fill-current">
@@ -74,7 +74,7 @@ export default function ForgotPasswordPage() {
           <span className="text-base font-extrabold tracking-tight text-[var(--kg-text)]">
             Kata<span className="text-[var(--kg-on-primary-soft)]">Growth</span>
           </span>
-          <span className="ml-auto inline-flex rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[var(--kg-text)]">
+          <span className="ml-auto inline-flex rounded-full border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[var(--kg-text)]">
             Recuperação
           </span>
         </p>
@@ -82,14 +82,14 @@ export default function ForgotPasswordPage() {
         <div className="mt-6 sm:mt-9" aria-label="Passo 1 de 2">
           <div className="flex items-center gap-2" aria-hidden="true">
             <span className="h-2 flex-1 rounded-full bg-[var(--kg-primary)]" />
-            <span className="h-2 flex-1 rounded-full bg-[var(--kg-surface-2)]" />
+            <span className="h-2 flex-1 rounded-full bg-[var(--kg-border)]" />
           </div>
           <p className="mt-2 text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">
             Passo 1 de 2 · pedir o link
           </p>
         </div>
 
-        <span className="mt-6 hidden h-14 w-14 items-center justify-center rounded-2xl kg-active sm:flex" aria-hidden="true">
+        <span className="mt-6 hidden h-14 w-14 items-center justify-center rounded-2xl kg-active kg-pop shadow-[var(--kg-shadow)] sm:flex" aria-hidden="true">
           <svg viewBox="0 0 24 24" className="h-7 w-7 fill-current">
             <path d="M3 5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5Zm2 2v.4l7 4.4 7-4.4V7H5Z" />
           </svg>
@@ -103,7 +103,7 @@ export default function ForgotPasswordPage() {
           <Card className="mt-6 border-[var(--kg-status-ready-dot)] bg-[var(--kg-primary-soft)]">
             <p className="flex items-start gap-3 text-base leading-relaxed text-[var(--kg-on-primary-soft)]" role="status">
               <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--kg-primary)] text-[var(--kg-on-primary)]" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
                   <path d="m5 13 4 4L19 7" />
                 </svg>
               </span>
@@ -114,7 +114,7 @@ export default function ForgotPasswordPage() {
             </p>
           </Card>
         ) : (
-          <Card className="mt-6">
+          <Card className="kg-rise kg-rise-2 mt-6 shadow-[var(--kg-shadow-lg)] sm:p-6">
             <form onSubmit={onSubmit} className="flex flex-col gap-4">
               <label className="kg-label">
                 E-mail da sua conta

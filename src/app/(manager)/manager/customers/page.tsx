@@ -185,7 +185,7 @@ export default async function CustomersPage({
         </p>
       )}
 
-      <Card>
+      <Card className="kg-rise kg-rise-1">
         <h2 className="text-lg font-extrabold text-[var(--kg-text)]">Clientes</h2>
         <p className="mt-1 text-sm text-[var(--kg-muted)]">
           A partir de pedidos reais (cancelados não contam). Sumido = último pedido há mais de{" "}
@@ -261,7 +261,7 @@ export default async function CustomersPage({
         </p>
       </Card>
 
-      <Card>
+      <Card className="kg-rise kg-rise-2">
         <h2 className="text-lg font-extrabold text-[var(--kg-text)]">Configurações de clientes</h2>
         <form action={saveCrmSettingsAction} className="mt-3 flex flex-col gap-3">
           <label className="flex flex-col gap-1 text-sm font-semibold text-[var(--kg-text)] sm:max-w-xs">
@@ -285,7 +285,7 @@ export default async function CustomersPage({
         </form>
       </Card>
 
-      <Card>
+      <Card className="kg-rise kg-rise-3">
         <h2 className="text-lg font-extrabold text-[var(--kg-text)]">Cupons</h2>
         <p className="mt-1 text-sm text-[var(--kg-muted)]">
           Desconto sobre o subtotal (a taxa de entrega não entra), calculado e limitado no servidor.

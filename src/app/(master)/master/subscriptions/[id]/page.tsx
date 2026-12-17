@@ -49,24 +49,24 @@ export default async function SubscriptionDetailPage({ params }: { params: { id:
         </span>
       </IdentityHeader>
 
-      <Card>
+      <Card className="kg-rise kg-rise-1">
         <h2 className="kg-section-title">Contrato</h2>
         <dl className="mt-3 grid gap-3 text-base sm:grid-cols-2">
-          <div className="rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-4 py-3">
+          <div className="min-w-0 rounded-[var(--kg-radius-lg)] border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-4 py-3">
             <dt className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Início</dt>
             <dd className="mt-0.5 text-lg font-bold tabular-nums text-[var(--kg-text)]">{formatDate(subscription.starts_at)}</dd>
           </div>
-          <div className="rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-4 py-3">
+          <div className="min-w-0 rounded-[var(--kg-radius-lg)] border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-4 py-3">
             <dt className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Próximo vencimento</dt>
             <dd className="mt-0.5 text-lg font-bold tabular-nums text-[var(--kg-text)]">{formatDate(subscription.next_billing_at)}</dd>
           </div>
-          <div className="rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-4 py-3">
+          <div className="min-w-0 rounded-[var(--kg-radius-lg)] border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-4 py-3">
             <dt className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Código da cobrança</dt>
             <dd className="mt-0.5 break-all font-mono text-sm font-semibold text-[var(--kg-text)]">
               {subscription.external_id ?? "assinatura ainda sem cobrança ligada"}
             </dd>
           </div>
-          <div className="rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-4 py-3">
+          <div className="min-w-0 rounded-[var(--kg-radius-lg)] border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-4 py-3">
             <dt className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Criada em</dt>
             <dd className="mt-0.5 text-lg font-bold tabular-nums text-[var(--kg-text)]">{formatDateTime(subscription.created_at)}</dd>
           </div>
@@ -76,7 +76,7 @@ export default async function SubscriptionDetailPage({ params }: { params: { id:
         </p>
       </Card>
 
-      <Card>
+      <Card className="kg-rise kg-rise-2">
         <h2 className="kg-section-title">Histórico de cobranças ({events.length})</h2>
         {events.length === 0 ? (
           <div className="mt-3">

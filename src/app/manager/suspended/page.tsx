@@ -32,8 +32,8 @@ export default async function ManagerSuspendedPage() {
   const tenantName = manager?.tenant.name ?? null;
 
   return (
-    <main className="relative min-h-screen bg-[var(--kg-surface-2)]">
-      <div className="relative mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-12">
+    <main className="relative min-h-dvh bg-[var(--kg-bg)]">
+      <div className="relative mx-auto flex min-h-screen w-full max-w-md kg-rise flex-col justify-center px-5 py-6 sm:py-12">
         <p className="flex items-center gap-2.5">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--kg-primary)] text-[var(--kg-on-primary)]" aria-hidden="true">
             <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] fill-current">
@@ -49,9 +49,9 @@ export default async function ManagerSuspendedPage() {
         </p>
 
         <div className="mt-6 flex flex-col items-center text-center sm:mt-10">
-          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--kg-status-new-bg)] text-[var(--kg-status-new-fg)] sm:h-20 sm:w-20" aria-hidden="true">
-            <svg viewBox="0 0 24 24" className="h-9 w-9 fill-current">
-              <path d="M7 4h3.5v16H7V4Zm6.5 0H17v16h-3.5V4Z" />
+          <span className="flex h-16 w-16 items-center justify-center kg-pop rounded-full bg-[var(--kg-status-new-bg)] text-[var(--kg-status-new-fg)] shadow-[var(--kg-shadow)] sm:h-20 sm:w-20" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-9 w-9" aria-hidden="true">
+              <path d="M9 5v14M15 5v14" />
             </svg>
           </span>
           <h1 className="kg-title mt-5">Acesso temporariamente suspenso</h1>
@@ -60,7 +60,7 @@ export default async function ManagerSuspendedPage() {
           </p>
         </div>
 
-        <Card className="mt-7 border-[var(--kg-status-new-dot)]">
+        <Card className="kg-rise kg-rise-2 mt-7 border-[var(--kg-status-new-dot)] shadow-[var(--kg-shadow-lg)] sm:p-6">
           <p className="break-words text-base leading-relaxed text-[var(--kg-text)]">
             {tenantName ? (
               <>

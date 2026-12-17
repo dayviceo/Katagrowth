@@ -82,7 +82,7 @@ export default async function DomainsPage({
         </p>
       )}
 
-      <Card>
+      <Card className="kg-rise kg-rise-1">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="kg-section-title">Link que funciona hoje</h2>
           <Badge tone="brand">
@@ -99,7 +99,7 @@ export default async function DomainsPage({
         </p>
       </Card>
 
-      <Card>
+      <Card className="kg-rise kg-rise-2">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="kg-section-title">Subdomínio da plataforma</h2>
           {subdomain ? (
@@ -126,7 +126,7 @@ export default async function DomainsPage({
         )}
       </Card>
 
-      <Card>
+      <Card className="kg-rise kg-rise-3">
         <h2 className="kg-section-title">Domínio personalizado</h2>
         <p className="mt-2 text-base leading-relaxed text-[var(--kg-muted)]">
           Você pode solicitar o uso de um domínio seu (ex.: cardápio.meu-restaurante.com.br). A solicitação fica
@@ -135,7 +135,7 @@ export default async function DomainsPage({
         </p>
 
         {customDomains.length === 0 ? (
-          <p className="mt-4 text-base leading-relaxed text-[var(--kg-muted)]">Nenhum domínio personalizado solicitado ainda.</p>
+          <p className="kg-empty mt-4">Nenhum domínio personalizado solicitado ainda.</p>
         ) : (
           <ul className="mt-2 flex flex-col text-base">
             {customDomains.map((d) => (

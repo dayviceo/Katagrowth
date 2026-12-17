@@ -30,7 +30,7 @@ export default function NewTenantPage({ searchParams }: { searchParams: { error?
 
       {errorMessage && <p className="kg-alert-error" role="alert">{errorMessage}</p>}
 
-      <Card className="max-w-2xl">
+      <Card className="kg-rise kg-rise-1 max-w-2xl shadow-[var(--kg-shadow-lg)] sm:p-6">
         <form action={createTenantAction} className="flex flex-col gap-4">
           <label className="kg-label">
             Nome do restaurante
@@ -41,14 +41,14 @@ export default function NewTenantPage({ searchParams }: { searchParams: { error?
             <Input name="slug" required minLength={2} maxLength={63} pattern="[a-z0-9][a-z0-9-]*" placeholder="ex.: cantina-do-ze" />
             <span className="text-sm font-normal leading-relaxed text-[var(--kg-muted)]">
               O cardápio ficará em{" "}
-              <span className="break-all rounded-md bg-[var(--kg-surface-2)] px-2 py-0.5 font-mono text-sm font-semibold text-[var(--kg-text)]">
+              <span className="break-all rounded-md border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-2 py-0.5 font-mono text-sm font-semibold text-[var(--kg-text)]">
                 seu-restaurante.katagrowth.com.br
               </span>
               . Só letras minúsculas, números e hífen.
             </span>
           </label>
           <div>
-            <Button type="submit">Criar cliente</Button>
+            <Button type="submit" className="min-h-12 w-full text-base sm:w-auto">Criar cliente</Button>
           </div>
         </form>
         <p className="kg-alert-warn mt-5">

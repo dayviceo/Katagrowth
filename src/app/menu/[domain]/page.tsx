@@ -94,8 +94,8 @@ function MenuStateShell({
 }) {
   return (
     <main className="min-h-screen bg-[var(--kg-bg)] text-[var(--kg-text)]">
-      <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col items-center justify-center px-5 py-10 text-center sm:py-16">
-        <span className="flex h-16 w-16 items-center justify-center rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-muted)] shadow-soft sm:h-20 sm:w-20" aria-hidden="true">
+      <div className="kg-rise mx-auto flex min-h-screen w-full max-w-md flex-col items-center justify-center px-5 py-10 text-center sm:py-16">
+        <span className="kg-pop flex h-16 w-16 items-center justify-center rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-muted)] shadow-[var(--kg-shadow)] sm:h-20 sm:w-20" aria-hidden="true">
           <svg viewBox="0 0 24 24" className="h-9 w-9 fill-current">
             <path d={icon} />
           </svg>
@@ -105,7 +105,7 @@ function MenuStateShell({
         <p className="mt-7 w-full sm:w-auto">
           <a
             href="/"
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[var(--kg-primary)] px-6 text-center text-base font-bold text-[var(--kg-on-primary)] transition-colors hover:bg-[var(--kg-primary-hover)] active:scale-[0.98] sm:w-auto"
+            className="kg-btn-primary inline-flex min-h-12 w-full items-center justify-center rounded-full px-6 text-center text-base font-bold transition active:scale-[0.98] sm:w-auto"
           >
             Voltar para a KataGrowth
           </a>

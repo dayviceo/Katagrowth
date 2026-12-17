@@ -51,32 +51,32 @@ export default async function MasterPage() {
         title="Visão geral da plataforma"
         subtitle="Restaurantes, assinaturas, receita mensal contratada e acontecimentos recentes."
       >
-        <span className="kg-chip max-w-full border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">
+        <span className="kg-chip max-w-full border-[var(--kg-border-strong)] bg-[var(--kg-surface)] text-[var(--kg-text)]">
           {subsByStatus.ACTIVE ?? 0} assinatura(s) ativa(s)
         </span>
       </IdentityHeader>
 
-      <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-4">
+      <div className="kg-rise kg-rise-1 grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-4">
         <Card>
-          <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Restaurantes</p>
-          <p className="mt-1 break-words text-3xl font-extrabold tracking-tight text-[var(--kg-text)]">{tenants.length}</p>
+          <p className="kg-metric-label">Restaurantes</p>
+          <p className="kg-metric-value">{tenants.length}</p>
         </Card>
         <Card>
-          <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Assinaturas</p>
-          <p className="mt-1 break-words text-3xl font-extrabold tracking-tight text-[var(--kg-text)]">{subscriptions.length}</p>
+          <p className="kg-metric-label">Assinaturas</p>
+          <p className="kg-metric-value">{subscriptions.length}</p>
         </Card>
-        <Card className="kg-active">
-          <p className="text-xs font-bold uppercase tracking-wide opacity-80">Receita mensal contratada</p>
-          <p className="mt-1 break-words text-3xl font-extrabold tracking-tight tabular-nums">{formatBRL(mrrCents)}</p>
+        <Card className="kg-active shadow-[var(--kg-shadow-lg)]">
+          <p className="text-xs font-extrabold uppercase tracking-[0.12em] opacity-80">Receita mensal contratada</p>
+          <p className="mt-1.5 break-words text-[26px] font-extrabold tracking-tight tabular-nums sm:text-4xl">{formatBRL(mrrCents)}</p>
           <p className="mt-1 text-sm opacity-80">Soma dos planos ativos. Não é dinheiro já recebido.</p>
         </Card>
         <Card>
-          <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Assinaturas ativas</p>
-          <p className="mt-1 break-words text-3xl font-extrabold tracking-tight text-[var(--kg-text)]">{subsByStatus.ACTIVE ?? 0}</p>
+          <p className="kg-metric-label">Assinaturas ativas</p>
+          <p className="kg-metric-value">{subsByStatus.ACTIVE ?? 0}</p>
         </Card>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="kg-rise kg-rise-2 grid gap-4 md:grid-cols-2">
         <Card>
           <h2 className="kg-section-title">Restaurantes por situação</h2>
           {tenants.length === 0 ? (
@@ -84,7 +84,7 @@ export default async function MasterPage() {
           ) : (
             <ul className="mt-3 flex flex-col gap-1.5 text-base">
               {Object.entries(tenantsByStatus).map(([status, count]) => (
-                <li key={status} className="flex items-center justify-between gap-3 rounded-xl border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-3 py-2.5">
+                <li key={status} className="flex items-center justify-between gap-3 rounded-[var(--kg-radius)] border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-3 py-2.5">
                   <span className={`kg-badge ${statusBadgeClass(status)}`}>{TENANT_STATUS_LABELS[status as TenantStatus] ?? "Situação registrada"}</span>
                   <span className="text-lg font-extrabold tabular-nums text-[var(--kg-text)]">{count}</span>
                 </li>
@@ -99,7 +99,7 @@ export default async function MasterPage() {
           ) : (
             <ul className="mt-3 flex flex-col gap-1.5 text-base">
               {Object.entries(subsByStatus).map(([status, count]) => (
-                <li key={status} className="flex items-center justify-between gap-3 rounded-xl border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-3 py-2.5">
+                <li key={status} className="flex items-center justify-between gap-3 rounded-[var(--kg-radius)] border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-3 py-2.5">
                   <span className={`kg-badge ${statusBadgeClass(status)}`}>{subscriptionStatusLabel(status)}</span>
                   <span className="text-lg font-extrabold tabular-nums text-[var(--kg-text)]">{count}</span>
                 </li>
@@ -116,7 +116,7 @@ export default async function MasterPage() {
         ) : (
           <ul className="mt-2 divide-y divide-[var(--kg-border)] text-base">
             {events.map((event) => (
-              <li key={event.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
+              <li key={event.id} className="-mx-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-2 py-2.5 transition-colors hover:bg-[var(--kg-surface-2)]">
                 <span className="min-w-0 break-words text-base font-semibold text-[var(--kg-text)]">Registro da plataforma</span>
                 <span className="text-sm tabular-nums text-[var(--kg-muted)]">{formatDateTime(event.created_at)}</span>
                 <span className={`kg-badge ml-auto ${statusBadgeClass(event.delivery_status)}`}>

@@ -36,12 +36,12 @@ export default async function LeadsPage({ searchParams }: { searchParams: { erro
         title="Interessados"
         subtitle="Restaurantes em negociação: contato, estágio e próxima ação de cada um."
       >
-        <span className="kg-chip max-w-full border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">{leads.length} interessado(s)</span>
+        <span className="kg-chip max-w-full border-[var(--kg-border-strong)] bg-[var(--kg-surface)] text-[var(--kg-text)]">{leads.length} interessado(s)</span>
       </IdentityHeader>
 
       {errorMessage && <p className="kg-alert-error" role="alert">{errorMessage}</p>}
 
-      <Card>
+      <Card className="kg-rise kg-rise-1">
         <h2 className="kg-section-title">Novo interessado</h2>
         <form action={createLeadAction} className="mt-3 grid gap-3 sm:grid-cols-2">
           <label className="kg-label">
@@ -61,19 +61,19 @@ export default async function LeadsPage({ searchParams }: { searchParams: { erro
             <Input name="next_action" maxLength={200} placeholder="Ex.: ligar na segunda-feira" />
           </label>
           <div className="sm:col-span-2">
-            <Button type="submit">Cadastrar lead</Button>
+            <Button type="submit" className="min-h-11 w-full text-base sm:w-auto">Cadastrar lead</Button>
           </div>
         </form>
       </Card>
 
-      <Card>
+      <Card className="kg-rise kg-rise-2">
         <h2 className="kg-section-title">Todos os leads ({leads.length})</h2>
         {leads.length === 0 ? (
           <div className="mt-3"><EmptyState>Nenhum lead cadastrado ainda. Cadastre o primeiro contato comercial no formulário acima.</EmptyState></div>
         ) : (
           <ul className="mt-3 flex flex-col gap-3">
             {leads.map((lead) => (
-              <li key={lead.id} className="rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] p-4">
+              <li key={lead.id} className="min-w-0 rounded-[var(--kg-radius-lg)] border border-[var(--kg-border)] bg-[var(--kg-surface-2)] p-4">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                   <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full kg-active text-base font-extrabold">
                     {lead.name.trim().charAt(0).toUpperCase() || "?"}

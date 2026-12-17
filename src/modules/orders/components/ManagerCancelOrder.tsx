@@ -60,7 +60,7 @@ export function ManagerCancelOrder({
               <div className="mt-5 flex flex-col gap-2">
                 <button
                   type="submit"
-                  className="min-h-12 w-full whitespace-normal break-words rounded-full bg-red-700 px-4 py-3 text-base font-extrabold text-white transition-colors hover:bg-red-800 active:scale-[0.99]"
+                  className="min-h-12 w-full whitespace-normal break-words rounded-full bg-[var(--kg-danger)] px-4 py-3 text-base font-extrabold text-[var(--kg-on-danger)] transition active:scale-[0.99]"
                 >
                   Sim, cancelar pedido
                 </button>
@@ -68,7 +68,7 @@ export function ManagerCancelOrder({
                   type="button"
                   ref={safeRef}
                   onClick={() => setOpen(false)}
-                  className="min-h-12 w-full whitespace-normal break-words rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-4 py-3 text-base font-bold text-[var(--kg-text)]"
+                  className="kg-btn-secondary min-h-12 w-full whitespace-normal break-words rounded-full px-4 py-3 text-base font-bold transition-transform active:scale-[0.99]"
                 >
                   Não, manter pedido
                 </button>

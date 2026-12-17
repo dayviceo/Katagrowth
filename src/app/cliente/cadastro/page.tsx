@@ -38,8 +38,8 @@ export default function CustomerSignupPage({
       ? rawNext.slice(0, 500)
       : "/";
   return (
-    <main className="min-h-screen bg-[var(--kg-surface-2)]">
-      <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-12">
+    <main className="min-h-dvh bg-[var(--kg-bg)]">
+      <div className="mx-auto flex min-h-screen w-full max-w-md kg-rise flex-col justify-center px-5 py-6 sm:py-12">
         <p className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--kg-primary)] text-[var(--kg-on-primary)]" aria-hidden="true">
             <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] fill-current">
@@ -49,12 +49,12 @@ export default function CustomerSignupPage({
           <span className="text-base font-extrabold tracking-tight text-[var(--kg-text)]">
             Kata<span className="text-[var(--kg-on-primary-soft)]">Growth</span>
           </span>
-          <span className="ml-auto inline-flex rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[var(--kg-text)]">
+          <span className="ml-auto inline-flex rounded-full border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[var(--kg-text)]">
             Cliente
           </span>
         </p>
 
-        <span className="mt-6 hidden h-14 w-14 items-center justify-center rounded-2xl kg-active sm:mt-9 sm:flex" aria-hidden="true">
+        <span className="mt-6 hidden h-14 w-14 items-center justify-center rounded-2xl kg-active kg-pop shadow-[var(--kg-shadow)] sm:mt-9 sm:flex" aria-hidden="true">
           <svg viewBox="0 0 24 24" className="h-7 w-7 fill-current">
             <path d="M12 21s-7.5-4.6-9.7-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.7 12C19.5 16.4 12 21 12 21Z" />
           </svg>
@@ -68,12 +68,12 @@ export default function CustomerSignupPage({
           <div id="form-erro" className="kg-alert-error mt-6" role="alert">{friendlyFormError(searchParams.error)}</div>
         )}
 
-        <Card className="mt-6">
+        <Card className="kg-rise kg-rise-2 mt-6 shadow-[var(--kg-shadow-lg)] sm:p-6">
           <GoogleButton next={next} label="Criar conta com Google" />
           <p className="my-4 flex items-center gap-3 text-center text-sm text-[var(--kg-muted)]" aria-hidden="true">
-            <span className="h-px flex-1 bg-[var(--kg-surface-2)]" />
+            <span className="h-px flex-1 bg-[var(--kg-border)]" />
             ou crie com e-mail e senha
-            <span className="h-px flex-1 bg-[var(--kg-surface-2)]" />
+            <span className="h-px flex-1 bg-[var(--kg-border)]" />
           </p>
           <form action={signUpCustomer} className="flex flex-col gap-4">
             <input type="hidden" name="next" value={next} />
@@ -109,7 +109,7 @@ export default function CustomerSignupPage({
           {PERKS.map((perk) => (
             <li key={perk} className="flex items-start gap-2.5 text-base font-medium text-[var(--kg-text)]">
               <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--kg-primary-soft)] text-[var(--kg-on-primary-soft)]" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3">
                   <path d="m5 13 4 4L19 7" />
                 </svg>
               </span>
@@ -120,10 +120,10 @@ export default function CustomerSignupPage({
 
         <Link
           href={next}
-          className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-dashed border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-5 text-center text-base font-bold text-[var(--kg-text)] transition-colors hover:border-[var(--kg-border-strong)]"
+          className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-dashed border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-5 text-center text-base font-bold text-[var(--kg-text)] transition-colors hover:bg-[var(--kg-surface-2)]"
         >
           Continuar como convidado — pedir sem conta
-          <span aria-hidden="true">→</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0" aria-hidden="true"><path d="M4 12h15m-6-7 7 7-7 7" /></svg>
         </Link>
       </div>
     </main>

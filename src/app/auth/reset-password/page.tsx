@@ -122,10 +122,10 @@ function ResetPasswordForm() {
 
   if (phase !== "ready") {
     return (
-      <Card className="mt-6">
+      <Card className="kg-rise kg-rise-2 mt-6 shadow-[var(--kg-shadow-lg)] sm:p-6">
         {phase === "checking" ? (
           <p className="flex items-center gap-3 text-base leading-relaxed text-[var(--kg-text)]" role="status">
-            <span className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-[var(--kg-border)] border-t-[var(--kg-primary)]" aria-hidden="true" />
+            <span className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-[var(--kg-border-strong)] border-t-[var(--kg-primary)]" aria-hidden="true" />
             Conferindo o link de recuperação…
           </p>
         ) : (
@@ -158,7 +158,7 @@ function ResetPasswordForm() {
   }
 
   return (
-    <Card className="mt-6">
+    <Card className="kg-rise kg-rise-2 mt-6 shadow-[var(--kg-shadow-lg)] sm:p-6">
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         <label className="kg-label">
           Senha nova
@@ -186,7 +186,7 @@ function ResetPasswordForm() {
             aria-describedby={error ? "reset-erro" : undefined}
           />
         </label>
-        <ul className="flex flex-col gap-1.5 rounded-2xl bg-[var(--kg-surface-2)] px-4 py-3" aria-label="Conferência da senha">
+        <ul className="flex flex-col gap-1.5 rounded-[var(--kg-radius)] border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-4 py-3" aria-label="Conferência da senha">
           <CheckItem ok={password.length >= 8}>Pelo menos 8 caracteres</CheckItem>
           <CheckItem ok={confirmation.length > 0 && confirmation === password}>
             As duas senhas são iguais
@@ -207,8 +207,8 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <main className="min-h-screen bg-[var(--kg-surface-2)]">
-      <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-12">
+    <main className="min-h-dvh bg-[var(--kg-bg)]">
+      <div className="mx-auto flex min-h-screen w-full max-w-md kg-rise flex-col justify-center px-5 py-6 sm:py-12">
         <p className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--kg-primary)] text-[var(--kg-on-primary)]" aria-hidden="true">
             <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] fill-current">
@@ -218,7 +218,7 @@ export default function ResetPasswordPage() {
           <span className="text-base font-extrabold tracking-tight text-[var(--kg-text)]">
             Kata<span className="text-[var(--kg-on-primary-soft)]">Growth</span>
           </span>
-          <span className="ml-auto inline-flex rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[var(--kg-text)]">
+          <span className="ml-auto inline-flex rounded-full border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[var(--kg-text)]">
             Recuperação
           </span>
         </p>
@@ -233,7 +233,7 @@ export default function ResetPasswordPage() {
           </p>
         </div>
 
-        <span className="mt-6 hidden h-14 w-14 items-center justify-center rounded-2xl kg-active sm:flex" aria-hidden="true">
+        <span className="mt-6 hidden h-14 w-14 items-center justify-center rounded-2xl kg-active kg-pop shadow-[var(--kg-shadow)] sm:flex" aria-hidden="true">
           <svg viewBox="0 0 24 24" className="h-7 w-7 fill-current">
             <path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z" />
           </svg>
@@ -244,8 +244,11 @@ export default function ResetPasswordPage() {
         </p>
         <Suspense
           fallback={
-            <Card className="mt-6">
-              <p className="text-base text-[var(--kg-text)]">Carregando…</p>
+            <Card className="mt-6 shadow-[var(--kg-shadow-lg)] sm:p-6">
+              <p className="text-base font-semibold text-[var(--kg-text)]" role="status">Carregando…</p>
+              <div className="kg-skeleton mt-4 h-11 w-full" aria-hidden="true" />
+              <div className="kg-skeleton mt-3 h-11 w-full" aria-hidden="true" />
+              <div className="kg-skeleton mt-5 h-12 w-44 max-w-full rounded-full" aria-hidden="true" />
             </Card>
           }
         >

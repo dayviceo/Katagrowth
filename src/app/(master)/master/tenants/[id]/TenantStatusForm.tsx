@@ -91,7 +91,7 @@ export function TenantStatusForm({
           role="alertdialog"
           aria-label={`${verb} ${tenantName}?`}
           aria-describedby="tenant-status-consequence"
-          className="mt-3 rounded-2xl border border-[var(--kg-status-late-dot)] bg-[var(--kg-status-late-bg)] p-4"
+          className="kg-pop mt-3 rounded-[var(--kg-radius-lg)] border border-[var(--kg-status-late-dot)] bg-[var(--kg-status-late-bg)] p-4"
         >
           <p className="break-words text-base font-bold leading-relaxed text-[var(--kg-status-late-fg)]">
             {verb} o acesso de {tenantName}?

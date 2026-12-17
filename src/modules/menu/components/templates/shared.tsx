@@ -86,7 +86,7 @@ export function AddToCartButton({
   const style =
     variant === "outline"
       ? "border-2 border-[var(--menu-primary-strong,#146c3e)] bg-white text-[var(--menu-primary-strong,#146c3e)] hover:bg-[var(--menu-primary-strong,#146c3e)] hover:text-white"
-      : "border border-white/50 bg-[var(--menu-primary-strong,#146c3e)] text-white shadow-soft";
+      : "border border-white/50 bg-[var(--menu-primary-strong,#146c3e)] text-white shadow-[0_8px_20px_-10px_rgba(0,0,0,0.55)] hover:brightness-110";
   return (
     <button
       type="button"
@@ -96,7 +96,7 @@ export function AddToCartButton({
         event.stopPropagation();
         onAddProduct(product);
       }}
-      className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full py-2 pl-4 pr-2 text-sm font-bold transition-colors active:scale-95 ${style} ${className}`}
+      className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full py-2 pl-4 pr-2 text-sm font-bold transition active:scale-95 ${style} ${className}`}
       aria-label={`Pedir ${product.name}`}
     >
       Pedir
@@ -157,7 +157,7 @@ export function MenuSearchInput({
         value={query}
         onChange={(e) => onQueryChange(e.target.value)}
         placeholder="Buscar no cardápio…"
-        className={`min-h-11 w-full rounded-full py-2.5 pl-11 text-base outline-none focus:ring-2 ${query ? "pr-12" : "pr-4"} ${
+        className={`min-h-12 w-full rounded-full py-2.5 pl-11 text-base shadow-[0_1px_2px_rgba(23,33,28,0.06)] outline-none transition-shadow focus:ring-2 ${query ? "pr-12" : "pr-4"} ${
           dark
             ? "border border-ink-600 bg-ink-900 text-white placeholder:text-ink-200 focus:border-[var(--menu-primary-on-dark,#ffffff)] focus:ring-[var(--menu-primary-on-dark,#ffffff)]"
             : "border border-ink-300 bg-white text-ink-950 placeholder:text-ink-600 focus:border-[var(--menu-primary-strong,#146c3e)] focus:ring-[var(--menu-primary-strong,#146c3e)]"
@@ -242,8 +242,10 @@ export function MenuToolbar({
   const resultCount = categories.reduce((n, c) => n + c.products.length, 0);
   return (
     <div
-      className={`sticky z-30 -mx-4 px-4 pb-2.5 pt-3 shadow-[0_10px_24px_-18px_rgba(0,0,0,0.45)] ${
-        dark ? "border-b border-ink-700 bg-ink-950" : "border-b border-ink-200 bg-white"
+      className={`sticky z-30 -mx-4 px-4 pb-2.5 pt-3 shadow-[0_12px_28px_-20px_rgba(0,0,0,0.5)] ${
+        dark
+          ? "border-b border-ink-700 bg-ink-950/90 backdrop-blur-md"
+          : "kg-glass border-b border-ink-200"
       }`}
       style={{ top: "var(--menu-sticky-top, 0px)" }}
     >
@@ -252,7 +254,7 @@ export function MenuToolbar({
           <MenuSearchInput query={query} onQueryChange={onQueryChange} tone={tone} />
         </div>
         <div
-          className={`flex shrink-0 overflow-hidden rounded-full border ${dark ? "border-ink-600" : "border-ink-300"}`}
+          className={`flex shrink-0 overflow-hidden rounded-full border shadow-[0_1px_2px_rgba(23,33,28,0.08)] ${dark ? "border-ink-600" : "border-ink-300"}`}
           role="group"
           aria-label="Visualização do cardápio"
         >
@@ -309,12 +311,12 @@ export function MenuToolbar({
               data-category-chip={category.id}
               onClick={() => goToCategory(category.id)}
               aria-current={activeId === category.id ? "true" : undefined}
-              className={`min-h-11 max-w-[75vw] shrink-0 truncate rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors ${
+              className={`min-h-11 max-w-[75vw] shrink-0 truncate rounded-full border px-3.5 py-1.5 text-sm font-semibold transition active:scale-[0.97] ${
                 activeId === category.id
-                  ? "border-[var(--menu-primary-strong,#146c3e)] bg-[var(--menu-primary-strong,#146c3e)] text-white shadow-soft"
+                  ? "border-[var(--menu-primary-strong,#146c3e)] bg-[var(--menu-primary-strong,#146c3e)] text-white shadow-[0_8px_18px_-10px_rgba(0,0,0,0.55)]"
                   : dark
-                    ? "border-ink-600 bg-ink-900 text-ink-100"
-                    : "border-ink-300 bg-white text-ink-800"
+                    ? "border-ink-600 bg-ink-900 text-ink-100 hover:border-ink-400"
+                    : "border-ink-300 bg-white text-ink-800 shadow-[0_1px_2px_rgba(23,33,28,0.06)] hover:border-ink-400"
               }`}
             >
               {category.name}
@@ -329,7 +331,7 @@ export function MenuToolbar({
 export function EmptyMenuNotice({ tone = "light" }: { tone?: MenuTone }) {
   return (
     <div
-      className={`rounded-2xl border border-dashed px-5 py-8 text-center ${
+      className={`kg-rise rounded-[1.125rem] border border-dashed px-5 py-10 text-center ${
         tone === "dark" ? "border-ink-600 bg-ink-900 text-ink-100" : "border-ink-300 bg-white text-ink-700"
       }`}
     >
@@ -344,7 +346,7 @@ export function EmptyMenuNotice({ tone = "light" }: { tone?: MenuTone }) {
 export function NoResultsNotice({ query, tone = "light" }: { query: string; tone?: MenuTone }) {
   return (
     <div
-      className={`mt-6 rounded-2xl border border-dashed px-5 py-8 text-center ${
+      className={`kg-rise mt-6 rounded-[1.125rem] border border-dashed px-5 py-10 text-center ${
         tone === "dark" ? "border-ink-600 bg-ink-900 text-ink-100" : "border-ink-300 bg-white text-ink-700"
       }`}
       role="status"
@@ -446,8 +448,8 @@ export function MenuInfoChips({
     tone === "dark"
       ? "border-ink-600 bg-ink-900 text-ink-100"
       : tone === "onPrimary"
-        ? "border-white/50 bg-white/10 text-white"
-        : "border-ink-200 bg-white text-ink-800";
+        ? "border-white/50 bg-white/15 text-white backdrop-blur-sm"
+        : "border-ink-200 bg-white text-ink-800 shadow-[0_1px_2px_rgba(23,33,28,0.06)]";
   return (
     <ul
       className={`flex flex-wrap gap-1.5 ${align === "center" ? "justify-center" : ""}`}
@@ -495,8 +497,8 @@ export function ProductPhoto({
       data-empty-photo="compact"
       className={`${emptyClassName ?? className} flex items-center justify-center overflow-hidden ${
         tone === "dark"
-          ? "bg-[color-mix(in_srgb,var(--menu-primary)_22%,#1a211d)]"
-          : "bg-[color-mix(in_srgb,var(--menu-primary)_12%,#ffffff)]"
+          ? "bg-[linear-gradient(140deg,color-mix(in_srgb,var(--menu-primary)_30%,#1a211d),color-mix(in_srgb,var(--menu-primary)_12%,#1a211d))]"
+          : "bg-[linear-gradient(140deg,color-mix(in_srgb,var(--menu-primary)_16%,#ffffff),color-mix(in_srgb,var(--menu-primary)_6%,#ffffff))]"
       }`}
       aria-hidden="true"
     >
@@ -548,8 +550,8 @@ export function ContactBar({ settings, tone = "light" }: { settings: MenuSetting
   return (
     <nav
       aria-label="Contatos do restaurante"
-      className={`fixed inset-x-0 bottom-0 z-10 ${
-        dark ? "border-t border-ink-700 bg-ink-950" : "border-t border-ink-200 bg-white"
+      className={`fixed inset-x-0 bottom-0 z-10 shadow-[0_-12px_28px_-22px_rgba(0,0,0,0.55)] ${
+        dark ? "border-t border-ink-700 bg-ink-950/90 backdrop-blur-md" : "kg-glass border-t border-ink-200"
       }`}
     >
       <div className={`${MENU_CONTAINER_CLASS} flex gap-2 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3`}>
@@ -558,7 +560,7 @@ export function ContactBar({ settings, tone = "light" }: { settings: MenuSetting
             href={whatsappUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-full bg-brand-600 px-2 py-2.5 text-center text-sm font-bold text-white transition-colors hover:bg-brand-700 active:scale-[0.98]"
+            className="inline-flex min-h-12 min-w-0 flex-1 items-center justify-center rounded-full bg-brand-600 px-2 py-2.5 text-center text-sm font-bold text-white shadow-[0_8px_18px_-10px_rgba(20,108,62,0.7)] transition hover:bg-brand-700 active:scale-[0.98]"
           >
             WhatsApp
           </a>

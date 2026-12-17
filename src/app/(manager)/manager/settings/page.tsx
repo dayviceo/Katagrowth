@@ -9,6 +9,8 @@ import { getTenantSettings } from "@/modules/branding/service";
 import { Card } from "@/components/ui/card";
 import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { SoundToggle } from "@/components/ui/sound-toggle";
 import { Input } from "@/components/ui/input";
 import { deleteDeliveryZoneAction, saveDeliveryZoneAction, saveOperationSettingsAction, saveOrderSettingsAction, saveSettingsAction } from "@/app/(manager)/manager/settings/actions";
 import { listDeliveryZones } from "@/modules/delivery/service";
@@ -49,7 +51,7 @@ export default async function SettingsPage({
       <IdentityHeader
         identity="settings"
         title="Configurações"
-        subtitle="Horários, contatos e regras. Cada grupo salva separado."
+        subtitle="Aparência deste aparelho, horários, contatos e regras. Cada grupo salva separado."
       >
         <span className="kg-chip max-w-full break-words border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">{manager.tenant.name}</span>
       </IdentityHeader>
@@ -66,6 +68,53 @@ export default async function SettingsPage({
         <p className="kg-alert-warn" role="alert">Seu cargo ({MEMBER_ROLE_LABELS[manager.role]}) é somente leitura. Apenas o dono ou o gerente editam as configurações.</p>
       )}
 
+      <nav aria-label="Seções das configurações" className="kg-rise kg-rise-1 -mx-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+        {[
+          ["#aparencia", "Aparência"],
+          ["#horarios", "Horários e contatos"],
+          ["#pedidos", "Pedidos"],
+          ["#zonas", "Zonas de entrega"],
+          ["#equipe", "Operação da equipe"],
+        ].map(([href, label]) => (
+          <a key={href} href={href} className="kg-chip kg-btn-secondary shrink-0">
+            {label}
+          </a>
+        ))}
+      </nav>
+
+      <div id="aparencia" className="kg-rise kg-rise-1 scroll-mt-24">
+        <Card>
+          <h2 className="kg-section-title">Aparência e sons deste aparelho</h2>
+          <p className="mt-1 text-sm leading-relaxed text-[var(--kg-muted)]">
+            Tema e som são preferência de quem está usando este celular ou computador — não
+            mudam o cardápio do cliente nem os outros aparelhos da equipe.
+          </p>
+          <div className="mt-3 flex flex-col">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-[var(--kg-border)] py-3">
+              <span className="min-w-0 flex-1 basis-52">
+                <strong className="block text-base text-[var(--kg-text)]">Tema claro ou escuro</strong>
+                <span className="mt-0.5 block text-sm leading-relaxed text-[var(--kg-muted)]">
+                  Escuro cansa menos à noite e na cozinha com pouca luz; a escolha fica salva
+                  neste aparelho.
+                </span>
+              </span>
+              <ThemeToggle className="min-w-11 justify-center" />
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3">
+              <span className="min-w-0 flex-1 basis-52">
+                <strong className="block text-base text-[var(--kg-text)]">Sons de alerta e toque</strong>
+                <span className="mt-0.5 block text-sm leading-relaxed text-[var(--kg-muted)]">
+                  Pedido novo e pedido pronto apitam neste aparelho. Ao ligar, um som de amostra
+                  toca para você conferir o volume. Desligado, os avisos continuam na tela.
+                </span>
+              </span>
+              <SoundToggle className="min-w-11 justify-center" />
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      <div id="horarios" className="kg-rise kg-rise-2 scroll-mt-24">
       <Card>
         <form action={saveSettingsAction} className="flex flex-col gap-5">
           <fieldset className="border-t border-[var(--kg-border)] pt-4 first:border-t-0 first:pt-0">
@@ -131,7 +180,9 @@ export default async function SettingsPage({
           {canWrite && <Button type="submit" className="w-full sm:w-auto sm:self-start">Salvar configurações</Button>}
         </form>
       </Card>
+      </div>
 
+      <div id="pedidos" className="kg-rise kg-rise-2 scroll-mt-24">
       <Card>
         <form action={saveOrderSettingsAction} className="flex flex-col gap-4">
           <fieldset>
@@ -177,8 +228,9 @@ export default async function SettingsPage({
           {canWrite && <Button type="submit" className="w-full sm:w-auto sm:self-start">Salvar pedidos</Button>}
         </form>
       </Card>
+      </div>
 
-
+      <div id="zonas" className="kg-rise kg-rise-3 scroll-mt-24">
       <Card>
         <fieldset>
           <legend className="kg-section-title">Zonas de entrega</legend>
@@ -243,14 +295,17 @@ export default async function SettingsPage({
               </form>
             )}
             {deliveryZones.length === 0 && (
-              <p className="text-base text-[var(--kg-muted)]">
-                Nenhuma zona ainda: o delivery usa a taxa padrão para todos os bairros.
+              <p className="kg-empty">
+                Nenhuma zona ainda: o delivery usa a taxa padrão para todos os bairros. Crie a
+                primeira zona acima quando quiser taxa ou tempo diferentes por bairro ou raio.
               </p>
             )}
           </div>
         </fieldset>
       </Card>
+      </div>
 
+      <div id="equipe" className="kg-rise kg-rise-3 scroll-mt-24">
       <Card>
         <form action={saveOperationSettingsAction} className="flex flex-col gap-4">
           <fieldset>
@@ -314,6 +369,7 @@ export default async function SettingsPage({
           {canWrite && <Button type="submit" className="w-full sm:w-auto sm:self-start">Salvar operação</Button>}
         </form>
       </Card>
+      </div>
     </div>
   );
 }

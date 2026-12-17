@@ -45,7 +45,7 @@ export function QuickActions({
   }
 
   const linkClass =
-    "flex min-h-14 w-full items-center justify-center break-words rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-4 py-3 text-center text-lg font-bold text-[var(--kg-text)]";
+    "kg-btn-secondary flex min-h-14 w-full items-center justify-center break-words rounded-2xl px-4 py-3 text-center text-lg font-bold shadow-[var(--kg-shadow)] transition-transform active:scale-[0.98]";
 
   return (
     <>
@@ -75,7 +75,7 @@ export function QuickActions({
                 ref={closeRef}
                 aria-label="Fechar"
                 onClick={() => setOpen(false)}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] text-lg font-extrabold text-[var(--kg-text)]"
+                className="kg-btn-secondary flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg font-extrabold transition-transform active:scale-95"
               >
                 ×
               </button>

@@ -40,6 +40,7 @@ import {
 import { resolveDeliveryZone, zoneFromRow, type GeoPoint } from "@/modules/delivery/zones";
 import { composeStructuredAddress, geocodeAddress } from "@/modules/delivery/geo";
 import { DeliveryMap } from "@/modules/delivery/components/DeliveryMap";
+import { playUiSound } from "@/lib/sound";
 
 export interface CartLine {
   key: string;
@@ -201,7 +202,7 @@ export function ProductOrderModal({
     <Dialog
       onClose={onClose}
       label={product.name}
-      panelClassName="max-h-[92dvh] w-full min-w-0 max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl bg-[var(--kg-surface)] text-[var(--kg-text)] shadow-soft sm:rounded-3xl"
+      panelClassName="max-h-[92dvh] w-full min-w-0 max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl bg-[var(--kg-surface)] text-[var(--kg-text)] shadow-[var(--kg-shadow-lg)] sm:rounded-3xl"
     >
       <div style={brandStyle}>
         {product.image_url ? (
@@ -225,7 +226,7 @@ export function ProductOrderModal({
             className="relative flex h-28 items-center justify-center bg-[color-mix(in_srgb,var(--client-primary,var(--kg-primary))_14%,var(--kg-surface))]"
             aria-hidden="true"
           >
-            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--kg-surface)] text-2xl font-extrabold text-[var(--client-accent,var(--kg-on-primary-soft))] shadow-soft">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--kg-surface)] text-2xl font-extrabold text-[var(--client-accent,var(--kg-on-primary-soft))] shadow-[var(--kg-shadow)]">
               {product.name.trim().charAt(0).toUpperCase() || "?"}
             </span>
             <span className="absolute left-1/2 top-3 h-1.5 w-12 -translate-x-1/2 rounded-full bg-[var(--kg-border)]" />
@@ -306,7 +307,7 @@ export function ProductOrderModal({
 
         {error && <p id="produto-erro" className="kg-alert-error mt-4" role="alert">{error}</p>}
 
-        <div className="sticky bottom-0 -mx-4 mt-5 flex items-center gap-3 border-t border-[var(--kg-border)] bg-[var(--kg-surface)] px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_20px_rgba(0,0,0,0.06)] sm:-mx-5 sm:px-5">
+        <div className="kg-glass sticky bottom-0 -mx-4 mt-5 flex items-center gap-3 border-t border-[var(--kg-border)] px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_28px_-20px_rgba(0,0,0,0.45)] sm:-mx-5 sm:px-5">
           <div className="flex items-center gap-2" aria-label="Quantidade">
             <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] text-xl font-bold text-[var(--kg-text)] transition hover:bg-[var(--kg-surface-2)] active:scale-95" aria-label="Diminuir">
               −
@@ -319,7 +320,7 @@ export function ProductOrderModal({
           <button
             type="button"
             onClick={confirm}
-            className="min-h-12 min-w-0 flex-1 rounded-full bg-[var(--client-primary,var(--kg-primary))] px-4 py-3 text-base font-extrabold text-[var(--client-on-primary,var(--kg-on-primary))] shadow-soft transition-transform active:scale-[0.98]"
+            className="min-h-[3.25rem] min-w-0 flex-1 rounded-full bg-[var(--client-primary,var(--kg-primary))] px-4 py-3 text-base font-extrabold tabular-nums text-[var(--client-on-primary,var(--kg-on-primary))] shadow-[0_14px_28px_-14px_rgba(0,0,0,0.55)] transition hover:brightness-110 active:scale-[0.98]"
           >
             Adicionar · {formatBRL(total)}
           </button>
@@ -842,6 +843,8 @@ export function CartDrawer({
       } catch {
         /* perfil é conveniência; pedido já foi feito */
       }
+      // Confirmação sonora curta (respeita o mudo persistido do aparelho).
+      playUiSound("success");
       onPlaced(payload.publicToken);
     } catch {
       setError("Sem conexão para enviar o pedido. Confira a internet e tente de novo.");
@@ -870,7 +873,7 @@ export function CartDrawer({
       onClose={onClose}
       label="Seu pedido"
       initialFocusRef={closeButtonRef}
-      panelClassName="max-h-[94dvh] w-full min-w-0 max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl bg-[var(--kg-bg)] px-4 pt-4 text-[var(--kg-text)] shadow-soft sm:rounded-3xl sm:px-5 sm:pt-5"
+      panelClassName="max-h-[94dvh] w-full min-w-0 max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl bg-[var(--kg-bg)] px-4 pt-4 text-[var(--kg-text)] shadow-[var(--kg-shadow-lg)] sm:rounded-3xl sm:px-5 sm:pt-5"
     >
       <div style={brandStyle}>
         <div className="flex items-start justify-between gap-3">
@@ -924,7 +927,7 @@ export function CartDrawer({
         </p>
 
         {lines.length === 0 ? (
-          <div className="kg-empty mt-5 mb-6">
+          <div className="kg-empty kg-rise mt-5 mb-6">
             <p className="font-bold text-[var(--kg-text)]">Carrinho vazio</p>
             <p className="mt-1">Adicione itens do cardápio para montar seu pedido.</p>
           </div>
@@ -936,7 +939,7 @@ export function CartDrawer({
             </p>
             <ul className="mt-3 flex flex-col gap-3">
               {lines.map((line) => (
-                <li key={line.key} className="rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] p-3.5">
+                <li key={line.key} className="rounded-[1.125rem] border border-[var(--kg-border)] bg-[var(--kg-surface)] p-3.5 shadow-[var(--kg-shadow)]">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="break-words text-base font-semibold leading-snug text-[var(--kg-text)]">{line.name}</p>
@@ -966,7 +969,7 @@ export function CartDrawer({
               ))}
             </ul>
 
-            <div ref={modeSectionRef} tabIndex={-1} className="mt-4 rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] p-4 focus:outline-none">
+            <div ref={modeSectionRef} tabIndex={-1} className="mt-4 rounded-[1.125rem] border border-[var(--kg-border)] bg-[var(--kg-surface)] p-4 shadow-[var(--kg-shadow)] focus:outline-none">
               <p className="flex items-center gap-2 text-base font-extrabold tracking-tight text-[var(--kg-text)]">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--client-primary,var(--kg-primary))] text-xs font-black text-[var(--client-on-primary,var(--kg-on-primary))]" aria-hidden="true">2</span>
                 Como quer receber?
@@ -989,7 +992,7 @@ export function CartDrawer({
                       setFulfillment(value);
                       setError(null);
                     }}
-                    className={`min-h-12 min-w-0 break-words rounded-2xl border px-1 py-2.5 text-base font-bold transition-colors ${fulfillment === value ? "border-[var(--client-primary,var(--kg-primary))] bg-[var(--client-primary,var(--kg-primary))] text-[var(--client-on-primary,var(--kg-on-primary))] shadow-soft" : "border-[var(--kg-border-strong)] bg-[var(--kg-surface)] text-[var(--kg-text)] hover:border-[var(--kg-text)]"}`}
+                    className={`min-h-12 min-w-0 break-words rounded-2xl border px-1 py-2.5 text-base font-bold transition-colors ${fulfillment === value ? "border-[var(--client-primary,var(--kg-primary))] bg-[var(--client-primary,var(--kg-primary))] text-[var(--client-on-primary,var(--kg-on-primary))] shadow-[var(--kg-shadow)]" : "border-[var(--kg-border-strong)] bg-[var(--kg-surface)] text-[var(--kg-text)] hover:border-[var(--kg-text)]"}`}
                   >
                     {label}
                   </button>
@@ -1049,7 +1052,7 @@ export function CartDrawer({
               )}
             </div>
 
-            <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] p-4">
+            <div className="mt-4 flex flex-col gap-3 rounded-[1.125rem] border border-[var(--kg-border)] bg-[var(--kg-surface)] p-4 shadow-[var(--kg-shadow)]">
               <p className="flex items-center gap-2 text-base font-extrabold tracking-tight text-[var(--kg-text)]">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--client-primary,var(--kg-primary))] text-xs font-black text-[var(--client-on-primary,var(--kg-on-primary))]" aria-hidden="true">3</span>
                 Seus dados e pagamento
@@ -1273,7 +1276,7 @@ export function CartDrawer({
                       type="button"
                       aria-pressed={payment === method}
                       onClick={() => setPayment(method)}
-                      className={`min-h-11 min-w-0 flex-1 basis-24 rounded-full border px-3 py-2 text-base font-bold transition-colors ${payment === method ? "border-[var(--client-primary,var(--kg-primary))] bg-[var(--client-primary,var(--kg-primary))] text-[var(--client-on-primary,var(--kg-on-primary))] shadow-soft" : "border-[var(--kg-border-strong)] bg-[var(--kg-surface)] text-[var(--kg-text)] hover:border-[var(--kg-text)]"}`}
+                      className={`min-h-11 min-w-0 flex-1 basis-24 rounded-full border px-3 py-2 text-base font-bold transition-colors ${payment === method ? "border-[var(--client-primary,var(--kg-primary))] bg-[var(--client-primary,var(--kg-primary))] text-[var(--client-on-primary,var(--kg-on-primary))] shadow-[var(--kg-shadow)]" : "border-[var(--kg-border-strong)] bg-[var(--kg-surface)] text-[var(--kg-text)] hover:border-[var(--kg-text)]"}`}
                     >
                       {PAYMENT_LABELS[method]}
                     </button>
@@ -1327,7 +1330,7 @@ export function CartDrawer({
               )}
             </div>
 
-            <dl className="mt-4 space-y-1.5 rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] p-4 text-base text-[var(--kg-text)]">
+            <dl className="mt-4 space-y-1.5 rounded-[1.125rem] border border-[var(--kg-border)] bg-[var(--kg-surface)] p-4 text-base text-[var(--kg-text)] shadow-[var(--kg-shadow)]">
               <div className="flex justify-between gap-3 [&>dd]:shrink-0 [&>dd]:tabular-nums">
                 <dt>Subtotal</dt>
                 <dd>{formatBRL(subtotalCents)}</dd>
@@ -1375,7 +1378,7 @@ export function CartDrawer({
               </p>
             )}
 
-            <div className="sticky bottom-0 -mx-4 mt-5 border-t border-[var(--kg-border)] bg-[var(--kg-bg)] px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_20px_rgba(0,0,0,0.06)] sm:-mx-5 sm:px-5">
+            <div className="kg-glass sticky bottom-0 -mx-4 mt-5 border-t border-[var(--kg-border)] px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_28px_-20px_rgba(0,0,0,0.45)] sm:-mx-5 sm:px-5">
               <button
                 type="button"
                 disabled={sending || !settings.accepting}
@@ -1385,7 +1388,7 @@ export function CartDrawer({
                     ? "checkout-falta"
                     : undefined
                 }
-                className="flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[var(--client-primary,var(--kg-primary))] px-4 py-3.5 text-base font-extrabold text-[var(--client-on-primary,var(--kg-on-primary))] shadow-soft transition-transform active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex min-h-[3.75rem] w-full items-center justify-center gap-2 rounded-full bg-[var(--client-primary,var(--kg-primary))] px-4 py-3.5 text-base font-extrabold tabular-nums text-[var(--client-on-primary,var(--kg-on-primary))] shadow-[0_16px_32px_-14px_rgba(0,0,0,0.55)] transition hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {sending ? (
                   <>

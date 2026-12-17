@@ -40,16 +40,16 @@ export default async function SubscriptionsPage() {
         title="Assinaturas"
         subtitle="Contratos e assinaturas dos clientes. Somente leitura — pagamento só é confirmado pela equipe da plataforma."
       >
-        <span className="kg-chip max-w-full border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">{subscriptions.length} assinatura(s)</span>
+        <span className="kg-chip max-w-full border-[var(--kg-border-strong)] bg-[var(--kg-surface)] text-[var(--kg-text)]">{subscriptions.length} assinatura(s)</span>
       </IdentityHeader>
 
-      <Card>
+      <Card className="kg-rise kg-rise-1">
         {subscriptions.length === 0 ? (
           <EmptyState>Nenhuma assinatura registrada ainda.</EmptyState>
         ) : (
           <ul className="divide-y divide-[var(--kg-border)]">
             {subscriptions.map((sub) => (
-              <li key={sub.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-3 text-base">
+              <li key={sub.id} className="-mx-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl px-2 transition-colors hover:bg-[var(--kg-surface-2)] py-3 text-base">
                 <Link href={`/master/subscriptions/${sub.id}`} className="inline-flex min-h-11 items-center break-words font-bold text-[var(--kg-text)] underline-offset-4 hover:underline">
                   {tenantNameById.get(sub.tenant_id) ?? "Cliente removido"}
                 </Link>

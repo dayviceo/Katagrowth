@@ -294,7 +294,7 @@ export default async function AddonsPage({
       )}
 
       {canWrite && (
-        <Card>
+        <Card className="kg-rise kg-rise-3">
           <h2 className="kg-section-title">Novo grupo de adicionais</h2>
           <AddonGroupForm savedToken={searchParams.saved?.startsWith("grupo-") ? searchParams.saved : undefined} />
         </Card>

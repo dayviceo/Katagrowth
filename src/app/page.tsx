@@ -53,12 +53,12 @@ const FEATURES = [
   {
     title: "Operação inteira",
     text: "Cozinha, garçons e entregadores com telas próprias, alerta de pedido em qualquer aba e atribuição justa.",
-    icon: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7 1a3.5 3.5 0 1 0-2.6-5.8A5.5 5.5 0 0 1 15 11c.3 0 .7 0 1 .1ZM2 20c.6-3.4 3.4-5 7-5s6.4 1.6 7 5H2Zm15.6-.4c-.3-2.2-1.4-3.8-3.1-4.7 3 .3 5.4 1.8 5.9 4.7h-2.8Z",
+    icon: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm6.5.5a3 3 0 1 0-2.2-5M3 20c.5-3.2 2.9-5 6-5s5.5 1.8 6 5M16.8 15.4c2.3.5 3.8 2.1 4.2 4.6",
   },
   {
     title: "Financeiro claro",
     text: "Receita dos pedidos concluídos, despesas, meta mensal e resultado — sem planilha paralela.",
-    icon: "M3 9.5 12 4l9 5.5V11H3V9.5ZM5 13h3v6H5v-6Zm5.5 0h3v6h-3v-6ZM16 13h3v6h-3v-6ZM3 20h18v1.5H3V20Z",
+    icon: "M4 20V10m6 10V4m6 16v-8m4 8H2",
   },
 ];
 
@@ -144,56 +144,78 @@ function BrandMark({ className = "h-9 w-9" }: { className?: string }) {
 }
 
 const primaryCta =
-  "inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[var(--kg-primary)] px-6 text-center text-base font-bold text-[var(--kg-on-primary)] transition-colors hover:bg-[var(--kg-primary-hover)] active:scale-[0.98] sm:w-auto";
+  "kg-btn-primary inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-center text-base font-bold active:scale-[0.98] sm:w-auto";
 const secondaryCta =
-  "inline-flex min-h-12 w-full items-center justify-center rounded-full border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-6 text-center text-base font-bold text-[var(--kg-text)] transition-colors hover:bg-[var(--kg-surface-2)] active:scale-[0.98] sm:w-auto";
+  "kg-btn-secondary inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-center text-base font-bold active:scale-[0.98] sm:w-auto";
+const eyebrow =
+  "flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--kg-on-primary-soft)]";
+
+/** Ilustração da operação (sem números/dados): os três canais reais
+ * do produto nos status reais da cozinha. Decorativa p/ leitor de tela. */
+const OPERATION_ROWS = [
+  { status: "Novo", dot: "bg-[var(--kg-status-new-dot)]", chip: "kg-status-new", title: "Pedido na mesa pelo QR Code", text: "Chega na cozinha e no painel na hora." },
+  { status: "Preparando", dot: "bg-[var(--kg-status-prep-dot)]", chip: "kg-status-prep", title: "Pedido de delivery", text: "Equipe e entregador veem a mesma fila." },
+  { status: "Pronto", dot: "bg-[var(--kg-status-ready-dot)]", chip: "kg-status-ready", title: "Retirada no balcão", text: "Alerta de pedido pronto em qualquer aba." },
+];
 
 export default function HomePage() {
   // Botão de demonstração agendada só existe com NEXT_PUBLIC_CAL_URL
   // válida (https cal.com/subdomínio); sem env, nenhum botão quebrado.
   const calUrl = calDemoUrl();
   return (
-    <main className="min-h-screen bg-[var(--kg-bg)] text-[var(--kg-text)]">
-      {/* Hero */}
-      <section className="border-b border-[var(--kg-border)] bg-[var(--kg-surface)]">
-        <div className="mx-auto max-w-5xl px-5 pb-10 pt-5 sm:pb-16 sm:pt-6">
-          <div className="flex items-center justify-between gap-3">
-            <p className="flex items-center gap-2.5">
-              <BrandMark />
-              <span className="text-base font-extrabold tracking-tight">KataGrowth</span>
-            </p>
-            <Link
-              href="/manager/login"
-              className="inline-flex min-h-11 items-center rounded-full border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-5 text-base font-bold text-[var(--kg-text)] transition-colors hover:bg-[var(--kg-surface-2)]"
-            >
+    <main className="min-h-dvh bg-[var(--kg-bg)] text-[var(--kg-text)]">
+      <header className="kg-glass sticky top-0 z-40 border-b border-[var(--kg-border)]">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3">
+          <p className="flex min-w-0 items-center gap-2.5">
+            <BrandMark />
+            <span className="truncate text-base font-extrabold tracking-tight">KataGrowth</span>
+          </p>
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Seções da página">
+            <a href="#recursos" className="kg-nav-link">Recursos</a>
+            <a href="#planos" className="kg-nav-link">Planos</a>
+            <a href="#como-contratar" className="kg-nav-link">Como contratar</a>
+          </nav>
+          <div className="flex shrink-0 items-center gap-2">
+            <Link href="/manager/login" className="kg-btn-secondary inline-flex min-h-11 items-center rounded-full px-5 text-base font-bold">
               Entrar
             </Link>
+            <a href="#contratar" className="kg-btn-primary hidden min-h-11 items-center rounded-full px-5 text-base font-bold sm:inline-flex">
+              Contratar
+            </a>
           </div>
+        </div>
+      </header>
 
-          <p className="mt-8 text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--kg-muted)] sm:mt-12">
+      {/* Hero */}
+      <section className="border-b border-[var(--kg-border)] bg-[var(--kg-surface)]">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 pb-10 pt-8 sm:pb-16 sm:pt-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center">
+          <div className="min-w-0">
+
+          <p className={`${eyebrow} kg-rise`}>
+            <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--kg-primary)]" aria-hidden="true" />
             Cardápio digital + gestão
           </p>
-          <h1 className="mt-3 max-w-2xl text-[34px] font-extrabold leading-[1.08] tracking-tight sm:mt-4 sm:text-[56px]">
+          <h1 className="kg-rise kg-rise-1 mt-3 max-w-2xl text-[34px] font-extrabold leading-[1.08] tracking-tight sm:mt-4 sm:text-[56px]">
             O restaurante inteiro, num lugar só.
           </h1>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-[var(--kg-muted)] sm:text-lg">
+          <p className="kg-rise kg-rise-2 mt-4 max-w-xl text-base leading-relaxed text-[var(--kg-muted)] sm:text-lg">
             Cardápio com pedidos na mesa pelo QR Code, delivery e retirada — com cozinha,
             equipe e financeiro operando juntos em tempo real.
           </p>
 
-          <ul className="mt-5 flex flex-wrap gap-2" aria-label="Formas de pedir">
+          <ul className="kg-rise kg-rise-2 mt-5 flex flex-wrap gap-2" aria-label="Formas de pedir">
             {MODES.map((mode) => (
               <li
                 key={mode}
                 className="inline-flex items-center gap-2 rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-3.5 py-1.5 text-sm font-semibold"
               >
-                <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--kg-text)]" aria-hidden="true" />
+                <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--kg-primary)]" aria-hidden="true" />
                 {mode}
               </li>
             ))}
           </ul>
 
-          <div className="mt-7 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap">
+          <div className="kg-rise kg-rise-3 mt-7 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap">
             <a href="#contratar" className={primaryCta}>
               Contratar para meu restaurante
             </a>
@@ -206,24 +228,56 @@ export default function HomePage() {
               </a>
             )}
           </div>
-          <p className="mt-4 max-w-xl text-sm leading-relaxed text-[var(--kg-muted)]">
+          <p className="kg-rise kg-rise-3 mt-4 max-w-xl text-sm leading-relaxed text-[var(--kg-muted)]">
             Planos a partir de R$ 49/mês. Hoje a contratação é por conversa: você deixa o
             contato, a gente implanta com você e combina a cobrança — sem pagamento online
             por enquanto.
           </p>
+          </div>
+
+          <div className="kg-card kg-rise kg-rise-2 min-w-0 shadow-[var(--kg-shadow-lg)] sm:p-6" aria-hidden="true">
+            <div className="flex items-center justify-between gap-3">
+              <p className="flex min-w-0 items-center gap-2.5 font-extrabold tracking-tight">
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--kg-status-ready-dot)]" />
+                <span className="truncate">Operação em tempo real</span>
+              </p>
+              <span className="shrink-0 rounded-full border border-[var(--kg-border-strong)] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[var(--kg-muted)]">
+                Ilustração
+              </span>
+            </div>
+            <ul className="mt-5 flex flex-col gap-3">
+              {OPERATION_ROWS.map((row) => (
+                <li key={row.title} className="flex min-w-0 items-start gap-3 rounded-[var(--kg-radius-lg)] border border-[var(--kg-border)] bg-[var(--kg-surface-2)] p-4">
+                  <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${row.dot}`} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block break-words font-bold leading-snug">{row.title}</span>
+                    <span className="mt-0.5 block text-sm leading-relaxed text-[var(--kg-muted)]">{row.text}</span>
+                  </span>
+                  <span className={`kg-badge shrink-0 ${row.chip}`}>{row.status}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-5 flex flex-wrap gap-2">
+              {["Cozinha", "Equipe", "Financeiro"].map((area) => (
+                <span key={area} className="rounded-full bg-[var(--kg-surface-2)] px-3.5 py-1.5 text-sm font-bold text-[var(--kg-text)]">
+                  {area}
+                </span>
+              ))}
+            </p>
+          </div>
         </div>
       </section>
 
       {/* Recursos */}
-      <section className="mx-auto max-w-5xl px-5 pt-8 sm:pt-12" aria-label="Recursos">
+      <section id="recursos" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-10 sm:pt-14" aria-label="Recursos">
         <div className="grid gap-4 sm:grid-cols-3">
-          {FEATURES.map((f) => (
-            <article key={f.title} className="kg-card sm:p-6">
+          {FEATURES.map((f, i) => (
+            <article key={f.title} className={`kg-card kg-rise kg-rise-${i + 1} sm:p-6`}>
               <span
-                className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--kg-surface-2)] text-[var(--kg-text)]"
+                className="kg-active flex h-12 w-12 items-center justify-center rounded-2xl shadow-[var(--kg-shadow)]"
                 aria-hidden="true"
               >
-                <svg viewBox="0 0 24 24" className="h-6 w-6 fill-current">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
                   <path d={f.icon} />
                 </svg>
               </span>
@@ -235,8 +289,8 @@ export default function HomePage() {
       </section>
 
       {/* Planos */}
-      <section id="planos" className="mx-auto max-w-5xl scroll-mt-6 px-5 pt-10 sm:pt-14" aria-label="Planos">
-        <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--kg-muted)]">Planos</p>
+      <section id="planos" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-12 sm:pt-16" aria-label="Planos">
+        <p className={eyebrow}><span className="h-2 w-2 shrink-0 rounded-full bg-[var(--kg-primary)]" aria-hidden="true" />Planos</p>
         <h2 className="mt-2 text-[28px] font-extrabold leading-tight tracking-tight sm:text-3xl">
           Preço claro, sem letra miúda
         </h2>
@@ -247,13 +301,13 @@ export default function HomePage() {
         </p>
 
         <div className="mt-6 grid items-stretch gap-4 sm:mt-8 lg:grid-cols-3">
-          {PLANS.map((plan) => (
+          {PLANS.map((plan, i) => (
             <article
               key={plan.slug}
-              className={`flex min-w-0 flex-col rounded-[var(--kg-radius-lg)] bg-[var(--kg-surface)] p-5 shadow-[var(--kg-shadow)] sm:p-6 ${
+              className={`kg-rise kg-rise-${i + 1} flex min-w-0 flex-col rounded-[var(--kg-radius-lg)] bg-[var(--kg-surface)] p-5 sm:p-6 ${
                 plan.recommended
-                  ? "border-2 border-[var(--kg-text)]"
-                  : "border border-[var(--kg-border)]"
+                  ? "border-2 border-[var(--kg-text)] shadow-[var(--kg-shadow-lg)]"
+                  : "border border-[var(--kg-border)] shadow-[var(--kg-shadow)]"
               }`}
             >
               {plan.recommended && (
@@ -263,15 +317,15 @@ export default function HomePage() {
               )}
               <h3 className="text-lg font-extrabold tracking-tight">{plan.name}</h3>
               <p className="mt-2">
-                <span className="text-4xl font-extrabold tracking-tight">{plan.price}</span>
+                <span className="text-4xl font-extrabold tracking-tight tabular-nums">{plan.price}</span>
                 <span className="text-base font-semibold text-[var(--kg-muted)]">/mês</span>
               </p>
               <p className="mt-1.5 text-base leading-relaxed text-[var(--kg-muted)]">{plan.tagline}</p>
               <ul className="mt-4 flex flex-col gap-2.5">
                 {plan.features.map((feature) => (
                   <li key={feature} className="flex min-w-0 items-start gap-2.5 text-base leading-snug">
-                    <svg viewBox="0 0 24 24" className="mt-0.5 h-5 w-5 shrink-0 fill-current" aria-hidden="true">
-                      <path d="M9.6 15.6 5.4 11.4 4 12.8l5.6 5.6L20 8l-1.4-1.4z" />
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 h-5 w-5 shrink-0 text-[var(--kg-on-primary-soft)]" aria-hidden="true">
+                      <path d="m5 13 4 4L19 7" />
                     </svg>
                     <span className="min-w-0">{feature}</span>
                   </li>
@@ -296,8 +350,9 @@ export default function HomePage() {
       </section>
 
       {/* Como contratar hoje */}
-      <section className="mx-auto max-w-5xl px-5 pt-10 sm:pt-14" aria-label="Como contratar">
-        <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--kg-muted)]">
+      <section id="como-contratar" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-12 sm:pt-16" aria-label="Como contratar">
+        <p className={eyebrow}>
+          <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--kg-primary)]" aria-hidden="true" />
           Como contratar hoje
         </p>
         <h2 className="mt-2 text-[28px] font-extrabold leading-tight tracking-tight sm:text-3xl">
@@ -305,9 +360,9 @@ export default function HomePage() {
         </h2>
         <ol className="mt-6 grid gap-4 sm:mt-8 sm:grid-cols-3">
           {CONTRACT_STEPS.map((step, i) => (
-            <li key={step.title} className="kg-card sm:p-6">
+            <li key={step.title} className={`kg-card kg-rise kg-rise-${i + 1} sm:p-6`}>
               <span
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--kg-text)] text-sm font-extrabold text-[var(--kg-bg)]"
+                className="kg-active flex h-11 w-11 items-center justify-center rounded-full text-sm font-extrabold shadow-[var(--kg-shadow)]"
                 aria-hidden="true"
               >
                 {i + 1}
@@ -325,10 +380,11 @@ export default function HomePage() {
       </section>
 
       {/* Lead */}
-      <section id="contratar" className="mx-auto max-w-5xl scroll-mt-6 px-5 py-10 sm:py-14" aria-label="Contratar">
+      <section id="contratar" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-12 sm:py-16" aria-label="Contratar">
         <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr] lg:gap-10">
           <div className="min-w-0">
-            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--kg-muted)]">
+            <p className={eyebrow}>
+              <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--kg-primary)]" aria-hidden="true" />
               Contratar
             </p>
             <h2 className="mt-2 text-[28px] font-extrabold leading-tight tracking-tight sm:text-3xl">
@@ -343,6 +399,16 @@ export default function HomePage() {
               Sem compromisso de fechar na hora: primeiro você vê a demonstração e tira as
               dúvidas na conversa.
             </p>
+            <ul className="mt-5 flex flex-col gap-2.5">
+              {["Implantação acompanhada, com você", "Limites do plano confirmados na conversa", "Cobrança combinada sem pagamento online"].map((item) => (
+                <li key={item} className="flex min-w-0 items-start gap-2.5 text-base font-medium">
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--kg-primary-soft)] text-[var(--kg-on-primary-soft)]" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5"><path d="m5 13 4 4L19 7" /></svg>
+                  </span>
+                  <span className="min-w-0">{item}</span>
+                </li>
+              ))}
+            </ul>
             {calUrl && (
               <p className="mt-5">
                 <a href={calUrl} target="_blank" rel="noopener noreferrer" className={secondaryCta}>
@@ -351,13 +417,13 @@ export default function HomePage() {
               </p>
             )}
           </div>
-          <div className="kg-card min-w-0 sm:p-6">
+          <div className="kg-card kg-rise kg-rise-1 min-w-0 shadow-[var(--kg-shadow-lg)] sm:p-6">
             <HomeLeadForm />
           </div>
         </div>
 
         {/* Já é cliente / equipe — bloco invertido nos tokens */}
-        <div className="mt-10 rounded-[var(--kg-radius-lg)] bg-[var(--kg-text)] px-5 py-6 text-[var(--kg-bg)] sm:mt-12 sm:px-10 sm:py-8">
+        <div className="kg-rise mt-10 rounded-[var(--kg-radius-lg)] bg-[var(--kg-text)] px-5 py-6 text-[var(--kg-bg)] shadow-[var(--kg-shadow-lg)] sm:mt-12 sm:px-10 sm:py-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="min-w-0 max-w-xl">
               <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">
@@ -371,7 +437,7 @@ export default function HomePage() {
             </div>
             <Link
               href="/manager/login"
-              className="inline-flex min-h-12 w-full shrink-0 items-center justify-center rounded-full bg-[var(--kg-bg)] px-6 text-center text-base font-bold text-[var(--kg-text)] transition-transform active:scale-[0.98] sm:w-auto"
+              className="inline-flex min-h-12 w-full shrink-0 items-center justify-center rounded-full bg-[var(--kg-bg)] px-6 text-center text-base font-bold text-[var(--kg-text)] transition-transform hover:scale-[1.02] active:scale-[0.98] sm:w-auto"
             >
               Entrar no painel
             </Link>
@@ -380,7 +446,7 @@ export default function HomePage() {
       </section>
 
       <footer className="border-t border-[var(--kg-border)] bg-[var(--kg-surface)]">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-sm text-[var(--kg-muted)]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-sm text-[var(--kg-muted)]">
           <p className="flex items-center gap-2">
             <BrandMark className="h-6 w-6 rounded-lg" />
             <span className="font-bold text-[var(--kg-text)]">KataGrowth</span>

@@ -27,12 +27,12 @@ export function InviteLinkActions({
   return (
     <div className="mt-3 flex min-w-0 flex-col gap-2.5 border-t border-[var(--kg-border)] pt-3">
       <p className="text-base font-bold text-[var(--kg-text)]">Link do convite (vale 7 dias):</p>
-      <p className="break-all rounded-lg bg-[var(--kg-surface-2)] px-3 py-2.5 text-sm leading-relaxed text-[var(--kg-text)]">{url}</p>
+      <p className="break-all rounded-xl border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-3 py-2.5 text-sm leading-relaxed text-[var(--kg-text)]">{url}</p>
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
           onClick={copy}
-          className="min-h-11 flex-1 rounded-full bg-[var(--kg-primary)] px-5 py-2.5 sm:flex-none text-base font-bold text-white transition-colors hover:bg-[var(--kg-primary-hover)]"
+          className="kg-btn-primary min-h-11 flex-1 rounded-full px-5 py-2.5 text-base font-bold transition-transform active:scale-[0.98] sm:flex-none"
         >
           {copied ? "Link copiado" : "Copiar link do convite"}
         </button>
@@ -41,7 +41,7 @@ export function InviteLinkActions({
             href={whatsAppUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-5 py-2.5 sm:flex-none text-base font-bold text-[var(--kg-text)] transition-colors hover:bg-[var(--kg-surface-2)]"
+            className="kg-btn-secondary inline-flex min-h-11 flex-1 items-center justify-center rounded-full px-5 py-2.5 text-base font-bold transition-transform active:scale-[0.98] sm:flex-none"
           >
             Enviar no WhatsApp
           </a>

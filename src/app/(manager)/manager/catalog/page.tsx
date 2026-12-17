@@ -176,7 +176,7 @@ export default async function CatalogPage({
           </div>
         )}
         {canWrite && (
-          <Card className="mt-4">
+          <Card className="kg-rise kg-rise-2 mt-4">
             <h3 className="kg-section-title">Nova categoria</h3>
             <form action={createCategoryAction} className="mt-3 flex flex-wrap items-end gap-2">
               <label className="kg-label min-w-0 flex-1 basis-56">
@@ -273,7 +273,7 @@ export default async function CatalogPage({
           </div>
         )}
         {canWrite && categories.length > 0 && (
-          <Card className="mt-4">
+          <Card className="kg-rise kg-rise-3 mt-4">
             <h3 className="kg-section-title">Novo produto</h3>
             <form action={createProductAction} encType="multipart/form-data" className="mt-3 flex flex-wrap items-end gap-2">
               <label className="kg-label min-w-0 flex-1 basis-48">

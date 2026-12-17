@@ -42,11 +42,12 @@ export default async function MasterLoginPage({
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-[var(--kg-bg)] text-[var(--kg-text)]">
-      <div className="relative mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-12">
+      <div className="relative mx-auto flex min-h-screen w-full max-w-md kg-rise flex-col justify-center px-5 py-12">
         <div className="flex flex-col items-center text-center">
-          <span className="kg-active flex h-16 w-16 items-center justify-center rounded-2xl" aria-hidden="true">
-            <svg viewBox="0 0 24 24" className="h-8 w-8 fill-current">
-              <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm0 4.2 4.5 1.7V11c0 3.2-1.9 6-4.5 7.3C9.4 17 7.5 14.2 7.5 11V7.9L12 6.2Z" />
+          <span className="kg-active kg-pop flex h-16 w-16 items-center justify-center rounded-2xl shadow-[var(--kg-shadow)]" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-8 w-8">
+              <path d="M12 3 5 5.8v5.4c0 4.3 2.9 8 7 9.8 4.1-1.8 7-5.5 7-9.8V5.8L12 3Z" />
+              <path d="m9 11.6 2.2 2.2L15.4 9.6" />
             </svg>
           </span>
           <p className="mt-5 text-xs font-extrabold uppercase tracking-[0.28em] text-[var(--kg-on-primary-soft)]">
@@ -55,7 +56,7 @@ export default async function MasterLoginPage({
           <h1 className="mt-2 text-[32px] font-extrabold leading-tight tracking-tight">
             Controle da plataforma
           </h1>
-          <p className="mt-2 inline-flex items-center gap-2 rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-3.5 py-1.5 text-sm font-bold text-[var(--kg-text)]">
+          <p className="mt-2 inline-flex items-center gap-2 rounded-full border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-3.5 py-1.5 text-sm font-bold text-[var(--kg-text)]">
             <span className="h-2 w-2 rounded-full bg-[var(--kg-status-new-dot)]" aria-hidden="true" />
             Acesso restrito ao operador
           </p>
@@ -71,7 +72,7 @@ export default async function MasterLoginPage({
           </div>
         )}
 
-        <div className="kg-card mt-7 p-5 sm:p-6">
+        <div className="kg-card kg-rise kg-rise-2 mt-7 p-5 shadow-[var(--kg-shadow-lg)] sm:p-6">
           <form action={signIn} className="flex flex-col gap-4">
             <label className="kg-label">
               E-mail do operador

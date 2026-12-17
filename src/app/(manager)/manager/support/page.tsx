@@ -49,7 +49,7 @@ export default async function SupportPage({
       )}
 
       <div className="grid items-start gap-5 lg:grid-cols-5">
-      <Card className="lg:col-span-2">
+      <Card className="kg-rise kg-rise-1 lg:col-span-2">
         <h2 className="kg-section-title">Novo chamado</h2>
         <form action={createTicketAction} className="mt-3 flex flex-col gap-3">
           <label className="kg-label">
@@ -74,7 +74,7 @@ export default async function SupportPage({
         </form>
       </Card>
 
-      <Card className="lg:col-span-3">
+      <Card className="kg-rise kg-rise-2 lg:col-span-3">
         <h2 className="kg-section-title">Meus chamados ({tickets.length})</h2>
         {loadError ? (
           <p className="kg-alert-error mt-3" role="alert">
@@ -82,7 +82,7 @@ export default async function SupportPage({
             recarregue a página em alguns instantes.
           </p>
         ) : tickets.length === 0 ? (
-          <p className="mt-3 text-base leading-relaxed text-[var(--kg-muted)]">Nenhum chamado aberto ainda. Precisou de ajuda? Escreva no formulário acima e o operador responde por aqui.</p>
+          <p className="kg-empty mt-3">Nenhum chamado aberto ainda. Precisou de ajuda? Escreva no formulário acima e o operador responde por aqui.</p>
         ) : (
           <ul className="mt-4 flex flex-col gap-4">
             {tickets.map((t) => (

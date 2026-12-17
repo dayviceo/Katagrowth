@@ -264,7 +264,7 @@ export default async function FinancePage({
         <p className="kg-alert-warn" role="alert">Seu cargo ({MEMBER_ROLE_LABELS[manager.role]}) é somente leitura no Financeiro.</p>
       )}
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 [&_.kg-card]:p-4 sm:[&_.kg-card]:p-5">
+      <div className="kg-rise kg-rise-1 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 [&_.kg-card]:h-full [&_.kg-card]:p-4 sm:[&_.kg-card]:p-5">
         <Card>
           <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Receita de pedidos concluídos</p>
           <p className="mt-1 break-words text-2xl font-extrabold tracking-tight sm:text-3xl text-[var(--kg-text)]">{formatBRL(s.orderRevenueCents)}</p>
@@ -298,7 +298,7 @@ export default async function FinancePage({
         </Card>
       </div>
 
-      <Card>
+      <Card className="kg-rise kg-rise-2">
         <h2 className="kg-section-title">Fluxo dos próximos 30 dias</h2>
         <p className="mt-1 text-sm leading-relaxed text-[var(--kg-muted)]">
           Saldo projetado = saldo realizado atual (pedidos concluídos + lançamentos pagos, de todo o
@@ -368,7 +368,7 @@ export default async function FinancePage({
         )}
       </Card>
 
-      <Card>
+      <Card className="kg-rise kg-rise-3">
         <h2 className="kg-section-title">CMV — custo dos pratos vendidos</h2>
         {cmv === null || cmv.itemsTotal === 0 ? (
           <p className="mt-2 text-base leading-relaxed text-[var(--kg-muted)]">
@@ -411,7 +411,7 @@ export default async function FinancePage({
         )}
       </Card>
 
-      <Card>
+      <Card className="kg-rise kg-rise-3">
         <h2 className="kg-section-title">Meta mensal de receita</h2>
         {goal ? (
           <>

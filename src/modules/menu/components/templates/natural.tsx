@@ -52,7 +52,7 @@ export function NaturalMenu({ data, categories, query, onQueryChange, onAddProdu
         )}
         {/* Cabeçalho estilo iFood: logo sobrepondo o banner em cartão,
             nome e selos de status/tempo/entrega centralizados. */}
-        <header className={`${MENU_CONTAINER_CLASS} px-4 text-center ${branding?.banner_url ? "" : "pt-5 sm:pt-8"}`}>
+        <header className={`kg-rise ${MENU_CONTAINER_CLASS} px-4 text-center ${branding?.banner_url ? "" : "pt-5 sm:pt-8"}`}>
           <RestaurantLogo
             logoUrl={branding?.logo_url}
             restaurantName={data.tenant.name}
@@ -84,7 +84,7 @@ export function NaturalMenu({ data, categories, query, onQueryChange, onAddProdu
                 <NoResultsNotice query={query} />
               ) : (
                 categories.map((category) => (
-                  <section key={category.id} id={categoryAnchorId(category.id)} className="mt-7 scroll-mt-36 sm:mt-10" aria-label={category.name}>
+                  <section key={category.id} id={categoryAnchorId(category.id)} className="kg-rise mt-7 scroll-mt-36 sm:mt-10" aria-label={category.name}>
                     <div className="flex items-center gap-2.5">
                       <span className="flex h-9 w-9 items-center justify-center rounded-full rounded-br-2xl bg-[color-mix(in_srgb,var(--menu-primary)_12%,transparent)] text-[var(--menu-primary-strong,#146c3e)]" aria-hidden="true">
                         <Leaf className="h-[18px] w-[18px]" />
@@ -99,7 +99,7 @@ export function NaturalMenu({ data, categories, query, onQueryChange, onAddProdu
                         <article
                           key={product.id}
                           onClick={openProps.onClick}
-                          className={`min-w-0 overflow-hidden rounded-2xl border border-ink-200 bg-white p-3 shadow-soft ${openProps.className} ${
+                          className={`min-w-0 overflow-hidden rounded-[1.125rem] border border-ink-200 bg-white p-3 shadow-[0_1px_2px_rgba(23,33,28,0.06),0_14px_30px_-22px_rgba(23,33,28,0.4)] transition hover:-translate-y-0.5 hover:shadow-[0_2px_4px_rgba(23,33,28,0.07),0_20px_38px_-22px_rgba(23,33,28,0.45)] ${openProps.className} ${
                             product.is_available ? "" : "[&_img]:grayscale"
                           }`}
                           aria-label={product.is_available ? product.name : `${product.name} (indisponível)`}

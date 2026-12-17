@@ -145,7 +145,7 @@ export default async function ProductDetailPage({
       )}
 
       {canWrite && (
-        <Card>
+        <Card className="kg-rise kg-rise-1">
           <h2 className="kg-section-title">Editar produto</h2>
           <form action={updateProductAction} className="mt-3 flex flex-wrap items-end gap-2">
             <input type="hidden" name="id" value={product.id} />
@@ -205,7 +205,7 @@ export default async function ProductDetailPage({
         </Card>
       )}
 
-      <Card>
+      <Card className="kg-rise kg-rise-2">
         <h2 className="kg-section-title">Montagem do prato</h2>
         {assemblySteps.length === 0 ? (
           <p className="mt-2 text-base leading-relaxed text-[var(--kg-muted)]">
@@ -244,7 +244,7 @@ export default async function ProductDetailPage({
         </p>
       </Card>
 
-      <Card>
+      <Card className="kg-rise kg-rise-3">
         <h2 className="kg-section-title">Imagens</h2>
         {images.length === 0 ? (
           <div className="mt-3 overflow-hidden rounded-2xl border border-[var(--kg-border)]">

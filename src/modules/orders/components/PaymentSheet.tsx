@@ -55,13 +55,13 @@ export function PaymentSheet({
                 ref={closeRef}
                 aria-label="Fechar"
                 onClick={() => setOpen(false)}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] text-lg font-extrabold text-[var(--kg-text)]"
+                className="kg-btn-secondary flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg font-extrabold transition-transform active:scale-95"
               >
                 ×
               </button>
             </div>
             <p className="mt-3 break-words text-base text-[var(--kg-muted)]">Total da conta</p>
-            <p className="break-words text-4xl font-extrabold tabular-nums tracking-tight text-[var(--kg-text)]">
+            <p className="kg-metric-value break-words text-4xl sm:text-4xl">
               {formatBRL(totalCents)}
             </p>
             {currentPaymentLabel && (
@@ -82,7 +82,7 @@ export function PaymentSheet({
                   <Button
                     type="submit"
                     variant="secondary"
-                    className="min-h-14 w-full whitespace-normal break-words px-4 text-lg"
+                    className="min-h-14 w-full whitespace-normal break-words rounded-2xl px-4 text-lg shadow-[var(--kg-shadow)]"
                   >
                     {EXACT_PAYMENT_LABELS[method]}
                   </Button>
