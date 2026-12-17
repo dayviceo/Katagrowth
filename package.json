@@ -14,7 +14,7 @@
     "test:isolation": "vitest run tests/isolation"
   },
   "dependencies": {
-    "@supabase/ssr": "^0.5.2",
+    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.45.4",
     "maplibre-gl": "^4.7.1",
     "next": "^14.2.25",
@@ -29,7 +29,7 @@
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "autoprefixer": "^10.4.20",
-    "postcss": "^8.4.40",
+    "postcss": "^8.5.35",
     "tailwindcss": "^3.4.10",
     "typescript": "^5.5.4",
     "vitest": "^2.0.5"
