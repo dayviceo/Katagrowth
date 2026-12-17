@@ -255,6 +255,7 @@ export function MenuBrowser({
           tableNumber={tableNumber}
           qrToken={qrToken}
           tables={data.tables ?? []}
+          deliveryZones={data.deliveryZones ?? []}
           brandColor={primary}
           onClose={() => setCartOpen(false)}
           onSetQuantity={cart.setQuantity}

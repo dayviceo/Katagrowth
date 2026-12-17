@@ -56,6 +56,13 @@ export interface CustomerProfile {
   cep?: string;
   address: string;
   reference: string;
+  /** Endereço estruturado (0026); perfis antigos não têm. */
+  street?: string;
+  number?: string;
+  district?: string;
+  complement?: string;
+  city?: string;
+  uf?: string;
 }
 
 export const CUSTOMER_PROFILE_KEY = "katagrowth-customer-profile";
@@ -75,6 +82,12 @@ export function parseCustomerProfile(raw: string | null | undefined): CustomerPr
       cep: cepRaw ? formatCep(cepRaw) : undefined,
       address: clean(data.address, 300),
       reference: clean(data.reference, 200),
+      street: clean(data.street, 160) || undefined,
+      number: clean(data.number, 20) || undefined,
+      district: clean(data.district, 80) || undefined,
+      complement: clean(data.complement, 120) || undefined,
+      city: clean(data.city, 80) || undefined,
+      uf: clean(data.uf, 2) || undefined,
     };
     return profile.name || profile.phone || profile.cep || profile.address ? profile : null;
   } catch {
@@ -90,6 +103,12 @@ export function serializeCustomerProfile(profile: CustomerProfile): string {
     cep: profile.cep ? formatCep(profile.cep) : undefined,
     address: clean(profile.address, 300),
     reference: clean(profile.reference, 200),
+    street: profile.street ? clean(profile.street, 160) : undefined,
+    number: profile.number ? clean(profile.number, 20) : undefined,
+    district: profile.district ? clean(profile.district, 80) : undefined,
+    complement: profile.complement ? clean(profile.complement, 120) : undefined,
+    city: profile.city ? clean(profile.city, 80) : undefined,
+    uf: profile.uf ? clean(profile.uf, 2) : undefined,
   });
 }
 
@@ -105,6 +124,12 @@ export interface CheckoutDraft {
   cep?: string;
   address: string;
   reference: string;
+  street?: string;
+  number?: string;
+  district?: string;
+  complement?: string;
+  city?: string;
+  uf?: string;
   payment: PaymentMethod;
   notes: string;
   /** Mesma chave enquanto o rascunho vive: reenviar não duplica. */
@@ -144,6 +169,12 @@ export function parseCheckoutDraft(raw: string | null | undefined): CheckoutDraf
       cep: formatCep(clean(data.cep, 9)),
       address: clean(data.address, 300),
       reference: clean(data.reference, 200),
+      street: clean(data.street, 160),
+      number: clean(data.number, 20),
+      district: clean(data.district, 80),
+      complement: clean(data.complement, 120),
+      city: clean(data.city, 80),
+      uf: clean(data.uf, 2),
       payment,
       notes: clean(data.notes, 300),
       idempotencyKey: idempotencyKey.length >= 8 ? idempotencyKey : "",
@@ -194,6 +225,10 @@ export interface CheckoutFields {
    * é o endereço). Ver `checkoutBlockingErrors`.
    */
   cep?: string;
+  /** Endereço estruturado (0026): presentes = validam rua/número/bairro. */
+  street?: string;
+  number?: string;
+  district?: string;
   /**
    * Mesa definida (QR escaneado ou escolha manual). Só importa em
    * fulfillment "table"; `false` = nenhuma mesa escolhida. Ausente
@@ -203,9 +238,9 @@ export interface CheckoutFields {
 }
 
 /** Campos do checkout na ordem em que aparecem na tela (foco/rolagem). */
-export type CheckoutField = "table" | "name" | "phone" | "cep" | "address";
+export type CheckoutField = "table" | "name" | "phone" | "cep" | "address" | "street" | "number" | "district";
 
-export const CHECKOUT_FIELD_ORDER: CheckoutField[] = ["table", "name", "phone", "cep", "address"];
+export const CHECKOUT_FIELD_ORDER: CheckoutField[] = ["table", "name", "phone", "cep", "street", "number", "district", "address"];
 
 export type CheckoutFieldErrors = Partial<Record<CheckoutField, string>>;
 
@@ -235,7 +270,11 @@ export function validateCheckoutFields(fields: CheckoutFields): CheckoutFieldErr
       errors.cep =
         "CEP incompleto: são 8 dígitos. Complete, apague ou siga com o endereço manual abaixo.";
     }
-    if (fields.address.trim().length < 8) {
+    if (fields.street !== undefined || fields.number !== undefined || fields.district !== undefined) {
+      if (!fields.street?.trim()) errors.street = "Informe a rua/avenida da entrega.";
+      if (!fields.number?.trim()) errors.number = "Informe o número (ou S/N).";
+      if (!fields.district?.trim()) errors.district = "Informe o bairro — é ele que define a taxa de entrega.";
+    } else if (fields.address.trim().length < 8) {
       errors.address =
         fields.address.trim().length === 0
           ? "Informe o endereço completo: rua, número e bairro."
@@ -271,6 +310,9 @@ const CHECKOUT_MISSING_LABELS: Partial<Record<CheckoutField, string>> = {
   name: "seu nome",
   phone: "telefone/WhatsApp válido",
   address: "endereço completo",
+  street: "rua da entrega",
+  number: "número da casa/prédio",
+  district: "bairro da entrega",
 };
 
 /**

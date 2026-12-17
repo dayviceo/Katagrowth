@@ -18,6 +18,7 @@ import type {
   MenuBranding,
   MenuCategory,
   MenuCategoryWithProducts,
+  MenuDeliveryZone,
   MenuData,
   MenuProduct,
   MenuSettings,
@@ -194,8 +195,24 @@ async function loadMenuRows(client: SupabaseClient, tenantId: string) {
     image_url: publicMenuImageUrl(t.photo_path ?? t.area_photo_path),
   }));
 
+  // Zonas de entrega (0026): visão ausente ao vivo = lista vazia e o
+  // checkout segue com a taxa padrão, sem quebrar.
+  const zonesRes = await client
+    .from("public_menu_delivery_zones")
+    .select("id, name, neighborhoods, radius_km, fee_cents, min_order_cents, eta_minutes, sort_order")
+    .eq("tenant_id", tenantId)
+    .order("sort_order", { ascending: true });
+  const deliveryZones: MenuDeliveryZone[] = zonesRes.error
+    ? []
+    : ((zonesRes.data ?? []) as MenuDeliveryZone[]).map((z) => ({
+        ...z,
+        neighborhoods: z.neighborhoods ?? [],
+        radius_km: z.radius_km === null ? null : Number(z.radius_km),
+      }));
+
   return {
     tables,
+    deliveryZones,
     addonsByProduct,
     categories: (categoriesRes.data ?? []) as MenuCategory[],
     products: (productsRes.data ?? []) as Omit<MenuProduct, "image_url">[],
@@ -244,7 +261,7 @@ export async function loadMenu(identifier: string): Promise<MenuData | null> {
       }
     : null;
 
-  return { tenant, branding, settings: rows.settings, categories, addonsByProduct: rows.addonsByProduct, tables: rows.tables };
+  return { tenant, branding, settings: rows.settings, categories, addonsByProduct: rows.addonsByProduct, tables: rows.tables, deliveryZones: rows.deliveryZones };
 }
 
 /* ---------------- slugs publicados (sitemap) ---------------- */

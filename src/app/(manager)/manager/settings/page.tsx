@@ -10,7 +10,10 @@ import { Card } from "@/components/ui/card";
 import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { saveOperationSettingsAction, saveOrderSettingsAction, saveSettingsAction } from "@/app/(manager)/manager/settings/actions";
+import { deleteDeliveryZoneAction, saveDeliveryZoneAction, saveOperationSettingsAction, saveOrderSettingsAction, saveSettingsAction } from "@/app/(manager)/manager/settings/actions";
+import { listDeliveryZones } from "@/modules/delivery/service";
+import { DeliveryMap } from "@/modules/delivery/components/DeliveryMap";
+import { formatBRL } from "@/lib/format";
 import { getOperationSettings } from "@/modules/team/service";
 import { parseOrderSettings } from "@/modules/orders/pricing";
 
@@ -34,6 +37,11 @@ export default async function SettingsPage({
   const links = (settings?.external_links ?? {}) as Record<string, string>;
   const orderSettings = parseOrderSettings(settings?.menu_options);
   const operationSettings = await getOperationSettings(client, manager.tenantId).catch(() => null);
+  const deliveryZones = await listDeliveryZones(client, manager.tenantId).catch(() => []);
+  const origin =
+    orderSettings.originLatitude !== null && orderSettings.originLongitude !== null
+      ? { latitude: orderSettings.originLatitude, longitude: orderSettings.originLongitude }
+      : null;
   const centsToInput = (cents: number) => (cents / 100).toFixed(2).replace(".", ",");
 
   return (
@@ -146,6 +154,21 @@ export default async function SettingsPage({
                 <Input name="min_order" defaultValue={centsToInput(orderSettings.minOrderCents)} disabled={!canWrite} placeholder="0,00" inputMode="decimal" />
               </label>
               <label className="kg-label">
+                Bairro fora das zonas
+                <select name="delivery_fallback" defaultValue={orderSettings.deliveryFallback} disabled={!canWrite} className="kg-input">
+                  <option value="default_fee">Usar a taxa de entrega padrão</option>
+                  <option value="block">Bloquear: não entregamos neste bairro</option>
+                </select>
+              </label>
+              <label className="kg-label">
+                Latitude do restaurante (opcional, p/ raio/mapa)
+                <Input name="origin_latitude" defaultValue={orderSettings.originLatitude ?? ""} disabled={!canWrite} placeholder="-26.9194" inputMode="decimal" />
+              </label>
+              <label className="kg-label">
+                Longitude do restaurante (opcional)
+                <Input name="origin_longitude" defaultValue={orderSettings.originLongitude ?? ""} disabled={!canWrite} placeholder="-49.0661" inputMode="decimal" />
+              </label>
+              <label className="kg-label">
                 Tempo estimado (minutos, opcional)
                 <Input name="eta_minutes" defaultValue={orderSettings.etaMinutes ?? ""} disabled={!canWrite} placeholder="Ex.: 40" inputMode="numeric" />
               </label>
@@ -153,6 +176,79 @@ export default async function SettingsPage({
           </fieldset>
           {canWrite && <Button type="submit" className="w-full sm:w-auto sm:self-start">Salvar pedidos</Button>}
         </form>
+      </Card>
+
+
+      <Card>
+        <fieldset>
+          <legend className="kg-section-title">Zonas de entrega</legend>
+          <p className="mt-1 text-sm leading-relaxed text-[var(--kg-muted)]">
+            Cada zona casa por bairro e/ou raio em km (linha reta, estimativa) a partir do
+            restaurante. Taxa, pedido mínimo e tempo da zona valem no checkout — o servidor
+            recalcula, o cliente nunca manda a taxa. Sem zona casando, vale a regra
+            &ldquo;Bairro fora das zonas&rdquo; acima.
+          </p>
+          {origin && (
+            <div className="mt-3">
+              <DeliveryMap
+                origin={origin}
+                destination={null}
+                circles={deliveryZones
+                  .filter((z) => z.isActive && z.radiusKm !== null)
+                  .map((z) => ({ center: origin, radiusKm: z.radiusKm!, label: z.name }))}
+                label="Mapa das zonas de entrega por raio"
+              />
+            </div>
+          )}
+          {!origin && (
+            <p className="mt-3 text-sm text-[var(--kg-muted)]">
+              Cadastre latitude/longitude do restaurante (acima) para ver o mapa e usar zonas
+              por raio. Zonas por bairro funcionam sem coordenada.
+            </p>
+          )}
+          <div className="mt-4 flex flex-col gap-4">
+            {deliveryZones.map((zone) => (
+              <form key={zone.id} action={saveDeliveryZoneAction} className="rounded-2xl border border-[var(--kg-border)] p-4">
+                <input type="hidden" name="zone_id" value={zone.id} />
+                <div className="flex flex-wrap items-center gap-2">
+                  <strong className="text-base text-[var(--kg-text)]">{zone.name}</strong>
+                  <span className="kg-chip border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">
+                    {zone.isActive ? "Ativa" : "Inativa"} · taxa {zone.feeCents > 0 ? formatBRL(zone.feeCents) : "grátis"}
+                    {zone.radiusKm !== null ? ` · raio ${String(zone.radiusKm).replace(".", ",")} km` : ""}
+                  </span>
+                </div>
+                <ZoneFields zone={zone} canWrite={canWrite} centsToInput={centsToInput} />
+                {canWrite && (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <Button type="submit" className="w-full sm:w-auto">Salvar zona</Button>
+                  </div>
+                )}
+              </form>
+            ))}
+            {deliveryZones.map((zone) =>
+              canWrite ? (
+                <form key={`del-${zone.id}`} action={deleteDeliveryZoneAction} className="-mt-2">
+                  <input type="hidden" name="zone_id" value={zone.id} />
+                  <button type="submit" className="min-h-11 rounded-full px-2 text-sm font-semibold text-[var(--kg-danger)] underline underline-offset-2">
+                    Excluir zona {zone.name}
+                  </button>
+                </form>
+              ) : null,
+            )}
+            {canWrite && (
+              <form action={saveDeliveryZoneAction} className="rounded-2xl border border-dashed border-[var(--kg-border-strong)] p-4">
+                <strong className="text-base text-[var(--kg-text)]">Nova zona</strong>
+                <ZoneFields zone={null} canWrite={canWrite} centsToInput={centsToInput} />
+                <Button type="submit" className="mt-3 w-full sm:w-auto">Criar zona</Button>
+              </form>
+            )}
+            {deliveryZones.length === 0 && (
+              <p className="text-base text-[var(--kg-muted)]">
+                Nenhuma zona ainda: o delivery usa a taxa padrão para todos os bairros.
+              </p>
+            )}
+          </div>
+        </fieldset>
       </Card>
 
       <Card>
@@ -218,6 +314,62 @@ export default async function SettingsPage({
           {canWrite && <Button type="submit" className="w-full sm:w-auto sm:self-start">Salvar operação</Button>}
         </form>
       </Card>
+    </div>
+  );
+}
+
+function ZoneFields({
+  zone,
+  canWrite,
+  centsToInput,
+}: {
+  zone: {
+    name: string;
+    neighborhoods: string[];
+    radiusKm: number | null;
+    feeCents: number;
+    minOrderCents: number;
+    etaMinutes: number | null;
+    isActive: boolean;
+    sortOrder: number;
+  } | null;
+  canWrite: boolean;
+  centsToInput: (cents: number) => string;
+}) {
+  return (
+    <div className="mt-3 grid gap-3 sm:grid-cols-3">
+      <label className="kg-label">
+        Nome da zona
+        <Input name="name" defaultValue={zone?.name ?? ""} disabled={!canWrite} placeholder="Ex.: Centro e arredores" required />
+      </label>
+      <label className="kg-label sm:col-span-2">
+        Bairros (separados por vírgula)
+        <Input name="neighborhoods" defaultValue={zone?.neighborhoods.join(", ") ?? ""} disabled={!canWrite} placeholder="Centro, Velha, Itoupava Seca" />
+      </label>
+      <label className="kg-label">
+        Raio em km (opcional)
+        <Input name="radius_km" defaultValue={zone?.radiusKm ?? ""} disabled={!canWrite} placeholder="Ex.: 5" inputMode="decimal" />
+      </label>
+      <label className="kg-label">
+        Taxa da zona (R$)
+        <Input name="fee" defaultValue={centsToInput(zone?.feeCents ?? 0)} disabled={!canWrite} placeholder="0,00" inputMode="decimal" />
+      </label>
+      <label className="kg-label">
+        Pedido mínimo da zona (R$)
+        <Input name="min_order" defaultValue={centsToInput(zone?.minOrderCents ?? 0)} disabled={!canWrite} placeholder="0,00" inputMode="decimal" />
+      </label>
+      <label className="kg-label">
+        Tempo estimado (min, opcional)
+        <Input name="eta_minutes" defaultValue={zone?.etaMinutes ?? ""} disabled={!canWrite} placeholder="Ex.: 45" inputMode="numeric" />
+      </label>
+      <label className="kg-label">
+        Ordem (menor primeiro)
+        <Input name="sort_order" type="number" min={0} defaultValue={zone?.sortOrder ?? 0} disabled={!canWrite} />
+      </label>
+      <label className="flex min-h-14 cursor-pointer items-center gap-2.5 rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] px-4 py-3 text-base font-bold text-[var(--kg-text)]">
+        <input type="checkbox" name="is_active" defaultChecked={zone?.isActive ?? true} disabled={!canWrite} className="h-5 w-5 accent-[var(--kg-primary)]" />
+        Zona ativa
+      </label>
     </div>
   );
 }

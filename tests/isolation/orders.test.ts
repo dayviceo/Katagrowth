@@ -201,6 +201,9 @@ describe("FOOD ORDER - mesa, checkout e status", () => {
       deliveryFeeCents: 700,
       minOrderCents: 0,
       etaMinutes: 40,
+      deliveryFallback: "default_fee",
+      originLatitude: null,
+      originLongitude: null,
     });
     expect(makeShortCode(() => 0)).toMatch(/^KG-[A-Z0-9]{4}$/);
   });

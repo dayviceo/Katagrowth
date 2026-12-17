@@ -35,6 +35,8 @@ import {
   RECENT_CLOSED_ORDERS_LIMIT,
 } from "@/modules/orders/polling";
 import { isPushConfigured, sendWebPushToRoles } from "@/modules/notifications/push";
+import { composeStructuredAddress, type StructuredAddress } from "@/modules/delivery/geo";
+import { resolveDelivery } from "@/modules/delivery/service";
 import type {
   CreateOrderInput,
   OrderIssue,
@@ -47,6 +49,10 @@ import type {
 } from "@/modules/orders/types";
 
 const ORDER_COLUMNS =
+  "id, tenant_id, table_id, table_number, fulfillment, customer_name, customer_contact, delivery_address, address_reference, delivery_zone_id, delivery_zone_name, delivery_eta_minutes, delivery_latitude, delivery_longitude, delivery_cep, delivery_street, delivery_number, delivery_district, delivery_complement, delivery_city, delivery_uf, payment_method, status, subtotal_cents, delivery_fee_cents, total_cents, notes, rating, rating_comment, rated_at, cancel_reason, cancelled_by, cancelled_at, table_selection, assigned_member_id, assigned_at, delivery_started_at, assignment_state, assignment_deadline_at, assignment_declined_member_ids, short_code, public_token, created_at, updated_at";
+
+/** Colunas com a 0021 mas sem a 0026 (zonas/mapa). */
+const PRE_ZONE_ORDER_COLUMNS =
   "id, tenant_id, table_id, table_number, fulfillment, customer_name, customer_contact, delivery_address, address_reference, payment_method, status, subtotal_cents, delivery_fee_cents, total_cents, notes, rating, rating_comment, rated_at, cancel_reason, cancelled_by, cancelled_at, table_selection, assigned_member_id, assigned_at, delivery_started_at, assignment_state, assignment_deadline_at, assignment_declined_member_ids, short_code, public_token, created_at, updated_at";
 
 /** Colunas com a 0020 mas sem a 0021 (convite/contas/alerta). */
@@ -62,10 +68,28 @@ const UX_ORDER_COLUMNS =
 const LEGACY_ORDER_COLUMNS =
   "id, tenant_id, table_id, table_number, fulfillment, customer_name, customer_contact, delivery_address, address_reference, payment_method, status, subtotal_cents, delivery_fee_cents, total_cents, notes, short_code, public_token, created_at, updated_at";
 
-const ORDER_COLUMN_TIERS = [ORDER_COLUMNS, TEAM_ORDER_COLUMNS, UX_ORDER_COLUMNS, LEGACY_ORDER_COLUMNS];
+const ORDER_COLUMN_TIERS = [
+  ORDER_COLUMNS,
+  PRE_ZONE_ORDER_COLUMNS,
+  TEAM_ORDER_COLUMNS,
+  UX_ORDER_COLUMNS,
+  LEGACY_ORDER_COLUMNS,
+];
 
 function withUxDefaults(row: Record<string, unknown>): OrderRecord {
   return {
+    delivery_zone_id: null,
+    delivery_zone_name: null,
+    delivery_eta_minutes: null,
+    delivery_latitude: null,
+    delivery_longitude: null,
+    delivery_cep: null,
+    delivery_street: null,
+    delivery_number: null,
+    delivery_district: null,
+    delivery_complement: null,
+    delivery_city: null,
+    delivery_uf: null,
     rating: null,
     rating_comment: null,
     rated_at: null,
@@ -86,7 +110,7 @@ function withUxDefaults(row: Record<string, unknown>): OrderRecord {
 function isMissingUxColumn(error: { message?: string } | null): boolean {
   return (
     !!error &&
-    /rating|cancel_reason|cancelled_by|cancelled_at|table_selection|assigned_member_id|assigned_at|delivery_started_at/.test(
+    /rating|cancel_reason|cancelled_by|cancelled_at|table_selection|assigned_member_id|assigned_at|delivery_started_at|delivery_zone|delivery_eta|delivery_latitude|delivery_longitude|delivery_cep|delivery_street|delivery_number|delivery_district|delivery_complement|delivery_city|delivery_uf/.test(
       error.message ?? "",
     )
   );
@@ -255,6 +279,34 @@ export async function createOrder(
     productGroupIds.set(link.product_id, set);
   }
 
+  // Delivery por zona (0026): servidor resolve zona/taxa/mínimo/tempo
+  // a partir do bairro/coordenada — cliente nunca manda taxa.
+  const structuredAddress: StructuredAddress = {
+    cep: input.deliveryCep,
+    street: input.deliveryStreet,
+    number: input.deliveryNumber,
+    district: input.deliveryDistrict,
+    complement: input.deliveryComplement,
+    city: input.deliveryCity,
+    uf: input.deliveryUf,
+  };
+  const hasStructured = !!(
+    structuredAddress.street && structuredAddress.number && structuredAddress.district
+  );
+  const delivery =
+    input.fulfillment === "delivery"
+      ? await resolveDelivery(service, tenantId, settings, structuredAddress)
+      : null;
+  if (delivery?.resolution.status === "blocked") {
+    throw new OrderValidationError(delivery.resolution.message);
+  }
+  const deliveryTerms = delivery
+    ? {
+        feeCents: delivery.resolution.feeCents,
+        minOrderCents: delivery.resolution.minOrderCents,
+      }
+    : undefined;
+
   const priced = priceCart(
     tenantId,
     input.items,
@@ -266,6 +318,7 @@ export async function createOrder(
     },
     input.fulfillment,
     settings,
+    deliveryTerms,
   );
 
   const orderInsert = {
@@ -275,8 +328,27 @@ export async function createOrder(
     fulfillment: input.fulfillment,
     customer_name: input.customerName,
     customer_contact: input.customerPhone,
-    delivery_address: input.fulfillment === "delivery" ? input.deliveryAddress : null,
+    delivery_address:
+      input.fulfillment === "delivery"
+        ? hasStructured
+          ? composeStructuredAddress(structuredAddress)
+          : input.deliveryAddress
+        : null,
     address_reference: input.fulfillment === "delivery" ? input.addressReference : null,
+    delivery_zone_id:
+      delivery?.resolution.status === "zone" ? delivery.resolution.zone.id : null,
+    delivery_zone_name:
+      delivery?.resolution.status === "zone" ? delivery.resolution.zone.name : null,
+    delivery_eta_minutes: delivery ? delivery.resolution.etaMinutes : null,
+    delivery_latitude: delivery?.destination?.latitude ?? null,
+    delivery_longitude: delivery?.destination?.longitude ?? null,
+    delivery_cep: input.fulfillment === "delivery" ? input.deliveryCep : null,
+    delivery_street: input.fulfillment === "delivery" ? input.deliveryStreet : null,
+    delivery_number: input.fulfillment === "delivery" ? input.deliveryNumber : null,
+    delivery_district: input.fulfillment === "delivery" ? input.deliveryDistrict : null,
+    delivery_complement: input.fulfillment === "delivery" ? input.deliveryComplement : null,
+    delivery_city: input.fulfillment === "delivery" ? input.deliveryCity : null,
+    delivery_uf: input.fulfillment === "delivery" ? input.deliveryUf : null,
     payment_method: input.paymentMethod,
     status: "received",
     subtotal_cents: priced.subtotalCents,
@@ -293,10 +365,26 @@ export async function createOrder(
     .select(ORDER_COLUMNS)
     .single();
   if (isMissingUxColumn(orderError)) {
-    // Deploy antes da 0019/0020: pedido continua sendo criado.
+    // Deploy antes das migrations: pedido continua sendo criado sem
+    // os campos novos (zona/coordenada ficam para depois da 0026).
+    const {
+      delivery_zone_id: _zoneId,
+      delivery_zone_name: _zoneName,
+      delivery_eta_minutes: _eta,
+      delivery_latitude: _lat,
+      delivery_longitude: _lng,
+      delivery_cep: _cep,
+      delivery_street: _street,
+      delivery_number: _number,
+      delivery_district: _district,
+      delivery_complement: _complement,
+      delivery_city: _city,
+      delivery_uf: _uf,
+      ...legacyInsert
+    } = orderInsert;
     ({ data: order, error: orderError } = await service
       .from("orders")
-      .insert(orderInsert)
+      .insert(legacyInsert)
       .select(LEGACY_ORDER_COLUMNS)
       .single());
   }
@@ -399,6 +487,9 @@ export async function getOrderByPublicToken(
   if (error) throw new Error(`Falha ao buscar pedido: ${error.message}`);
   if (!data) return null;
   const record = withUxDefaults(data as unknown as Record<string, unknown>);
+  // Coordenada do destino é interna da equipe (0026): nunca no link público.
+  record.delivery_latitude = null;
+  record.delivery_longitude = null;
   const items = await loadItems(service, [record.id]);
   const { data: tenant } = await service
     .from("tenants")

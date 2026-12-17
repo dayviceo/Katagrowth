@@ -152,7 +152,7 @@ describe("checkout valida no campo — retirada", () => {
 
 describe("checkout valida no campo — ligação no OrderCart", () => {
   it("erro junto de cada campo: mesa, nome, telefone, CEP e endereço", () => {
-    for (const field of ["table", "name", "phone", "cep", "address"]) {
+    for (const field of ["table", "name", "phone", "cep", "street", "number", "district"]) {
       expect(cart).toContain(`id="checkout-erro-${field}"`);
       expect(cart).toContain(`fieldError("${field}")`);
       expect(cart).toContain(`markTouched("${field}")`);
@@ -166,7 +166,7 @@ describe("checkout valida no campo — ligação no OrderCart", () => {
 
   it("tentativa de envio marca tudo tocado e foca/rola ao primeiro problema", () => {
     expect(cart).toContain(
-      "setTouched({ table: true, name: true, phone: true, cep: true, address: true })",
+      "setTouched({ table: true, name: true, phone: true, cep: true, address: true, street: true, number: true, district: true })",
     );
     expect(cart).toContain("firstCheckoutErrorField(liveErrors)");
     expect(cart).toContain('scrollIntoView({ behavior: "smooth", block: "center" })');

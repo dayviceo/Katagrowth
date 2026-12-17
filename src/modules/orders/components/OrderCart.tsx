@@ -12,7 +12,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { Dialog } from "@/components/ui/dialog";
 import { adjustForContrast, isValidHexColor, menuColorVars } from "@/modules/menu/helpers";
 import { formatBRL } from "@/lib/format";
-import type { MenuAddonGroup, MenuProduct, MenuTable } from "@/modules/menu/types";
+import type { MenuAddonGroup, MenuDeliveryZone, MenuProduct, MenuTable } from "@/modules/menu/types";
 import type { Fulfillment, OrderSettings, PaymentMethod } from "@/modules/orders/types";
 import { FULFILLMENT_LABELS, PAYMENT_LABELS } from "@/modules/orders/types";
 import {
@@ -30,7 +30,6 @@ import {
   type CheckoutField,
 } from "@/modules/orders/customer";
 import {
-  addressNumberIndex,
   cepDigits,
   composeAddress,
   fetchCep,
@@ -38,6 +37,9 @@ import {
   isValidCep,
   shouldFillAddress,
 } from "@/modules/orders/cep";
+import { resolveDeliveryZone, zoneFromRow, type GeoPoint } from "@/modules/delivery/zones";
+import { composeStructuredAddress, geocodeAddress } from "@/modules/delivery/geo";
+import { DeliveryMap } from "@/modules/delivery/components/DeliveryMap";
 
 export interface CartLine {
   key: string;
@@ -344,6 +346,7 @@ export function CartDrawer({
   tableNumber,
   qrToken,
   tables = [],
+  deliveryZones = [],
   brandColor,
   onClose,
   onSetQuantity,
@@ -358,6 +361,8 @@ export function CartDrawer({
   qrToken: string | null;
   /** Mesas ativas para escolha manual (troca de modo sem perder nada). */
   tables?: MenuTable[];
+  /** Zonas de entrega ativas p/ prévia de taxa (servidor recalcula). */
+  deliveryZones?: MenuDeliveryZone[];
   /** Cor da marca do restaurante (#rrggbb) p/ ação primária AA. */
   brandColor?: string | null;
   onClose: () => void;
@@ -374,6 +379,13 @@ export function CartDrawer({
   const [cepSearching, setCepSearching] = useState(false);
   const [cepMessage, setCepMessage] = useState<{ tone: "info" | "success" | "error"; text: string } | null>(null);
   const [address, setAddress] = useState("");
+  const [street, setStreet] = useState("");
+  const [number, setNumber] = useState("");
+  const [district, setDistrict] = useState("");
+  const [complement, setComplement] = useState("");
+  const [city, setCity] = useState("");
+  const [uf, setUf] = useState("");
+  const [destination, setDestination] = useState<GeoPoint | null>(null);
   const [reference, setReference] = useState("");
   const [payment, setPayment] = useState<PaymentMethod>("pix");
   const [notes, setNotes] = useState("");
@@ -400,6 +412,9 @@ export function CartDrawer({
   const phoneInputRef = useRef<HTMLInputElement>(null);
   const cepInputRef = useRef<HTMLInputElement>(null);
   const addressInputRef = useRef<HTMLInputElement>(null);
+  const streetInputRef = useRef<HTMLInputElement>(null);
+  const numberInputRef = useRef<HTMLInputElement>(null);
+  const districtInputRef = useRef<HTMLInputElement>(null);
   const minimumWarnRef = useRef<HTMLParagraphElement>(null);
   // Espelho do endereço para a busca de CEP decidir sem closure velha,
   // e o último texto que a própria busca colocou no campo. Regra:
@@ -432,6 +447,12 @@ export function CartDrawer({
         lastSearchedCepRef.current = cepDigits(draft.cep || profile?.cep || "");
         setAddress(draft.address || profile?.address || "");
         addressValueRef.current = draft.address || profile?.address || "";
+        setStreet(draft.street || profile?.street || "");
+        setNumber(draft.number || profile?.number || "");
+        setDistrict(draft.district || profile?.district || "");
+        setComplement(draft.complement || profile?.complement || "");
+        setCity(draft.city || profile?.city || "");
+        setUf(draft.uf || profile?.uf || "");
         setReference(draft.reference || profile?.reference || "");
         setPayment(draft.payment);
         setNotes(draft.notes);
@@ -443,6 +464,12 @@ export function CartDrawer({
         lastSearchedCepRef.current = cepDigits(profile.cep ?? "");
         setAddress(profile.address);
         addressValueRef.current = profile.address;
+        setStreet(profile.street ?? "");
+        setNumber(profile.number ?? "");
+        setDistrict(profile.district ?? "");
+        setComplement(profile.complement ?? "");
+        setCity(profile.city ?? "");
+        setUf(profile.uf ?? "");
         setReference(profile.reference);
       }
     } catch {
@@ -463,6 +490,12 @@ export function CartDrawer({
       cep,
       address,
       reference,
+      street,
+      number,
+      district,
+      complement,
+      city,
+      uf,
       payment,
       notes,
       idempotencyKey: idempotencyRef.current,
@@ -472,12 +505,56 @@ export function CartDrawer({
     } catch {
       /* sem storage */
     }
-  }, [tenantSlug, fulfillment, selectedTableId, name, phone, cep, address, reference, payment, notes]);
+  }, [tenantSlug, fulfillment, selectedTableId, name, phone, cep, address, reference, street, number, district, complement, city, uf, payment, notes]);
 
-  const fee = fulfillment === "delivery" ? settings.deliveryFeeCents : 0;
+  // Prévia da zona (0026): mesma regra pura do servidor. Taxa/mínimo/
+  // tempo exibidos são previsão; o servidor recalcula ao receber.
+  const origin =
+    settings.originLatitude !== null && settings.originLongitude !== null
+      ? { latitude: settings.originLatitude, longitude: settings.originLongitude }
+      : null;
+  const zoneResolution =
+    fulfillment === "delivery"
+      ? resolveDeliveryZone(
+          deliveryZones.map((z) =>
+            zoneFromRow({
+              id: z.id,
+              name: z.name,
+              neighborhoods: z.neighborhoods,
+              radius_km: z.radius_km,
+              fee_cents: z.fee_cents,
+              min_order_cents: z.min_order_cents,
+              eta_minutes: z.eta_minutes,
+              sort_order: z.sort_order,
+            }),
+          ),
+          {
+            district: district || null,
+            destination,
+            origin,
+            fallback: settings.deliveryFallback,
+            defaultFeeCents: settings.deliveryFeeCents,
+            defaultMinOrderCents: settings.minOrderCents,
+            defaultEtaMinutes: settings.etaMinutes,
+          },
+        )
+      : null;
+  const zoneBlocked = zoneResolution?.status === "blocked";
+  const fee =
+    fulfillment === "delivery" && zoneResolution && zoneResolution.status !== "blocked"
+      ? zoneResolution.feeCents
+      : 0;
   const total = subtotalCents + fee;
-  const belowMinimum = settings.minOrderCents > 0 && subtotalCents < settings.minOrderCents;
-  const missingForMinimum = belowMinimum ? settings.minOrderCents - subtotalCents : 0;
+  const effectiveMinCents =
+    fulfillment === "delivery" && zoneResolution && zoneResolution.status !== "blocked"
+      ? Math.max(settings.minOrderCents, zoneResolution.minOrderCents)
+      : settings.minOrderCents;
+  const belowMinimum = effectiveMinCents > 0 && subtotalCents < effectiveMinCents;
+  const missingForMinimum = belowMinimum ? effectiveMinCents - subtotalCents : 0;
+  const effectiveEta =
+    fulfillment === "delivery" && zoneResolution && zoneResolution.status !== "blocked"
+      ? zoneResolution.etaMinutes
+      : settings.etaMinutes;
 
   // Validacao ao vivo: mesma regra pura dos testes. O que falta para
   // enviar fica visível junto do botão desde a abertura (sem pintar
@@ -489,6 +566,9 @@ export function CartDrawer({
     phone,
     cep,
     address,
+    street,
+    number,
+    district,
     // Mesa do rascunho que não existe mais na lista não conta como escolhida.
     tableChosen: hasQrTable || tables.some((t) => t.id === selectedTableId),
   });
@@ -510,7 +590,13 @@ export function CartDrawer({
             ? phoneInputRef.current
             : field === "cep"
               ? cepInputRef.current
-              : addressInputRef.current;
+              : field === "street"
+                ? streetInputRef.current
+                : field === "number"
+                  ? numberInputRef.current
+                  : field === "district"
+                    ? districtInputRef.current
+                    : addressInputRef.current;
     window.setTimeout(() => {
       el?.scrollIntoView({ behavior: "smooth", block: "center" });
       el?.focus({ preventScroll: true });
@@ -539,6 +625,19 @@ export function CartDrawer({
     if (request !== cepRequestRef.current) return; // resposta velha: ignora
     setCepSearching(false);
     if (result.status === "found") {
+      // Campos estruturados (0026): preenche o que estiver vazio;
+      // texto manual do cliente nunca é sobrescrito.
+      setStreet((v) => v || result.address.street);
+      setDistrict((v) => v || result.address.district);
+      setCity((v) => v || result.address.city);
+      setUf((v) => v || result.address.uf);
+      // Coordenada p/ mapa/raio: BrasilAPI; Geoapify só com chave.
+      void geocodeAddress(
+        { cep: digits, street: result.address.street, number: null, district: result.address.district, complement: null, city: result.address.city, uf: result.address.uf },
+        { geoapifyKey: process.env.NEXT_PUBLIC_GEOAPIFY_KEY ?? null },
+      ).then((geo) => {
+        if (geo && request === cepRequestRef.current) setDestination(geo.point);
+      });
       const composed = composeAddress(result.address);
       if (shouldFillAddress(addressValueRef.current, lastAutoAddressRef.current)) {
         lastAutoAddressRef.current = composed;
@@ -549,13 +648,7 @@ export function CartDrawer({
           text: "Endereço encontrado! Confira e complete o número da casa/prédio.",
         });
         // Cursor direto no lugar do número ("Rua X, nº |, Bairro...").
-        window.setTimeout(() => {
-          const input = addressInputRef.current;
-          if (!input) return;
-          input.focus();
-          const at = addressNumberIndex(composed);
-          if (at >= 0) input.setSelectionRange(at, at);
-        }, 0);
+        window.setTimeout(() => numberInputRef.current?.focus(), 0);
       } else {
         // Cliente já digitou/editou o endereço: texto dele vence.
         setCepMessage({
@@ -604,10 +697,14 @@ export function CartDrawer({
     // Tentativa de envio revela todos os erros junto dos campos e
     // leva o cliente ao primeiro problema (ordem da tela). CEP
     // incompleto avisa mas não bloqueia (endereço manual vale).
-    setTouched({ table: true, name: true, phone: true, cep: true, address: true });
+    setTouched({ table: true, name: true, phone: true, cep: true, address: true, street: true, number: true, district: true });
     if (Object.keys(checkoutBlockingErrors(liveErrors)).length > 0) {
       const first = firstCheckoutErrorField(liveErrors);
       if (first) focusField(first);
+      return;
+    }
+    if (zoneBlocked && zoneResolution?.status === "blocked") {
+      setError(zoneResolution.message);
       return;
     }
     if (belowMinimum) {
@@ -630,8 +727,26 @@ export function CartDrawer({
           tableId: fulfillment === "table" && !hasQrTable ? selectedTableId || null : null,
           customerName: name.trim() || null,
           customerPhone: phone.trim() || null,
-          deliveryAddress: fulfillment === "delivery" ? address.trim() : null,
+          deliveryAddress:
+            fulfillment === "delivery"
+              ? composeStructuredAddress({
+                  cep: cep.trim() || null,
+                  street: street.trim() || null,
+                  number: number.trim() || null,
+                  district: district.trim() || null,
+                  complement: complement.trim() || null,
+                  city: city.trim() || null,
+                  uf: uf.trim() || null,
+                }) || address.trim()
+              : null,
           addressReference: fulfillment === "delivery" ? reference.trim() || null : null,
+          deliveryCep: fulfillment === "delivery" ? cep.trim() || null : null,
+          deliveryStreet: fulfillment === "delivery" ? street.trim() || null : null,
+          deliveryNumber: fulfillment === "delivery" ? number.trim() || null : null,
+          deliveryDistrict: fulfillment === "delivery" ? district.trim() || null : null,
+          deliveryComplement: fulfillment === "delivery" ? complement.trim() || null : null,
+          deliveryCity: fulfillment === "delivery" ? city.trim() || null : null,
+          deliveryUf: fulfillment === "delivery" ? uf.trim() || null : null,
           paymentMethod: payment,
           notes: notes.trim() || null,
           idempotencyKey: idempotencyRef.current,
@@ -653,7 +768,7 @@ export function CartDrawer({
         if (name.trim() || phone.trim() || cep.trim() || address.trim()) {
           window.localStorage.setItem(
             CUSTOMER_PROFILE_KEY,
-            serializeCustomerProfile({ name, phone, cep, address, reference }),
+            serializeCustomerProfile({ name, phone, cep, address, reference, street, number, district, complement, city, uf }),
           );
         }
         window.localStorage.removeItem(checkoutDraftStorageKey(tenantSlug));
@@ -969,27 +1084,114 @@ export function CartDrawer({
                       )}
                     </span>
                   </label>
-                  <label className="text-base font-semibold text-[var(--kg-text)]">
-                    Endereço completo
-                    <input
-                      ref={addressInputRef}
-                      value={address}
-                      onChange={(e) => {
-                        setAddress(e.target.value);
-                        addressValueRef.current = e.target.value;
-                      }}
-                      onBlur={() => markTouched("address")}
-                      maxLength={300}
-                      className={fieldError("address") ? inputErrorClass : inputClass}
-                      placeholder="Rua, número, bairro"
-                      autoComplete="street-address"
-                      aria-invalid={!!fieldError("address")}
-                      aria-describedby={fieldError("address") ? "checkout-erro-address" : undefined}
+                  <div className="grid grid-cols-[1fr_7rem] gap-3">
+                    <label className="text-base font-semibold text-[var(--kg-text)]">
+                      Rua / avenida
+                      <input
+                        ref={streetInputRef}
+                        value={street}
+                        onChange={(e) => setStreet(e.target.value)}
+                        onBlur={() => markTouched("street")}
+                        maxLength={160}
+                        className={fieldError("street") ? inputErrorClass : inputClass}
+                        placeholder="Rua das Flores"
+                        autoComplete="address-line1"
+                        aria-invalid={!!fieldError("street")}
+                        aria-describedby={fieldError("street") ? "checkout-erro-street" : undefined}
+                      />
+                      {fieldError("street") && (
+                        <span id="checkout-erro-street" className="mt-1 block text-sm font-semibold text-[var(--kg-danger)]">{fieldError("street")}</span>
+                      )}
+                    </label>
+                    <label className="text-base font-semibold text-[var(--kg-text)]">
+                      Número
+                      <input
+                        ref={numberInputRef}
+                        value={number}
+                        onChange={(e) => setNumber(e.target.value)}
+                        onBlur={() => markTouched("number")}
+                        maxLength={20}
+                        className={fieldError("number") ? inputErrorClass : inputClass}
+                        placeholder="123"
+                        autoComplete="address-line2"
+                        aria-invalid={!!fieldError("number")}
+                        aria-describedby={fieldError("number") ? "checkout-erro-number" : undefined}
+                      />
+                      {fieldError("number") && (
+                        <span id="checkout-erro-number" className="mt-1 block text-sm font-semibold text-[var(--kg-danger)]">{fieldError("number")}</span>
+                      )}
+                    </label>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="text-base font-semibold text-[var(--kg-text)]">
+                      Bairro
+                      <input
+                        ref={districtInputRef}
+                        value={district}
+                        onChange={(e) => setDistrict(e.target.value)}
+                        onBlur={() => markTouched("district")}
+                        maxLength={80}
+                        className={fieldError("district") ? inputErrorClass : inputClass}
+                        placeholder="Centro"
+                        aria-invalid={!!fieldError("district")}
+                        aria-describedby={fieldError("district") ? "checkout-erro-district" : undefined}
+                      />
+                      {fieldError("district") && (
+                        <span id="checkout-erro-district" className="mt-1 block text-sm font-semibold text-[var(--kg-danger)]">{fieldError("district")}</span>
+                      )}
+                    </label>
+                    <label className="text-base font-semibold text-[var(--kg-text)]">
+                      Complemento (opcional)
+                      <input value={complement} onChange={(e) => setComplement(e.target.value)} maxLength={120} className={inputClass} placeholder="Apto, bloco, casa" />
+                    </label>
+                  </div>
+                  <div className="grid grid-cols-[1fr_5rem] gap-3">
+                    <label className="text-base font-semibold text-[var(--kg-text)]">
+                      Cidade
+                      <input value={city} onChange={(e) => setCity(e.target.value)} maxLength={80} className={inputClass} autoComplete="address-level2" />
+                    </label>
+                    <label className="text-base font-semibold text-[var(--kg-text)]">
+                      UF
+                      <input value={uf} onChange={(e) => setUf(e.target.value.toUpperCase().slice(0, 2))} maxLength={2} className={inputClass} autoComplete="address-level1" />
+                    </label>
+                  </div>
+                  {zoneResolution && district.trim() && (
+                    zoneResolution.status === "blocked" ? (
+                      <p className="kg-alert-warn" role="status">{zoneResolution.message}</p>
+                    ) : (
+                      <p className="rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-bg)] px-4 py-3 text-base text-[var(--kg-text)]" role="status">
+                        {zoneResolution.status === "zone" ? (
+                          <>
+                            Zona <strong>{zoneResolution.zone.name}</strong> · taxa{" "}
+                            <strong>{zoneResolution.feeCents > 0 ? formatBRL(zoneResolution.feeCents) : "grátis"}</strong>
+                            {zoneResolution.etaMinutes ? <> · tempo estimado <strong>{zoneResolution.etaMinutes} min</strong></> : null}
+                            {zoneResolution.matchedBy === "radius" && zoneResolution.distanceKm !== null
+                              ? <> · {zoneResolution.distanceKm.toFixed(1).replace(".", ",")} km em linha reta</>
+                              : null}
+                          </>
+                        ) : (
+                          <>
+                            Taxa de entrega <strong>{zoneResolution.feeCents > 0 ? formatBRL(zoneResolution.feeCents) : "grátis"}</strong>
+                            {zoneResolution.etaMinutes ? <> · tempo estimado <strong>{zoneResolution.etaMinutes} min</strong></> : null}
+                          </>
+                        )}
+                      </p>
+                    )
+                  )}
+                  {(origin || destination) && (
+                    <DeliveryMap
+                      origin={origin}
+                      destination={destination}
+                      label="Mapa do endereço de entrega"
+                      heightClassName="h-44"
                     />
-                    {fieldError("address") && (
-                      <span id="checkout-erro-address" className="mt-1 block text-sm font-semibold text-[var(--kg-danger)]">{fieldError("address")}</span>
-                    )}
-                  </label>
+                  )}
+                  {!process.env.NEXT_PUBLIC_GEOAPIFY_KEY && (
+                    <p className="text-sm text-[var(--kg-muted)]">
+                      Sem chave de geocoding configurada: a zona é definida pelo bairro e o mapa
+                      aparece quando o CEP tem coordenada.
+                    </p>
+                  )}
                   <label className="text-base font-semibold text-[var(--kg-text)]">
                     Referência (opcional)
                     <input value={reference} onChange={(e) => setReference(e.target.value)} maxLength={200} className={inputClass} />
@@ -1043,16 +1245,16 @@ export function CartDrawer({
                   <dd>{fee > 0 ? formatBRL(fee) : "Grátis"}</dd>
                 </div>
               )}
-              {settings.minOrderCents > 0 && (
+              {effectiveMinCents > 0 && (
                 <div className="flex justify-between gap-3 text-[var(--kg-muted)] [&>dd]:shrink-0 [&>dd]:tabular-nums">
-                  <dt>Pedido mínimo</dt>
-                  <dd>{formatBRL(settings.minOrderCents)}</dd>
+                  <dt>Pedido mínimo{fulfillment === "delivery" && zoneResolution?.status === "zone" ? ` (${zoneResolution.zone.name})` : ""}</dt>
+                  <dd>{formatBRL(effectiveMinCents)}</dd>
                 </div>
               )}
-              {settings.etaMinutes && (
+              {effectiveEta && (
                 <div className="flex justify-between gap-3 text-[var(--kg-muted)] [&>dd]:shrink-0 [&>dd]:tabular-nums">
                   <dt>Tempo estimado</dt>
-                  <dd>{settings.etaMinutes} min</dd>
+                  <dd>{effectiveEta} min</dd>
                 </div>
               )}
               <div className="flex items-baseline justify-between gap-3 border-t border-[var(--kg-border)] pt-2.5 text-xl font-extrabold text-[var(--kg-text)]">
@@ -1064,7 +1266,7 @@ export function CartDrawer({
 
             {belowMinimum && (
               <p ref={minimumWarnRef} tabIndex={-1} className="kg-alert-warn mt-3 focus:outline-none" role="status">
-                Faltam {formatBRL(missingForMinimum)} para o pedido mínimo de {formatBRL(settings.minOrderCents)}.
+                Faltam {formatBRL(missingForMinimum)} para o pedido mínimo de {formatBRL(effectiveMinCents)}.
                 Toque em &ldquo;Continuar comprando&rdquo; para adicionar itens sem perder seus dados.
               </p>
             )}

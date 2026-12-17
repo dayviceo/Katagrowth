@@ -99,6 +99,7 @@ function menuData(overrides: Partial<MenuData> = {}): MenuData {
     ],
     addonsByProduct: {},
     tables: [],
+    deliveryZones: [],
     ...overrides,
   };
 }

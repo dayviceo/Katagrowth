@@ -218,7 +218,7 @@ describe("VIACEP - checkout usa a busca sem mudar o pedido", () => {
   it("campo CEP vem antes do endereço e mensagens cobrem os estados", () => {
     const cart = read("src/modules/orders/components/OrderCart.tsx");
     expect(cart.indexOf("CEP\n")).toBeGreaterThan(-1);
-    expect(cart.indexOf("CEP\n")).toBeLessThan(cart.indexOf("Endereço completo"));
+    expect(cart.indexOf("CEP\n")).toBeLessThan(cart.indexOf("Rua / avenida"));
     expect(cart).toContain("fetchCep");
     expect(cart).toContain("formatCep");
     expect(cart).toContain("shouldFillAddress");
@@ -226,8 +226,8 @@ describe("VIACEP - checkout usa a busca sem mudar o pedido", () => {
     expect(cart).toContain("CEP não encontrado");
     expect(cart).toContain("CEP incompleto");
     expect(cart).toContain("preencha o endereço manualmente");
-    // CEP não vai ao servidor: pedido segue só com deliveryAddress.
-    expect(cart).not.toContain("deliveryCep");
-    expect(cart).toContain("deliveryAddress: fulfillment === \"delivery\" ? address.trim() : null");
+    // 0026: endereço estruturado vai ao servidor (zona resolvida lá).
+    expect(cart).toContain("deliveryCep:");
+    expect(cart).toContain("deliveryDistrict:");
   });
 });

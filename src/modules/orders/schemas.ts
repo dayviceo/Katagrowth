@@ -36,6 +36,13 @@ export const createOrderSchema = z
     customerPhone: optionalText(30),
     deliveryAddress: optionalText(300),
     addressReference: optionalText(200),
+    deliveryCep: optionalText(9),
+    deliveryStreet: optionalText(160),
+    deliveryNumber: optionalText(20),
+    deliveryDistrict: optionalText(80),
+    deliveryComplement: optionalText(120),
+    deliveryCity: optionalText(80),
+    deliveryUf: optionalText(2),
     paymentMethod: z.enum(["pix", "cash", "card"]),
     notes: optionalText(300),
     idempotencyKey: z.string().trim().min(8).max(80),
@@ -55,8 +62,13 @@ export const createOrderSchema = z
       if (!input.customerPhone || input.customerPhone.replace(/\D/g, "").length < 10) {
         ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Informe um telefone/WhatsApp válido." });
       }
-      if (!input.deliveryAddress || input.deliveryAddress.length < 8) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Informe o endereço completo de entrega." });
+      const structured =
+        !!input.deliveryStreet && !!input.deliveryNumber && !!input.deliveryDistrict;
+      if (!structured && (!input.deliveryAddress || input.deliveryAddress.length < 8)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Informe rua, número e bairro para a entrega.",
+        });
       }
     }
     if (input.fulfillment === "pickup" && !input.customerName) {
@@ -71,12 +83,45 @@ export const createOrderSchema = z
 export type CreateOrderPayload = z.infer<typeof createOrderSchema>;
 
 /** Configuração de pedidos editada no Manager (valores em centavos). */
-export const orderSettingsSchema = z.object({
-  accepting: z.boolean(),
-  deliveryFeeCents: z.number().int().min(0).max(100_000),
-  minOrderCents: z.number().int().min(0).max(1_000_000),
-  etaMinutes: z.number().int().min(1).max(600).nullable(),
-});
+export const orderSettingsSchema = z
+  .object({
+    accepting: z.boolean(),
+    deliveryFeeCents: z.number().int().min(0).max(100_000),
+    minOrderCents: z.number().int().min(0).max(1_000_000),
+    etaMinutes: z.number().int().min(1).max(600).nullable(),
+    deliveryFallback: z.enum(["default_fee", "block"]).default("default_fee"),
+    originLatitude: z.number().min(-90).max(90).nullable().default(null),
+    originLongitude: z.number().min(-180).max(180).nullable().default(null),
+  })
+  .superRefine((input, ctx) => {
+    if ((input.originLatitude === null) !== (input.originLongitude === null)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Informe latitude e longitude do restaurante juntas, ou deixe as duas vazias.",
+      });
+    }
+  });
+
+/** Zona de entrega editada no Manager (0026). */
+export const deliveryZoneSchema = z
+  .object({
+    name: z.string().trim().min(1, "Dê um nome à zona.").max(80),
+    neighborhoods: z.array(z.string().trim().min(1).max(80)).max(100),
+    radiusKm: z.number().positive().max(200).nullable(),
+    feeCents: z.number().int().min(0).max(100_000),
+    minOrderCents: z.number().int().min(0).max(1_000_000),
+    etaMinutes: z.number().int().min(1).max(600).nullable(),
+    isActive: z.boolean(),
+    sortOrder: z.number().int().min(0).max(10_000),
+  })
+  .superRefine((input, ctx) => {
+    if (input.neighborhoods.length === 0 && input.radiusKm === null) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Informe ao menos um bairro ou um raio em km para a zona.",
+      });
+    }
+  });
 
 /** Cancelamento pelo cliente (token do acompanhamento). Motivo opcional. */
 export const cancelOrderSchema = z.object({

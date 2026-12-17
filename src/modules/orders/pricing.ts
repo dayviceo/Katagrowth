@@ -28,6 +28,10 @@ export function parseOrderSettings(menuOptions: unknown): OrderSettings {
   const raw = (root.orders ?? {}) as Record<string, unknown>;
   const cents = (v: unknown, max: number) =>
     typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= max ? v : 0;
+  const coordinate = (v: unknown, min: number, max: number) =>
+    typeof v === "number" && Number.isFinite(v) && v >= min && v <= max && v !== 0 ? v : null;
+  const originLatitude = coordinate(raw.originLatitude, -90, 90);
+  const originLongitude = coordinate(raw.originLongitude, -180, 180);
   return {
     accepting: typeof raw.accepting === "boolean" ? raw.accepting : DEFAULT_ORDER_SETTINGS.accepting,
     deliveryFeeCents: cents(raw.deliveryFeeCents, 100_000),
@@ -36,6 +40,10 @@ export function parseOrderSettings(menuOptions: unknown): OrderSettings {
       typeof raw.etaMinutes === "number" && Number.isInteger(raw.etaMinutes) && raw.etaMinutes >= 1 && raw.etaMinutes <= 600
         ? raw.etaMinutes
         : null,
+    deliveryFallback: raw.deliveryFallback === "block" ? "block" : "default_fee",
+    // Coordenada só vale em par; metade cadastrada = nenhuma.
+    originLatitude: originLatitude !== null && originLongitude !== null ? originLatitude : null,
+    originLongitude: originLatitude !== null && originLongitude !== null ? originLongitude : null,
   };
 }
 
@@ -60,12 +68,19 @@ export interface CatalogSnapshot {
  * adicional de outro tenant/indisponível/fora dos grupos do produto,
  * grupo obrigatório sem escolha, escolhas acima do máximo do grupo.
  */
+/** Termos de entrega resolvidos no servidor (zona 0026). */
+export interface DeliveryTerms {
+  feeCents: number;
+  minOrderCents: number;
+}
+
 export function priceCart(
   tenantId: string,
   items: CartItemInput[],
   catalog: CatalogSnapshot,
   fulfillment: Fulfillment,
   settings: OrderSettings,
+  deliveryTerms?: DeliveryTerms,
 ): PricedOrder {
   if (!settings.accepting) {
     throw new OrderValidationError("O restaurante não está aceitando pedidos no momento.");
@@ -132,10 +147,20 @@ export function priceCart(
   });
 
   const subtotalCents = pricedItems.reduce((n, i) => n + i.lineTotalCents, 0);
-  if (settings.minOrderCents > 0 && subtotalCents < settings.minOrderCents) {
-    throw new OrderValidationError("O pedido está abaixo do valor mínimo do restaurante.");
+  // Mínimo: o maior entre o geral e o da zona (zona nunca afrouxa o geral).
+  const minOrderCents =
+    fulfillment === "delivery" && deliveryTerms
+      ? Math.max(settings.minOrderCents, deliveryTerms.minOrderCents)
+      : settings.minOrderCents;
+  if (minOrderCents > 0 && subtotalCents < minOrderCents) {
+    throw new OrderValidationError(
+      fulfillment === "delivery" && deliveryTerms && deliveryTerms.minOrderCents > settings.minOrderCents
+        ? "O pedido está abaixo do valor mínimo para o seu bairro."
+        : "O pedido está abaixo do valor mínimo do restaurante.",
+    );
   }
-  const deliveryFeeCents = fulfillment === "delivery" ? settings.deliveryFeeCents : 0;
+  const deliveryFeeCents =
+    fulfillment === "delivery" ? (deliveryTerms?.feeCents ?? settings.deliveryFeeCents) : 0;
   return { items: pricedItems, subtotalCents, deliveryFeeCents, totalCents: subtotalCents + deliveryFeeCents };
 }
 

@@ -264,6 +264,9 @@ function OrderCard({
           <div>
             Endereço: <strong>{order.delivery_address}</strong>
             {order.address_reference ? ` (${order.address_reference})` : ""}
+            {order.delivery_zone_name ? (
+              <> · Zona: <strong>{order.delivery_zone_name}</strong></>
+            ) : null}
           </div>
         )}
         {order.status === "ready" && order.fulfillment !== "pickup" && (

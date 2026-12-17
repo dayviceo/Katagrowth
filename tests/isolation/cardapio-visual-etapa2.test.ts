@@ -251,6 +251,6 @@ describe("Etapa 2 - telas ligadas (produto, mesas/areas, cliente)", () => {
 
   it("versao 0.31.0", () => {
     const pkg = JSON.parse(read("package.json")) as { version: string };
-    expect(pkg.version).toBe("0.35.0");
+    expect(pkg.version).toBe("0.36.0");
   });
 });

@@ -40,6 +40,11 @@ export interface OrderSettings {
   deliveryFeeCents: number;
   minOrderCents: number;
   etaMinutes: number | null;
+  /** Sem zona casando (0026): taxa padrão ou bloquear o delivery. */
+  deliveryFallback: "default_fee" | "block";
+  /** Coordenada do restaurante p/ raio/mapa (0026); null = não cadastrada. */
+  originLatitude: number | null;
+  originLongitude: number | null;
 }
 
 export const DEFAULT_ORDER_SETTINGS: OrderSettings = {
@@ -47,6 +52,9 @@ export const DEFAULT_ORDER_SETTINGS: OrderSettings = {
   deliveryFeeCents: 0,
   minOrderCents: 0,
   etaMinutes: null,
+  deliveryFallback: "default_fee",
+  originLatitude: null,
+  originLongitude: null,
 };
 
 /** Item como o CLIENTE envia: só ids, quantidade e observação.
@@ -68,6 +76,14 @@ export interface CreateOrderInput {
   customerPhone: string | null;
   deliveryAddress: string | null;
   addressReference: string | null;
+  /** Endereço estruturado do delivery (0026); servidor compõe o texto. */
+  deliveryCep: string | null;
+  deliveryStreet: string | null;
+  deliveryNumber: string | null;
+  deliveryDistrict: string | null;
+  deliveryComplement: string | null;
+  deliveryCity: string | null;
+  deliveryUf: string | null;
   paymentMethod: PaymentMethod;
   notes: string | null;
   idempotencyKey: string;
@@ -131,6 +147,19 @@ export interface OrderRecord {
   customer_contact: string | null;
   delivery_address: string | null;
   address_reference: string | null;
+  /** Zona/endereço estruturado/coordenada (0026). Lat/lng só equipe. */
+  delivery_zone_id: string | null;
+  delivery_zone_name: string | null;
+  delivery_eta_minutes: number | null;
+  delivery_latitude: number | null;
+  delivery_longitude: number | null;
+  delivery_cep: string | null;
+  delivery_street: string | null;
+  delivery_number: string | null;
+  delivery_district: string | null;
+  delivery_complement: string | null;
+  delivery_city: string | null;
+  delivery_uf: string | null;
   payment_method: PaymentMethod | null;
   status: OrderStatus;
   subtotal_cents: number;

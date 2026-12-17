@@ -93,6 +93,18 @@ export interface MenuTable {
   image_url: string | null;
 }
 
+/** Zona de entrega ativa pública (public_menu_delivery_zones, 0026). */
+export interface MenuDeliveryZone {
+  id: string;
+  name: string;
+  neighborhoods: string[];
+  radius_km: number | null;
+  fee_cents: number;
+  min_order_cents: number;
+  eta_minutes: number | null;
+  sort_order: number;
+}
+
 /** Cardápio completo carregado para renderizar o Menu. */
 export interface MenuData {
   tenant: MenuTenant;
@@ -103,6 +115,8 @@ export interface MenuData {
   addonsByProduct: Record<string, MenuAddonGroup[]>;
   /** Mesas ativas p/ escolha manual (vazio antes da 0020 ao vivo). */
   tables: MenuTable[];
+  /** Zonas de entrega ativas (vazio antes da 0026 ao vivo). */
+  deliveryZones: MenuDeliveryZone[];
 }
 
 /** Variantes de template (slugs de templates, 0004). Fase 5 aplica a

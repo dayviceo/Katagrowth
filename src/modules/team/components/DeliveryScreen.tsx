@@ -6,6 +6,7 @@
  * configuração permite segundo simultaneo.
  */
 import { formatBRL, formatDateTime } from "@/lib/format";
+import { navigationLinks } from "@/modules/delivery/geo";
 import type { ManagerSession } from "@/lib/auth/manager";
 import { createSessionClient } from "@/lib/supabase/server";
 import { listOrders } from "@/modules/orders/service";
@@ -74,6 +75,30 @@ function DestinationBlock({ order, isWaiter }: { order: OrderWithItems; isWaiter
         {order.address_reference && (
           <p className="mt-1.5 break-words text-base font-semibold text-[var(--kg-text)]">Referência: {order.address_reference}</p>
         )}
+        {order.delivery_zone_name && (
+          <p className="mt-1.5 text-base font-semibold text-[var(--kg-text)]">
+            Zona: {order.delivery_zone_name}
+            {order.delivery_eta_minutes ? ` · tempo estimado ${order.delivery_eta_minutes} min` : ""}
+          </p>
+        )}
+        {(() => {
+          const links = navigationLinks(
+            order.delivery_address,
+            order.delivery_latitude !== null && order.delivery_longitude !== null
+              ? { latitude: order.delivery_latitude, longitude: order.delivery_longitude }
+              : null,
+          );
+          return links ? (
+            <div className="mt-3 flex flex-wrap gap-2">
+              <a href={links.googleMaps} target="_blank" rel="noreferrer" className="flex min-h-12 flex-1 items-center justify-center rounded-full bg-[var(--kg-active-bg)] px-4 py-3 text-base font-extrabold text-[var(--kg-active-fg)]">
+                Navegar no Google Maps
+              </a>
+              <a href={links.waze} target="_blank" rel="noreferrer" className="flex min-h-12 flex-1 items-center justify-center rounded-full border border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-4 py-3 text-base font-extrabold text-[var(--kg-text)]">
+                Navegar no Waze
+              </a>
+            </div>
+          ) : null;
+        })()}
       </div>
     );
   }

@@ -6,7 +6,9 @@ import { recordManagerAudit } from "@/lib/manager/audit";
 import { formCheckbox, formInt, formText, parsePriceBRL, requireCatalogWriter } from "@/lib/manager/forms";
 import { WEEKDAYS, tenantSettingsSchema } from "@/modules/branding/schemas";
 import { getTenantSettings, upsertTenantSettings } from "@/modules/branding/service";
-import { orderSettingsSchema } from "@/modules/orders/schemas";
+import { deliveryZoneSchema, orderSettingsSchema } from "@/modules/orders/schemas";
+import { parseNeighborhoodsInput } from "@/modules/delivery/zones";
+import { createDeliveryZone, deleteDeliveryZone, updateDeliveryZone } from "@/modules/delivery/service";
 import { orderSettingsToMenuOptions } from "@/modules/orders/pricing";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { operationSettingsSchema } from "@/modules/team/schemas";
@@ -66,6 +68,13 @@ export async function saveOrderSettingsAction(formData: FormData): Promise<void>
     deliveryFeeCents: parsePriceBRL(formData.get("delivery_fee")) ?? -1,
     minOrderCents: parsePriceBRL(formData.get("min_order")) ?? -1,
     etaMinutes: etaRaw ? formInt(formData, "eta_minutes", 0) || null : null,
+    deliveryFallback: formText(formData, "delivery_fallback") === "block" ? "block" : "default_fee",
+    originLatitude: formText(formData, "origin_latitude")
+      ? Number(formText(formData, "origin_latitude").replace(",", "."))
+      : null,
+    originLongitude: formText(formData, "origin_longitude")
+      ? Number(formText(formData, "origin_longitude").replace(",", "."))
+      : null,
   });
   if (!parsed.success) redirect("/manager/settings?error=invalid");
   try {
@@ -113,5 +122,69 @@ export async function saveOperationSettingsAction(formData: FormData): Promise<v
   }
   revalidatePath("/manager/settings");
   revalidatePath("/manager/kitchen");
+  redirect("/manager/settings?saved=1");
+}
+
+/** Zonas de entrega (0026): criar/editar/excluir, tudo editável. */
+
+function parseZoneForm(formData: FormData) {
+  const radiusRaw = formText(formData, "radius_km").replace(",", ".");
+  const etaRaw = formText(formData, "eta_minutes");
+  return deliveryZoneSchema.safeParse({
+    name: formText(formData, "name"),
+    neighborhoods: parseNeighborhoodsInput(formText(formData, "neighborhoods")),
+    radiusKm: radiusRaw ? Number(radiusRaw) : null,
+    feeCents: parsePriceBRL(formData.get("fee")) ?? -1,
+    minOrderCents: parsePriceBRL(formData.get("min_order")) ?? -1,
+    etaMinutes: etaRaw ? formInt(formData, "eta_minutes", 0) || null : null,
+    isActive: formCheckbox(formData, "is_active"),
+    sortOrder: formInt(formData, "sort_order", 0),
+  });
+}
+
+export async function saveDeliveryZoneAction(formData: FormData): Promise<void> {
+  const { manager, client } = await requireCatalogWriter();
+  const zoneId = formText(formData, "zone_id");
+  const parsed = parseZoneForm(formData);
+  if (!parsed.success) redirect("/manager/settings?error=zone");
+  try {
+    if (zoneId) {
+      await updateDeliveryZone(client, manager.tenantId, zoneId, parsed.data);
+    } else {
+      await createDeliveryZone(client, manager.tenantId, parsed.data);
+    }
+    await recordManagerAudit(client, {
+      actorId: manager.user.id,
+      tenantId: manager.tenantId,
+      action: zoneId ? "delivery.zone.update" : "delivery.zone.create",
+      entity: "delivery_zones",
+      entityId: zoneId || manager.tenantId,
+      after: { name: parsed.data.name },
+    });
+  } catch {
+    redirect("/manager/settings?error=save");
+  }
+  revalidatePath("/manager/settings");
+  redirect("/manager/settings?saved=1");
+}
+
+export async function deleteDeliveryZoneAction(formData: FormData): Promise<void> {
+  const { manager, client } = await requireCatalogWriter();
+  const zoneId = formText(formData, "zone_id");
+  if (!zoneId) redirect("/manager/settings?error=zone");
+  try {
+    await deleteDeliveryZone(client, manager.tenantId, zoneId);
+    await recordManagerAudit(client, {
+      actorId: manager.user.id,
+      tenantId: manager.tenantId,
+      action: "delivery.zone.delete",
+      entity: "delivery_zones",
+      entityId: zoneId,
+      after: {},
+    });
+  } catch {
+    redirect("/manager/settings?error=save");
+  }
+  revalidatePath("/manager/settings");
   redirect("/manager/settings?saved=1");
 }
