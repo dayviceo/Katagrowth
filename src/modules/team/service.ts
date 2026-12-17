@@ -1,16 +1,16 @@
 /**
- * team - servico de EQUIPE E OPERACAO.
+ * team - serviço de EQUIPE E OPERACAO.
  *
- * Escrita de equipe/disponibilidade/atribuicao passa pelo service_role
- * no servidor, DEPOIS de validar a funcao do ator nas actions: a RLS
- * de tenant_members (0008) so permite leitura para membros, e liberar
- * update de membro por policy permitiria um garcom promover a propria
- * funcao via API direta. Mesmo padrao do Master (service_role apos
- * revalidar quem pede). Leitura de listagem usa o cliente de sessao
- * (RLS do tenant). Tenant SEMPRE da sessao, nunca do cliente.
+ * Escrita de equipe/disponibilidade/atribuição passa pelo service_role
+ * no servidor, DEPOIS de validar a função do ator nas actions: a RLS
+ * de tenant_members (0008) só permite leitura para membros, e liberar
+ * update de membro por policy permitiria um garçom promover a própria
+ * função via API direta. Mesmo padrão do Master (service_role após
+ * revalidar quem pede). Leitura de listagem usa o cliente de sessão
+ * (RLS do tenant). Tenant SEMPRE da sessão, nunca do cliente.
  *
- * Convite: dono/gerente cadastra nome+e-mail+funcao (status pending,
- * sem user_id). O funcionario cria a conta em /manager/signup (ou ja
+ * Convite: dono/gerente cadastra nome+e-mail+função (status pending,
+ * sem user_id). O funcionário cria a conta em /manager/signup (ou já
  * tem conta) com o MESMO e-mail; ao entrar, activatePendingInvites
  * vincula user_id e ativa. Ninguem ve nem define a senha do outro.
  */
@@ -86,7 +86,7 @@ async function recordTeamAudit(
   if (error) throw new Error(`Falha ao gravar auditoria: ${error.message}`);
 }
 
-/* ---------------- leitura (sessao, RLS do tenant) ---------------- */
+/* ---------------- leitura (sessão, RLS do tenant) ---------------- */
 
 export async function listTeamMembers(client: SupabaseClient, tenantId: string): Promise<TeamMember[]> {
   let { data, error }: { data: unknown; error: { message: string } | null } = await client
@@ -180,8 +180,8 @@ export async function saveOperationSettings(
   if (error) {
     throw new Error(
       isMissingTeamColumn(error)
-        ? "Configuracao de operacao exige a migration 0020 aplicada."
-        : `Falha ao salvar operacao: ${error.message}`,
+        ? "Configuração de operação exige a migration 0020 aplicada."
+        : `Falha ao salvar operação: ${error.message}`,
     );
   }
   await recordTeamAudit(service, {
@@ -227,10 +227,10 @@ async function loadMember(service: SupabaseClient, tenantId: string, memberId: s
     throw new Error(
       isMissingTeamColumn(error)
         ? "Equipe exige a migration 0020 aplicada."
-        : `Falha ao buscar funcionario: ${error.message}`,
+        : `Falha ao buscar funcionário: ${error.message}`,
     );
   }
-  if (!data) throw new OrderValidationError("Funcionario nao encontrado neste restaurante.");
+  if (!data) throw new OrderValidationError("Funcionário não encontrado neste restaurante.");
   return withTeamDefaults(data as unknown as Record<string, unknown>);
 }
 
@@ -240,7 +240,7 @@ export interface InviteResult {
   inviteToken: string | null;
 }
 
-/** Cadastra funcionario como convite pendente com link (0021). */
+/** Cadastra funcionário como convite pendente com link (0021). */
 export async function inviteTeamMember(
   service: SupabaseClient,
   tenantId: string,
@@ -265,7 +265,7 @@ export async function inviteTeamMember(
   }
   if (existing) {
     throw new OrderValidationError(
-      "Ja existe um funcionario com esse e-mail neste restaurante. Edite ou reative o cadastro dele.",
+      "Já existe um funcionário com esse e-mail neste restaurante. Edite ou reative o cadastro dele.",
     );
   }
   const inviteToken = generateInviteToken();
@@ -290,7 +290,7 @@ export async function inviteTeamMember(
     .single();
   let token: string | null = inviteToken;
   if (isMissingTeamColumn(error)) {
-    // Sem a 0021: convite por e-mail continua; link entra apos aplicar.
+    // Sem a 0021: convite por e-mail continua; link entra após aplicar.
     token = null;
     ({ data, error } = await service
       .from("tenant_members")
@@ -298,7 +298,7 @@ export async function inviteTeamMember(
       .select(TEAM_COLUMNS_0020)
       .single());
   }
-  if (error || !data) throw new Error(`Falha ao cadastrar funcionario: ${error?.message ?? "sem retorno"}`);
+  if (error || !data) throw new Error(`Falha ao cadastrar funcionário: ${error?.message ?? "sem retorno"}`);
   const member = withTeamDefaults(data as unknown as Record<string, unknown>);
   await recordTeamAudit(service, {
     actorId: actor.userId,
@@ -311,7 +311,7 @@ export async function inviteTeamMember(
   return { member, inviteToken: token };
 }
 
-/** Gera um novo link de convite (invalida o anterior) para pendente. */
+/** Gera um novo link de convite (inválida o anterior) para pendente. */
 export async function regenerateInviteLink(
   service: SupabaseClient,
   tenantId: string,
@@ -321,7 +321,7 @@ export async function regenerateInviteLink(
   const current = await loadMember(service, tenantId, memberId);
   assertCanManageTarget(actor.role, current.role);
   if (current.status !== "pending" || current.user_id) {
-    throw new OrderValidationError("Link de convite so existe para funcionario pendente.");
+    throw new OrderValidationError("Link de convite só existe para funcionário pendente.");
   }
   const token = generateInviteToken();
   const { error } = await service
@@ -391,7 +391,7 @@ export async function getInviteByToken(service: SupabaseClient, token: string): 
 
 /**
  * Aviso por e-mail ao(s) dono(s) quando um convite e aceito, pelo mesmo
- * canal Brevo gratuito. Best-effort total: sem configuracao, sem e-mail
+ * canal Brevo gratuito. Best-effort total: sem configuração, sem e-mail
  * do dono ou com falha, retorna em silencio — nunca derruba a ativacao.
  * O e-mail do dono vem do Auth (admin), nunca de dado do cliente.
  */
@@ -429,12 +429,12 @@ async function emailOwnersInviteAccepted(
       });
     }
   } catch {
-    /* aviso opcional: ativacao ja gravada, nada a desfazer */
+    /* aviso opcional: ativacao já gravada, nada a desfazer */
   }
 }
 
 /**
- * Ativa o convite pelo link apos a pessoa provar a conta (login/Google
+ * Ativa o convite pelo link após a pessoa provar a conta (login/Google
  * com o mesmo e-mail convidado). Marca usado e avisa dono/gerente.
  */
 export async function activateInviteByToken(
@@ -446,8 +446,8 @@ export async function activateInviteByToken(
   if (lookup.state !== "valid" || !lookup.member) {
     throw new OrderValidationError(
       lookup.state === "used"
-        ? "Este convite ja foi usado. Entre pelo login."
-        : "Este link de convite nao esta mais valido. Peca um novo ao dono.",
+        ? "Este convite já foi usado. Entre pelo login."
+        : "Este link de convite não está mais válido. Peça um novo ao dono.",
     );
   }
   const member = lookup.member;
@@ -471,7 +471,7 @@ export async function activateInviteByToken(
     .maybeSingle();
   if (error) {
     if (error.code === "23505") {
-      throw new OrderValidationError("Voce ja tem acesso a este restaurante com outra conta. Entre pelo login.");
+      throw new OrderValidationError("Você já tem acesso a este restaurante com outra conta. Entre pelo login.");
     }
     throw new Error(`Falha ao ativar convite: ${error.message}`);
   }
@@ -503,7 +503,7 @@ export async function activateInviteByToken(
   return withTeamDefaults(updated as unknown as Record<string, unknown>);
 }
 
-/** Salva a escala simples do funcionario (dono/gerente). */
+/** Salva a escala simples do funcionário (dono/gerente). */
 export async function saveMemberSchedule(
   service: SupabaseClient,
   tenantId: string,
@@ -575,7 +575,7 @@ export async function editTeamMember(
       .select(TEAM_COLUMNS_0020)
       .single());
   }
-  if (error || !data) throw new Error(`Falha ao editar funcionario: ${error?.message ?? "sem retorno"}`);
+  if (error || !data) throw new Error(`Falha ao editar funcionário: ${error?.message ?? "sem retorno"}`);
   await recordTeamAudit(service, {
     actorId: actor.userId,
     tenantId,
@@ -598,7 +598,7 @@ async function countActiveOwners(service: SupabaseClient, tenantId: string): Pro
   return count ?? 0;
 }
 
-/** Desativa/reativa. Desativar devolve pedidos prontos nao iniciados para a fila. */
+/** Desativa/reativa. Desativar devolve pedidos prontos não iniciados para a fila. */
 export async function setTeamMemberStatus(
   service: SupabaseClient,
   tenantId: string,
@@ -609,7 +609,7 @@ export async function setTeamMemberStatus(
   const current = await loadMember(service, tenantId, memberId);
   assertCanManageTarget(actor.role, current.role);
   if (current.user_id === actor.userId && status === "inactive") {
-    throw new OrderValidationError("Voce nao pode desativar o proprio acesso.");
+    throw new OrderValidationError("Você não pode desativar o próprio acesso.");
   }
   if (current.role === "owner" && status === "inactive" && (await countActiveOwners(service, tenantId)) <= 1) {
     throw new OrderValidationError("O restaurante precisa de pelo menos um dono ativo.");
@@ -619,7 +619,7 @@ export async function setTeamMemberStatus(
     .update({ status, availability: status === "inactive" ? "offline" : current.availability })
     .eq("id", memberId)
     .eq("tenant_id", tenantId);
-  if (error) throw new Error(`Falha ao atualizar funcionario: ${error.message}`);
+  if (error) throw new Error(`Falha ao atualizar funcionário: ${error.message}`);
   if (status === "inactive") {
     await service
       .from("orders")
@@ -640,7 +640,7 @@ export async function setTeamMemberStatus(
   });
 }
 
-/** Remove convite ainda pendente (quem ja entrou e desativado, nao apagado). */
+/** Remove convite ainda pendente (quem já entrou e desativado, não apagado). */
 export async function removePendingInvite(
   service: SupabaseClient,
   tenantId: string,
@@ -650,7 +650,7 @@ export async function removePendingInvite(
   const current = await loadMember(service, tenantId, memberId);
   assertCanManageTarget(actor.role, current.role);
   if (current.status !== "pending" || current.user_id) {
-    throw new OrderValidationError("So convite pendente pode ser removido. Quem ja entrou, desative.");
+    throw new OrderValidationError("So convite pendente pode ser removido. Quem já entrou, desative.");
   }
   const { error } = await service
     .from("tenant_members")
@@ -671,7 +671,7 @@ export async function removePendingInvite(
 
 /**
  * Ativa convites pendentes do e-mail que acabou de entrar e garante o
- * perfil. Chamado no login/cadastro e no portao do Manager. Retorna
+ * perfil. Chamado no login/cadastro e no portão do Manager. Retorna
  * quantos vinculos foram ativados.
  */
 export async function activatePendingInvites(service: SupabaseClient, user: User): Promise<number> {
@@ -711,7 +711,7 @@ export async function activatePendingInvites(service: SupabaseClient, user: User
         .maybeSingle());
     }
     if (updateError) {
-      // Ja e membro deste tenant com outra linha: convite vira redundante.
+      // Já e membro deste tenant com outra linha: convite vira redundante.
       if (updateError.code === "23505") {
         await service.from("tenant_members").delete().eq("id", invite.id).eq("status", "pending");
         continue;
@@ -731,7 +731,7 @@ export async function activatePendingInvites(service: SupabaseClient, user: User
       await notifyManagers(service, invite.tenant_id, {
         type: "invite_accepted",
         title: "Convite aceito",
-        body: `${invite.display_name ?? email} ativou o acesso a equipe.`,
+        body: `${invite.display_name ?? email} ativou o acesso à equipe.`,
         link: "/manager/team",
       });
       await emailOwnersInviteAccepted(service, invite.tenant_id, {
@@ -752,7 +752,7 @@ export async function activatePendingInvites(service: SupabaseClient, user: User
   return activated;
 }
 
-/* ---------------- atribuicao automatica ---------------- */
+/* ---------------- atribuição automática ---------------- */
 
 interface ReadyOrderRow {
   id: string;
@@ -763,9 +763,9 @@ interface ReadyOrderRow {
 }
 
 /**
- * Vence atribuicoes aguardando aceite alem do tempo limite: devolve
- * para a fila, registra quem deixou vencer (nao recebe de novo) e
- * reatribui. Chamado ao atribuir e ao abrir a tela da funcao.
+ * Vence atribuicoes aguardando aceite além do tempo limite: devolve
+ * para a fila, registra quem deixou vencer (não recebe de novo) e
+ * reatribui. Chamado ao atribuir e ao abrir a tela da função.
  */
 export async function expireAssignments(
   service: SupabaseClient,
@@ -819,7 +819,7 @@ export async function expireAssignments(
     await notifyManagers(service, tenantId, {
       type: "assignment_expired",
       title: "Pedido sem aceite no tempo limite",
-      body: "A atribuicao venceu e o pedido foi devolvido para a fila.",
+      body: "A atribuição venceu e o pedido foi devolvido para a fila.",
       link: "/manager/orders",
     });
   }
@@ -859,11 +859,11 @@ async function loadCandidates(
 }
 
 /**
- * Atribui pedidos PRONTOS sem responsavel (mesa->garcom,
- * delivery->entregador) a quem esta disponivel, na fila justa.
- * Sem ninguem disponivel, o pedido fica aguardando (visivel no painel)
- * e e atribuido quando alguem ficar disponivel/concluir uma entrega.
- * Retorna as atribuicoes feitas. Sem a 0020, nao faz nada.
+ * Atribui pedidos PRONTOS sem responsável (mesa->garçom,
+ * delivery->entregador) a quem esta disponível, na fila justa.
+ * Sem ninguem disponível, o pedido fica aguardando (visível no painel)
+ * e e atribuído quando alguem ficar disponível/concluir uma entrega.
+ * Retorna as atribuicoes feitas. Sem a 0020, não faz nada.
  */
 export async function assignReadyOrders(
   service: SupabaseClient,
@@ -967,7 +967,7 @@ export async function assignReadyOrders(
       body: `Aceite em até ${settings.acceptTimeoutSeconds} segundos na sua tela de trabalho.`,
       link: order.fulfillment === "table" ? "/manager/waiter" : "/manager/courier",
     });
-    // O push da atribuicao aguardando aceite sai do createNotification
+    // O push da atribuição aguardando aceite sai do createNotification
     // acima (best-effort, sem duplicar apito).
     assignments.push({ orderId: order.id, memberId: pick.id });
   }
@@ -994,11 +994,11 @@ export async function reassignOrder(
     .limit(1)
     .maybeSingle();
   if (error) throw new Error(`Falha ao buscar pedido: ${error.message}`);
-  if (!order) throw new OrderValidationError("Pedido nao encontrado neste restaurante.");
+  if (!order) throw new OrderValidationError("Pedido não encontrado neste restaurante.");
   const row = order as { fulfillment: Fulfillment; status: string; delivery_started_at: string | null };
   if (row.status !== "ready") throw new OrderValidationError("Só pedido pronto pode ser (re)atribuído.");
   if (row.delivery_started_at) {
-    throw new OrderValidationError("Este pedido ja saiu para entrega; nao da para trocar o responsavel.");
+    throw new OrderValidationError("Este pedido já saiu para entrega; não dá para trocar o responsável.");
   }
   if (memberId) {
     const member = await loadMember(service, tenantId, memberId);
@@ -1058,7 +1058,7 @@ export async function reassignOrder(
   });
 }
 
-/* ---------------- disponibilidade e entregas (a propria pessoa) ---------------- */
+/* ---------------- disponibilidade e entregas (a própria pessoa) ---------------- */
 
 export async function setAvailability(
   service: SupabaseClient,
@@ -1096,7 +1096,7 @@ async function loadAssignedOrder(
     .limit(1)
     .maybeSingle();
   if (error) throw new Error(`Falha ao buscar pedido: ${error.message}`);
-  if (!data) throw new OrderValidationError("Pedido nao encontrado neste restaurante.");
+  if (!data) throw new OrderValidationError("Pedido não encontrado neste restaurante.");
   const row = data as {
     id: string;
     fulfillment: Fulfillment;
@@ -1107,26 +1107,26 @@ async function loadAssignedOrder(
   if (row.assigned_member_id !== member.id) {
     throw new OrderValidationError("Este pedido não está atribuído a você.");
   }
-  // Garcom so leva mesa, entregador so leva delivery — mesmo se uma
+  // Garçom só leva mesa, entregador só leva delivery — mesmo se uma
   // reatribuicao manual antiga tiver cruzado os tipos.
   if (deliveryRoleFor(row.fulfillment) !== member.role) {
     throw new OrderValidationError(
       member.role === "waiter"
-        ? "Garcom so opera pedidos de mesa."
-        : "Entregador so opera pedidos delivery.",
+        ? "Garçom só opera pedidos de mesa."
+        : "Entregador só opera pedidos delivery.",
     );
   }
   return row;
 }
 
-/** "Indo levar/entregar": marca saida e fica OCUPADO (nao apita outro). */
+/** "Indo levar/entregar": marca saida e fica OCUPADO (não apita outro). */
 export async function startDelivery(
   service: SupabaseClient,
   member: TeamMember,
   orderId: string,
 ): Promise<void> {
   const order = await loadAssignedOrder(service, member, orderId);
-  if (order.status !== "ready") throw new OrderValidationError("Este pedido nao esta pronto para sair.");
+  if (order.status !== "ready") throw new OrderValidationError("Este pedido não está pronto para sair.");
   if (!order.delivery_started_at) {
     let { error }: { error: { message: string } | null } = await service
       .from("orders")
@@ -1165,14 +1165,14 @@ export async function startDelivery(
   });
 }
 
-/** "Entregue": conclui o pedido e volta a ficar disponivel (se livre). */
+/** "Entregue": conclui o pedido e volta a ficar disponível (se livre). */
 export async function completeDelivery(
   service: SupabaseClient,
   member: TeamMember,
   orderId: string,
 ): Promise<void> {
   const order = await loadAssignedOrder(service, member, orderId);
-  if (order.status !== "ready") throw new OrderValidationError("Este pedido nao esta pronto para concluir.");
+  if (order.status !== "ready") throw new OrderValidationError("Este pedido não está pronto para concluir.");
   const { data: updated, error } = await service
     .from("orders")
     .update({ status: "completed" })
@@ -1183,7 +1183,7 @@ export async function completeDelivery(
     .select("id")
     .maybeSingle();
   if (error) throw new Error(`Falha ao concluir entrega: ${error.message}`);
-  if (!updated) throw new OrderValidationError("Pedido mudou de estado. Atualize a pagina.");
+  if (!updated) throw new OrderValidationError("Pedido mudou de estado. Atualize a página.");
   const { error: historyError } = await service.from("order_status_history").insert({
     tenant_id: member.tenant_id,
     order_id: orderId,
@@ -1191,7 +1191,7 @@ export async function completeDelivery(
     to_status: "completed",
     actor_id: member.user_id,
   });
-  if (historyError) throw new Error(`Falha ao gravar historico: ${historyError.message}`);
+  if (historyError) throw new Error(`Falha ao gravar histórico: ${historyError.message}`);
 
   const { count } = await service
     .from("orders")
@@ -1219,9 +1219,9 @@ export async function completeDelivery(
 }
 
 /**
- * Recusar a atribuicao no alerta tela cheia: devolve para a fila,
- * registra quem recusou (nao recebe este pedido de novo), avisa o
- * dono e reatribui ao proximo disponivel.
+ * Recusar a atribuição no alerta tela cheia: devolve para a fila,
+ * registra quem recusou (não recebe este pedido de novo), avisa o
+ * dono e reatribui ao próximo disponível.
  */
 export async function declineAssignment(
   service: SupabaseClient,
@@ -1230,7 +1230,7 @@ export async function declineAssignment(
 ): Promise<void> {
   const order = await loadAssignedOrder(service, member, orderId);
   if (order.status !== "ready" || order.delivery_started_at) {
-    throw new OrderValidationError("Este pedido nao pode mais ser recusado.");
+    throw new OrderValidationError("Este pedido não pode mais ser recusado.");
   }
   const { data: row } = await service
     .from("orders")
@@ -1264,11 +1264,11 @@ export async function declineAssignment(
   if (error) {
     throw new Error(
       isMissingTeamColumn(error)
-        ? "Recusar atribuicao exige a migration 0021 aplicada."
+        ? "Recusar atribuição exige a migration 0021 aplicada."
         : `Falha ao recusar pedido: ${error.message}`,
     );
   }
-  if (!updated) throw new OrderValidationError("Pedido mudou de estado. Atualize a pagina.");
+  if (!updated) throw new OrderValidationError("Pedido mudou de estado. Atualize a página.");
   await recordTeamAudit(service, {
     actorId: member.user_id,
     tenantId: member.tenant_id,
@@ -1280,7 +1280,7 @@ export async function declineAssignment(
   await notifyManagers(service, member.tenant_id, {
     type: "assignment_declined",
     title: "Atribuicao recusada",
-    body: `${member.display_name ?? "Funcionario"} recusou um pedido pronto; ele voltou para a fila.`,
+    body: `${member.display_name ?? "Funcionário"} recusou um pedido pronto; ele voltou para a fila.`,
     link: "/manager/orders",
   });
   await assignReadyOrders(service, member.tenant_id, member.user_id, true);
@@ -1302,10 +1302,10 @@ export async function takeReadyOrder(
     .limit(1)
     .maybeSingle();
   if (error) throw new Error(`Falha ao buscar pedido: ${error.message}`);
-  if (!order) throw new OrderValidationError("Pedido nao encontrado neste restaurante.");
+  if (!order) throw new OrderValidationError("Pedido não encontrado neste restaurante.");
   const row = order as { fulfillment: Fulfillment; status: string; assigned_member_id: string | null };
   if (row.status !== "ready" || row.assigned_member_id) {
-    throw new OrderValidationError("Este pedido nao esta mais aguardando responsavel.");
+    throw new OrderValidationError("Este pedido não está mais aguardando responsável.");
   }
   const { count } = await service
     .from("orders")
@@ -1322,8 +1322,8 @@ export async function takeReadyOrder(
   ) {
     throw new OrderValidationError(
       settings.maxSimultaneous === 1
-        ? "Voce ja esta com uma entrega. Conclua ela ou peca ao dono para permitir 2 simultaneas."
-        : "Voce ja esta no limite de entregas simultaneas.",
+        ? "Você já está com uma entrega. Conclua-a ou peça ao dono para permitir 2 simultâneas."
+        : "Você já está no limite de entregas simultâneas.",
     );
   }
   const now = new Date().toISOString();
@@ -1371,17 +1371,17 @@ export async function takeReadyOrder(
 }
 
 export function assertRoleValue(role: string): MemberRole {
-  if (!isMemberRole(role)) throw new OrderValidationError("Funcao invalida.");
+  if (!isMemberRole(role)) throw new OrderValidationError("Função inválida.");
   return role;
 }
 
 /**
- * Garcom/entregador chama a atencao da cozinha/atendente quando o
+ * Garçom/entregador chama a atenção da cozinha/atendente quando o
  * pedido aceito/preparando demora: aviso interno (sino) para
  * cozinha + atendente + dono/gerente, com dedupe de 5 minutos por
- * pedido/pessoa para nao virar spam. Auditoria registrada.
- * Permissao (funcao x tipo x status) e conferida na action via
- * allowedOrderActions; aqui o tenant e o ator ja vem da sessao.
+ * pedido/pessoa para não virar spam. Auditoria registrada.
+ * Permissao (função x tipo x status) e conferida na action via
+ * allowedOrderActions; aqui o tenant e o ator já vem da sessão.
  */
 export async function requestOrderAttention(
   service: SupabaseClient,
@@ -1396,7 +1396,7 @@ export async function requestOrderAttention(
     {
       type: "order_attention",
       title: `Atenção: pedido ${order.short_code ?? ""} esperando`,
-      body: `${member.display_name ?? MEMBER_ROLE_LABELS[member.role]} esta aguardando este pedido ${order.status === "accepted" ? "entrar em preparo" : "ficar pronto"}.`,
+      body: `${member.display_name ?? MEMBER_ROLE_LABELS[member.role]} está aguardando este pedido ${order.status === "accepted" ? "entrar em preparo" : "ficar pronto"}.`,
       link: "/manager/kitchen",
       dedupeKey: `attention:${order.id}:${member.id}:${bucket}`,
       excludeMemberId: member.id,

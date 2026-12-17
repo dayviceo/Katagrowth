@@ -2,8 +2,8 @@
 
 /**
  * Acoes do convite pendente na tela Equipe: copiar o link e enviar no
- * WhatsApp (wa.me com mensagem pronta — quem envia e o dono; nao e
- * automatico). O token so aparece aqui logo apos cadastrar/gerar novo
+ * WhatsApp (wa.me com mensagem pronta — quem envia e o dono; não e
+ * automático). O token só aparece aqui logo após cadastrar/gerar novo
  * link, porque no banco fica apenas o hash.
  */
 import { useState } from "react";

@@ -3,16 +3,16 @@ export const runtime = "edge";
 
 /**
  * ALERTA GLOBAL DE PEDIDO - polling leve de qualquer aba do Manager.
- * Sessao obrigatoria; tenant e funcao vem do vinculo do membro
+ * Sessao obrigatória; tenant e função vem do vinculo do membro
  * (getPollingMember: auth + 1 consulta, sem tenant/perfil), nunca de
- * parametro. Retorna so os pedidos RELEVANTES para a funcao de quem
- * esta logado (isOrderRelevantForAlert) com o minimo para o alerta:
- * destino, codigo, total, acoes possiveis.
+ * parametro. Retorna só os pedidos RELEVANTES para a função de quem
+ * esta logado (isOrderRelevantForAlert) com o mínimo para o alerta:
+ * destino, código, total, acoes possiveis.
  *
  * Sprint Estabilidade P0-1 (Erro 1102): expireAssignments NAO roda mais
- * a cada poll — so quando a propria consulta mostra atribuicao
+ * a cada poll — só quando a própria consulta mostra atribuição
  * aguardando aceite com prazo vencido; ai expira/reatribui e rele uma
- * vez, para o alerta nao ficar preso em quem nao aceitou.
+ * vez, para o alerta não ficar preso em quem não aceitou.
  */
 import { NextResponse } from "next/server";
 import { getPollingMember } from "@/lib/auth/polling-session";
@@ -49,7 +49,7 @@ const LEGACY_COLUMNS =
 
 export async function GET() {
   const member = await getPollingMember();
-  if (!member) return NextResponse.json({ error: "Nao autenticado." }, { status: 401 });
+  if (!member) return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
 
   const client = createSessionClient();
   const fetchRows = async (): Promise<AlertRow[] | null> => {
@@ -80,7 +80,7 @@ export async function GET() {
 
   let rows = await fetchRows();
   if (rows === null) {
-    // 503 (nao lista vazia): o cliente mantem o alerta atual e aplica
+    // 503 (não lista vazia): o cliente mantem o alerta atual e aplica
     // backoff, em vez de apagar a pendencia por falha transitória.
     return NextResponse.json({ error: "Indisponivel." }, { status: 503 });
   }
@@ -90,7 +90,7 @@ export async function GET() {
       await expireAssignments(createServiceRoleClient(), member.tenantId, member.userId);
       rows = (await fetchRows()) ?? rows;
     } catch {
-      /* sem 0021/servico: alerta segue com o estado atual */
+      /* sem 0021/serviço: alerta segue com o estado atual */
     }
   }
 

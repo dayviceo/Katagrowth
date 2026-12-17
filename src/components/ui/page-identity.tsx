@@ -1,11 +1,11 @@
 /**
- * Cabecalho de pagina minimalista (simplificacao 2026-12-16).
+ * Cabecalho de página minimalista (simplificacao 2026-12-16).
  *
- * Feedback do Dayvidson apos o redesign colorido: simples, legivel,
+ * Feedback do Dayvidson após o redesign colorido: simples, legível,
  * contraste garantido. Todas as telas usam o mesmo cabecalho limpo;
- * a diferenciacao e titulo, conteudo e layout — nao cor. O tipo
- * PageIdentity e mantido para nao quebrar as paginas; ele so escolhe
- * icone e rotulo, sem acento colorido nem padrao decorativo.
+ * a diferenciacao e titulo, conteudo e layout — não cor. O tipo
+ * PageIdentity e mantido para não quebrar as paginas; ele só escolhe
+ * icone e rotulo, sem acento colorido nem padrão decorativo.
  */
 import type { ReactNode } from "react";
 
@@ -13,11 +13,11 @@ export type PageIdentity =
   | "command" // Dashboard: centro de comando
   | "queue" // Pedidos: fila operacional
   | "tv" // Cozinha: painel TV alto contraste
-  | "action" // Garcom: acao rapida, alvos enormes
-  | "route" // Entregas: rota e endereco
+  | "action" // Garçom: ação rápida, alvos enormes
+  | "route" // Entregas: rota e endereço
   | "bank" // Financeiro: clareza bancaria
-  | "people" // Equipe: pessoas e funcoes
-  | "catalog" // Cardapio gestao: catalogo visual
+  | "people" // Equipe: pessoas e funções
+  | "catalog" // Cardápio gestão: catálogo visual
   | "extras" // Adicionais: combinacoes
   | "studio" // Identidade: estudio de marca
   | "print" // QR Codes: grade imprimivel
@@ -106,7 +106,7 @@ const IDENTITY_PAGE_CLASS: Record<PageIdentity, string> = {
 };
 
 /**
- * Cabecalho limpo da pagina: icone neutro, rotulo, titulo e subtitulo
+ * Cabecalho limpo da página: icone neutro, rotulo, titulo e subtitulo
  * legiveis. `children` = acoes/stats.
  *
  * Sprint UX/UI mobile (Parte A): no celular o cabecalho e compacto
@@ -152,7 +152,7 @@ export function IdentityHeader({
   );
 }
 
-/** Classe do container da pagina (operacao mantem alvos grandes; cozinha, TV escura). */
+/** Classe do container da página (operação mantem alvos grandes; cozinha, TV escura). */
 export function pageIdentityClass(identity: PageIdentity): string {
   return `kg-page ${IDENTITY_PAGE_CLASS[identity]}`;
 }

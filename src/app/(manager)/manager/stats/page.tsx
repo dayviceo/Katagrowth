@@ -14,7 +14,7 @@ import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity
  * FOOD MANAGER - Estatísticas basicas (Fase 4, defensiva desde o
  * vídeo de 2026-12-15: consulta que falha vira aviso, nunca tela de
  * erro; causa raiz era grant faltando, migration 0018).
- * Receita/resultado vivem no Financeiro — aqui so contagens, para
+ * Receita/resultado vivem no Financeiro — aqui só contagens, para
  * não duplicar números divergentes.
  */
 export default async function StatsPage() {

@@ -2,7 +2,7 @@
 
 /**
  * FOOD ORDER - atualização quase em tempo real no Manager.
- * Polling leve de versao (orders-version); router.refresh() so quando
+ * Polling leve de versão (orders-version); router.refresh() só quando
  * a assinatura dos pedidos abertos muda (Sprint Estabilidade P0-1).
  * Pedido novo ganha destaque e bip.
  * A preferência de som é PERSISTENTE por restaurante (localStorage):
@@ -22,7 +22,7 @@ export function OrdersAutoRefresh({
   tenantId: string;
   orderIds: string[];
   newOrderIds: string[];
-  /** Assinatura dos abertos ja renderizados; null = base no 1o poll. */
+  /** Assinatura dos abertos já renderizados; null = base no 1o poll. */
   initialSignature: string | null;
 }) {
   const storageKey = `katagrowth:orders-sound:${tenantId}`;

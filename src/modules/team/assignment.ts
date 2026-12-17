@@ -1,16 +1,16 @@
 /**
- * team - atribuicao automatica JUSTA (logica pura, testavel).
+ * team - atribuição automática JUSTA (logica pura, testavel).
  * Quando um pedido fica PRONTO, o sistema escolhe quem leva:
- * mesa -> garcom, delivery -> entregador, retirada -> ninguem.
- * Candidatos: funcao certa, vinculo ativo, DISPONIVEL e abaixo do
- * limite de entregas simultaneas. Entre eles: quem tem MENOS entregas
+ * mesa -> garçom, delivery -> entregador, retirada -> ninguem.
+ * Candidatos: função certa, vinculo ativo, DISPONIVEL e abaixo do
+ * limite de entregas simultâneas. Entre eles: quem tem MENOS entregas
  * ativas; empate: quem esta ha mais tempo sem receber (last_assigned_at
  * mais antigo, nunca recebeu primeiro); depois, cadastro mais antigo.
- * Nao e aleatorio puro: com 5 garcons livres, os pedidos rodam entre
- * eles. Ocupado/offline/desativado/pendente NUNCA recebe automatico.
- * Segundo pedido simultaneo: so entra automatico se a pessoa ainda
- * estiver disponivel (nao saiu) e abaixo do limite (config 2); quem ja
- * saiu (ocupado) pode ACEITAR manualmente um segundo na propria tela.
+ * Não é aleatorio puro: com 5 garcons livres, os pedidos rodam entre
+ * eles. Ocupado/offline/desativado/pendente NUNCA recebe automático.
+ * Segundo pedido simultaneo: só entra automático se a pessoa ainda
+ * estiver disponível (não saiu) e abaixo do limite (config 2); quem já
+ * saiu (ocupado) pode ACEITAR manualmente um segundo na própria tela.
  */
 import type { MemberRole } from "@/lib/auth/roles";
 import type { Fulfillment } from "@/modules/orders/types";
@@ -24,7 +24,7 @@ export interface AssignmentCandidate {
   availability: MemberAvailability;
   last_assigned_at: string | null;
   created_at: string;
-  /** Pedidos prontos atribuidos e ainda nao concluidos. */
+  /** Pedidos prontos atribuidos e ainda não concluidos. */
   activeDeliveries: number;
 }
 
@@ -43,13 +43,13 @@ export function isEligibleForAutoAssign(
   );
 }
 
-/** Escolhe o proximo da fila justa, ou null se ninguem disponivel. */
+/** Escolhe o próximo da fila justa, ou null se ninguem disponível. */
 export function pickAssignee(
   candidates: AssignmentCandidate[],
   tenantId: string,
   fulfillment: Fulfillment,
   maxSimultaneous: number,
-  /** Quem recusou/deixou vencer ESTE pedido nao recebe de novo (0021). */
+  /** Quem recusou/deixou vencer ESTE pedido não recebe de novo (0021). */
   excludeMemberIds: string[] = [],
 ): AssignmentCandidate | null {
   const role = deliveryRoleFor(fulfillment);
@@ -72,9 +72,9 @@ export function pickAssignee(
 
 /**
  * A pessoa pode PEGAR manualmente mais um pedido pronto sem dono?
- * (segundo simultaneo de quem ja esta levando um, ou primeiro de quem
- * estava ocupado/offline e voltou). Exige funcao certa, ativo e abaixo
- * do limite; disponibilidade nao barra o aceite manual consciente.
+ * (segundo simultaneo de quem já está levando um, ou primeiro de quem
+ * estava ocupado/offline e voltou). Exige função certa, ativo e abaixo
+ * do limite; disponibilidade não barra o aceite manual consciente.
  */
 export function canTakeAnother(
   candidate: Pick<AssignmentCandidate, "role" | "status" | "activeDeliveries">,

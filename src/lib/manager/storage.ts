@@ -2,15 +2,15 @@
  * FOOD MANAGER - Storage de imagens de produto (Fase 4).
  * Bucket `product-images` (Fase 1: "buckets por tenant" — implementado
  * como UM bucket com pastas por tenant: `{tenant_id}/{product_id}/...`,
- * porque buckets sao criados no painel/API, nao por migration).
+ * porque buckets sao criados no painel/API, não por migration).
  * Upload usa o service_role (server-only) APOS a server action
  * revalidar o manager e a posse do produto. Leitura publica via
- * getPublicUrl (o bucket precisa ser publico).
+ * getPublicUrl (o bucket precisa ser público).
  *
- * PENDENTE (passo ao vivo, nao feito aqui): criar o bucket no painel do
+ * PENDENTE (passo ao vivo, não feito aqui): criar o bucket no painel do
  * Supabase (Storage > New bucket > `product-images`, Public) — sem ele o
  * upload falha e a tela mostra a mensagem pedindo a criacao. O SQL de
- * policies esta documentado em docs/fase-4-relatorio-abertura.md.
+ * policies esta documentado em docs/fase-4-relatório-abertura.md.
  */
 import { createServiceRoleClient } from "@/lib/supabase/server";
 
@@ -47,8 +47,8 @@ export function publicImageUrl(storagePath: string): string {
 }
 
 /**
- * Upload de logo/banner da identidade (Fase 6). Mesmo bucket publico
- * `product-images`, pasta propria por tenant: `{tenant_id}/branding/`.
+ * Upload de logo/banner da identidade (Fase 6). Mesmo bucket público
+ * `product-images`, pasta própria por tenant: `{tenant_id}/branding/`.
  * Upload com service_role (server-only) APOS a server action revalidar
  * o manager. Logo/banner sao 2 arquivos fixos por tenant e NAO contam
  * no limite max_images do plano (que conta linhas de product_images).

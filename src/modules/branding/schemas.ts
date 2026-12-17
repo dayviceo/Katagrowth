@@ -1,7 +1,7 @@
 import { z } from "zod";
 /** branding - validacao de entrada no backend (Zod). Fase 1, secao 4, camada 2. */
-export const tenantIdSchema = z.string().uuid("tenant_id invalido");
-export const slugSchema = z.string().min(2).max(63).regex(/^[a-z0-9][a-z0-9-]*$/, "slug invalido");
+export const tenantIdSchema = z.string().uuid("tenant_id inválido");
+export const slugSchema = z.string().min(2).max(63).regex(/^[a-z0-9][a-z0-9-]*$/, "slug inválido");
 
 /** Horarios de funcionamento (tenant_settings.opening_hours, jsonb). */
 export const WEEKDAYS = ["seg", "ter", "qua", "qui", "sex", "sab", "dom"] as const;
@@ -17,8 +17,8 @@ export const WEEKDAY_LABELS: Record<Weekday, string> = {
 };
 
 const dayHoursSchema = z.object({
-  open: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "hora invalida (HH:MM)"),
-  close: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "hora invalida (HH:MM)"),
+  open: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "hora inválida (HH:MM)"),
+  close: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "hora inválida (HH:MM)"),
 });
 
 export const openingHoursSchema = z.record(z.enum(WEEKDAYS), dayHoursSchema).default({});
@@ -38,17 +38,17 @@ export const typographySchema = z.enum(TYPOGRAPHY_OPTIONS);
 /** Cor hexadecimal #rrggbb (ou null = sem cor definida). */
 export const hexColorSchema = z
   .string()
-  .regex(/^#[0-9a-fA-F]{6}$/, "cor invalida (use #rrggbb, ex.: #C2410C)")
+  .regex(/^#[0-9a-fA-F]{6}$/, "cor inválida (use #rrggbb, ex.: #C2410C)")
   .nullable();
 
 /** Identidade visual do restaurante (tenant_branding, 0004, Fase 6).
- * template_id precisa existir e estar ativo (a acao confere no banco);
+ * template_id precisa existir e estar ativo (a ação confere no banco);
  * cores sao #rrggbb ou null; tipografia e um dos 3 valores fechados.
- * logo_path/banner_path sao definidos pelo upload (server action), nao
- * pelo formulario de identidade — por isso nao entram neste schema. */
+ * logo_path/banner_path sao definidos pelo upload (server action), não
+ * pelo formulario de identidade — por isso não entram neste schema. */
 export const tenantBrandingSchema = z.object({
   tenant_id: tenantIdSchema,
-  template_id: z.string().uuid("template invalido").nullable(),
+  template_id: z.string().uuid("template inválido").nullable(),
   primary_color: hexColorSchema,
   secondary_color: hexColorSchema,
   typography: typographySchema,

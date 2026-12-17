@@ -17,8 +17,8 @@ export default async function WaiterPage({
     redirect(roleHomePath(manager.role));
   }
   if (manager.role !== "waiter") {
-    // Dono/gerente enxergam a tela como leitura da operacao; quem leva
-    // e o garcom atribuido. A tela de entregas deles e Pedidos/Equipe.
+    // Dono/gerente enxergam a tela como leitura da operação; quem leva
+    // e o garçom atribuído. A tela de entregas deles e Pedidos/Equipe.
     redirect("/manager/orders");
   }
   return <DeliveryScreen manager={manager} kind="waiter" searchParams={searchParams} />;

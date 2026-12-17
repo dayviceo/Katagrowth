@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { requirePlatformAdmin } from "@/lib/auth/master";
 import { signOut } from "@/app/master/login/actions";
 
-/** Rotas do Master nunca sao pre-renderizadas: dependem da sessao do admin. */
+/** Rotas do Master nunca sao pre-renderizadas: dependem da sessão do admin. */
 export const dynamic = "force-dynamic";
 
 const NAV = [

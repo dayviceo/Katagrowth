@@ -11,9 +11,9 @@ type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 /**
  * Botao reutilizavel do sistema de design. Alvo de toque >= 44px.
- * Regra do projeto: nenhum botao sem funcao real ligada.
+ * Regra do projeto: nenhum botão sem função real ligada.
  *
- * Sprint 2 Confianca P1 (Parte B): botao de envio dentro de um
+ * Sprint 2 Confianca P1 (Parte B): botão de envio dentro de um
  * <form action={...}> mostra estado pendente sozinho (spinner,
  * aria-busy e disabled = anti clique-duplo) via useFormStatus, sem
  * cada tela precisar refatorar. Fora de formulario, ou com

@@ -1,7 +1,7 @@
 /**
  * Limites de plano como DADOS (tabela plans.limits), nunca hard-coded na UI.
  * Valores abaixo sao os LIMITES PROPOSTOS da Fase 2 (D2: precos decididos,
- * limites numericos propostos para validar) - nao sao fatos de negocio.
+ * limites numericos propostos para validar) - não sao fatos de negocio.
  */
 export interface PlanLimits {
   max_products: number;
@@ -27,7 +27,7 @@ export function isWithinLimit(current: number, max: number): boolean {
  * Portao de template por plano (Fase 6, D2: limites PROPOSTOS).
  * O template base (minimal) e permitido em qualquer plano; os demais
  * exigem `features.all_templates` (Grow/Pro). O Manager e o backend
- * usam a MESMA funcao: a pagina desabilita o que o plano nao permite
+ * usam a MESMA função: a página desabilita o que o plano não permite
  * e a server action rejeita a escolha mesmo assim.
  */
 export function templateAllowedByPlan(limits: PlanLimits, slug: string): boolean {

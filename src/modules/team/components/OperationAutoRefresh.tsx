@@ -2,11 +2,11 @@
 
 /**
  * EQUIPE E OPERACAO - polling + aviso sonoro/visual das telas de
- * operacao (cozinha, garcom, entregador). Reusa a MESMA preferencia
+ * operação (cozinha, garçom, entregador). Reusa a MESMA preferencia
  * de som persistente por restaurante da tela de Pedidos. Apita quando
  * aparece um id novo na lista vigiada (pedido novo na cozinha ou nova
- * atribuicao para a pessoa). Limite honesto: aba fechada, sem aviso —
- * o navegador nao entrega push aqui.
+ * atribuição para a pessoa). Limite honesto: aba fechada, sem aviso —
+ * o navegador não entrega push aqui.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useOrdersVersionRefresh } from "@/modules/orders/components/useAdaptivePolling";
@@ -24,12 +24,12 @@ export function OperationAutoRefresh({
   watchIds: string[];
   label: string;
   intervalMs?: number;
-  /** Assinatura dos abertos ja renderizados; null = base no 1o poll. */
+  /** Assinatura dos abertos já renderizados; null = base no 1o poll. */
   initialSignature: string | null;
   /**
    * "dark" = painel escuro da cozinha (fundo ink-900): texto branco
    * 16.53:1, aviso amber-300 11.46:1, "ligado" brand-300 7.51:1.
-   * Padrao "light" mantem garcom/entregador como estavam.
+   * Padrao "light" mantem garçom/entregador como estavam.
    */
   tone?: "light" | "dark";
 }) {
@@ -71,7 +71,7 @@ export function OperationAutoRefresh({
     };
   }, [sound, audioReady, unlockAudio]);
 
-  // Refresh total so quando a versao dos pedidos abertos muda;
+  // Refresh total só quando a versão dos pedidos abertos muda;
   // aba oculta pausa e erro entra em backoff (P0-1, Erro 1102).
   useOrdersVersionRefresh(initialSignature, intervalMs);
 
@@ -101,7 +101,7 @@ export function OperationAutoRefresh({
         beep(ctx.currentTime + 0.3, 1174);
         setAudioReady(ctx.state === "running");
       } catch {
-        /* audio indisponivel: destaque visual continua */
+        /* audio indisponível: destaque visual continua */
       }
     }
     return () => window.clearTimeout(timer);
@@ -112,7 +112,7 @@ export function OperationAutoRefresh({
     try {
       window.localStorage.setItem(storageKey, on ? "on" : "off");
     } catch {
-      /* vale so nesta sessao */
+      /* vale só nesta sessão */
     }
     if (on) unlockAudio();
   }

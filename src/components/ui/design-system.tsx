@@ -27,7 +27,7 @@ export function CounterPill({ value, label }: { value: number; label?: string })
   );
 }
 
-/** Abas segmentadas por link (periodo, tipo) com ativo acessivel. */
+/** Abas segmentadas por link (periodo, tipo) com ativo acessível. */
 export function SegmentedTabs({
   items,
   ariaLabel,

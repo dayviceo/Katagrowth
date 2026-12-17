@@ -11,7 +11,7 @@ import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity
 /**
  * FOOD MANAGER - Assinatura (Fase 4, somente leitura).
  * Plano atual, status, próximo vencimento e histórico de eventos de
- * billing. Nenhuma acao de pagamento aqui: pagamento so existe apos
+ * billing. Nenhuma ação de pagamento aqui: pagamento só existe após
  * webhook Asaas validado no backend (Fase 8, regra 17).
  */
 export default async function SubscriptionPage() {

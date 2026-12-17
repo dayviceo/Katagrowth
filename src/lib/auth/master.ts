@@ -11,8 +11,8 @@ export interface AdminSession {
 /**
  * DAYVI MASTER - guarda de acesso (Fase 3).
  * Somente usuarios com profiles.global_role = 'platform_admin' entram.
- * Retorna null quando nao ha sessao, quando o Supabase nao esta
- * configurado, ou quando o perfil nao e platform_admin. Nunca confia em
+ * Retorna null quando não ha sessão, quando o Supabase não está
+ * configurado, ou quando o perfil não é platform_admin. Nunca confia em
  * dado enviado pelo cliente: o perfil e lido do banco a cada chamada.
  */
 export async function getCurrentAdmin(): Promise<AdminSession | null> {
@@ -29,7 +29,7 @@ export async function getCurrentAdmin(): Promise<AdminSession | null> {
   return { user, name: profile.name };
 }
 
-/** Usar no topo de layouts/paginas do Master: redireciona quem nao e admin. */
+/** Usar no topo de layouts/paginas do Master: redireciona quem não é admin. */
 export async function requirePlatformAdmin(): Promise<AdminSession> {
   if (!isSupabaseConfigured()) {
     redirect("/master/login?error=config");

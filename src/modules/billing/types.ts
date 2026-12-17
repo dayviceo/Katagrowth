@@ -1,4 +1,4 @@
-/** billing - tipos. Assinaturas, cobrancas e eventos de billing (webhook so na Fase 8). */
+/** billing - tipos. Assinaturas, cobrancas e eventos de billing (webhook só na Fase 8). */
 import type { SubscriptionStatus } from "@/lib/plans/subscription";
 
 export interface TenantRef { tenant_id: string }
@@ -21,7 +21,7 @@ export interface Subscription {
   created_at: string;
   /** Nome do plano (join), quando carregado junto. */
   plan_name?: string | null;
-  /** Nome do tenant (join em codigo), quando carregado junto. */
+  /** Nome do tenant (join em código), quando carregado junto. */
   tenant_name?: string | null;
 }
 

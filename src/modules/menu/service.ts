@@ -1,12 +1,12 @@
 /**
- * menu - servico do FOOD MENU (Fase 5).
- * Le SOMENTE as visoes public_menu_* com a anon key (sem sessao, sem
+ * menu - serviço do FOOD MENU (Fase 5).
+ * Le SOMENTE as visoes public_menu_* com a anon key (sem sessão, sem
  * login): public_menu_tenants / _categories / _products (0007) e
  * public_menu_branding / _settings / _product_images (0013). Nunca a
- * consulta do Manager e nunca as tabelas diretas. O acesso anonimo so
+ * consulta do Manager e nunca as tabelas diretas. O acesso anonimo só
  * funciona com a 0013 aplicada no banco ao vivo (politicas anonimas
  * restritas); sem ela, as visoes devolvem 0 linhas e o Menu mostra o
- * estado "restaurante nao encontrado" - nunca dados de outro tenant.
+ * estado "restaurante não encontrado" - nunca dados de outro tenant.
  */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { isSupabaseConfigured, serverEnv } from "@/lib/env";
@@ -24,10 +24,10 @@ import type {
   MenuTenant,
 } from "@/modules/menu/types";
 
-/* ---------------- cliente anonimo (sem sessao) ---------------- */
+/* ---------------- cliente anonimo (sem sessão) ---------------- */
 
 /** Cliente anonimo do Menu, ou null sem Supabase configurado. Sem cookies:
- * o consumidor do Menu nao tem login e nao ha sessao para refrescar. */
+ * o consumidor do Menu não tem login e não ha sessão para refrescar. */
 export function createMenuClient(): SupabaseClient | null {
   if (!isSupabaseConfigured()) return null;
   return createClient(serverEnv.supabaseUrl, serverEnv.supabaseAnonKey, {
@@ -40,7 +40,7 @@ export function createMenuClient(): SupabaseClient | null {
 /**
  * Identificador do restaurante para a busca: o slug do subdominio
  * (header x-tenant-slug do middleware) vence; sem ele, o parametro da
- * rota /menu/[domain] (slug ou dominio completo).
+ * rota /menu/[domain] (slug ou domínio completo).
  */
 export function resolveTenantIdentifier(headerSlug: string | null, param: string): string {
   const slug = (headerSlug ?? "").trim();
@@ -48,7 +48,7 @@ export function resolveTenantIdentifier(headerSlug: string | null, param: string
   return param.trim();
 }
 
-/** Busca pura (testavel): dominio exato primeiro, depois slug exato. */
+/** Busca pura (testavel): domínio exato primeiro, depois slug exato. */
 export function findTenantByIdentifier(rows: MenuTenant[], identifier: string): MenuTenant | null {
   const id = identifier.toLowerCase().trim();
   if (!id) return null;
@@ -60,8 +60,8 @@ export function findTenantByIdentifier(rows: MenuTenant[], identifier: string): 
 }
 
 async function resolveMenuTenant(client: SupabaseClient, identifier: string): Promise<MenuTenant | null> {
-  // Duas consultas exatas (dominio, depois slug) em vez de .or() com o
-  // identificador interpolado: o valor vem da URL e nao e interpolado em
+  // Duas consultas exatas (domínio, depois slug) em vez de .or() com o
+  // identificador interpolado: o valor vem da URL e não é interpolado em
   // sintaxe PostgREST.
   for (const column of ["domain", "slug"] as const) {
     const { data, error } = await client
@@ -84,7 +84,7 @@ export function publicMenuImageUrl(storagePath: string | null | undefined): stri
   return `${serverEnv.supabaseUrl}/storage/v1/object/public/${PRODUCT_IMAGES_BUCKET}/${storagePath}`;
 }
 
-/* ---------------- carregamento do cardapio ---------------- */
+/* ---------------- carregamento do cardápio ---------------- */
 
 interface ProductImageRow {
   product_id: string;
@@ -127,9 +127,9 @@ async function loadMenuRows(client: SupabaseClient, tenantId: string) {
     ["identidade", brandingRes],
     ["configuracoes", settingsRes],
   ] as const) {
-    if (res.error) throw new Error(`Falha ao carregar ${label} do cardapio: ${res.error.message}`);
+    if (res.error) throw new Error(`Falha ao carregar ${label} do cardápio: ${res.error.message}`);
   }
-  // Adicionais (0016): se as visoes ainda nao existem ao vivo, o Menu
+  // Adicionais (0016): se as visoes ainda não existem ao vivo, o Menu
   // segue como vitrine sem adicionais — nunca quebra por isso.
   const [addonGroupsRes, addonOptionsRes, productAddonsRes] = await Promise.all([
     client.from("public_menu_addon_groups").select("id, tenant_id, name, is_required, min_choices, max_choices").eq("tenant_id", tenantId),
@@ -158,7 +158,7 @@ async function loadMenuRows(client: SupabaseClient, tenantId: string) {
   }
 
   // Mesas (0020): visao ausente ao vivo = lista vazia; QR continua
-  // funcionando e a escolha manual avisa que nao esta disponivel.
+  // funcionando e a escolha manual avisa que não está disponível.
   const tablesRes = await client
     .from("public_menu_tables")
     .select("id, tenant_id, number, label")
@@ -184,11 +184,11 @@ async function loadMenuRows(client: SupabaseClient, tenantId: string) {
 }
 
 /**
- * Carrega o cardapio publico de um restaurante pelo slug ou dominio.
- * Retorna null quando o restaurante nao existe / nao esta ativo / nao
- * esta publicado (ou sem Supabase configurado): a pagina mostra o estado
- * "restaurante nao encontrado", nunca um erro 500. Lanca erro apenas em
- * falha de leitura do banco (a pagina mostra "indisponivel").
+ * Carrega o cardápio público de um restaurante pelo slug ou domínio.
+ * Retorna null quando o restaurante não existe / não está ativo / não
+ * esta publicado (ou sem Supabase configurado): a página mostra o estado
+ * "restaurante não encontrado", nunca um erro 500. Lanca erro apenas em
+ * falha de leitura do banco (a página mostra "indisponível").
  */
 export async function loadMenu(identifier: string): Promise<MenuData | null> {
   const client = createMenuClient();
@@ -225,12 +225,12 @@ export async function loadMenu(identifier: string): Promise<MenuData | null> {
   return { tenant, branding, settings: rows.settings, categories, addonsByProduct: rows.addonsByProduct, tables: rows.tables };
 }
 
-/* ---------------- manifest instalavel do cardapio (PWA) ---------------- */
+/* ---------------- manifest instalavel do cardápio (PWA) ---------------- */
 
 /**
  * Dados leves para o manifest por restaurante: nome/slug da visao
  * public_menu_tenants e logo/cor da public_menu_branding. Null quando
- * o restaurante nao existe/nao esta publicado (a rota responde 404,
+ * o restaurante não existe/não está publicado (a rota responde 404,
  * nunca dados de outro tenant).
  */
 export async function loadMenuManifestInfo(
@@ -245,7 +245,7 @@ export async function loadMenuManifestInfo(
     .select("logo_path, primary_color")
     .eq("tenant_id", tenant.tenant_id)
     .limit(1);
-  if (error) throw new Error(`Falha ao carregar identidade do cardapio: ${error.message}`);
+  if (error) throw new Error(`Falha ao carregar identidade do cardápio: ${error.message}`);
   const branding = (data ?? [])[0] as { logo_path: string | null; primary_color: string | null } | undefined;
   return {
     name: tenant.name,

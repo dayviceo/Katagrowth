@@ -116,7 +116,7 @@ describe("Adicionais - validacao compreensivel", () => {
       tenant_id: tenant, name: "Combos", is_required: false, min_choices: 2, max_choices: 1,
     });
     expect(r.success).toBe(false);
-    if (!r.success) expect(r.error.issues[0].message).toContain("minimo de escolhas nao pode ser maior que o maximo");
+    if (!r.success) expect(r.error.issues[0].message).toContain("mínimo de escolhas não pode ser maior que o máximo");
   });
   it("grupo valido passa (opcional 0..3 e obrigatorio 1..1)", () => {
     expect(addonGroupSchema.safeParse({

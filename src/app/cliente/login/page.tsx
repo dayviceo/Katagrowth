@@ -63,7 +63,7 @@ export default function CustomerLoginPage({
             </p>
             <form action={resendConfirmation} className="mt-3 flex flex-col gap-2">
               <input type="hidden" name="back" value="/cliente/login" />
-              <Input name="email" type="email" required defaultValue={searchParams.email ?? ""} placeholder="voce@email.com" aria-label="E-mail para reenviar a confirmação" />
+              <Input name="email" type="email" required defaultValue={searchParams.email ?? ""} placeholder="você@email.com" aria-label="E-mail para reenviar a confirmação" />
               <Button type="submit" variant="secondary" className="w-full">Reenviar e-mail de confirmação</Button>
             </form>
           </Card>
@@ -80,7 +80,7 @@ export default function CustomerLoginPage({
             <input type="hidden" name="next" value={next} />
             <label className="kg-label">
               E-mail
-              <Input name="email" type="email" required autoComplete="email" defaultValue={searchParams.email ?? ""} placeholder="voce@email.com" />
+              <Input name="email" type="email" required autoComplete="email" defaultValue={searchParams.email ?? ""} placeholder="você@email.com" />
             </label>
             <label className="kg-label">
               Senha

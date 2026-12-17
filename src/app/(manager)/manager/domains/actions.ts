@@ -13,7 +13,7 @@ import {
 } from "@/modules/qr/service";
 
 /**
- * Dominios (Fase 7): solicitar/cancelar dominio personalizado.
+ * Dominios (Fase 7): solicitar/cancelar domínio personalizado.
  * Nada e ativado aqui — DNS e Cloudflare continuam manuais e
  * futuros (D4). Portao: max_custom_domains (proposto, D2).
  */

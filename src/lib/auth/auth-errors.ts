@@ -1,10 +1,10 @@
 /**
  * auth-errors - traduz erros do Supabase Auth para mensagens especificas
- * e uteis (diagnostico 2026-12-16: o funcionario recebeu so "Nao foi
- * possivel criar a conta" e ninguem soube o motivo). Puro e testavel:
- * recebe mensagem/codigo do provedor, devolve codigo estavel + texto
- * em portugues + proxima acao. Nunca devolve a mensagem crua em ingles
- * como texto principal; o generico so aparece quando nao da para saber.
+ * e uteis (diagnostico 2026-12-16: o funcionário recebeu só "Não foi
+ * possível criar a conta" e ninguem soube o motivo). Puro e testavel:
+ * recebe mensagem/código do provedor, devolve código estavel + texto
+ * em portugues + proxima ação. Nunca devolve a mensagem crua em ingles
+ * como texto principal; o generico só aparece quando não dá para saber.
  */
 
 export type AuthErrorCode =
@@ -23,9 +23,9 @@ export type AuthErrorCode =
 
 export interface MappedAuthError {
   code: AuthErrorCode;
-  /** Mensagem para a pessoa, ja com a proxima acao. */
+  /** Mensagem para a pessoa, já com a proxima ação. */
   message: string;
-  /** true quando reenviar e-mail de confirmacao resolve. */
+  /** true quando reenviar e-mail de confirmação resolve. */
   canResendConfirmation: boolean;
 }
 
@@ -40,13 +40,13 @@ const RULES: { code: AuthErrorCode; test: RegExp; message: string; canResendConf
     code: "email_exists",
     test: /already (registered|exists)|user already|email.*already|already been registered/i,
     message:
-      "Ja existe uma conta com esse e-mail. Entre pelo login com a sua senha — ou use \"Esqueci minha senha\" se nao lembrar. Nao precisa criar outra conta.",
+      "Já existe uma conta com esse e-mail. Entre pelo login com a sua senha — ou use \"Esqueci minha senha\" se não lembrar. Não precisa criar outra conta.",
   },
   {
     code: "email_rate_limit",
     test: /rate limit|too many|over_email_send_rate_limit|email.*limit|429/i,
     message:
-      "Muitas tentativas de e-mail em pouco tempo e o envio foi pausado por alguns minutos. Aguarde um pouco e tente de novo; se ja criou a conta, tente entrar pelo login.",
+      "Muitas tentativas de e-mail em pouco tempo e o envio foi pausado por alguns minutos. Aguarde um pouco e tente de novo; se já criou a conta, tente entrar pelo login.",
     canResendConfirmation: true,
   },
   {
@@ -58,31 +58,31 @@ const RULES: { code: AuthErrorCode; test: RegExp; message: string; canResendConf
     code: "email_not_confirmed",
     test: /email not confirmed|not confirmed|confirm your email/i,
     message:
-      "Sua conta existe, mas o e-mail ainda nao foi confirmado. Abra o e-mail de confirmacao (confira spam/lixo eletronico) ou peca um novo envio abaixo.",
+      "Sua conta existe, mas o e-mail ainda não foi confirmado. Abra o e-mail de confirmação (confira spam/lixo eletrônico) ou peça um novo envio abaixo.",
     canResendConfirmation: true,
   },
   {
     code: "invalid_credentials",
     test: /invalid login credentials|invalid credentials|wrong password/i,
     message:
-      "E-mail ou senha nao conferem. Confira a digitacao; se criou a conta agora, talvez falte confirmar o e-mail antes de entrar.",
+      "E-mail ou senha não conferem. Confira a digitação; se criou a conta agora, talvez falte confirmar o e-mail antes de entrar.",
   },
   {
     code: "provider_disabled",
     test: /provider.*(disabled|not enabled)|unsupported provider|oauth.*disabled/i,
     message:
-      "O login com Google ainda nao foi ligado neste restaurante. Entre com e-mail e senha por enquanto e avise o dono para ativar o Google.",
+      "O login com Google ainda não foi ligado neste restaurante. Entre com e-mail e senha por enquanto e avise o dono para ativar o Google.",
   },
   {
     code: "signup_disabled",
     test: /signups? (are )?disabled|signup.*not allowed/i,
     message:
-      "A criacao de contas esta desligada no momento. Avise o dono do restaurante para liberar o cadastro de funcionarios.",
+      "A criação de contas está desligada no momento. Avise o dono do restaurante para liberar o cadastro de funcionários.",
   },
   {
     code: "invalid_email",
     test: /invalid email|unable to validate email|email address.*invalid/i,
-    message: "Esse e-mail nao parece valido. Confira se digitou o endereco completo, sem espacos.",
+    message: "Esse e-mail não parece válido. Confira se digitou o endereço completo, sem espaços.",
   },
   {
     code: "same_password",
@@ -92,13 +92,13 @@ const RULES: { code: AuthErrorCode; test: RegExp; message: string; canResendConf
   {
     code: "otp_expired",
     test: /otp.*expired|token.*expired|link.*expired|expired.*link/i,
-    message: "Esse link expirou. Peca um novo link e tente de novo.",
+    message: "Esse link expirou. Peça um novo link e tente de novo.",
     canResendConfirmation: true,
   },
   {
     code: "network",
     test: /fetch failed|network|timeout|failed to fetch/i,
-    message: "Falha de conexao ao falar com o servidor de contas. Confira sua internet e tente de novo.",
+    message: "Falha de conexão ao falar com o servidor de contas. Confira sua internet e tente de novo.",
   },
 ];
 
@@ -112,7 +112,7 @@ export function mapAuthError(error: AuthErrorLike | string | null | undefined): 
   return {
     code: "unknown",
     message:
-      "Nao foi possivel concluir agora e o servidor nao disse o motivo. Tente de novo em instantes; se repetir, avise o dono do restaurante com o horario da tentativa.",
+      "Não foi possível concluir agora e o servidor não disse o motivo. Tente de novo em instantes; se repetir, avise o dono do restaurante com o horário da tentativa.",
     canResendConfirmation: false,
   };
 }

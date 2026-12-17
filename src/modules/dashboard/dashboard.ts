@@ -1,15 +1,15 @@
 /**
  * dashboard - logica PURA do Dashboard do dia (Sprint 3, Parte A).
- * Sem banco, sem Next: a pagina busca os dados reais do tenant e
+ * Sem banco, sem Next: a página busca os dados reais do tenant e
  * esta camada decide os numeros exibidos. Regras honestas:
  * - "hoje" e o dia no fuso do app (America/Sao_Paulo), nunca UTC:
  *   pedido criado 02:00 UTC ainda e o dia anterior em Sao Paulo.
  * - receita e ticket medio contam SO pedidos concluidos de hoje;
  *   pedido aberto/cancelado nunca vira receita.
  * - pedidos abertos sao os de agora, de qualquer dia (um pedido de
- *   ontem ainda aberto continua pedindo acao), mais antigo primeiro.
- * - pendencia so aparece com fato real confirmado; fato desconhecido
- *   (consulta falhou / migration antiga) nao inventa pendencia.
+ *   ontem ainda aberto continua pedindo ação), mais antigo primeiro.
+ * - pendencia só aparece com fato real confirmado; fato desconhecido
+ *   (consulta falhou / migration antiga) não inventa pendencia.
  */
 import { APP_TIME_ZONE, dateKeyInAppTimeZone } from "@/lib/format";
 import { OPEN_ORDER_STATUSES } from "@/modules/orders/polling";
@@ -48,7 +48,7 @@ export interface DaySummary {
   ticketMedioCents: number;
   /** Abertos agora (qualquer dia), mais antigo primeiro. */
   openOrders: DashboardOrder[];
-  /** Mais vendidos de hoje (so concluidos), ate 5. */
+  /** Mais vendidos de hoje (só concluidos), até 5. */
   topProducts: { name: string; quantity: number; revenueCents: number }[];
   /** Nenhum pedido criado hoje: estado vazio honesto. */
   isEmptyDay: boolean;
@@ -165,12 +165,12 @@ export interface Pendency {
 }
 
 /**
- * Fatos crus das pendencias. `null` = nao foi possivel conferir
+ * Fatos crus das pendencias. `null` = não foi possível conferir
  * (consulta falhou): a pendencia correspondente NAO aparece, para o
- * dashboard nunca afirmar um problema que nao confirmou.
+ * dashboard nunca afirmar um problema que não confirmou.
  */
 export interface PendencyFacts {
-  /** false = cardapio pausado (tenant_settings.menu_options.orders). */
+  /** false = cardápio pausado (tenant_settings.menu_options.orders). */
   acceptingOrders: boolean | null;
   pendingInvites: { display_name: string | null; invited_email: string | null }[] | null;
   productsWithoutPhoto: { id: string; name: string }[] | null;
@@ -182,7 +182,7 @@ function nameList(names: string[]): string {
   return names.length > 3 ? `${shown} e mais ${names.length - 3}` : shown;
 }
 
-/** Produtos (ja filtrados: disponiveis, nao excluidos) sem nenhuma foto. */
+/** Produtos (já filtrados: disponiveis, não excluidos) sem nenhuma foto. */
 export function productsWithoutPhoto(
   products: { id: string; name: string }[],
   imageProductIds: Iterable<string>,
@@ -202,7 +202,7 @@ export function unlinkedAddonGroups(
 
 /**
  * Pendencias derivadas dos fatos, na ordem do que mais trava a venda:
- * cardapio pausado primeiro, depois convite, foto e adicional solto.
+ * cardápio pausado primeiro, depois convite, foto e adicional solto.
  */
 export function derivePendencies(facts: PendencyFacts): Pendency[] {
   const pendencies: Pendency[] = [];

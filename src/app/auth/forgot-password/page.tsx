@@ -101,7 +101,7 @@ export default function ForgotPasswordPage() {
                   type="email"
                   required
                   autoComplete="email"
-                  placeholder="voce@restaurante.com.br"
+                  placeholder="você@restaurante.com.br"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />

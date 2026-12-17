@@ -1,26 +1,26 @@
 /**
  * orders/operation - PRIORIDADE GLOBAL E OPERACAO POR FUNCAO
  * (relato do Dayvidson 2026-12-16 04:36 -03: pedido de mesa apareceu
- * so na tela Pedidos do garcom, sem acao possivel para ele).
+ * só na tela Pedidos do garçom, sem ação possível para ele).
  *
  * Logica PURA (sem banco, sem Next), usada na tela E no servidor:
- * quem pode fazer o que em cada pedido (funcao x tipo x status),
- * qual pedido e relevante para o alerta global de cada funcao, e o
- * texto do proximo passo. Esconder botao nao basta: as actions
+ * quem pode fazer o que em cada pedido (função x tipo x status),
+ * qual pedido e relevante para o alerta global de cada função, e o
+ * texto do próximo passo. Esconder botão não basta: as actions
  * conferem allowedOrderActions() no servidor antes de gravar.
  *
  * Matriz resumida:
  * - dono/gerente/atendente: aceitar, preparar, pronto, concluir,
  *   cancelar (modal), reatribuir — todos os tipos.
- * - cozinha: aceitar, preparar, pronto, entregar retirada no balcao.
- *   Nao cancela, nao conclui mesa/delivery (quem leva conclui).
- * - garcom: SO mesa — aceitar pedido novo da mesa, chamar atencao da
- *   cozinha se demorar, aceitar/recusar atribuicao do pronto, pegar
- *   pronto sem dono, indo levar, entregue. Nao cancela, nao opera
- *   delivery/retirada, nao mexe em financeiro/configuracao.
- * - entregador: SO delivery — aceitar delivery novo, chamar atencao,
- *   aceitar/recusar atribuicao, pegar pronto sem dono, retirar no
- *   balcao/saiu para entrega, entregue. Nao cancela, nao opera mesa.
+ * - cozinha: aceitar, preparar, pronto, entregar retirada no balcão.
+ *   Não cancela, não conclui mesa/delivery (quem leva conclui).
+ * - garçom: SO mesa — aceitar pedido novo da mesa, chamar atenção da
+ *   cozinha se demorar, aceitar/recusar atribuição do pronto, pegar
+ *   pronto sem dono, indo levar, entregue. Não cancela, não opera
+ *   delivery/retirada, não mexe em financeiro/configuração.
+ * - entregador: SO delivery — aceitar delivery novo, chamar atenção,
+ *   aceitar/recusar atribuição, pegar pronto sem dono, retirar no
+ *   balcão/saiu para entrega, entregue. Não cancela, não opera mesa.
  */
 import { MEMBER_ROLES, type MemberRole } from "@/lib/auth/roles";
 import type { Fulfillment, OrderStatus } from "@/modules/orders/types";
@@ -45,10 +45,10 @@ export const ORDER_ACTION_LABELS: Record<OrderAction, string> = {
   accept_assignment: "Aceitar e indo levar",
   decline_assignment: "Recusar",
   take_ready: "Pegar este pedido",
-  nudge: "Chamar atencao da cozinha",
+  nudge: "Chamar atenção da cozinha",
 };
 
-/** Campos minimos para decidir permissao/relevancia (sem itens). */
+/** Campos minimos para decidir permissão/relevancia (sem itens). */
 export interface OperableOrder {
   fulfillment: Fulfillment;
   status: OrderStatus;
@@ -59,7 +59,7 @@ export interface OperableOrder {
 
 const FRONT_OF_HOUSE: MemberRole[] = ["owner", "manager", "staff"];
 
-/** Funcao que leva cada tipo quando pronto (mesa->garcom etc.). */
+/** Função que leva cada tipo quando pronto (mesa->garçom etc.). */
 export function carrierRoleFor(fulfillment: Fulfillment): "waiter" | "courier" | null {
   if (fulfillment === "table") return "waiter";
   if (fulfillment === "delivery") return "courier";
@@ -68,7 +68,7 @@ export function carrierRoleFor(fulfillment: Fulfillment): "waiter" | "courier" |
 
 /**
  * Acoes que ESTA pessoa pode executar NESTE pedido agora.
- * memberId = tenant_members.id de quem esta logado (para atribuicao).
+ * memberId = tenant_members.id de quem esta logado (para atribuição).
  */
 export function allowedOrderActions(
   role: MemberRole,
@@ -93,15 +93,15 @@ export function allowedOrderActions(
     if (status === "received") actions.push("accept");
     if (status === "accepted") actions.push("prepare");
     if (status === "preparing") actions.push("ready");
-    // Retirada pronta: cozinha/atendente entrega no balcao. Mesa e
-    // delivery prontos quem conclui e quem leva (garcom/entregador).
+    // Retirada pronta: cozinha/atendente entrega no balcão. Mesa e
+    // delivery prontos quem conclui e quem leva (garçom/entregador).
     if (status === "ready" && fulfillment === "pickup") actions.push("complete");
     return actions;
   }
 
   if (role === "waiter" || role === "courier") {
-    // Garcom so opera mesa; entregador so opera delivery. Retirada
-    // nao e de nenhum dos dois (balcao: cozinha/atendente).
+    // Garçom só opera mesa; entregador só opera delivery. Retirada
+    // não é de nenhum dos dois (balcão: cozinha/atendente).
     if (carrierRoleFor(fulfillment) !== role) return [];
     if (status === "received") actions.push("accept");
     if (status === "accepted" || status === "preparing") actions.push("nudge");
@@ -132,10 +132,10 @@ export function canOperateOrder(
 
 /**
  * Pedido relevante para o ALERTA GLOBAL desta pessoa (qualquer aba):
- * - dono/gerente/atendente: todo pedido novo + pronto sem responsavel
+ * - dono/gerente/atendente: todo pedido novo + pronto sem responsável
  *   (mesa/delivery esperando quem leve).
  * - cozinha: pedido novo para aceitar + aceito aguardando preparo.
- * - garcom: mesa nova + mesa pronta atribuida a ele aguardando aceite
+ * - garçom: mesa nova + mesa pronta atribuida a ele aguardando aceite
  *   + mesa pronta sem dono (pode pegar).
  * - entregador: idem para delivery.
  */
@@ -169,7 +169,7 @@ export function isOrderRelevantForAlert(
 /**
  * Funcoes que recebem PUSH de pedido novo (app fechado): a mesma
  * relevancia do alerta global para um pedido recem-recebido —
- * dono/gerente/atendente/cozinha sempre, garcom se mesa, entregador
+ * dono/gerente/atendente/cozinha sempre, garçom se mesa, entregador
  * se delivery, nenhum dos dois em retirada. Puro para testar.
  */
 export function newOrderPushRoles(fulfillment: Fulfillment): MemberRole[] {
@@ -193,11 +193,11 @@ export function pendingAlertCount(
 
 /** Intervalo para o alerta dispensado voltar se continuar pendente. */
 export const ALERT_RENOTIFY_MS = 60_000;
-/** Polling leve do alerta global (mesmo ritmo das telas de operacao). */
+/** Polling leve do alerta global (mesmo ritmo das telas de operação). */
 export const ALERT_POLL_MS = 8_000;
 
 /**
- * Dispensar nao apaga a pendencia: o alerta some agora, o badge
+ * Dispensar não apaga a pendencia: o alerta some agora, o badge
  * continua, e o alerta volta depois de ALERT_RENOTIFY_MS se o pedido
  * continuar relevante (sem aceite). Puro para testar.
  */
@@ -214,28 +214,28 @@ export function shouldShowGlobalAlert(
   return now - dismissed >= ALERT_RENOTIFY_MS;
 }
 
-/** Texto claro de quem e o proximo passo (todas as telas). */
+/** Texto claro de quem e o próximo passo (todas as telas). */
 export function nextStepLabel(order: OperableOrder, assigneeName?: string | null): string {
-  const carrier = order.fulfillment === "table" ? "garcom" : "entregador";
+  const carrier = order.fulfillment === "table" ? "garçom" : "entregador";
   switch (order.status) {
     case "received":
       return order.fulfillment === "table"
-        ? "Aguardando aceite — cozinha, atendente ou garcom da mesa."
+        ? "Aguardando aceite — cozinha, atendente ou garçom da mesa."
         : order.fulfillment === "delivery"
           ? "Aguardando aceite — cozinha, atendente ou entregador."
           : "Aguardando aceite — cozinha ou atendente.";
     case "accepted":
-      return "Aceito. Aguardando a cozinha comecar o preparo.";
+      return "Aceito. Aguardando a cozinha começar o preparo.";
     case "preparing":
       return order.fulfillment === "pickup"
-        ? "Cozinha preparando. Depois, cliente retira no balcao."
+        ? "Cozinha preparando. Depois, cliente retira no balcão."
         : `Cozinha preparando. Depois, o ${carrier} leva.`;
     case "ready":
-      if (order.fulfillment === "pickup") return "Pronto. Aguardando o cliente retirar no balcao.";
-      if (!order.assigned_member_id) return `Pronto. Aguardando ${carrier} disponivel para levar.`;
+      if (order.fulfillment === "pickup") return "Pronto. Aguardando o cliente retirar no balcão.";
+      if (!order.assigned_member_id) return `Pronto. Aguardando ${carrier} disponível para levar.`;
       if (order.delivery_started_at) {
         return order.fulfillment === "table"
-          ? `${assigneeName ?? "Garcom"} esta levando para a mesa.`
+          ? `${assigneeName ?? "Garçom"} está levando para a mesa.`
           : `${assigneeName ?? "Entregador"} saiu para entrega.`;
       }
       return `Pronto. Aguardando ${assigneeName ?? carrier} aceitar e levar.`;
@@ -246,7 +246,7 @@ export function nextStepLabel(order: OperableOrder, assigneeName?: string | null
   }
 }
 
-/** Destino curto e legivel do pedido (alerta, filas, cards). */
+/** Destino curto e legível do pedido (alerta, filas, cards). */
 export function orderDestinationLabel(order: {
   fulfillment: Fulfillment;
   table_number?: number | null;

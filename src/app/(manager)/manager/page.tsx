@@ -34,11 +34,11 @@ function destinationLabel(order: {
 /**
  * FOOD MANAGER - Dashboard do dia (Sprint 3, Parte A).
  * Primeira tela responde "como esta meu restaurante hoje": receita e
- * pedidos de hoje (fuso America/Sao_Paulo, receita so de concluidos),
- * abertos agora com proximo passo, mais vendidos e pendencias reais
+ * pedidos de hoje (fuso America/Sao_Paulo, receita só de concluidos),
+ * abertos agora com próximo passo, mais vendidos e pendencias reais
  * com link direto. Cadastro e assinatura viram resumo discreto no
- * fim, sem card de promessa futura. Garcom/cozinha/entregador nao chegam
- * aqui: o layout redireciona cada funcao para a sua tela
+ * fim, sem card de promessa futura. Garçom/cozinha/entregador não chegam
+ * aqui: o layout redireciona cada função para a sua tela
  * (canAccessManagerPath + roleHomePath), como antes.
  */
 export default async function ManagerDashboardPage({
@@ -82,8 +82,8 @@ export default async function ManagerDashboardPage({
   const maxBar = Math.max(1, ...(summary?.bars.map((b) => b.revenueCents) ?? [1]));
   const periodLabel = DASHBOARD_PERIODS.find((p) => p.value === period)?.label ?? "Hoje";
   const openCount = ordersRes?.openCount ?? null;
-  // Convite pendente so quem gerencia equipe resolve (a tela Equipe
-  // redireciona staff); para os demais, nao vira link morto.
+  // Convite pendente só quem gerencia equipe resolve (a tela Equipe
+  // redireciona staff); para os demais, não vira link morto.
   const pendencies = derivePendencies(facts).filter(
     (p) => p.kind !== "pending-invites" || canManageTeam(manager.role),
   );
@@ -140,7 +140,7 @@ export default async function ManagerDashboardPage({
         </p>
       )}
 
-      {/* Visao geral do periodo: so dado real, receita de concluidos. */}
+      {/* Visao geral do periodo: só dado real, receita de concluidos. */}
       <section aria-label={`Resumo do período: ${periodLabel}`} className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4 [&_.kg-card]:p-4 sm:[&_.kg-card]:p-5">
         <MetricCard highlight label={`Faturamento · ${periodLabel}`} value={summary ? formatBRL(summary.revenueCents) : "—"}
           note={summary ? (summary.completed > 0 ? `Só pedidos concluídos (${summary.completed})` : "Nenhum pedido concluído no período") : "Indisponível agora"} />

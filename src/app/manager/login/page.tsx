@@ -169,7 +169,7 @@ export default async function ManagerLoginPage({
             {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
             <label className="kg-label">
               E-mail
-              <Input name="email" type="email" required autoComplete="email" placeholder="voce@restaurante.com.br" defaultValue={searchParams.email ?? loggedEmail ?? ""} />
+              <Input name="email" type="email" required autoComplete="email" placeholder="você@restaurante.com.br" defaultValue={searchParams.email ?? loggedEmail ?? ""} />
             </label>
             <label className="kg-label">
               Senha
@@ -203,7 +203,7 @@ export default async function ManagerLoginPage({
               <input type="hidden" name="back" value="/manager/login" />
               <label className="kg-label">
                 Não chegou? Reenviar para
-                <Input name="email" type="email" required defaultValue={searchParams.email ?? ""} placeholder="voce@email.com" />
+                <Input name="email" type="email" required defaultValue={searchParams.email ?? ""} placeholder="você@email.com" />
               </label>
               <Button type="submit" variant="secondary" className="w-full">Reenviar e-mail de confirmação</Button>
               <p className="text-sm leading-relaxed text-[var(--kg-muted)]">

@@ -5,7 +5,9 @@ import Link from "next/link";
 import { requireManager } from "@/lib/auth/manager";
 import { createSessionClient } from "@/lib/supabase/server";
 import { formatBRL, formatDateTime } from "@/lib/format";
-import { listOrders } from "@/modules/orders/service";
+import { listLatestOrderIssues, listOrders } from "@/modules/orders/service";
+import { ORDER_ISSUE_LABELS } from "@/modules/orders/customer";
+import type { OrderIssue } from "@/modules/orders/types";
 import {
   ORDER_STATUS_LABELS,
   PAYMENT_LABELS,
@@ -118,6 +120,7 @@ function OrderCard({
   lateThreshold,
   storeName,
   canPay,
+  issue,
 }: {
   order: OrderListItem;
   customerContact: string | null;
@@ -130,6 +133,8 @@ function OrderCard({
   lateThreshold: number;
   storeName: string;
   canPay: boolean;
+  /** Relato de problema do cliente (só dono/gerente/atendente veem). */
+  issue: OrderIssue | null;
 }) {
   const assignee = order.assigned_member_id
     ? members.find((m) => m.id === order.assigned_member_id)
@@ -175,6 +180,16 @@ function OrderCard({
         </div>
         <p className="shrink-0 text-xl font-extrabold tabular-nums tracking-tight text-[var(--kg-text)] sm:text-2xl">{formatBRL(order.total_cents)}</p>
       </div>
+
+      {issue && (
+        <p
+          className="mt-2.5 break-words rounded-xl border border-[var(--kg-status-late-fg)] bg-[var(--kg-status-late-bg)] px-3.5 py-2.5 text-base font-bold text-[var(--kg-status-late-fg)]"
+          role="alert"
+        >
+          Problema relatado pelo cliente: {ORDER_ISSUE_LABELS[issue.category]}
+          {issue.message ? ` — ${issue.message}` : ""} ({formatDateTime(issue.reported_at)})
+        </p>
+      )}
 
       <ul className="mt-2.5 flex min-w-0 flex-col gap-1.5 border-t border-[var(--kg-border)] pt-2.5 text-base">
         {order.items.map((item) => (
@@ -396,6 +411,11 @@ export default async function ManagerOrdersPage({
   const lateThreshold = lateThresholdMinutes(parseOrderSettings(tenantSettings?.menu_options).etaMinutes);
 
   const canReassign = ["owner", "manager", "staff"].includes(manager.role);
+  // Relatos de problema do cliente: destaque só para quem resolve
+  // (dono/gerente/atendente); falha vira mapa vazio, sem derrubar.
+  const orderIssues = canReassign
+    ? await listLatestOrderIssues(client, manager.tenantId, orders.map((o) => o.id))
+    : new Map();
   const canPay = canRegisterPayment(manager.role);
   const quickAccess = quickActionAccess(manager.role);
   const grouped = groupOrders(orders);
@@ -688,6 +708,7 @@ export default async function ManagerOrdersPage({
               lateThreshold={lateThreshold}
               storeName={manager.tenant.name}
               canPay={canPay}
+              issue={orderIssues.get(order.id) ?? null}
             />
           ))
         )}

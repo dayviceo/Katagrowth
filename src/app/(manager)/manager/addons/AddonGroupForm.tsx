@@ -2,7 +2,7 @@
 
 /**
  * Novo grupo de adicionais com validacao imediata no cliente
- * (minimo <= maximo) — o servidor valida de novo com a mesma regra.
+ * (mínimo <= máximo) — o servidor válida de novo com a mesma regra.
  */
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,7 @@ export function AddonGroupForm({ savedToken }: { savedToken?: string }) {
   const formRef = useRef<HTMLFormElement>(null);
   const previousToken = useRef(savedToken);
 
-  // Sucesso (token novo): limpa o formulario. Erro preserva o token: nao limpa.
+  // Sucesso (token novo): limpa o formulario. Erro preserva o token: não limpa.
   useEffect(() => {
     if (savedToken && savedToken !== previousToken.current) {
       formRef.current?.reset();

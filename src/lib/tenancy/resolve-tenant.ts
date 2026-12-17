@@ -20,7 +20,7 @@ export function parsePlatformHost(host: string): ParsedHost {
   return { kind: "unknown" };
 }
 
-/** Subdominio publico do tenant no MVP (D4). */
+/** Subdominio público do tenant no MVP (D4). */
 export function tenantSubdomain(slug: string): string {
   return `${slug}.${PLATFORM_DOMAIN}`;
 }

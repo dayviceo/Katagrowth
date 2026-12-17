@@ -11,7 +11,7 @@ import { loadMenu, loadMenuManifestInfo, resolveTenantIdentifier } from "@/modul
  * Sem login de consumidor: le somente as visoes public_menu_* com a
  * anon key (ver src/modules/menu/service.ts). O restaurante é resolvido
  * pelo slug do subdominio (header x-tenant-slug do middleware) ou pelo
- * parâmetro /menu/[domain] (slug ou dominio). Domínio desconhecido ou
+ * parâmetro /menu/[domain] (slug ou domínio). Domínio desconhecido ou
  * restaurante não publicado -> página "não encontrado", nunca 500.
  * Falha de leitura no banco -> página "indisponível", nunca 500.
  *

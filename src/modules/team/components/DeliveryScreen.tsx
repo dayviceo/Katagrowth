@@ -1,9 +1,9 @@
 /**
- * EQUIPE E OPERACAO - tela do garcom e do entregador (mesma mecanica):
+ * EQUIPE E OPERACAO - tela do garçom e do entregador (mesma mecanica):
  * disponibilidade com um toque, entregas atribuidas a mim, "indo
- * levar/entregar" (ocupado, sistema nao apita outro), "entregue"
- * (conclui e volta a disponivel) e pegar um pronto sem dono quando a
- * configuracao permite segundo simultaneo.
+ * levar/entregar" (ocupado, sistema não apita outro), "entregue"
+ * (conclui e volta a disponível) e pegar um pronto sem dono quando a
+ * configuração permite segundo simultaneo.
  */
 import { formatBRL, formatDateTime } from "@/lib/format";
 import type { ManagerSession } from "@/lib/auth/manager";
@@ -80,11 +80,11 @@ export async function DeliveryScreen({
   searchParams: { error?: string; saved?: string };
 }) {
   const client = createSessionClient();
-  // Atribuicao aguardando aceite alem do limite volta para a fila.
+  // Atribuicao aguardando aceite além do limite volta para a fila.
   try {
     await expireAssignments(createServiceRoleClient(), manager.tenantId, manager.user.id);
   } catch {
-    /* sem 0021/servico: lista segue como esta */
+    /* sem 0021/serviço: lista segue como esta */
   }
   const isWaiter = kind === "waiter";
   const title = isWaiter ? "Garçom" : "Entregas";

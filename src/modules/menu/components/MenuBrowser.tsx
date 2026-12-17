@@ -32,6 +32,14 @@ import {
 import { parseOrderSettings } from "@/modules/orders/pricing";
 import { CartDrawer, ProductOrderModal, useCart } from "@/modules/orders/components/OrderCart";
 import { CustomerAccountBar } from "@/modules/menu/components/CustomerAccountBar";
+import { ActiveOrderBar } from "@/modules/menu/components/ActiveOrderBar";
+import {
+  activeOrderStorageKey,
+  ORDER_HISTORY_KEY,
+  parseOrderHistory,
+  serializeSavedOrder,
+  upsertOrderHistory,
+} from "@/modules/orders/customer";
 
 const TEMPLATE_COMPONENTS: Record<TemplateVariant, (props: TemplateProps) => React.ReactNode> = {
   minimal: MinimalMenu,
@@ -104,7 +112,7 @@ export function MenuBrowser({
     "--menu-secondary": secondary,
     "--menu-font": typographyFontStack(branding?.typography),
     // Altura da faixa fixa de mesa: a barra de categorias gruda abaixo dela.
-    "--menu-sticky-top": isTable ? "2.25rem" : "0px",
+    "--menu-sticky-top": isTable ? "calc(2.25rem + var(--active-order-h, 0px))" : "var(--active-order-h, 0px)",
     fontFamily: "var(--menu-font)",
   } as CSSProperties;
   const orderSettings = useMemo(
@@ -112,7 +120,7 @@ export function MenuBrowser({
     [data.settings?.menu_options],
   );
   // Sem barra fixa de contatos, o carrinho cola no rodape (com area
-  // segura); com barra, flutua acima dela para nao cobrir os botoes.
+  // segura); com barra, flutua acima dela para não cobrir os botoes.
   const hasContactBar = Boolean(
     buildWhatsAppUrl(data.settings?.contacts?.whatsapp) ||
       buildInstagramUrl(data.settings?.contacts?.instagram) ||
@@ -154,9 +162,10 @@ export function MenuBrowser({
   return (
     <div style={style} className="min-w-0 overflow-x-clip">
       <CustomerAccountBar tenantSlug={data.tenant.slug} tone={variant === "premium" ? "dark" : "light"} />
+      <ActiveOrderBar tenantSlug={data.tenant.slug} />
       {isTable && (
         <div
-          className="sticky top-0 z-40 flex h-9 items-center justify-center gap-2 bg-ink-950 px-4 text-sm font-bold text-white"
+          className="sticky top-[var(--active-order-h,0px)] z-40 flex h-9 items-center justify-center gap-2 bg-ink-950 px-4 text-sm font-bold text-white"
           role="status"
         >
           <span className="flex h-6 min-w-6 items-center justify-center rounded-md bg-white px-1 text-xs font-black text-ink-950" aria-hidden="true">
@@ -225,6 +234,31 @@ export function MenuBrowser({
           onRemove={cart.remove}
           onPlaced={(publicToken) => {
             cart.clear();
+            // Pedido salvo no aparelho: faixa "Acompanhar pedido" no
+            // cardápio e histórico em "Meus pedidos" (sem login).
+            try {
+              const saved = {
+                token: publicToken,
+                tenantSlug: data.tenant.slug,
+                shortCode: null,
+                placedAt: new Date().toISOString(),
+              };
+              window.localStorage.setItem(
+                activeOrderStorageKey(data.tenant.slug),
+                serializeSavedOrder(saved),
+              );
+              window.localStorage.setItem(
+                ORDER_HISTORY_KEY,
+                JSON.stringify(
+                  upsertOrderHistory(
+                    parseOrderHistory(window.localStorage.getItem(ORDER_HISTORY_KEY)),
+                    saved,
+                  ),
+                ),
+              );
+            } catch {
+              /* sem storage: acompanhamento segue pelo link */
+            }
             window.location.href = `/pedido/${publicToken}`;
           }}
         />

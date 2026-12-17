@@ -12,14 +12,14 @@ import { parseSchedule } from "@/modules/team/schedule";
 /**
  * Status do tenant que BLOQUEIAM o acesso ao Manager (auditoria gap 2):
  * 'suspended' e 'cancelled' (enum tenant_status da 0001). Quem esta
- * nessas situacoes ve apenas a pagina /manager/suspended — nao edita
- * catalogo nem configuracoes, mesmo com o vinculo ativo em
+ * nessas situacoes ve apenas a página /manager/suspended — não edita
+ * catálogo nem configuracoes, mesmo com o vinculo ativo em
  * tenant_members.
  *
- * 'trial' e 'active' entram normalmente. Decisao: 'trial' e o padrao
+ * 'trial' e 'active' entram normalmente. Decisao: 'trial' e o padrão
  * atual de criacao de tenant (0002) e bloquear esse estado trancaria
  * o primeiro uso legitimo de um restaurante recem-criado. Inadimplencia
- * e periodo de graca sao da assinatura (Fase 8), nao do tenant — nada
+ * e periodo de graca sao da assinatura (Fase 8), não do tenant — nada
  * de logica de cobranca aqui.
  */
 export const BLOCKED_TENANT_STATUSES: TenantStatus[] = ["suspended", "cancelled"];
@@ -31,30 +31,30 @@ export function isTenantBlocked(status: TenantStatus): boolean {
 
 export interface ManagerSession {
   user: User;
-  /** Nome do usuario (profiles.name), quando existir. */
+  /** Nome do usuário (profiles.name), quando existir. */
   name: string;
   tenant: Tenant;
   tenantId: string;
   member: TenantMember;
   role: MemberRole;
-  /** Membro completo (equipe/operacao); campos novos tem padrao seguro. */
+  /** Membro completo (equipe/operação); campos novos tem padrão seguro. */
   teamMember: TeamMember;
 }
 
 /**
- * Estado diagnosticavel da sessao do Manager (P0-3, video 2026-12-16).
- * Antes tudo virava null e o portao expulsava para "error=notenant",
- * mesmo quando a causa era sessao expirada ou falha temporaria de
- * consulta — a pessoa no meio do servico nao sabia se tinha trocado
+ * Estado diagnosticavel da sessão do Manager (P0-3, video 2026-12-16).
+ * Antes tudo virava null e o portão expulsava para "error=notenant",
+ * mesmo quando a causa era sessão expirada ou falha temporaria de
+ * consulta — a pessoa no meio do serviço não sabia se tinha trocado
  * de conta Google ou se o sistema tinha falhado. Agora cada causa
- * tem nome proprio e mensagem propria no login:
- * - ok: sessao + vinculo ativo + tenant liberado.
- * - no-session: nao ha login valido (nunca entrou ou sessao expirou).
- * - no-tenant: login valido, mas NENHUM vinculo ativo de verdade
- *   (consulta respondeu e nao achou membro/tenant).
+ * tem nome próprio e mensagem própria no login:
+ * - ok: sessão + vinculo ativo + tenant liberado.
+ * - no-session: não ha login válido (nunca entrou ou sessão expirou).
+ * - no-tenant: login válido, mas NENHUM vinculo ativo de verdade
+ *   (consulta respondeu e não achou membro/tenant).
  * - transient: alguma consulta falhou (rede/servidor); NAO prova
  *   ausencia de vinculo — tentar de novo, nunca acusar "sem vinculo".
- * - config: Supabase nao configurado neste ambiente.
+ * - config: Supabase não configurado neste ambiente.
  * - blocked: vinculo existe, tenant suspenso/cancelado.
  */
 export type ManagerSessionState =
@@ -65,7 +65,7 @@ export type ManagerSessionState =
   | { kind: "config" }
   | { kind: "blocked"; manager: ManagerSession };
 
-/** Fatos crus da resolucao da sessao, para classificacao pura/testavel. */
+/** Fatos crus da resolucao da sessão, para classificacao pura/testavel. */
 export type ManagerSessionFacts =
   | { configured: false }
   | { configured: true; auth: "error"; email?: string }
@@ -74,8 +74,8 @@ export type ManagerSessionFacts =
   | { configured: true; auth: "ok"; email: string; queryError: false; manager: ManagerSession | null };
 
 /**
- * Classificacao pura dos fatos em estado da sessao. Regra central:
- * erro de consulta e SEMPRE transient, nunca no-tenant; no-tenant so
+ * Classificacao pura dos fatos em estado da sessão. Regra central:
+ * erro de consulta e SEMPRE transient, nunca no-tenant; no-tenant só
  * quando a consulta respondeu e a ausencia e real.
  */
 export function classifyManagerSessionState(facts: ManagerSessionFacts): ManagerSessionState {
@@ -89,9 +89,9 @@ export function classifyManagerSessionState(facts: ManagerSessionFacts): Manager
 }
 
 /**
- * Erro do auth.getUser(): sessao ausente/invalida (entrar de novo
+ * Erro do auth.getUser(): sessão ausente/inválida (entrar de novo
  * resolve) ou falha temporaria de rede/servidor (tentar de novo
- * resolve)? Puro/testavel. Sem erro nao deve ser chamado.
+ * resolve)? Puro/testavel. Sem erro não deve ser chamado.
  */
 export function classifyAuthError(
   error: { name?: string; message?: string; status?: number } | null | undefined,
@@ -102,8 +102,8 @@ export function classifyAuthError(
   if (name.includes("authsessionmissing") || message.includes("auth session missing")) {
     return "no-session";
   }
-  // Token invalido/expirado ou refresh recusado pelo servidor de auth:
-  // a sessao nao vale mais, o caminho e logar de novo.
+  // Token inválido/expirado ou refresh recusado pelo servidor de auth:
+  // a sessão não vale mais, o caminho e logar de novo.
   if (
     message.includes("invalid jwt") ||
     message.includes("jwt expired") ||
@@ -122,7 +122,7 @@ export function classifyAuthError(
 /**
  * returnTo pos-login: SOMENTE caminho interno do painel (/manager ou
  * /manager/...), nunca URL externa, protocol-relative, barra invertida
- * ou a propria tela de login/cadastro (loop). Puro/testavel.
+ * ou a própria tela de login/cadastro (loop). Puro/testavel.
  * Retorna o caminho validado ou null.
  */
 export function validateManagerReturnTo(raw: unknown): string | null {
@@ -152,9 +152,9 @@ export function validateManagerReturnTo(raw: unknown): string | null {
 }
 
 /**
- * Para onde o portao manda cada estado que nao entra no painel
+ * Para onde o portão manda cada estado que não entra no painel
  * (null = entra). Puro/testavel. O returnTo validado viaja junto
- * para a pessoa voltar a tela de onde caiu (ex.: Cozinha) apos logar.
+ * para a pessoa voltar a tela de onde caiu (ex.: Cozinha) após logar.
  */
 export function managerLoginRedirectPath(
   state: ManagerSessionState,
@@ -177,7 +177,7 @@ export function managerLoginRedirectPath(
 
 /**
  * FOOD MANAGER - guarda de acesso (Fase 4).
- * O usuario precisa ter uma linha em tenant_members: o tenant_id vem
+ * O usuário precisa ter uma linha em tenant_members: o tenant_id vem
  * dessa linha (a mais antiga, se houver mais de uma), NUNCA de dado
  * enviado pelo cliente. O operador da plataforma sem vinculo de membro
  * NAO entra no Manager (o ambiente dele e o Master).
@@ -220,14 +220,14 @@ export async function getManagerSessionState(): Promise<ManagerSessionState> {
           .order("created_at", { ascending: true }));
       }
       if (error && /display_name|invited_email|availability|last_assigned_at/.test(error.message)) {
-        // Deploy antes da 0020: colunas de equipe ainda nao existem.
+        // Deploy antes da 0020: colunas de equipe ainda não existem.
         ({ data, error } = await supabase
           .from("tenant_members")
           .select("id, tenant_id, user_id, role, created_at")
           .eq("user_id", user.id)
           .order("created_at", { ascending: true }));
       }
-      // Erro que sobrou nao prova ausencia de vinculo: e transient.
+      // Erro que sobrou não prova ausencia de vinculo: e transient.
       if (error) return { members: [], error: true };
       return { members: (data ?? []) as unknown as TenantMember[], error: false };
     };
@@ -236,9 +236,9 @@ export async function getManagerSessionState(): Promise<ManagerSessionState> {
     if (loaded.error) return transient();
     let members = loaded.members;
     if (members.length === 0 && user.email) {
-      // Primeiro acesso do funcionario: convite pendente com este e-mail
-      // ativa sozinho (service_role no servidor, apos o login provar o
-      // e-mail). Se a ativacao FALHA, nao da para afirmar "sem vinculo"
+      // Primeiro acesso do funcionário: convite pendente com este e-mail
+      // ativa sozinho (service_role no servidor, após o login provar o
+      // e-mail). Se a ativacao FALHA, não dá para afirmar "sem vinculo"
       // (o convite pode existir) — e transient, com tentar de novo.
       let activated: number;
       try {
@@ -272,7 +272,7 @@ export async function getManagerSessionState(): Promise<ManagerSessionState> {
       .maybeSingle();
     if (tenantError) return transient();
     if (!tenant) {
-      // Vinculo aponta para restaurante que nao existe mais: ausencia real.
+      // Vinculo aponta para restaurante que não existe mais: ausencia real.
       return classifyManagerSessionState({
         configured: true,
         auth: "ok",
@@ -325,7 +325,7 @@ export async function getManagerSessionState(): Promise<ManagerSessionState> {
     });
   } catch {
     // Excecao inesperada (rede, cliente, parse): temporario, nunca
-    // "sem vinculo". O e-mail, se ja conhecido, ajuda a diagnosticar.
+    // "sem vinculo". O e-mail, se já conhecido, ajuda a diagnosticar.
     return { kind: "transient", email: email || undefined };
   }
 }
@@ -342,9 +342,9 @@ export async function getCurrentManager(): Promise<ManagerSession | null> {
 
 /**
  * Usar no topo de layouts/paginas/actions do Manager: redireciona
- * quem nao entra, com o motivo certo e o caminho de volta.
+ * quem não entra, com o motivo certo e o caminho de volta.
  * Sem returnTo explicito, usa o x-pathname do middleware (a tela
- * atual, ex.: /manager/kitchen) para voltar a ela apos o login.
+ * atual, ex.: /manager/kitchen) para voltar a ela após o login.
  */
 export async function requireManager(returnTo?: string | null): Promise<ManagerSession> {
   const state = await getManagerSessionState();

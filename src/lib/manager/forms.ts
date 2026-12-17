@@ -1,7 +1,7 @@
 /**
  * FOOD MANAGER - utilidades compartilhadas das server actions (Fase 4).
- * Preco digitado em reais (ex.: "12,50" ou "12.50") vira centavos no
- * backend; o banco so guarda integer de centavos (0005).
+ * Preço digitado em reais (ex.: "12,50" ou "12.50") vira centavos no
+ * backend; o banco só guarda integer de centavos (0005).
  */
 import { redirect } from "next/navigation";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -9,7 +9,7 @@ import { requireManager, type ManagerSession } from "@/lib/auth/manager";
 import { canManageCatalog } from "@/lib/auth/roles";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-/** "12,50" | "12.50" | "12" -> 1250 | 1250 | 1200. Retorna null se invalido. */
+/** "12,50" | "12.50" | "12" -> 1250 | 1250 | 1200. Retorna null se inválido. */
 export function parsePriceBRL(raw: FormDataEntryValue | null): number | null {
   if (raw === null || raw === undefined) return null;
   const text = String(raw).trim().replace(/\s/g, "").replace(",", ".");
@@ -33,16 +33,16 @@ export function formInt(formData: FormData, name: string, fallback = 0): number 
   return Number.isFinite(n) && n >= 0 ? n : fallback;
 }
 
-/** Manager logado + cliente de sessao (RLS do membro). */
+/** Manager logado + cliente de sessão (RLS do membro). */
 export async function getManagerContext(): Promise<{ manager: ManagerSession; client: SupabaseClient }> {
   const manager = await requireManager();
   return { manager, client: createSessionClient() };
 }
 
 /**
- * Manager logado com permissao de escrita no catalogo/configuracoes
+ * Manager logado com permissão de escrita no catálogo/configuracoes
  * (owner ou manager; staff e somente leitura — ver roles.ts).
- * Sem permissao, redireciona com erro=role (a tela explica o motivo).
+ * Sem permissão, redireciona com erro=role (a tela explica o motivo).
  */
 export async function requireCatalogWriter(): Promise<{ manager: ManagerSession; client: SupabaseClient }> {
   const ctx = await getManagerContext();

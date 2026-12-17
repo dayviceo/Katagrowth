@@ -1,9 +1,9 @@
 /**
  * dashboard - leitura enxuta do Dashboard do dia (Sprint 3, Parte A).
- * Cliente de sessao (RLS por tenant); tenant sempre da sessao.
- * Sem polling novo: sao consultas pontuais do carregamento da pagina,
- * com colunas minimas e tetos — nao mexem no polling leve do Sprint 1
- * (alerta global / orders-version continuam como estao).
+ * Cliente de sessão (RLS por tenant); tenant sempre da sessão.
+ * Sem polling novo: sao consultas pontuais do carregamento da página,
+ * com colunas minimas e tetos — não mexem no polling leve do Sprint 1
+ * (alerta global / orders-version continuam como estão).
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { OPEN_ORDER_STATUSES, OPEN_ORDERS_LIMIT } from "@/modules/orders/polling";
@@ -33,8 +33,8 @@ export interface DashboardOrders {
 
 /**
  * Pedidos de hoje (fuso do app) + abertos agora, deduplicados.
- * Itens so dos concluidos de hoje (mais vendidos) — o resto da tela
- * nao precisa de itens. Lanca em erro: a pagina mostra o aviso
+ * Itens só dos concluidos de hoje (mais vendidos) — o resto da tela
+ * não precisa de itens. Lanca em erro: a página mostra o aviso
  * honesto em vez de numeros zerados inventados.
  */
 export async function listDashboardOrders(
@@ -44,7 +44,7 @@ export async function listDashboardOrders(
   period: DashboardPeriod = "today",
 ): Promise<DashboardOrders> {
   // Inicio do periodo no fuso do app: meia-noite de hoje deslocada
-  // pelos dias entre hoje e o inicio do periodo.
+  // pelos dias entre hoje e o início do periodo.
   const { start, end } = dashboardPeriodRange(period, now);
   const todayKey = dashboardPeriodRange("today", now).start;
   const daysBack = Math.round(
@@ -137,7 +137,7 @@ export async function listDashboardOrders(
 /**
  * Fatos das pendencias. Cada consulta que falha vira `null`
  * (desconhecido) e a pendencia correspondente some da tela — nunca
- * afirmar problema sem confirmacao, nem derrubar o dashboard inteiro
+ * afirmar problema sem confirmação, nem derrubar o dashboard inteiro
  * por uma consulta secundaria.
  */
 export async function getPendencyFacts(
@@ -188,7 +188,7 @@ export async function getPendencyFacts(
     ]);
 
   return {
-    // Sem linha de configuracao = padrao do sistema (aceitando),
+    // Sem linha de configuração = padrão do sistema (aceitando),
     // igual a criacao de pedido; erro de consulta = desconhecido.
     acceptingOrders: settingsRes.error
       ? null

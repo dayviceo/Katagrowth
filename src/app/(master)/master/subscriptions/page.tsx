@@ -24,7 +24,7 @@ function statusBadgeClass(status: string): string {
 
 /**
  * DAYVI MASTER - contratos e assinaturas (Fase 3): somente leitura.
- * Nenhuma acao de pagamento aqui: pagamento so e confirmado por webhook
+ * Nenhuma ação de pagamento aqui: pagamento só e confirmado por webhook
  * Asaas validado no backend (Fase 8).
  */
 export default async function SubscriptionsPage() {

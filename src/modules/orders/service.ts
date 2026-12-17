@@ -1,9 +1,9 @@
 /**
- * orders - servico de dominio do FOOD ORDER.
+ * orders - serviço de domínio do FOOD ORDER.
  * Criacao de pedido: SOMENTE no servidor, com service_role, depois de
- * validar tenant ativo, catalogo do tenant e precos do banco
+ * validar tenant ativo, catálogo do tenant e precos do banco
  * (pricing.ts). O anon nunca acessa as tabelas de pedidos.
- * Manager: cliente de sessao do membro (RLS restringe ao tenant).
+ * Manager: cliente de sessão do membro (RLS restringe ao tenant).
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
@@ -16,7 +16,16 @@ import {
   validateManualTable,
   validateTableQr,
 } from "@/modules/orders/pricing";
-import { assertCustomerCanCancel, canRateOrder, isValidRating } from "@/modules/orders/customer";
+import {
+  assertCustomerCanCancel,
+  canRateOrder,
+  canReportOrderIssue,
+  isValidRating,
+  MAX_ORDER_ISSUE_REPORTS,
+  ORDER_ISSUE_LABELS,
+  validateOrderIssue,
+} from "@/modules/orders/customer";
+import { notifyRoles } from "@/modules/notifications/service";
 import { newOrderPushRoles, orderDestinationLabel } from "@/modules/orders/operation";
 import {
   CLOSED_ORDER_STATUSES,
@@ -28,6 +37,8 @@ import {
 import { isPushConfigured, sendWebPushToRoles } from "@/modules/notifications/push";
 import type {
   CreateOrderInput,
+  OrderIssue,
+  OrderIssueCategory,
   OrderItemRecord,
   OrderRecord,
   OrderStatus,
@@ -42,12 +53,12 @@ const ORDER_COLUMNS =
 const TEAM_ORDER_COLUMNS =
   "id, tenant_id, table_id, table_number, fulfillment, customer_name, customer_contact, delivery_address, address_reference, payment_method, status, subtotal_cents, delivery_fee_cents, total_cents, notes, rating, rating_comment, rated_at, cancel_reason, cancelled_by, cancelled_at, table_selection, assigned_member_id, assigned_at, delivery_started_at, short_code, public_token, created_at, updated_at";
 
-/** Colunas com a 0019 mas sem a 0020 (equipe/operacao). */
+/** Colunas com a 0019 mas sem a 0020 (equipe/operação). */
 const UX_ORDER_COLUMNS =
   "id, tenant_id, table_id, table_number, fulfillment, customer_name, customer_contact, delivery_address, address_reference, payment_method, status, subtotal_cents, delivery_fee_cents, total_cents, notes, rating, rating_comment, rated_at, cancel_reason, cancelled_by, cancelled_at, short_code, public_token, created_at, updated_at";
 
 /** Colunas anteriores a 0019: leitura tolera deploy antes das migrations
- * (avaliacao/cancelamento/atribuicao so funcionam apos aplicar). */
+ * (avaliação/cancelamento/atribuição só funcionam após aplicar). */
 const LEGACY_ORDER_COLUMNS =
   "id, tenant_id, table_id, table_number, fulfillment, customer_name, customer_contact, delivery_address, address_reference, payment_method, status, subtotal_cents, delivery_fee_cents, total_cents, notes, short_code, public_token, created_at, updated_at";
 
@@ -146,7 +157,7 @@ export async function createOrder(
     .maybeSingle();
   if (tenantError) throw new Error(`Falha ao buscar restaurante: ${tenantError.message}`);
   if (!tenant || tenant.status !== "active" || tenant.deleted_at) {
-    throw new OrderValidationError("Restaurante nao encontrado ou nao esta aceitando pedidos.");
+    throw new OrderValidationError("Restaurante não encontrado ou não está aceitando pedidos.");
   }
   const tenantId = tenant.id as string;
 
@@ -178,7 +189,7 @@ export async function createOrder(
   let tableSelection: "qr" | "manual" | null = null;
   if (input.fulfillment === "table" && !input.qrToken && input.tableId) {
     // Mesa escolhida manualmente (cliente trocou de modo no checkout):
-    // valida mesa do tenant/ativa e marca "manual" para conferir.
+    // válida mesa do tenant/ativa e marca "manual" para conferir.
     const { data: table } = await service
       .from("tables")
       .select("id, tenant_id, number, deleted_at")
@@ -226,7 +237,7 @@ export async function createOrder(
       : Promise.resolve({ data: [], error: null }),
   ]);
   for (const res of [productsRes, linksRes, optionsRes]) {
-    if (res.error) throw new Error(`Falha ao validar o cardapio: ${res.error.message}`);
+    if (res.error) throw new Error(`Falha ao validar o cardápio: ${res.error.message}`);
   }
   const groupIds = [...new Set(((linksRes.data ?? []) as { group_id: string }[]).map((l) => l.group_id))];
   const { data: groups, error: groupsError } = groupIds.length
@@ -346,13 +357,13 @@ export async function createOrder(
     actor_id: null,
   });
 
-  // Push de pedido novo (app fechado) para as funcoes relevantes —
-  // dono/gerente/atendente/cozinha sempre, garcom se mesa, entregador
+  // Push de pedido novo (app fechado) para as funções relevantes —
+  // dono/gerente/atendente/cozinha sempre, garçom se mesa, entregador
   // se delivery (newOrderPushRoles). Best-effort de verdade: sem
   // chaves VAPID nem consulta o banco; com chaves, envios em paralelo
   // com timeout curto e qualquer falha e engolida — o checkout do
-  // cliente nunca espera alem do limite nem falha por causa do push.
-  // So neste caminho de criacao: retorno idempotente nao reapita.
+  // cliente nunca espera além do limite nem falha por causa do push.
+  // So neste caminho de criacao: retorno idempotente não reapita.
   if (isPushConfigured()) {
     try {
       const total = (orderRecord.total_cents / 100).toFixed(2).replace(".", ",");
@@ -368,7 +379,7 @@ export async function createOrder(
         { timeoutMs: 2500, ttlSeconds: 1800 },
       );
     } catch {
-      /* push nunca derruba o pedido ja gravado */
+      /* push nunca derruba o pedido já gravado */
     }
   }
 
@@ -376,7 +387,7 @@ export async function createOrder(
   return { ...orderRecord, items: items.get(orderRecord.id) ?? [] };
 }
 
-/** Acompanhamento do cliente pelo token publico (servidor, service_role). */
+/** Acompanhamento do cliente pelo token público (servidor, service_role). */
 export async function getOrderByPublicToken(
   service: SupabaseClient,
   token: string,
@@ -400,10 +411,11 @@ export async function getOrderByPublicToken(
     items: items.get(record.id) ?? [],
     tenant_slug: (tenant as { slug?: string } | null)?.slug ?? null,
     tenant_name: (tenant as { name?: string } | null)?.name ?? null,
+    issue: await loadLatestOrderIssue(service, record.id).catch(() => null),
   };
 }
 
-/** Auditoria de acao do cliente (sem usuario logado: actor null). */
+/** Auditoria de ação do cliente (sem usuário logado: actor null). */
 async function recordCustomerAudit(
   service: SupabaseClient,
   order: OrderRecord,
@@ -437,7 +449,7 @@ async function loadOrderByToken(
 /**
  * Cancelamento pelo CLIENTE, pelo token do acompanhamento.
  * So enquanto "received" (antes do aceite); depois disso o restaurante
- * ja esta com o pedido e o cancelamento e conversa direta com ele.
+ * já está com o pedido e o cancelamento e conversa direta com ele.
  * Guarda de status no UPDATE evita corrida com o aceite do Manager.
  */
 export async function cancelOrderByCustomer(
@@ -446,11 +458,11 @@ export async function cancelOrderByCustomer(
   reason: string | null,
 ): Promise<OrderRecord> {
   const order = await loadOrderByToken(service, token);
-  if (!order) throw new OrderValidationError("Pedido nao encontrado. Confira o link.");
+  if (!order) throw new OrderValidationError("Pedido não encontrado. Confira o link.");
   try {
     assertCustomerCanCancel(order.status);
   } catch (e) {
-    throw new OrderValidationError(e instanceof Error ? e.message : "Nao foi possivel cancelar.");
+    throw new OrderValidationError(e instanceof Error ? e.message : "Não foi possível cancelar.");
   }
   const { data: updated, error } = await service
     .from("orders")
@@ -478,7 +490,7 @@ export async function cancelOrderByCustomer(
     to_status: "cancelled",
     actor_id: null,
   });
-  if (historyError) throw new Error(`Falha ao gravar historico do pedido: ${historyError.message}`);
+  if (historyError) throw new Error(`Falha ao gravar histórico do pedido: ${historyError.message}`);
   await recordCustomerAudit(service, order, "order.cancelled_by_customer", {
     status: "cancelled",
     cancel_reason: reason,
@@ -487,8 +499,8 @@ export async function cancelOrderByCustomer(
 }
 
 /**
- * Avaliacao do cliente (1-5 + comentario opcional), uma unica vez e
- * somente apos o pedido concluir. Guarda rating IS NULL no UPDATE.
+ * Avaliação do cliente (1-5 + comentario opcional), uma única vez e
+ * somente após o pedido concluir. Guarda rating IS NULL no UPDATE.
  */
 export async function rateOrderByCustomer(
   service: SupabaseClient,
@@ -500,12 +512,12 @@ export async function rateOrderByCustomer(
     throw new OrderValidationError("Escolha de 1 a 5 estrelas para avaliar.");
   }
   const order = await loadOrderByToken(service, token);
-  if (!order) throw new OrderValidationError("Pedido nao encontrado. Confira o link.");
+  if (!order) throw new OrderValidationError("Pedido não encontrado. Confira o link.");
   if (order.status !== "completed") {
-    throw new OrderValidationError("A avaliacao abre quando o pedido for concluido.");
+    throw new OrderValidationError("A avaliação abre quando o pedido for concluido.");
   }
   if (!canRateOrder(order.status, order.rating)) {
-    throw new OrderValidationError("Este pedido ja foi avaliado. Obrigado!");
+    throw new OrderValidationError("Este pedido já foi avaliado. Obrigado!");
   }
   const { data: updated, error } = await service
     .from("orders")
@@ -516,24 +528,24 @@ export async function rateOrderByCustomer(
     .is("rating", null)
     .select(ORDER_COLUMNS)
     .maybeSingle();
-  if (error) throw new Error(`Falha ao gravar avaliacao: ${error.message}`);
-  if (!updated) throw new OrderValidationError("Este pedido ja foi avaliado. Obrigado!");
+  if (error) throw new Error(`Falha ao gravar avaliação: ${error.message}`);
+  if (!updated) throw new OrderValidationError("Este pedido já foi avaliado. Obrigado!");
   await recordCustomerAudit(service, order, "order.rated_by_customer", { rating });
   return updated as OrderRecord;
 }
 
 /**
  * "Pedir de novo": repete os itens do pedido com precos ATUAIS do banco.
- * Produto indisponivel/removido ou de outro tenant e pulado (nome vai
- * em skipped para avisar o cliente); adicional indisponivel ou nao
- * vinculado ao produto tambem e pulado. Nada e inventado.
+ * Produto indisponível/removido ou de outro tenant e pulado (nome vai
+ * em skipped para avisar o cliente); adicional indisponível ou não
+ * vinculado ao produto também e pulado. Nada e inventado.
  */
 export async function buildReorderLines(
   service: SupabaseClient,
   token: string,
 ): Promise<{ tenantSlug: string | null; lines: ReorderLine[]; skipped: string[] }> {
   const order = await loadOrderByToken(service, token);
-  if (!order) throw new OrderValidationError("Pedido nao encontrado. Confira o link.");
+  if (!order) throw new OrderValidationError("Pedido não encontrado. Confira o link.");
   const items = (await loadItems(service, [order.id])).get(order.id) ?? [];
   const { data: tenant } = await service
     .from("tenants")
@@ -619,17 +631,17 @@ export async function buildReorderLines(
   return { tenantSlug, lines, skipped };
 }
 
-/* ---------------- Manager (sessao do membro, RLS) ---------------- */
+/* ---------------- Manager (sessão do membro, RLS) ---------------- */
 
 /**
- * Lista focada de operacao (Sprint Estabilidade P0-1): antes eram ate
+ * Lista focada de operação (Sprint Estabilidade P0-1): antes eram até
  * 100 pedidos + itens a cada refresh de 8-10s. Agora:
- * - sem filtro: abertos sempre (ate OPEN_ORDERS_LIMIT, mais recentes)
+ * - sem filtro: abertos sempre (até OPEN_ORDERS_LIMIT, mais recentes)
  *   + fechados recentes limitados (RECENT_CLOSED_ORDERS_LIMIT);
- * - com filtro de status: ate FILTERED_ORDERS_LIMIT daquele status.
- * Itens acompanham os retornados (a tela Pedidos mostra itens tambem
+ * - com filtro de status: até FILTERED_ORDERS_LIMIT daquele status.
+ * Itens acompanham os retornados (a tela Pedidos mostra itens também
  * dos fechados recentes); o teto total cai de 100 para 70 e, no uso
- * real (poucos abertos), a lista e so a operacao do momento.
+ * real (poucos abertos), a lista e só a operação do momento.
  * As actions que procuram um pedido aqui operam sobre abertos, que
  * continuam sempre presentes.
  */
@@ -685,10 +697,10 @@ export async function countNewOrders(client: SupabaseClient, tenantId: string): 
   return count ?? 0;
 }
 
-/** Avanca/cancela com historico. Tenant sempre da sessao; RLS isola.
+/** Avanca/cancela com histórico. Tenant sempre da sessão; RLS isola.
  * Fluxo: received -> accepted -> preparing -> ready -> completed
- * (preparing -> completed tambem, compatibilidade). Marcar "ready"
- * dispara a atribuicao de garcom/entregador na action que chama. */
+ * (preparing -> completed também, compatibilidade). Marcar "ready"
+ * dispara a atribuição de garçom/entregador na action que chama. */
 export async function updateOrderStatus(
   client: SupabaseClient,
   tenantId: string,
@@ -708,7 +720,7 @@ export async function updateOrderStatus(
       .maybeSingle(),
   );
   if (readError) throw new Error(`Falha ao buscar pedido: ${readError.message}`);
-  if (!current) throw new OrderValidationError("Pedido nao encontrado neste restaurante.");
+  if (!current) throw new OrderValidationError("Pedido não encontrado neste restaurante.");
   const currentRecord = withUxDefaults(current as unknown as Record<string, unknown>);
   assertOrderTransition(currentRecord.status, toStatus);
 
@@ -730,7 +742,7 @@ export async function updateOrderStatus(
     .select(ORDER_COLUMNS)
     .maybeSingle();
   if (isMissingUxColumn(error)) {
-    // Deploy antes da 0019/0020: atualiza so o status (a instrucao
+    // Deploy antes da 0019/0020: atualiza só o status (a instrucao
     // anterior falhou inteira e nada foi gravado) e le no formato
     // legado. "ready" sem a 0020 falha no enum, com erro honesto.
     ({ data: updated, error } = await client
@@ -745,11 +757,11 @@ export async function updateOrderStatus(
   if (error) {
     throw new Error(
       toStatus === "ready"
-        ? `Falha ao marcar pronto (a migration 0020 ja foi aplicada?): ${error.message}`
+        ? `Falha ao marcar pronto (a migration 0020 já foi aplicada?): ${error.message}`
         : `Falha ao atualizar pedido: ${error.message}`,
     );
   }
-  if (!updated) throw new OrderValidationError("Pedido mudou de status. Atualize a pagina.");
+  if (!updated) throw new OrderValidationError("Pedido mudou de status. Atualize a página.");
 
   const { error: historyError } = await client.from("order_status_history").insert({
     tenant_id: tenantId,
@@ -758,6 +770,157 @@ export async function updateOrderStatus(
     to_status: toStatus,
     actor_id: actorId,
   });
-  if (historyError) throw new Error(`Falha ao gravar historico do pedido: ${historyError.message}`);
+  if (historyError) throw new Error(`Falha ao gravar histórico do pedido: ${historyError.message}`);
   return withUxDefaults(updated as unknown as Record<string, unknown>);
+}
+
+/* ---------------- relato de problema do cliente ---------------- */
+
+/**
+ * Relato de problema ("faltou um item", "veio errado", "chegou
+ * frio", outro + texto) enviado pelo cliente no acompanhamento,
+ * durante o andamento ou depois da entrega. Sem migration: o
+ * registro vive na auditoria (order.issue_reported, com data/hora) e
+ * o aviso chega ao sino de dono/gerente/atendente (notifyRoles, com
+ * push). Editar = enviar de novo: o relato mais recente é o que vale
+ * no painel e no acompanhamento; o histórico fica na auditoria.
+ * Anti-spam: teto de envios por pedido e reenvio idêntico não gera
+ * aviso novo. Avaliação existente nunca é apagada por um relato.
+ */
+export const ORDER_ISSUE_AUDIT_ACTION = "order.issue_reported";
+
+interface IssueAuditRow {
+  entity_id: string;
+  after_data: { category?: string; message?: string | null; reported_at?: string } | null;
+  created_at: string;
+}
+
+function issueFromAuditRow(row: IssueAuditRow): OrderIssue | null {
+  const category = row.after_data?.category;
+  if (
+    category !== "missing_item" &&
+    category !== "wrong_item" &&
+    category !== "cold" &&
+    category !== "other"
+  ) {
+    return null;
+  }
+  return {
+    category,
+    message: row.after_data?.message ?? null,
+    reported_at: row.after_data?.reported_at ?? row.created_at,
+  };
+}
+
+async function loadOrderIssueAudits(
+  client: SupabaseClient,
+  orderId: string,
+): Promise<IssueAuditRow[]> {
+  const { data, error } = await client
+    .from("audit_logs")
+    .select("entity_id, after_data, created_at")
+    .eq("entity", "orders")
+    .eq("entity_id", orderId)
+    .eq("action", ORDER_ISSUE_AUDIT_ACTION)
+    .order("created_at", { ascending: false })
+    .limit(MAX_ORDER_ISSUE_REPORTS + 1);
+  if (error) throw new Error(`Falha ao buscar relatos do pedido: ${error.message}`);
+  return (data ?? []) as IssueAuditRow[];
+}
+
+/** Último relato do pedido (acompanhamento do cliente), ou null. */
+export async function loadLatestOrderIssue(
+  client: SupabaseClient,
+  orderId: string,
+): Promise<OrderIssue | null> {
+  const rows = await loadOrderIssueAudits(client, orderId);
+  for (const row of rows) {
+    const issue = issueFromAuditRow(row);
+    if (issue) return issue;
+  }
+  return null;
+}
+
+/**
+ * Último relato de cada pedido da lista (destaque no painel).
+ * Cliente de sessão: RLS de audit_logs restringe ao tenant. Falha
+ * vira mapa vazio — destaque nunca derruba a tela de pedidos.
+ */
+export async function listLatestOrderIssues(
+  client: SupabaseClient,
+  tenantId: string,
+  orderIds: string[],
+): Promise<Map<string, OrderIssue>> {
+  const result = new Map<string, OrderIssue>();
+  if (orderIds.length === 0) return result;
+  try {
+    const { data, error } = await client
+      .from("audit_logs")
+      .select("entity_id, after_data, created_at")
+      .eq("tenant_id", tenantId)
+      .eq("entity", "orders")
+      .eq("action", ORDER_ISSUE_AUDIT_ACTION)
+      .in("entity_id", orderIds)
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (error) return result;
+    for (const row of (data ?? []) as IssueAuditRow[]) {
+      if (result.has(row.entity_id)) continue;
+      const issue = issueFromAuditRow(row);
+      if (issue) result.set(row.entity_id, issue);
+    }
+  } catch {
+    /* destaque opcional: painel continua sem ele */
+  }
+  return result;
+}
+
+export async function reportOrderIssueByCustomer(
+  service: SupabaseClient,
+  token: string,
+  category: OrderIssueCategory,
+  message: string | null,
+): Promise<OrderIssue> {
+  const validationError = validateOrderIssue(category, message);
+  if (validationError) throw new OrderValidationError(validationError);
+  const order = await loadOrderByToken(service, token);
+  if (!order) throw new OrderValidationError("Pedido não encontrado. Confira o link.");
+  if (!canReportOrderIssue(order.status)) {
+    throw new OrderValidationError(
+      "Este pedido foi cancelado. Se precisar de ajuda, fale direto com o restaurante.",
+    );
+  }
+  const text = message?.trim() ? message.trim().slice(0, 500) : null;
+  const previous = await loadOrderIssueAudits(service, order.id);
+  const latest = previous.map(issueFromAuditRow).find((issue) => issue !== null) ?? null;
+  // Reenvio idêntico: já está registrado, não apita de novo.
+  if (latest && latest.category === category && latest.message === text) return latest;
+  if (previous.length >= MAX_ORDER_ISSUE_REPORTS) {
+    throw new OrderValidationError(
+      "Você já enviou vários relatos deste pedido. Para continuar, fale direto com o restaurante.",
+    );
+  }
+  const issue: OrderIssue = {
+    category,
+    message: text,
+    reported_at: new Date().toISOString(),
+  };
+  await recordCustomerAudit(service, order, ORDER_ISSUE_AUDIT_ACTION, {
+    category: issue.category,
+    message: issue.message,
+    reported_at: issue.reported_at,
+  });
+  // Aviso visível para quem resolve: dono, gerente e atendente.
+  // Best-effort: relato já gravado nunca cai por falha de aviso.
+  try {
+    await notifyRoles(service, order.tenant_id, ["owner", "manager", "staff"], {
+      type: "order_issue",
+      title: `Problema relatado no pedido${order.short_code ? ` ${order.short_code}` : ""}`,
+      body: `${ORDER_ISSUE_LABELS[category]}${text ? ` — ${text}` : ""}`,
+      link: "/manager/orders",
+    });
+  } catch {
+    /* sino/push são complemento; o destaque no pedido é o registro */
+  }
+  return issue;
 }

@@ -66,7 +66,7 @@ export interface MenuSettings {
   menu_options: Record<string, unknown>;
 }
 
-/** Grupo de adicionais publico (public_menu_addon_groups, 0016). */
+/** Grupo de adicionais público (public_menu_addon_groups, 0016). */
 export interface MenuAddonOption {
   id: string;
   name: string;
@@ -89,7 +89,7 @@ export interface MenuTable {
   label: string | null;
 }
 
-/** Cardapio completo carregado para renderizar o Menu. */
+/** Cardápio completo carregado para renderizar o Menu. */
 export interface MenuData {
   tenant: MenuTenant;
   branding: MenuBranding | null;
@@ -102,6 +102,6 @@ export interface MenuData {
 }
 
 /** Variantes de template (slugs de templates, 0004). Fase 5 aplica a
- * variante como estilo sobre o MESMO layout - nao sao 4 designs
+ * variante como estilo sobre o MESMO layout - não sao 4 designs
  * distintos (a personalizacao completa de template e a Fase 6). */
 export type TemplateVariant = "minimal" | "premium" | "fast_food" | "natural";

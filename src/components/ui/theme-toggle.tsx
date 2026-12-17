@@ -23,7 +23,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch {
-      /* vale so nesta sessao */
+      /* vale só nesta sessão */
     }
   }
 

@@ -3,9 +3,9 @@ export const runtime = "edge";
 
 /**
  * FOOD ORDER - "pedir de novo": devolve as linhas do carrinho com
- * precos ATUAIS do banco (produto/adicional indisponivel e pulado e
+ * precos ATUAIS do banco (produto/adicional indisponível e pulado e
  * listado em skipped). O cliente grava no carrinho do aparelho e
- * volta ao cardapio para revisar antes de enviar.
+ * volta ao cardápio para revisar antes de enviar.
  */
 import { NextResponse } from "next/server";
 import { createServiceRoleClient } from "@/lib/supabase/server";
@@ -21,7 +21,7 @@ export async function POST(_request: Request, { params }: { params: { token: str
       return NextResponse.json({ error: e.message }, { status: 404 });
     }
     return NextResponse.json(
-      { error: "Nao foi possivel repetir o pedido agora. Tente de novo." },
+      { error: "Não foi possível repetir o pedido agora. Tente de novo." },
       { status: 500 },
     );
   }

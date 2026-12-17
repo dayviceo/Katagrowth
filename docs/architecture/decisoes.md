@@ -551,3 +551,28 @@ planos de IA para otimizar a operacao e evoluir para operacao 100% automatica.
   sem prometer integracao Bluetooth/USB/rede.
 - Relatorio: docs/rebrand-fase2-relatorio.md. Aguardando aprovacao
   e reteste no aparelho; sem push/deploy/migration nesta entrega.
+
+## Sprint cliente + ortografia (2026-12-16, v0.25.0)
+- Feedback real da Fábia Vitória: cliente não achava onde
+  acompanhar o pedido; faltava relatar problema; ortografia de
+  tudo, até e-mails.
+- Acompanhamento visível sem login e sem migration: pedido salvo
+  no aparelho (token é a chave), faixa persistente "Acompanhar
+  pedido" no cardápio enquanto ativo (concluído/cancelado até 24h
+  com fechar), "Meus pedidos" com recentes deste aparelho e etapa,
+  etapas em linguagem simples por modo + "há X min". Histórico é
+  do aparelho: vínculo pedido↔conta no banco não existe e não foi
+  inventado (decisão/migration futura).
+- Relato de problema (faltou item/veio errado/chegou frio/outro +
+  texto) durante e depois da entrega, sem migration: registro na
+  auditoria order.issue_reported com data/hora, aviso sino+push
+  para dono/gerente/atendente, destaque no card do pedido só para
+  esses papéis, corrigir substitui o relato que vale, teto de 5
+  envios/pedido, reenvio idêntico não apita, avaliação preservada.
+- Ortografia pt-BR completa em telas/mensagens/textos gerados/
+  WhatsApp/e-mails; convite com botão "Aceitar convite e criar
+  senha" + link de reserva. Exceções internas: padrões de correção
+  de avisos antigos, chaves de navegação e token interno salvo.
+  Teste trava a varredura de strings visíveis.
+- Relatório: docs/cliente-ortografia-relatorio.md. Aguardando
+  aprovação e reteste no aparelho; sem push/deploy/migration.

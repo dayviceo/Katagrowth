@@ -1,15 +1,15 @@
 /**
- * team/schedule - escala simples do funcionario (2026-12-16).
- * Dono define dias da semana + inicio/fim em Equipe; funcionario ve a
- * propria escala, recebe aviso no app quando o turno esta proximo ou
- * comecou (com o app aberto; push depende de configuracao VAPID).
+ * team/schedule - escala simples do funcionário (2026-12-16).
+ * Dono define dias da semana + início/fim em Equipe; funcionário ve a
+ * própria escala, recebe aviso no app quando o turno esta próximo ou
+ * começou (com o app aberto; push depende de configuração VAPID).
  * Logica pura e testavel; dia/hora sempre no fuso do app
  * (America/Sao_Paulo), nunca no do servidor (UTC) ou do aparelho.
  */
 import { minutesInAppTimeZone, weekdayInAppTimeZone } from "@/lib/format";
 
 export interface ScheduleEntry {
-  /** 0=domingo ... 6=sabado (getDay). */
+  /** 0=domingo ... 6=sábado (getDay). */
   weekday: number;
   /** "HH:MM" 24h. */
   start: string;
@@ -65,9 +65,9 @@ function minutesOf(time: string): number {
 export type ShiftState = "none" | "upcoming" | "starting_soon" | "in_shift" | "finished";
 
 /**
- * Estado do turno de hoje. starting_soon: comeca em ate 60 min.
- * Turno que vira a meia-noite nao e suportado nesta escala simples
- * (start < end sempre) — documentado no relatorio.
+ * Estado do turno de hoje. starting_soon: começa em até 60 min.
+ * Turno que vira a meia-noite não é suportado nesta escala simples
+ * (start < end sempre) — documentado no relatório.
  */
 export function shiftState(schedule: ScheduleEntry[], now: Date = new Date()): {
   state: ShiftState;

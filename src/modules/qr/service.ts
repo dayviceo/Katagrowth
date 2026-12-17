@@ -1,10 +1,10 @@
 /**
- * qr - servico de dominio (Fase 7).
- * Escrita com o cliente de sessao do manager: as policies
+ * qr - serviço de domínio (Fase 7).
+ * Escrita com o cliente de sessão do manager: as policies
  * tables_tenant_access / qr_codes_tenant_access /
  * tenant_domains_tenant_access (0008) restringem ao tenant do
- * membro. O tenant_id vem sempre da sessao, nunca do formulario.
- * Exclusao e logica (deleted_at), como no resto do catalogo.
+ * membro. O tenant_id vem sempre da sessão, nunca do formulario.
+ * Exclusao e logica (deleted_at), como no resto do catálogo.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { QrCodeRecord, RestaurantTable } from "@/modules/qr/types";
@@ -64,9 +64,9 @@ export async function ensureMenuQrCode(
 }
 
 /**
- * Cria a mesa e o QR dela. Se o numero ja existiu e foi excluido
+ * Cria a mesa e o QR dela. Se o número já existiu e foi excluido
  * (deleted_at), revive a linha — o unique (tenant_id, number) de
- * 0005 nao enxerga a exclusao logica.
+ * 0005 não enxerga a exclusao logica.
  */
 export async function createTableWithQr(
   client: SupabaseClient,
@@ -161,7 +161,7 @@ export async function deleteTable(
   if (error) throw new Error(`Falha ao excluir mesa: ${error.message}`);
 }
 
-/* ---------------- dominios do tenant (leitura + solicitacao) ---------------- */
+/* ---------------- domínios do tenant (leitura + solicitacao) ---------------- */
 
 export async function listTenantDomains(
   client: SupabaseClient,
@@ -173,12 +173,12 @@ export async function listTenantDomains(
     .eq("tenant_id", tenantId)
     .is("deleted_at", null)
     .order("created_at", { ascending: true });
-  if (error) throw new Error(`Falha ao listar dominios: ${error.message}`);
+  if (error) throw new Error(`Falha ao listar domínios: ${error.message}`);
   return (data ?? []) as TenantDomain[];
 }
 
 /**
- * Solicita um dominio personalizado: grava o pedido (type=custom,
+ * Solicita um domínio personalizado: grava o pedido (type=custom,
  * verified_at nulo). NAO ativa nada — DNS/Cloudflare continuam
  * manuais e futuros (D4). O status honesto e "solicitado".
  */
@@ -192,11 +192,11 @@ export async function requestCustomDomain(
     .insert({ tenant_id: tenantId, domain, type: "custom", verified_at: null })
     .select("id, tenant_id, domain, type, verified_at, created_at")
     .single();
-  if (error) throw new Error(`Falha ao solicitar dominio: ${error.message}`);
+  if (error) throw new Error(`Falha ao solicitar domínio: ${error.message}`);
   return data as TenantDomain;
 }
 
-/** Cancela uma solicitacao de dominio personalizado (exclusao logica). */
+/** Cancela uma solicitacao de domínio personalizado (exclusao logica). */
 export async function cancelCustomDomain(
   client: SupabaseClient,
   tenantId: string,
@@ -209,5 +209,5 @@ export async function cancelCustomDomain(
     .eq("tenant_id", tenantId)
     .eq("type", "custom")
     .is("deleted_at", null);
-  if (error) throw new Error(`Falha ao cancelar dominio: ${error.message}`);
+  if (error) throw new Error(`Falha ao cancelar domínio: ${error.message}`);
 }

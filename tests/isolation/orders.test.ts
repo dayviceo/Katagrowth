@@ -98,19 +98,19 @@ describe("FOOD ORDER - precificacao no servidor", () => {
     cat.options[0].tenant_id = OTHER;
     expect(() =>
       priceCart(TENANT, [{ productId: BURGER, quantity: 1, note: null, addonOptionIds: [BACON] }], cat, "pickup", DEFAULT_ORDER_SETTINGS),
-    ).toThrow(/nao pertence/);
+    ).toThrow(/não pertence/);
 
     const cat2 = catalog();
     cat2.productGroupIds = new Map();
     expect(() =>
       priceCart(TENANT, [{ productId: BURGER, quantity: 1, note: null, addonOptionIds: [BACON] }], cat2, "pickup", DEFAULT_ORDER_SETTINGS),
-    ).toThrow(/nao vale/);
+    ).toThrow(/não vale/);
 
     const cat3 = catalog();
     cat3.products[0].is_available = false;
     expect(() =>
       priceCart(TENANT, [{ productId: BURGER, quantity: 1, note: null, addonOptionIds: [] }], cat3, "pickup", DEFAULT_ORDER_SETTINGS),
-    ).toThrow(/indisponivel/);
+    ).toThrow(/indisponível/);
   });
 
   it("grupo obrigatorio e maximo de escolhas sao respeitados", () => {
@@ -131,7 +131,7 @@ describe("FOOD ORDER - precificacao no servidor", () => {
         "pickup",
         DEFAULT_ORDER_SETTINGS,
       ),
-    ).toThrow(/No maximo 1/);
+    ).toThrow(/No máximo 1/);
   });
 
   it("pedidos pausados e pedido minimo bloqueiam", () => {
@@ -140,13 +140,13 @@ describe("FOOD ORDER - precificacao no servidor", () => {
         ...DEFAULT_ORDER_SETTINGS,
         accepting: false,
       }),
-    ).toThrow(/nao esta aceitando/);
+    ).toThrow(/não está aceitando/);
     expect(() =>
       priceCart(TENANT, [{ productId: BURGER, quantity: 1, note: null, addonOptionIds: [] }], catalog(), "pickup", {
         ...DEFAULT_ORDER_SETTINGS,
         minOrderCents: 5000,
       }),
-    ).toThrow(/minimo/);
+    ).toThrow(/mínimo/);
   });
 });
 
@@ -155,11 +155,11 @@ describe("FOOD ORDER - mesa, checkout e status", () => {
     const qr = { tenant_id: TENANT, destination: "table", table_id: "t1", deleted_at: null };
     const table = { id: "t1", tenant_id: TENANT, number: 7, deleted_at: null };
     expect(validateTableQr(TENANT, qr, table)).toEqual({ tableId: "t1", tableNumber: 7 });
-    expect(() => validateTableQr(TENANT, null, table)).toThrow(/invalido/);
-    expect(() => validateTableQr(TENANT, { ...qr, tenant_id: OTHER }, table)).toThrow(/invalido/);
-    expect(() => validateTableQr(TENANT, { ...qr, destination: "menu" }, table)).toThrow(/invalido/);
-    expect(() => validateTableQr(TENANT, { ...qr, deleted_at: "2026-12-15" }, table)).toThrow(/invalido/);
-    expect(() => validateTableQr(TENANT, qr, { ...table, deleted_at: "2026-12-15" })).toThrow(/nao esta ativa/);
+    expect(() => validateTableQr(TENANT, null, table)).toThrow(/inválido/);
+    expect(() => validateTableQr(TENANT, { ...qr, tenant_id: OTHER }, table)).toThrow(/inválido/);
+    expect(() => validateTableQr(TENANT, { ...qr, destination: "menu" }, table)).toThrow(/inválido/);
+    expect(() => validateTableQr(TENANT, { ...qr, deleted_at: "2026-12-15" }, table)).toThrow(/inválido/);
+    expect(() => validateTableQr(TENANT, qr, { ...table, deleted_at: "2026-12-15" })).toThrow(/não está ativa/);
   });
 
   it("checkout: mesa exige QR; delivery exige nome/telefone/endereco", () => {

@@ -188,7 +188,7 @@ describe("OPERACAO - troca de modo e mesa manual", () => {
     ).toEqual({ tableId: TABLE, tableNumber: 4 });
     expect(() =>
       validateManualTable(TENANT, { id: TABLE, tenant_id: OTHER, number: 4, deleted_at: null }),
-    ).toThrow(/mesa valida/i);
+    ).toThrow(/mesa válida/i);
     const draft = parseCheckoutDraft(
       JSON.stringify({
         fulfillment: "table",

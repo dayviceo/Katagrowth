@@ -3,8 +3,8 @@ export const runtime = "edge";
 
 /**
  * FOOD ORDER - cancelamento pelo cliente (token do acompanhamento).
- * So enquanto o pedido esta "received"; o servidor valida token e
- * status, grava historico e auditoria. Anon nao acessa orders.
+ * So enquanto o pedido esta "received"; o servidor válida token e
+ * status, grava histórico e auditoria. Anon não acessa orders.
  */
 import { NextResponse } from "next/server";
 import { createServiceRoleClient } from "@/lib/supabase/server";
@@ -16,7 +16,7 @@ export async function POST(request: Request, { params }: { params: { token: stri
   const body = await request.json().catch(() => ({}));
   const parsed = cancelOrderSchema.safeParse(body ?? {});
   if (!parsed.success) {
-    return NextResponse.json({ error: "Motivo invalido." }, { status: 400 });
+    return NextResponse.json({ error: "Motivo inválido." }, { status: 400 });
   }
   try {
     const order = await cancelOrderByCustomer(
@@ -27,11 +27,11 @@ export async function POST(request: Request, { params }: { params: { token: stri
     return NextResponse.json({ status: order.status, shortCode: order.short_code });
   } catch (e) {
     if (e instanceof OrderValidationError) {
-      const notFound = e.message.includes("nao encontrado");
+      const notFound = e.message.includes("não encontrado");
       return NextResponse.json({ error: e.message }, { status: notFound ? 404 : 422 });
     }
     return NextResponse.json(
-      { error: "Nao foi possivel cancelar agora. Tente de novo em instantes." },
+      { error: "Não foi possível cancelar agora. Tente de novo em instantes." },
       { status: 500 },
     );
   }

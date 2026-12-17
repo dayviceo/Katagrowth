@@ -2,22 +2,22 @@
  * Sessao ENXUTA para polling (Sprint Estabilidade P0-1).
  *
  * getCurrentManager() faz 4 idas ao banco (auth + membros completos +
- * tenant + perfil) — certo para renderizar pagina, pesado para um poll
+ * tenant + perfil) — certo para renderizar página, pesado para um poll
  * a cada 8s em cada aba aberta (contribui para o Erro 1102). Aqui:
  * auth.getUser() + UMA consulta de membro (id, tenant_id, role, status).
  *
  * Seguranca/isolamento preservados:
- * - tenant_id vem SOMENTE da linha de tenant_members do usuario logado,
+ * - tenant_id vem SOMENTE da linha de tenant_members do usuário logado,
  *   nunca de parametro do cliente (mesma regra do getCurrentManager);
  * - vinculo precisa estar ativo (status active ou legado sem status);
- * - as consultas de pedidos usam o cliente de sessao (RLS do membro)
+ * - as consultas de pedidos usam o cliente de sessão (RLS do membro)
  *   com eq(tenant_id) explicito, como antes.
  *
- * O que ela NAO faz (de proposito, a pagina ja fez ao montar o layout):
+ * O que ela NAO faz (de proposito, a página já fez ao montar o layout):
  * ativar convite pendente, carregar tenant/perfil, checar tenant
- * suspenso (o order-alerts anterior tambem nao checava — quem bloqueia
+ * suspenso (o order-alerts anterior também não checava — quem bloqueia
  * e o requireManager das paginas). Uso: SOMENTE rotas de polling
- * somente-leitura; acao que grava continua exigindo getCurrentManager.
+ * somente-leitura; ação que grava continua exigindo getCurrentManager.
  */
 import { isMemberRole, type MemberRole } from "@/lib/auth/roles";
 import { isSupabaseConfigured } from "@/lib/env";

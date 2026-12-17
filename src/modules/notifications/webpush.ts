@@ -7,15 +7,15 @@
  *   servidor; header `Authorization: vapid t=<jwt>, k=<publica>`.
  * - Payload (RFC 8291, content-encoding aes128gcm): ECDH P-256 com a
  *   chave publica da assinatura (p256dh), HKDF com o segredo auth da
- *   assinatura e AES-128-GCM. Um unico registro (payloads de aviso sao
- *   pequenos; acima do record size a funcao recusa em vez de truncar).
+ *   assinatura e AES-128-GCM. Um único registro (payloads de aviso sao
+ *   pequenos; acima do record size a função recusa em vez de truncar).
  *
  * Funcoes puras/testaveis: fetch, sal e par de chaves efemero sao
  * injetaveis. Nada aqui le process.env nem banco — isso fica em push.ts.
  */
 
 export interface VapidConfig {
-  /** Chave publica VAPID: ponto P-256 nao comprimido (65 bytes) em base64url. */
+  /** Chave publica VAPID: ponto P-256 não comprimido (65 bytes) em base64url. */
   publicKey: string;
   /**
    * Chave privada VAPID: 32 bytes raw em base64url (formato do
@@ -35,7 +35,7 @@ export interface PushSubscriptionTarget {
 }
 
 export interface SendPushResult {
-  /** Status HTTP do servico de push; 0 = nem chegou (rede/cripto). */
+  /** Status HTTP do serviço de push; 0 = nem chegou (rede/cripto). */
   status: number;
   ok: boolean;
   /** 404/410: assinatura morta — quem chama deve apagar a linha. */
@@ -60,11 +60,11 @@ export function base64UrlEncode(bytes: Uint8Array): string {
   return out;
 }
 
-/** Aceita base64url (com/sem padding) e base64 padrao. */
+/** Aceita base64url (com/sem padding) e base64 padrão. */
 export function base64UrlDecode(value: string): Uint8Array {
   const normalized = value.trim().replace(/-/g, "+").replace(/_/g, "/").replace(/=+$/, "");
   if (!/^[A-Za-z0-9+/]*$/.test(normalized) || normalized.length % 4 === 1) {
-    throw new Error("Valor base64url invalido.");
+    throw new Error("Valor base64url inválido.");
   }
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
   const bytes: number[] = [];
@@ -94,15 +94,15 @@ function concatBytes(parts: Uint8Array[]): Uint8Array {
 
 function subtle(): SubtleCrypto {
   const crypto = globalThis.crypto;
-  if (!crypto?.subtle) throw new Error("WebCrypto indisponivel neste runtime.");
+  if (!crypto?.subtle) throw new Error("WebCrypto indisponível neste runtime.");
   return crypto.subtle;
 }
 
-/** Valida a chave publica VAPID/p256dh: ponto nao comprimido de 65 bytes. */
+/** Valida a chave publica VAPID/p256dh: ponto não comprimido de 65 bytes. */
 export function parseP256PublicKey(value: string, label: string): Uint8Array {
   const raw = base64UrlDecode(value);
   if (raw.length !== 65 || raw[0] !== 0x04) {
-    throw new Error(`${label} invalida: esperado ponto P-256 nao comprimido (65 bytes) em base64url.`);
+    throw new Error(`${label} inválida: esperado ponto P-256 não comprimido (65 bytes) em base64url.`);
   }
   return raw;
 }
@@ -148,7 +148,7 @@ export async function importVapidPrivateKey(
     );
   } catch {
     throw new Error(
-      "VAPID_PRIVATE_KEY invalida: esperado 32 bytes raw em base64url (web-push generateVAPIDKeys) ou PKCS8.",
+      "VAPID_PRIVATE_KEY inválida: esperado 32 bytes raw em base64url (web-push generateVAPIDKeys) ou PKCS8.",
     );
   }
 }
@@ -168,15 +168,15 @@ export interface BuildVapidJwtInput {
 export async function buildVapidJwt(input: BuildVapidJwtInput): Promise<string> {
   const subject = input.subject.trim();
   if (!subject.startsWith("mailto:") && !subject.startsWith("https://")) {
-    throw new Error("VAPID_SUBJECT invalido: use mailto:contato@exemplo.com ou https://...");
+    throw new Error("VAPID_SUBJECT inválido: use mailto:contato@exemplo.com ou https://...");
   }
   const url = new URL(input.endpoint);
   if (url.protocol !== "https:" && url.hostname !== "localhost") {
-    throw new Error("Endpoint de push invalido: esperado URL https.");
+    throw new Error("Endpoint de push inválido: esperado URL https.");
   }
   const expiresIn = input.expiresInSeconds ?? 12 * 60 * 60;
   if (expiresIn <= 0 || expiresIn > 24 * 60 * 60) {
-    throw new Error("Validade do JWT VAPID fora do limite da RFC 8292 (maximo 24h).");
+    throw new Error("Validade do JWT VAPID fora do limite da RFC 8292 (máximo 24h).");
   }
   const now = input.nowSeconds ?? Math.floor(Date.now() / 1000);
   const encoder = new TextEncoder();
@@ -227,7 +227,7 @@ export interface EncryptPayloadOptions {
   salt?: Uint8Array;
   /** Par efemero do servidor (injetavel p/ teste deterministico). */
   ephemeralKeyPair?: CryptoKeyPair;
-  /** Record size do cabecalho (padrao 4096, RFC 8188). */
+  /** Record size do cabecalho (padrão 4096, RFC 8188). */
   recordSize?: number;
 }
 
@@ -244,11 +244,11 @@ export async function encryptPayload(
   const uaPublic = parseP256PublicKey(subscription.p256dh, "p256dh da assinatura");
   const authSecret = base64UrlDecode(subscription.authKey);
   if (authSecret.length !== 16) {
-    throw new Error("auth da assinatura invalido: esperado 16 bytes em base64url.");
+    throw new Error("auth da assinatura inválido: esperado 16 bytes em base64url.");
   }
   const data = typeof plaintext === "string" ? new TextEncoder().encode(plaintext) : plaintext;
   const recordSize = options.recordSize ?? 4096;
-  // Registro unico: dados + delimitador 0x02 + tag GCM cabem no rs.
+  // Registro único: dados + delimitador 0x02 + tag GCM cabem no rs.
   if (data.length + 1 + 16 > recordSize) {
     throw new Error(`Payload de push grande demais (${data.length} bytes; limite ${recordSize - 17}).`);
   }
@@ -313,16 +313,16 @@ export async function encryptPayload(
 
 export interface SendPushOptions {
   fetchFn?: typeof fetch;
-  /** Tempo que o servico de push guarda a mensagem (padrao 1h). */
+  /** Tempo que o serviço de push guarda a mensagem (padrão 1h). */
   ttlSeconds?: number;
   urgency?: "very-low" | "low" | "normal" | "high";
-  /** Push nunca trava o fluxo: aborta a requisicao apos o limite. */
+  /** Push nunca trava o fluxo: aborta a requisicao após o limite. */
   timeoutMs?: number;
 }
 
 /**
  * POST criptografado para o endpoint da assinatura. Nunca lanca por
- * status HTTP/rede/cripto: devolve o status (0 = nao chegou) para quem
+ * status HTTP/rede/cripto: devolve o status (0 = não chegou) para quem
  * chama contar entregas e apagar assinaturas expiradas (404/410).
  */
 export async function sendPushNotification(

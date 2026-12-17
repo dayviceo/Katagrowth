@@ -1,9 +1,9 @@
 "use server";
 
 /**
- * Convite com link: a pessoa confirma os dados e cria a propria senha
- * (ou entra com Google na pagina). A ativacao exige sessao com o MESMO
- * e-mail convidado — o link sozinho nao cria acesso sem provar a conta.
+ * Convite com link: a pessoa confirma os dados e cria a própria senha
+ * (ou entra com Google na página). A ativacao exige sessão com o MESMO
+ * e-mail convidado — o link sozinho não cria acesso sem provar a conta.
  */
 import { redirect } from "next/navigation";
 import { createServiceRoleClient, createSessionClient } from "@/lib/supabase/server";
@@ -22,11 +22,11 @@ export async function acceptInviteWithPassword(
   token: string,
   formData: FormData,
 ): Promise<void> {
-  if (!isSupabaseConfigured()) back(token, "Supabase nao configurado neste ambiente.");
+  if (!isSupabaseConfigured()) back(token, "Supabase não configurado neste ambiente.");
   const service = createServiceRoleClient();
   const lookup = await getInviteByToken(service, token);
   if (lookup.state !== "valid" || !lookup.member) {
-    back(token, "Este link de convite nao esta mais valido. Peca um novo ao dono.");
+    back(token, "Este link de convite não está mais válido. Peça um novo ao dono.");
   }
   const parsed = signupSchema.safeParse({
     name: formData.get("name"),
@@ -50,7 +50,7 @@ export async function acceptInviteWithPassword(
   if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
     back(
       token,
-      "Ja existe uma conta com esse e-mail. Entre pelo login (ou Google) e abra este link de novo para ativar.",
+      "Já existe uma conta com esse e-mail. Entre pelo login (ou Google) e abra este link de novo para ativar.",
     );
   }
   if (!data.session || !data.user) {
@@ -67,7 +67,7 @@ export async function acceptInviteWithPassword(
   }
 }
 
-/** Ja logado com o e-mail convidado: so confirmar e ativar. */
+/** Já logado com o e-mail convidado: só confirmar e ativar. */
 export async function acceptInviteLoggedIn(token: string): Promise<void> {
   const supabase = createSessionClient();
   const {

@@ -2,12 +2,12 @@
 
 /**
  * Acoes da cozinha. Permissao conferida no servidor via
- * allowedOrderActions (funcao x tipo x status): cozinha/dono/
+ * allowedOrderActions (função x tipo x status): cozinha/dono/
  * gerente/atendente aceitam, preparam e marcam pronto; retirada
- * pronta entrega no balcao aqui. Garcom/entregador nao mexem no
- * preparo e cozinha nao cancela nem conclui mesa/delivery.
- * Fluxo automatico: aceitar ja entra preparando. Pronto dispara a
- * atribuicao automatica de garcom/entregador.
+ * pronta entrega no balcão aqui. Garçom/entregador não mexem no
+ * preparo e cozinha não cancela nem conclui mesa/delivery.
+ * Fluxo automático: aceitar já entra preparando. Pronto dispara a
+ * atribuição automática de garçom/entregador.
  */
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -67,7 +67,7 @@ export async function advanceKitchenAction(formData: FormData): Promise<void> {
       try {
         await assignReadyOrders(createServiceRoleClient(), manager.tenantId, manager.user.id);
       } catch {
-        /* pronto gravado; atribuicao refeita ao ficar alguem disponivel */
+        /* pronto gravado; atribuição refeita ao ficar alguem disponível */
       }
     }
   } catch (e) {

@@ -2,9 +2,9 @@
 
 /**
  * Assinatura Web Push do aparelho (PWA). Sem chave publica VAPID
- * configurada, mostra o estado honesto "pendente de configuracao" —
+ * configurada, mostra o estado honesto "pendente de configuração" —
  * nada de prometer aviso com o app fechado antes da hora.
- * Com a chave: o estado inicial reflete a assinatura que ja existe
+ * Com a chave: o estado inicial reflete a assinatura que já existe
  * neste aparelho, e quem ativou pode desativar aqui mesmo
  * (unsubscribe no navegador + apaga a linha por endpoint).
  */
@@ -18,7 +18,7 @@ function urlBase64ToUint8Array(base64: string): Uint8Array {
   return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
 }
 
-/** Assinatura feita com outra chave VAPID (rotacao) nao recebe push. */
+/** Assinatura feita com outra chave VAPID (rotacao) não recebe push. */
 function subscriptionUsesKey(subscription: PushSubscription, vapidKey: string): boolean {
   const current = subscription.options.applicationServerKey;
   if (!current) return false;
@@ -137,7 +137,7 @@ export function PushSubscribe({ memberId, tenantId }: { memberId: string; tenant
           .delete()
           .eq("endpoint", endpoint);
         if (error) {
-          // Assinatura ja revogada no aparelho; a linha orfa sera
+          // Assinatura já revogada no aparelho; a linha orfa será
           // removida pelo servidor no primeiro 404/410. Diz a verdade.
           setState("idle");
           setMessage(

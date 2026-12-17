@@ -1,7 +1,7 @@
 /**
- * FOOD MANAGER - auditoria com o cliente de sessao (Fase 4).
+ * FOOD MANAGER - auditoria com o cliente de sessão (Fase 4).
  * Diferente do Master (service_role), o Manager grava audit_logs com o
- * proprio cliente RLS do membro: a policy audit_logs_tenant_access
+ * próprio cliente RLS do membro: a policy audit_logs_tenant_access
  * (0008) permite insert quando tenant_id esta em user_tenant_ids().
  * Assim a auditoria funciona com apenas a anon key configurada.
  */

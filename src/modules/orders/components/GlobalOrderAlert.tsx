@@ -3,17 +3,17 @@
 /**
  * ALERTA GLOBAL DE PEDIDO (prioridade independente da aba).
  * Montado no layout do Manager: polling leve em
- * /api/manager/order-alerts; pedido relevante para a funcao de quem
+ * /api/manager/order-alerts; pedido relevante para a função de quem
  * esta logado abre alerta prioritario por cima de QUALQUER tela
  * (dono incluido), com som repetido (respeita a preferencia de som
  * existente), vibracao e acoes reais (aceitar, pegar, recusar).
- * Dispensar ("Agora nao") nao apaga: badge no topo continua e o
+ * Dispensar ("Agora não") não apaga: badge no topo continua e o
  * alerta volta em 60s se continuar sem aceite.
- * Sem duplicar: na tela Pedidos/Cozinha o alerta nao abre por cima
- * (a propria tela ja e a prioridade, com som/flash locais e botoes);
- * na tela Garcom/Entregas, atribuicao aguardando aceite continua com
- * o alerta tela cheia proprio (AssignmentAlert). Badge vale sempre.
- * Limite honesto: aba fechada nao apita (push e outra camada).
+ * Sem duplicar: na tela Pedidos/Cozinha o alerta não abre por cima
+ * (a própria tela já e a prioridade, com som/flash locais e botoes);
+ * na tela Garçom/Entregas, atribuição aguardando aceite continua com
+ * o alerta tela cheia próprio (AssignmentAlert). Badge vale sempre.
+ * Limite honesto: aba fechada não apita (push e outra camada).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -71,7 +71,7 @@ export function GlobalOrderAlert({
       const raw = window.sessionStorage.getItem(dismissKey);
       if (raw) setDismissedAt(JSON.parse(raw) as Record<string, number>);
     } catch {
-      /* storage indisponivel: vale so nesta sessao */
+      /* storage indisponível: vale só nesta sessão */
     }
   }, [storageKey, dismissKey]);
 
@@ -104,12 +104,12 @@ export function GlobalOrderAlert({
   }, [pending]);
 
   const visible = useMemo(() => {
-    // Pedidos/Cozinha ja sao a tela de prioridade (som/flash/botoes
-    // proprios): nao abrir outro alerta por cima nem duplicar som.
+    // Pedidos/Cozinha já sao a tela de prioridade (som/flash/botoes
+    // proprios): não abrir outro alerta por cima nem duplicar som.
     if (pathname === "/manager/orders" || pathname === "/manager/kitchen") return [];
     return orders.filter((o) => {
-      // Na tela da funcao, atribuicao aguardando aceite ja tem o
-      // alerta tela cheia proprio (AssignmentAlert).
+      // Na tela da função, atribuição aguardando aceite já tem o
+      // alerta tela cheia próprio (AssignmentAlert).
       const awaitingMine =
         o.status === "ready" && o.actions.includes("accept_assignment");
       if (awaitingMine && (pathname === "/manager/waiter" || pathname === "/manager/courier")) {
@@ -143,7 +143,7 @@ export function GlobalOrderAlert({
           beep(ctx.currentTime, 880);
           beep(ctx.currentTime + 0.32, 1174);
         } catch {
-          /* autoplay bloqueado ate o primeiro toque: visual/vibracao seguem */
+          /* autoplay bloqueado até o primeiro toque: visual/vibracao seguem */
         }
       }
       if ("vibrate" in navigator) navigator.vibrate([300, 120, 300]);
@@ -167,7 +167,7 @@ export function GlobalOrderAlert({
     try {
       window.sessionStorage.setItem(dismissKey, JSON.stringify(next));
     } catch {
-      /* vale so nesta sessao */
+      /* vale só nesta sessão */
     }
   }
 

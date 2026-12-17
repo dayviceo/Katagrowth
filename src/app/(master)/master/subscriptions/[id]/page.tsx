@@ -24,7 +24,7 @@ function statusBadgeClass(status: string): string {
 
 /**
  * DAYVI MASTER - detalhe da assinatura (Fase 3): histórico de eventos
- * de billing (somente leitura). Os eventos so passam a existir com o
+ * de billing (somente leitura). Os eventos só passam a existir com o
  * webhook Asaas validado (Fase 8); até la, a lista fica vazia.
  */
 export default async function SubscriptionDetailPage({ params }: { params: { id: string } }) {

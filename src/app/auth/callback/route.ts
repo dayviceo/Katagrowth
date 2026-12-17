@@ -3,7 +3,7 @@ export const runtime = "edge";
 
 /**
  * Retorno do login com Google (OAuth) e de links de e-mail do Supabase.
- * Troca o code pela sessao, ativa convite pendente do e-mail (igual ao
+ * Troca o code pela sessão, ativa convite pendente do e-mail (igual ao
  * login por senha) e volta para o caminho interno pedido. Erro do
  * provedor (ex.: Google desligado) vira mensagem especifica no login.
  */
@@ -49,7 +49,7 @@ export async function GET(request: Request) {
       try {
         await activatePendingInvites(createServiceRoleClient(), data.user);
       } catch {
-        /* portao do Manager tenta de novo; convite por link tem tela propria */
+        /* portão do Manager tenta de novo; convite por link tem tela própria */
       }
     }
   }

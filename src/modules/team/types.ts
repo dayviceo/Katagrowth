@@ -1,7 +1,7 @@
 /**
  * team - tipos de EQUIPE E OPERACAO (ideia do Dayvidson 2026-12-16).
- * Dono cadastra funcionarios com funcao; cada funcao tem sua tela:
- * garcom leva pedidos de mesa, cozinha prepara, entregador entrega.
+ * Dono cadastra funcionários com função; cada função tem sua tela:
+ * garçom leva pedidos de mesa, cozinha prepara, entregador entrega.
  * Migration 0020: colunas em tenant_members/orders + operation_settings.
  */
 import type { MemberRole } from "@/lib/auth/roles";
@@ -34,7 +34,7 @@ export interface TeamMember {
   status: MemberStatus;
   availability: MemberAvailability;
   last_assigned_at: string | null;
-  /** Telefone/WhatsApp do funcionario (0021), para o link do convite. */
+  /** Telefone/WhatsApp do funcionário (0021), para o link do convite. */
   phone: string | null;
   /** Escala simples (0021); vazia sem migration/sem escala. */
   schedule: ScheduleEntry[];
@@ -42,15 +42,15 @@ export interface TeamMember {
   updated_at?: string;
 }
 
-/** Configuracao de operacao do restaurante (operation_settings, 0020). */
+/** Configuração de operação do restaurante (operation_settings, 0020). */
 export interface OperationSettings {
-  /** Atribuir garcom/entregador automaticamente ao ficar pronto. */
+  /** Atribuir garçom/entregador automaticamente ao ficar pronto. */
   autoAssign: boolean;
-  /** manual: aceitar -> preparando -> pronto. auto: aceitar ja prepara. */
+  /** manual: aceitar -> preparando -> pronto. auto: aceitar já prepara. */
   kitchenFlow: "manual" | "auto";
-  /** Entregas simultaneas por pessoa (1 ou 2). */
+  /** Entregas simultâneas por pessoa (1 ou 2). */
   maxSimultaneous: 1 | 2;
-  /** Segundos para aceitar a atribuicao antes de reatribuir (0021). */
+  /** Segundos para aceitar a atribuição antes de reatribuir (0021). */
   acceptTimeoutSeconds: number;
 }
 

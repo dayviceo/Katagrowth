@@ -5,8 +5,8 @@
  * - aba oculta PAUSA (sem gastar Worker/bateria em segundo plano);
  * - ao voltar para a aba, poll IMEDIATO e retoma o ritmo;
  * - erro aplica backoff (base -> 2x -> teto 30s, nextPollDelayMs) e o
- *   sucesso zera o contador — nao martela um Worker ja no limite (1102).
- * A logica de ritmo e pura (modules/orders/polling); aqui so o timer.
+ *   sucesso zera o contador — não martela um Worker já no limite (1102).
+ * A logica de ritmo e pura (modules/orders/polling); aqui só o timer.
  */
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -73,10 +73,10 @@ export function useAdaptivePoll(
 }
 
 /**
- * Telas de operacao: polla a versao leve e so faz router.refresh()
+ * Telas de operação: polla a versão leve e só faz router.refresh()
  * (SSR inteiro) quando a assinatura dos pedidos abertos muda.
  * initialSignature e a assinatura calculada no servidor a partir da
- * lista ja renderizada; null = primeiro poll vira a base, sem refresh
+ * lista já renderizada; null = primeiro poll vira a base, sem refresh
  * (ex.: Pedidos filtrado por status fechado).
  */
 export function useOrdersVersionRefresh(
@@ -86,7 +86,7 @@ export function useOrdersVersionRefresh(
   const router = useRouter();
   const stateRef = useRef<VersionPollState>(initialVersionPollState(initialSignature));
 
-  // Pagina re-renderizou (refresh pousou ou acao do usuario): a
+  // Pagina re-renderizou (refresh pousou ou ação do usuário): a
   // assinatura vinda do servidor e a confirmada.
   useEffect(() => {
     stateRef.current =

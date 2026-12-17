@@ -3,24 +3,24 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { parsePlatformHost } from "@/lib/tenancy/resolve-tenant";
 
 /**
- * Middleware de tenant (Fase 2 - local) + refresh de sessao Supabase
+ * Middleware de tenant (Fase 2 - local) + refresh de sessão Supabase
  * nas rotas /master (Fase 3) e /manager (Fase 4).
- * Fase 1, secao 1.1 / secao 4: o tenant_id valido vem da sessao e do dominio
+ * Fase 1, secao 1.1 / secao 4: o tenant_id válido vem da sessão e do domínio
  * resolvido, nunca de campo enviado pelo cliente.
  *
- * Sem variaveis Supabase configuradas, o refresh de sessao e ignorado e
+ * Sem variáveis Supabase configuradas, o refresh de sessão e ignorado e
  * as rotas /master redirecionam para /master/login pelo layout.
  */
 export async function middleware(request: NextRequest) {
   const host = request.headers.get("host") ?? "";
   const parsed = parsePlatformHost(host);
   // Os headers precisam ir nos REQUEST headers para as Server Components
-  // lerem via headers(): headers setados so na resposta nao chegam na
-  // pagina (bug encontrado no smoke test da Fase 5: /menu/qualquer com
-  // Host cantina.katagrowth.com.br resolvia "qualquer", nao "cantina").
-  // Os mesmos valores seguem tambem na resposta, para observabilidade.
+  // lerem via headers(): headers setados só na resposta não chegam na
+  // página (bug encontrado no smoke test da Fase 5: /menu/qualquer com
+  // Host cantina.katagrowth.com.br resolvia "qualquer", não "cantina").
+  // Os mesmos valores seguem também na resposta, para observabilidade.
   const requestHeaders = new Headers(request.headers);
-  // Caminho atual para o layout do Manager filtrar acesso por funcao.
+  // Caminho atual para o layout do Manager filtrar acesso por função.
   requestHeaders.set("x-pathname", request.nextUrl.pathname);
   if (parsed.kind === "tenant-subdomain") {
     requestHeaders.set("x-tenant-slug", parsed.slug);
@@ -47,7 +47,7 @@ export async function middleware(request: NextRequest) {
         },
       },
     });
-    // Refresh da sessao (renova o token quando necessario).
+    // Refresh da sessão (renova o token quando necessário).
     await supabase.auth.getUser();
   }
 

@@ -13,10 +13,122 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import {
   CUSTOMER_PROFILE_KEY,
+  ORDER_HISTORY_KEY,
   parseCustomerProfile,
+  parseOrderHistory,
   serializeCustomerProfile,
+  trackingMessage,
+  type SavedOrder,
 } from "@/modules/orders/customer";
+import { formatDateTime } from "@/lib/format";
+import type { Fulfillment, OrderStatus } from "@/modules/orders/types";
 import { signOutCustomer } from "@/app/cliente/actions";
+
+
+interface RecentOrder extends SavedOrder {
+  statusTitle: string | null;
+  status: OrderStatus | null;
+}
+
+/**
+ * "Meus pedidos": pedidos recentes salvos neste aparelho (token é a
+ * chave, sem login), com a etapa atual de cada um e toque para
+ * acompanhar. Logado ou convidado, o cliente reencontra o pedido
+ * sem depender do link solto.
+ */
+function MyOrders({ dark }: { dark: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [orders, setOrders] = useState<RecentOrder[] | null>(null);
+
+  useEffect(() => {
+    try {
+      const history = parseOrderHistory(window.localStorage.getItem(ORDER_HISTORY_KEY));
+      setOrders(history.map((entry) => ({ ...entry, statusTitle: null, status: null })));
+    } catch {
+      setOrders([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!open || !orders || orders.length === 0) return;
+    let cancelled = false;
+    (async () => {
+      const updated = await Promise.all(
+        orders.map(async (entry) => {
+          try {
+            const res = await fetch(`/api/orders/${entry.token}`, { cache: "no-store" });
+            if (!res.ok) return entry;
+            const order = (await res.json()) as {
+              status: OrderStatus;
+              short_code: string | null;
+              fulfillment: Fulfillment;
+              table_number: number | null;
+              delivery_started_at: string | null;
+            };
+            return {
+              ...entry,
+              shortCode: order.short_code ?? entry.shortCode,
+              status: order.status,
+              statusTitle: trackingMessage(order).title,
+            };
+          } catch {
+            return entry;
+          }
+        }),
+      );
+      if (!cancelled) setOrders(updated);
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // Busca ao abrir; o acompanhamento em si atualiza sozinho.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  if (!orders || orders.length === 0) return null;
+
+  const buttonClass = dark
+    ? "inline-flex min-h-11 items-center rounded-full border border-ink-600 bg-ink-900 px-3.5 py-1 font-bold text-white transition-colors hover:bg-ink-800"
+    : "inline-flex min-h-11 items-center rounded-full border border-ink-300 bg-white px-3.5 py-1 font-bold text-ink-800 transition-colors hover:border-[var(--menu-primary-strong,#146c3e)] hover:text-[var(--menu-primary-strong,#146c3e)]";
+
+  return (
+    <span className="contents">
+      <button
+        type="button"
+        className={buttonClass}
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+      >
+        Meus pedidos ({orders.length})
+      </button>
+      {open && (
+        <span
+          className={`order-last flex w-full flex-col gap-1.5 pb-1.5 ${dark ? "text-ink-100" : "text-ink-800"}`}
+        >
+          {orders.slice(0, 5).map((entry) => (
+            <a
+              key={entry.token}
+              href={`/pedido/${entry.token}`}
+              className={`flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-0.5 rounded-xl border px-3.5 py-2 ${
+                dark ? "border-ink-700 bg-ink-900" : "border-ink-200 bg-ink-50"
+              }`}
+            >
+              <span className="min-w-0 break-words font-bold">
+                Pedido{entry.shortCode ? ` ${entry.shortCode}` : ""} · {entry.tenantSlug}
+              </span>
+              <span className="shrink-0 text-sm">
+                {entry.statusTitle ?? "Ver andamento"} · {formatDateTime(entry.placedAt)}
+              </span>
+            </a>
+          ))}
+          <span className={`text-xs ${dark ? "text-ink-300" : "text-ink-600"}`}>
+            Pedidos salvos neste aparelho. Toque para acompanhar cada um.
+          </span>
+        </span>
+      )}
+    </span>
+  );
+}
 
 export function CustomerAccountBar({ tenantSlug, tone = "light" }: { tenantSlug: string; tone?: "light" | "dark" }) {
   const [name, setName] = useState<string | null>(null);
@@ -92,6 +204,9 @@ export function CustomerAccountBar({ tenantSlug, tone = "light" }: { tenantSlug:
             Olá, <strong className="break-all">{name}</strong>
           </span>
         </span>
+        <span className="flex shrink-0 flex-wrap gap-2">
+          <MyOrders dark={dark} />
+        </span>
         <form action={signOutCustomer}>
           <input type="hidden" name="next" value={menuPath} />
           <button type="submit" className={linkClass}>
@@ -107,7 +222,8 @@ export function CustomerAccountBar({ tenantSlug, tone = "light" }: { tenantSlug:
       <span className={dark ? "text-ink-100" : "text-ink-700"}>
         Convidado · conta opcional
       </span>
-      <span className="flex shrink-0 gap-2">
+      <span className="flex shrink-0 flex-wrap gap-2">
+        <MyOrders dark={dark} />
         <Link href={`/cliente/login?next=${encodeURIComponent(menuPath)}`} className={linkClass}>
           Entrar
         </Link>

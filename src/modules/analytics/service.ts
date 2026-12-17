@@ -1,7 +1,7 @@
 /**
- * analytics - servico de dominio (Fase 3: dashboard geral do DAYVI MASTER).
- * Agregacoes calculadas em codigo a partir de leituras com RLS de admin.
- * Nenhum numero e inventado: tudo vem do banco; quando nao ha registros,
+ * analytics - serviço de domínio (Fase 3: dashboard geral do DAYVI MASTER).
+ * Agregacoes calculadas em código a partir de leituras com RLS de admin.
+ * Nenhum número e inventado: tudo vem do banco; quando não ha registros,
  * as telas mostram estado vazio.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";

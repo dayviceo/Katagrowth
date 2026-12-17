@@ -135,7 +135,7 @@ export async function deleteProductAction(formData: FormData): Promise<void> {
   redirect("/manager/catalog");
 }
 
-/** Edicao do produto na pagina de detalhe. */
+/** Edicao do produto na página de detalhe. */
 export async function updateProductAction(formData: FormData): Promise<void> {
   const { manager, client } = await requireCatalogWriter();
   const priceCents = parsePriceBRL(formData.get("price"));

@@ -1,16 +1,16 @@
 /**
  * team/invite - convite com link (2026-12-16).
- * O dono cadastra o funcionario e recebe um LINK /convite/[token] para
+ * O dono cadastra o funcionário e recebe um LINK /convite/[token] para
  * copiar ou mandar no WhatsApp (wa.me com mensagem pronta; quem envia
- * e o dono — nao fingimos envio automatico). O token puro so existe
+ * e o dono — não fingimos envio automático). O token puro só existe
  * no link; no banco fica o SHA-256 (invite_token_hash, migration 0021).
- * Validade padrao: 7 dias. Usado/expirado/invalido tem tela honesta.
+ * Validade padrão: 7 dias. Usado/expirado/inválido tem tela honesta.
  *
- * E-mail automatico: Brevo gratuito (API) quando BREVO_API_KEY +
+ * E-mail automático: Brevo gratuito (API) quando BREVO_API_KEY +
  * EMAIL_FROM configurados (modules/email/brevo.ts); sem isso, desligado
- * e honesto. WhatsApp automatico e SMS automatico NAO sao ligados:
- * oficial e pago / nao oficial viola termos e arrisca banimento; SMS
- * gratuito confiavel nao existe. WhatsApp continua manual (wa.me).
+ * e honesto. WhatsApp automático e SMS automático NAO sao ligados:
+ * oficial e pago / não oficial viola termos e arrisca banimento; SMS
+ * gratuito confiável não existe. WhatsApp continua manual (wa.me).
  */
 import { phoneDigits } from "@/modules/orders/customer";
 import {
@@ -46,13 +46,13 @@ export function inviteState(
 }
 
 export const INVITE_STATE_MESSAGES: Record<Exclude<InviteState, "valid">, string> = {
-  expired: "Este link de convite expirou. Peca ao dono do restaurante para gerar um novo link na tela Equipe.",
-  used: "Este convite ja foi usado e o acesso ja esta ativo. E so entrar pelo login com o seu e-mail.",
-  invalid: "Este link de convite nao e valido. Confira se copiou o link inteiro ou peca um novo ao dono.",
+  expired: "Este link de convite expirou. Peça ao dono do restaurante para gerar um novo link na tela Equipe.",
+  used: "Este convite já foi usado e o acesso já está ativo. É só entrar pelo login com o seu e-mail.",
+  invalid: "Este link de convite não é válido. Confira se copiou o link inteiro ou peça um novo ao dono.",
   inactive: "Este convite foi desativado pelo restaurante. Fale com o dono se isso foi um engano.",
 };
 
-/** Token aleatorio seguro (base64url, 32 bytes) — so vai no link. */
+/** Token aleatorio seguro (base64url, 32 bytes) — só vai no link. */
 export function generateInviteToken(): string {
   const bytes = new Uint8Array(32);
   crypto.getRandomValues(bytes);
@@ -78,8 +78,8 @@ export function inviteUrl(origin: string, token: string): string {
 }
 
 /**
- * Link wa.me com a mensagem pronta. Retorna null sem telefone valido —
- * a tela mostra "copiar link" como caminho sempre disponivel.
+ * Link wa.me com a mensagem pronta. Retorna null sem telefone válido —
+ * a tela mostra "copiar link" como caminho sempre disponível.
  */
 export function inviteWhatsAppUrl(input: {
   phone: string | null | undefined;
@@ -92,13 +92,13 @@ export function inviteWhatsAppUrl(input: {
   if (digits.length < 10) return null;
   const full = digits.startsWith("55") ? digits : `55${digits}`;
   const text =
-    `Ola, ${input.employeeName}! Voce foi cadastrado(a) como ${input.roleLabel} no ${input.restaurantName} (KataGrowth). ` +
+    `Olá, ${input.employeeName}! Você foi cadastrado(a) como ${input.roleLabel} no ${input.restaurantName} (KataGrowth). ` +
     `Abra este link para confirmar seus dados, criar sua senha e liberar sua tela de trabalho: ${input.url} ` +
     `(o link vale por ${INVITE_TTL_DAYS} dias)`;
   return `https://wa.me/${full}?text=${encodeURIComponent(text)}`;
 }
 
-/* ---------------- envio automatico: e-mail Brevo (gratuito) ---------------- */
+/* ---------------- envio automático: e-mail Brevo (gratuito) ---------------- */
 
 export type InviteChannel = "email" | "sms";
 
@@ -115,8 +115,8 @@ export interface InviteSendResult {
  * Envia o convite por e-mail via Brevo (plano free) quando configurado.
  * Sem BREVO_API_KEY/EMAIL_FROM: sent=false, status not_configured, com
  * o motivo — nunca finge envio, e o link/WhatsApp manual segue valendo.
- * SMS: nao implementado de proposito (gratuito confiavel nao existe;
- * opcao paga foi descartada pelo Dayvidson em 2026-12-16).
+ * SMS: não implementado de proposito (gratuito confiável não existe;
+ * opção paga foi descartada pelo Dayvidson em 2026-12-16).
  */
 export async function sendInviteAutomatically(
   input: {
@@ -136,12 +136,12 @@ export async function sendInviteAutomatically(
       channel: "sms",
       status: "not_configured",
       reason:
-        "SMS automatico nao e ligado: nao existe opcao gratuita confiavel (provedor de SMS e pago). Use e-mail, copiar link ou WhatsApp.",
+        "SMS automático não é ligado: não existe opção gratuita confiável (provedor de SMS é pago). Use e-mail, copiar link ou WhatsApp.",
       messageId: null,
     };
   }
   const email = buildInviteEmail({
-    employeeName: input.employeeName ?? "funcionario",
+    employeeName: input.employeeName ?? "funcionário",
     restaurantName: input.restaurantName ?? "restaurante",
     roleLabel: input.roleLabel ?? "equipe",
     url: input.url,

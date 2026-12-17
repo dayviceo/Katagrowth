@@ -1,12 +1,12 @@
 "use client";
 
 /**
- * Alerta anti-distracao (garcom/entregador): atribuicao aguardando
+ * Alerta anti-distracao (garçom/entregador): atribuição aguardando
  * aceite domina a tela — overlay em tela cheia, som repetido e
- * vibracao ate ACEITAR (indo levar/ocupado) ou RECUSAR (volta para a
- * fila e vai ao proximo). Contagem regressiva do tempo limite do dono.
- * Wake Lock + tela cheia enquanto disponivel, quando o navegador
- * permite. Limite honesto: site nao bloqueia outros aplicativos nem
+ * vibracao até ACEITAR (indo levar/ocupado) ou RECUSAR (volta para a
+ * fila e vai ao próximo). Contagem regressiva do tempo limite do dono.
+ * Wake Lock + tela cheia enquanto disponível, quando o navegador
+ * permite. Limite honesto: site não bloqueia outros aplicativos nem
  * fura ligacao — isso exigiria app nativo; com o KataGrowth aberto ou
  * instalado como PWA, o alerta domina esta tela.
  */
@@ -52,7 +52,7 @@ export function AssignmentAlert({
     tick();
     const countdown = window.setInterval(tick, 500);
 
-    // Som repetido + vibracao ate aceitar/recusar (ou vencer).
+    // Som repetido + vibracao até aceitar/recusar (ou vencer).
     const alert = () => {
       try {
         audioRef.current ??= new AudioContext();
@@ -136,7 +136,7 @@ export function ShiftScreenLock() {
     try {
       await document.documentElement.requestFullscreen();
     } catch {
-      /* navegador nao permitiu: segue sem tela cheia */
+      /* navegador não permitiu: segue sem tela cheia */
     }
     const nav = navigator as Navigator & {
       wakeLock?: { request: (type: "screen") => Promise<unknown> };

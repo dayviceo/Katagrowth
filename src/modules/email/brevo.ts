@@ -1,14 +1,14 @@
 /**
- * email/brevo - envio automatico de e-mail transacional (2026-12-16).
+ * email/brevo - envio automático de e-mail transacional (2026-12-16).
  *
  * Canal gratuito escolhido: Brevo plano free (API transacional,
  * remetente verificado; limite diario do plano free - conferir na
- * pagina oficial). Chamada via fetch (edge-compatible, sem SDK, sem
+ * página oficial). Chamada via fetch (edge-compatible, sem SDK, sem
  * SMTP no runtime). Server-only: a chave nunca vai ao navegador.
  *
  * Sem BREVO_API_KEY + EMAIL_FROM: NAO envia e NAO finge - retorna
  * status "not_configured" com o motivo, e o fluxo manual (copiar link
- * / WhatsApp do dono) continua sendo o caminho. Falha da API tambem
+ * / WhatsApp do dono) continua sendo o caminho. Falha da API também
  * nunca quebra o fluxo principal: retorna "failed" com motivo curto.
  */
 
@@ -18,7 +18,7 @@ export type EmailSendStatus = "sent" | "failed" | "not_configured";
 
 export interface EmailSendResult {
   status: EmailSendStatus;
-  /** Motivo legivel para a tela Equipe/auditoria (sem segredos). */
+  /** Motivo legível para a tela Equipe/auditoria (sem segredos). */
   reason: string;
   /** messageId do Brevo quando aceito (rastreio nos logs do Brevo). */
   messageId: string | null;
@@ -41,7 +41,7 @@ export interface EmailMessage {
 const BREVO_ENDPOINT = "https://api.brevo.com/v3/smtp/email";
 const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 
-/** "KataGrowth <convites@exemplo.com>" ou so o e-mail. Null se invalido. */
+/** "KataGrowth <convites@exemplo.com>" ou só o e-mail. Null se inválido. */
 export function parseEmailFrom(raw: string | undefined | null): { name: string; email: string } | null {
   const value = (raw ?? "").trim();
   if (!value) return null;
@@ -60,7 +60,7 @@ export function emailConfigured(env: EmailEnv = process.env): boolean {
 }
 
 export const EMAIL_NOT_CONFIGURED_REASON =
-  "E-mail automatico desligado: falta configurar BREVO_API_KEY e EMAIL_FROM (Brevo gratuito). Use copiar link ou WhatsApp.";
+  "E-mail automático desligado: falta configurar BREVO_API_KEY e EMAIL_FROM (Brevo gratuito). Use copiar link ou WhatsApp.";
 
 function escapeHtml(value: string): string {
   return value
@@ -76,7 +76,7 @@ function formatExpiry(expiresAt: string | null | undefined): string {
   return formatted === "—" ? "7 dias" : formatted;
 }
 
-/** E-mail de convite do funcionario (pt-BR, HTML + texto). Puro. */
+/** E-mail de convite do funcionário (pt-BR, HTML + texto). Puro. */
 export function buildInviteEmail(input: {
   employeeName: string;
   restaurantName: string;
@@ -87,24 +87,28 @@ export function buildInviteEmail(input: {
   const expiry = formatExpiry(input.expiresAt);
   const subject = `Convite para trabalhar no ${input.restaurantName} (KataGrowth)`;
   const textContent = [
-    `Ola, ${input.employeeName}!`,
+    `Olá, ${input.employeeName}!`,
     "",
-    `Voce foi cadastrado(a) como ${input.roleLabel} no ${input.restaurantName}, pelo KataGrowth.`,
+    `Você foi cadastrado(a) como ${input.roleLabel} no ${input.restaurantName}, pelo KataGrowth.`,
     "Abra o link abaixo para confirmar seus dados, criar sua senha (ou entrar com Google) e liberar sua tela de trabalho:",
     input.url,
     "",
-    `O link vale ate ${expiry}. Se expirar, peca um novo ao dono do restaurante.`,
-    "Se voce nao esperava este convite, ignore este e-mail.",
+    `O link vale até ${expiry}. Se expirar, peça um novo ao dono do restaurante.`,
+    "Se você não esperava este convite, ignore este e-mail.",
   ].join("\n");
   const htmlContent = [
-    `<p>Ola, ${escapeHtml(input.employeeName)}!</p>`,
-    `<p>Voce foi cadastrado(a) como <strong>${escapeHtml(input.roleLabel)}</strong> no ` +
+    `<p>Olá, ${escapeHtml(input.employeeName)}!</p>`,
+    `<p>Você foi cadastrado(a) como <strong>${escapeHtml(input.roleLabel)}</strong> no ` +
       `<strong>${escapeHtml(input.restaurantName)}</strong>, pelo KataGrowth.</p>`,
-    `<p>Abra o link abaixo para confirmar seus dados, criar sua senha (ou entrar com Google) ` +
+    `<p>Toque no botão abaixo para confirmar seus dados, criar sua senha (ou entrar com Google) ` +
       `e liberar sua tela de trabalho:</p>`,
-    `<p><a href="${escapeHtml(input.url)}">${escapeHtml(input.url)}</a></p>`,
-    `<p>O link vale ate ${escapeHtml(expiry)}. Se expirar, peca um novo ao dono do restaurante.</p>`,
-    `<p>Se voce nao esperava este convite, ignore este e-mail.</p>`,
+    `<p style="margin:24px 0"><a href="${escapeHtml(input.url)}" ` +
+      `style="display:inline-block;background:#146c3e;color:#ffffff;text-decoration:none;` +
+      `font-weight:bold;padding:14px 28px;border-radius:999px">Aceitar convite e criar senha</a></p>`,
+    `<p>Se o botão não funcionar, copie e cole este endereço no navegador:<br>` +
+      `<a href="${escapeHtml(input.url)}">${escapeHtml(input.url)}</a></p>`,
+    `<p>O link vale até ${escapeHtml(expiry)}. Se expirar, peça um novo ao dono do restaurante.</p>`,
+    `<p>Se você não esperava este convite, ignore este e-mail.</p>`,
   ].join("\n");
   return { subject, htmlContent, textContent };
 }
@@ -130,9 +134,9 @@ export function buildInviteAcceptedEmail(input: {
 type FetchFn = typeof fetch;
 
 /**
- * Envia via API do Brevo. Nunca lanca: sem configuracao retorna
+ * Envia via API do Brevo. Nunca lanca: sem configuração retorna
  * not_configured; erro HTTP/rede retorna failed com motivo curto
- * (status + codigo do Brevo quando houver, sem ecoar a chave).
+ * (status + código do Brevo quando houver, sem ecoar a chave).
  */
 export async function sendEmailViaBrevo(
   message: EmailMessage,
@@ -145,7 +149,7 @@ export async function sendEmailViaBrevo(
     return { status: "not_configured", reason: EMAIL_NOT_CONFIGURED_REASON, messageId: null };
   }
   if (!EMAIL_RE.test(message.to.email)) {
-    return { status: "failed", reason: "E-mail do destinatario invalido.", messageId: null };
+    return { status: "failed", reason: "E-mail do destinatario inválido.", messageId: null };
   }
   const fetchFn = deps.fetchFn ?? fetch;
   try {
@@ -185,7 +189,7 @@ export async function sendEmailViaBrevo(
   } catch {
     return {
       status: "failed",
-      reason: "Falha de rede ao falar com o Brevo. O convite continua valido pelo link/WhatsApp.",
+      reason: "Falha de rede ao falar com o Brevo. O convite continua válido pelo link/WhatsApp.",
       messageId: null,
     };
   }

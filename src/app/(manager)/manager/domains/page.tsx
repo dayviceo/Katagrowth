@@ -19,7 +19,7 @@ import { cancelDomainAction, requestDomainAction } from "@/app/(manager)/manager
  * Estado honesto: o link que funciona hoje e o da origem pública
  * (pages.dev/menu/<slug>). O subdomínio <slug>.katagrowth.com.br
  * esta registrado, mas ainda NAO resolve — falta a configuração
- * de DNS/Cloudflare, que e uma decisao e um passo futuros (D4).
+ * de DNS/Cloudflare, que e uma decisão e um passo futuros (D4).
  * Domínio personalizado pode ser SOLICITADO aqui; nada e ativado
  * automaticamente.
  */

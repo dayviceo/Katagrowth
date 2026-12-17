@@ -184,6 +184,6 @@ describe("migration 0021 e estrutura", () => {
     const alert = read("src/modules/team/components/AssignmentAlert.tsx");
     expect(alert).toContain("vibrate");
     expect(alert).toContain("alertdialog");
-    expect(alert).toContain("nao bloqueia outros aplicativos");
+    expect(alert).toContain("não bloqueia outros aplicativos");
   });
 });

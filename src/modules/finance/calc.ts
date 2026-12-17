@@ -1,7 +1,7 @@
 /**
  * finance - calculo puro do Financeiro do Manager (2026-12-15).
  * Somente dados reais: receita vem de pedidos CONCLUIDOS (completed);
- * despesas/outras receitas vem de lancamentos manuais. Nenhum numero
+ * despesas/outras receitas vem de lancamentos manuais. Nenhum número
  * inventado. Datas de pedido agrupadas no fuso America/Sao_Paulo.
  */
 import type { Fulfillment, OrderStatus } from "@/modules/orders/types";
@@ -74,9 +74,9 @@ export function periodRange(period: FinancePeriod, now: Date): { start: string; 
 
 /**
  * Estado da margem (Sprint 3, Financeiro honesto):
- * - "no-revenue": sem receita no periodo, margem nao existe.
+ * - "no-revenue": sem receita no periodo, margem não existe.
  * - "no-expenses": tem receita mas NENHUMA despesa lancada — mostrar
- *   100% seria enganoso (o custo real so nao foi lancado), entao a
+ *   100% seria enganoso (o custo real só não foi lancado), então a
  *   margem fica null e a tela avisa "sem despesas lancadas".
  * - "ok": receita e despesa lancadas, margem calculada de verdade.
  */
@@ -92,7 +92,7 @@ export interface FinanceSummary {
   dailyRevenue: { date: string; revenueCents: number }[];
   otherIncomeCents: number;
   expensesCents: number;
-  /** Quantas despesas foram lancadas no periodo (0 = margem nao calculada). */
+  /** Quantas despesas foram lancadas no periodo (0 = margem não calculada). */
   expenseEntriesCount: number;
   expensesByCategory: { category: string; totalCents: number }[];
   totalRevenueCents: number;
@@ -197,8 +197,8 @@ export function goalProgressPercent(revenueCents: number, goalCents: number | nu
 
 /**
  * Altura da barra do grafico diario (% da area do grafico).
- * Dia sem receita = 0 (sem barra). Dia com receita tem minimo visual
- * de 10% para nao sumir ao lado de um dia forte; acima disso e
+ * Dia sem receita = 0 (sem barra). Dia com receita tem mínimo visual
+ * de 10% para não sumir ao lado de um dia forte; acima disso e
  * proporcional ao maior dia. O valor exato vai no rotulo/title.
  */
 export function dailyBarHeightPercent(revenueCents: number, maxRevenueCents: number): number {
@@ -227,9 +227,9 @@ export function periodRangeLabel(period: FinancePeriod, now: Date): string {
 }
 
 export interface GoalContext {
-  /** Quanto falta para a meta (0 quando ja bateu). */
+  /** Quanto falta para a meta (0 quando já bateu). */
   remainingCents: number;
-  /** Quanto passou da meta (0 quando ainda nao bateu). */
+  /** Quanto passou da meta (0 quando ainda não bateu). */
   exceededCents: number;
   reached: boolean;
   /** Dias restantes do mes contando hoje (hoje ainda da para vender). */
@@ -270,8 +270,8 @@ export interface DailyChartBar {
   isToday: boolean;
   isMax: boolean;
   /**
-   * Valor legivel sobre a barra: sempre em periodos curtos (ate 14
-   * dias); em periodos longos, so no maior dia (o resto fica no
+   * Valor legível sobre a barra: sempre em periodos curtos (até 14
+   * dias); em periodos longos, só no maior dia (o resto fica no
    * titulo da barra e na lista de valores abaixo do grafico).
    */
   showValue: boolean;

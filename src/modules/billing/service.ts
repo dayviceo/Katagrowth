@@ -1,14 +1,14 @@
 /**
- * billing - servico de dominio (Fase 3: contratos e assinaturas, leitura).
+ * billing - serviço de domínio (Fase 3: contratos e assinaturas, leitura).
  * Somente leitura: nenhum pagamento e confirmado ou cobrado aqui. Pagamento
- * so existe apos webhook Asaas validado no backend (Fase 8, regra 17).
+ * só existe após webhook Asaas validado no backend (Fase 8, regra 17).
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { BillingEvent, Plan, Subscription } from "@/modules/billing/types";
 
 /**
- * MRR contratado: soma do preco dos planos das assinaturas ATIVAS.
- * E receita contratada, NAO caixa recebido: nao ha cobranca nem
+ * MRR contratado: soma do preço dos planos das assinaturas ATIVAS.
+ * E receita contratada, NAO caixa recebido: não ha cobranca nem
  * recebimento registrado nesta fase.
  */
 export function computeContractedMrr(

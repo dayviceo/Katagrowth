@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * Ultima rede de seguranca (P0-2): substitui ate o layout raiz,
+ * Ultima rede de seguranca (P0-2): substitui até o layout raiz,
  * por isso define html/body proprios e importa o CSS global.
- * So aparece se a falha for na estrutura basica da pagina.
+ * So aparece se a falha for na estrutura basica da página.
  */
 import "./globals.css";
 import { ErrorScreen } from "@/components/ErrorScreen";

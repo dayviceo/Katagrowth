@@ -3,16 +3,16 @@
  *
  * Formato documentado para a Fase 9 (pedidos):
  * - Menu geral:  {origem}/menu/{slug}
- * - Mesa:        {origem}/menu/{slug}?mesa={numero}&qr={token}
+ * - Mesa:        {origem}/menu/{slug}?mesa={número}&qr={token}
  * O parametro `mesa` identifica a mesa para o cliente e para o
- * futuro pedido; o `qr` e o token unico da linha em qr_codes, para
+ * futuro pedido; o `qr` e o token único da linha em qr_codes, para
  * a Fase 9 validar que o pedido veio de um QR real daquela mesa.
- * Nesta fase o menu publico apenas exibe "Mesa N" quando `mesa`
- * vem valido; nenhum pedido e criado.
+ * Nesta fase o menu público apenas exibe "Mesa N" quando `mesa`
+ * vem válido; nenhum pedido e criado.
  *
  * Origem: NEXT_PUBLIC_SITE_URL quando configurada (producao:
  * https://katagrowth.pages.dev); senao, a origem da requisicao.
- * Nunca um dominio que ainda nao resolve (katagrowth.com.br).
+ * Nunca um domínio que ainda não resolve (katagrowth.com.br).
  */
 import qrcode from "qrcode-generator";
 
@@ -53,8 +53,8 @@ export function qrModules(text: string): boolean[][] {
 }
 
 /**
- * SVG autonomo do QR (para baixar/imprimir). Gerado so com numeros
- * da matriz — nenhum texto do usuario entra no SVG.
+ * SVG autonomo do QR (para baixar/imprimir). Gerado só com numeros
+ * da matriz — nenhum texto do usuário entra no SVG.
  */
 export function qrSvg(text: string, margin = 2): string {
   const modules = qrModules(text);

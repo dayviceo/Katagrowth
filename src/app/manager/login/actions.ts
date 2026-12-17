@@ -14,8 +14,8 @@ import { activatePendingInvites } from "@/modules/team/service";
 import { mapAuthError } from "@/lib/auth/auth-errors";
 
 const loginSchema = z.object({
-  email: z.string().email("E-mail invalido"),
-  password: z.string().min(1, "Senha obrigatoria"),
+  email: z.string().email("E-mail inválido"),
+  password: z.string().min(1, "Senha obrigatória"),
 });
 
 /** Volta ao login preservando o caminho de retorno validado. */
@@ -27,9 +27,9 @@ function loginErrorPath(error: string, returnTo: string | null, email?: string):
 }
 
 /** Login do restaurante (Supabase Auth, e-mail/senha). O vinculo ao
- * tenant e resolvido em tenant_members pelo portao (ver lib/auth/manager).
+ * tenant e resolvido em tenant_members pelo portão (ver lib/auth/manager).
  * Com vinculo, volta para a tela de onde a pessoa caiu (returnTo
- * validado) ou para a tela da funcao; sem vinculo/falha temporaria,
+ * validado) ou para a tela da função; sem vinculo/falha temporaria,
  * volta ao login com o motivo certo (P0-3). */
 export async function signInManager(formData: FormData): Promise<void> {
   const returnTo = validateManagerReturnTo(formData.get("returnTo"));
@@ -53,7 +53,7 @@ export async function signInManager(formData: FormData): Promise<void> {
   try {
     await activatePendingInvites(createServiceRoleClient(), data.user);
   } catch {
-    /* portao do Manager tenta de novo e classifica como temporario */
+    /* portão do Manager tenta de novo e classifica como temporario */
   }
   const state = await getManagerSessionState();
   if (state.kind === "ok") {
@@ -71,7 +71,7 @@ export async function signOutManager(): Promise<void> {
 }
 
 /**
- * Trocar de conta (P0-3): encerra a sessao atual — ex.: conta Google
+ * Trocar de conta (P0-3): encerra a sessão atual — ex.: conta Google
  * errada, sem vinculo — e volta ao login limpo, preservando o
  * returnTo para a pessoa cair na tela certa com a conta certa.
  */

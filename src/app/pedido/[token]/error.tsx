@@ -1,7 +1,7 @@
 "use client";
 
 /** Erro no acompanhamento do pedido (P0-2): tentar de novo ou voltar
- * ao cardapio salvo neste aparelho (inicio, se nao houver). */
+ * ao cardápio salvo neste aparelho (início, se não houver). */
 import { ErrorScreen } from "@/components/ErrorScreen";
 
 export default function OrderTrackingError({

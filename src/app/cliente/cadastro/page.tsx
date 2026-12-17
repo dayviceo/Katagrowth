@@ -74,7 +74,7 @@ export default function CustomerSignupPage({
             </label>
             <label className="kg-label">
               E-mail
-              <Input name="email" type="email" required autoComplete="email" defaultValue={searchParams.email ?? ""} placeholder="voce@email.com" />
+              <Input name="email" type="email" required autoComplete="email" defaultValue={searchParams.email ?? ""} placeholder="você@email.com" />
             </label>
             <label className="kg-label">
               Crie sua senha (mínimo 8 caracteres)

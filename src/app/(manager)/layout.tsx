@@ -12,28 +12,28 @@ import { InstallPrompt } from "@/modules/pwa/InstallPrompt";
 import { ManagerNav, ManagerNotificationsLink } from "@/components/manager/ManagerNav";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 
-/** Rotas do Manager nunca sao pre-renderizadas: dependem da sessao do membro. */
+/** Rotas do Manager nunca sao pre-renderizadas: dependem da sessão do membro. */
 export const dynamic = "force-dynamic";
 
 /**
- * Layout do FOOD MANAGER: portao de membro em TODAS as paginas do
+ * Layout do FOOD MANAGER: portão de membro em TODAS as paginas do
  * grupo. Sidebar escura no desktop, cabecalho de uma linha + barra
  * inferior no celular, alerta global de pedido preservado.
  *
  * Sprint 2 Confianca P1 (Parte B): a navegacao virou Client
  * Component (ManagerNav, usePathname) porque este layout persiste
  * entre telas — o item ativo calculado aqui no servidor ficava
- * congelado na primeira tela. Permissao por funcao continua
- * decidida aqui (canAccessManagerPath + navForRole) e so os itens
+ * congelado na primeira tela. Permissao por função continua
+ * decidida aqui (canAccessManagerPath + navForRole) e só os itens
  * visiveis descem para o cliente. O main perdeu o fade de entrada:
- * em tela de operacao (cozinha/pedidos) conteudo nao entra
- * desbotando — aparece direto, legivel no primeiro quadro.
+ * em tela de operação (cozinha/pedidos) conteudo não entra
+ * desbotando — aparece direto, legível no primeiro quadro.
  *
  * Sprint UX/UI mobile (Parte A): topo do celular em uma linha
  * compacta (restaurante + Avisos + Sair, alvos de 44px), sem marca
  * nem e-mail ocupando tela (e-mail segue na sidebar do desktop e
  * no title/aria do nome) e sem chips de navegacao duplicando a
- * barra inferior — telas alem das principais ficam no botao
+ * barra inferior — telas além das principais ficam no botão
  * "Mais" da barra (ManagerNav).
  */
 export default async function ManagerLayout({ children }: { children: React.ReactNode }) {
@@ -117,7 +117,7 @@ export default async function ManagerLayout({ children }: { children: React.Reac
             </p>
           </div>
         )}
-        {/* Ritmo mobile: respiro menor e fim da pagina livre da
+        {/* Ritmo mobile: respiro menor e fim da página livre da
             barra inferior + safe-area. */}
         <main className="mx-auto w-full min-w-0 max-w-6xl px-3 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-3 sm:px-4 sm:pt-5 lg:pb-10 lg:pt-8">
           {children}

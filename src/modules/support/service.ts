@@ -1,6 +1,6 @@
 /**
- * support - servico de dominio (Fase 3: CRM de leads do DAYVI MASTER).
- * Leituras usam o cliente de sessao do admin (RLS: admin_read). Escritas
+ * support - serviço de domínio (Fase 3: CRM de leads do DAYVI MASTER).
+ * Leituras usam o cliente de sessão do admin (RLS: admin_read). Escritas
  * usam o service_role APOS revalidar platform_admin na server action
  * (politica leads_service_role, migration 0012).
  */

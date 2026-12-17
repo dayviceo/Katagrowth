@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "Pedido invalido." }, { status: 400 });
+    return NextResponse.json({ error: "Pedido inválido." }, { status: 400 });
   }
   const parsed = createOrderSchema.safeParse(body);
   if (!parsed.success) {
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: e.message }, { status: 422 });
     }
     return NextResponse.json(
-      { error: "Nao foi possivel registrar o pedido agora. Tente de novo em instantes." },
+      { error: "Não foi possível registrar o pedido agora. Tente de novo em instantes." },
       { status: 500 },
     );
   }

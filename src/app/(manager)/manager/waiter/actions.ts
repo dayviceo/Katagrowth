@@ -1,11 +1,11 @@
 "use server";
 
 /**
- * EQUIPE E OPERACAO - acoes do garcom e do entregador (a propria
+ * EQUIPE E OPERACAO - acoes do garçom e do entregador (a própria
  * pessoa): disponibilidade com um toque, "indo levar/entregar"
- * (fica ocupado), "entregue" (conclui e volta a disponivel) e pegar
+ * (fica ocupado), "entregue" (conclui e volta a disponível) e pegar
  * manualmente um pedido pronto sem dono (segundo simultaneo).
- * Backend valida funcao e que o pedido e da pessoa — nao e so menu.
+ * Backend válida função e que o pedido e da pessoa — não é só menu.
  */
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";

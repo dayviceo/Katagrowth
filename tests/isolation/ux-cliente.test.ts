@@ -161,7 +161,7 @@ describe("UX cliente - dados salvos e rascunho (voltar sem perder)", () => {
     expect(browser).toContain("popstate");
     expect(browser).toContain("pushState");
     expect(browser).toContain("Mesa {tableNumber} — pedido para esta mesa");
-    expect(browser).toContain("sticky top-0");
+    expect(browser).toContain("sticky top-[var(--active-order-h,0px)]");
   });
 });
 

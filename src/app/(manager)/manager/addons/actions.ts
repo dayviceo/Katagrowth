@@ -17,12 +17,12 @@ import {
 
 function specificError(e: unknown): string {
   if (e instanceof ZodError) return e.issues[0]?.message ?? "Confira os campos.";
-  if (e instanceof Error && e.message.includes("nao encontrado")) return e.message;
-  return "Nao foi possivel salvar. Tente de novo; se persistir, confira se a migration 0018 foi aplicada.";
+  if (e instanceof Error && e.message.includes("não encontrado")) return e.message;
+  return "Não foi possível salvar. Tente de novo; se persistir, confira se a migration 0018 foi aplicada.";
 }
 
 /** Sucesso: token novo em ?saved= faz o formulario de criacao limpar.
- * O prefixo diz QUAL formulario limpa (grupo novo ou opcao daquele grupo). */
+ * O prefixo diz QUAL formulario limpa (grupo novo ou opção daquele grupo). */
 function savedUrl(scope = "geral"): string {
   return `/manager/addons?saved=${scope}-${Date.now()}`;
 }
@@ -87,7 +87,7 @@ export async function updateAddonGroupAction(formData: FormData): Promise<void> 
 export async function deleteAddonGroupAction(formData: FormData): Promise<void> {
   const { manager, client } = await requireCatalogWriter();
   if (formData.get("confirm_delete") !== "on") {
-    redirect(errorUrl(formData, "Para remover o grupo, marque a confirmacao ao lado do botao."));
+    redirect(errorUrl(formData, "Para remover o grupo, marque a confirmação ao lado do botão."));
   }
   const id = formText(formData, "id");
   try {
@@ -107,7 +107,7 @@ export async function createAddonOptionAction(formData: FormData): Promise<void>
   const { manager, client } = await requireCatalogWriter();
   const extra = parsePriceBRL(formData.get("extra_price"));
   if (extra === null) {
-    redirect(errorUrl(formData, "Preco adicional invalido. Use o formato 2,50 (ou 0 para gratis)."));
+    redirect(errorUrl(formData, "Preço adicional inválido. Use o formato 2,50 (ou 0 para grátis)."));
   }
   try {
     const option = await createAddonOption(client, {
@@ -133,7 +133,7 @@ export async function updateAddonOptionAction(formData: FormData): Promise<void>
   const { manager, client } = await requireCatalogWriter();
   const extra = parsePriceBRL(formData.get("extra_price"));
   if (extra === null) {
-    redirect(errorUrl(formData, "Preco adicional invalido. Use o formato 2,50 (ou 0 para gratis)."));
+    redirect(errorUrl(formData, "Preço adicional inválido. Use o formato 2,50 (ou 0 para grátis)."));
   }
   try {
     const option = await updateAddonOption(client, {
@@ -158,7 +158,7 @@ export async function updateAddonOptionAction(formData: FormData): Promise<void>
 export async function deleteAddonOptionAction(formData: FormData): Promise<void> {
   const { manager, client } = await requireCatalogWriter();
   if (formData.get("confirm_delete") !== "on") {
-    redirect(errorUrl(formData, "Para remover a opcao, marque a confirmacao ao lado do botao."));
+    redirect(errorUrl(formData, "Para remover a opção, marque a confirmação ao lado do botão."));
   }
   const id = formText(formData, "id");
   try {

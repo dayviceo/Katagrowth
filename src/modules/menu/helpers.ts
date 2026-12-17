@@ -1,7 +1,7 @@
 /**
  * menu - helpers puros do FOOD MENU (Fase 5).
  * Sem imports de servidor, banco ou Next: pode ser usado pelo componente
- * cliente (busca/filtros) e pelo servico (carregamento), e testado sem
+ * cliente (busca/filtros) e pelo serviço (carregamento), e testado sem
  * Supabase. As chaves de contatos/links sao as MESMAS que o Manager
  * salva (Fase 4): contacts.whatsapp / contacts.instagram /
  * contacts.address e external_links.delivery_url.
@@ -11,7 +11,7 @@ import { weekdayInAppTimeZone } from "@/lib/format";
 
 const WEEKDAY_KEYS = ["dom", "seg", "ter", "qua", "qui", "sex", "sab"] as const;
 
-/** Normaliza texto para busca: minusculas, sem acento, sem espacos extras. */
+/** Normaliza texto para busca: minusculas, sem acento, sem espaços extras. */
 export function normalizeSearchText(value: string): string {
   return value
     .normalize("NFD")
@@ -27,10 +27,10 @@ export function productMatchesQuery(product: MenuProduct, query: string): boolea
   return haystack.includes(q);
 }
 
-/** Filtra o cardapio carregado pela busca.
- * Categoria sem produto visivel NUNCA aparece como secao vazia no menu
+/** Filtra o cardápio carregado pela busca.
+ * Categoria sem produto visível NUNCA aparece como secao vazia no menu
  * do cliente (ex.: Combos recem-criada e ainda sem itens) — estado
- * vazio e assunto do Manager, nao do cardapio publico. */
+ * vazio e assunto do Manager, não do cardápio público. */
 export function filterMenuCategories(
   categories: MenuCategoryWithProducts[],
   query: string,
@@ -43,7 +43,7 @@ export function filterMenuCategories(
 }
 
 /** WhatsApp salvo em contacts.whatsapp -> link wa.me. Sem DDD, assume
- * Brasil (55). Sem numero valido, null (o botao nao e exibido). */
+ * Brasil (55). Sem número válido, null (o botão não é exibido). */
 export function buildWhatsAppUrl(whatsapp: unknown): string | null {
   if (typeof whatsapp !== "string") return null;
   const digits = whatsapp.replace(/\D/g, "");
@@ -53,7 +53,7 @@ export function buildWhatsAppUrl(whatsapp: unknown): string | null {
 }
 
 /** Instagram salvo em contacts.instagram -> link do perfil. Aceita
- * "@usuario" ou URL completa; sem usuario valido, null. */
+ * "@usuário" ou URL completa; sem usuário válido, null. */
 export function buildInstagramUrl(instagram: unknown): string | null {
   if (typeof instagram !== "string") return null;
   const handle = instagram
@@ -66,7 +66,7 @@ export function buildInstagramUrl(instagram: unknown): string | null {
   return `https://instagram.com/${handle}`;
 }
 
-/** Link externo (ex.: external_links.delivery_url): so http(s) valido.
+/** Link externo (ex.: external_links.delivery_url): só http(s) válido.
  * Qualquer outro valor e descartado (nunca vira href). */
 export function normalizeExternalUrl(url: unknown): string | null {
   if (typeof url !== "string") return null;
@@ -91,14 +91,14 @@ export function todayHours(
   return openingHours[WEEKDAY_KEYS[weekdayInAppTimeZone(now)]] ?? null;
 }
 
-/** Primeira imagem aprovada por sort_order (a visao ja filtra approved). */
+/** Primeira imagem aprovada por sort_order (a visao já filtra approved). */
 export function pickFirstImage(images: { storage_path: string; sort_order: number }[]): string | null {
   if (images.length === 0) return null;
   const sorted = [...images].sort((a, b) => a.sort_order - b.sort_order);
   return sorted[0].storage_path;
 }
 
-/** Cor hexadecimal valida (#rrggbb) para aplicar como cor da marca;
+/** Cor hexadecimal válida (#rrggbb) para aplicar como cor da marca;
  * qualquer outro valor e ignorado (nunca vira style). */
 export function isValidHexColor(value: string | null | undefined): value is string {
   return typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value.trim());

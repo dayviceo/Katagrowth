@@ -6,8 +6,8 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 
 const loginSchema = z.object({
-  email: z.string().email("E-mail invalido"),
-  password: z.string().min(1, "Senha obrigatoria"),
+  email: z.string().email("E-mail inválido"),
+  password: z.string().min(1, "Senha obrigatória"),
 });
 
 /** Login do operador da plataforma (Supabase Auth, e-mail/senha). */

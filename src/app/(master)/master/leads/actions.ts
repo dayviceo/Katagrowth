@@ -42,7 +42,7 @@ export async function createLeadAction(formData: FormData): Promise<void> {
   redirect("/master/leads");
 }
 
-/** CRM de leads: mudar estagio / proxima acao (somente platform_admin). */
+/** CRM de leads: mudar estagio / proxima ação (somente platform_admin). */
 export async function updateLeadAction(formData: FormData): Promise<void> {
   const admin = await requirePlatformAdmin();
   const parsed = updateLeadSchema.safeParse({

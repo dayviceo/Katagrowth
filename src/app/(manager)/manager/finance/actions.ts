@@ -20,12 +20,12 @@ function periodOf(formData: FormData): string {
   return PERIODS.includes(period) ? period : "month";
 }
 
-/** Sucesso: token novo faz o formulario de novo lancamento limpar. */
+/** Sucesso: token novo faz o formulario de novo lançamento limpar. */
 function savedUrl(formData: FormData, scope = "geral"): string {
   return `/manager/finance?period=${periodOf(formData)}&saved=${scope}-${Date.now()}`;
 }
 
-/** Erro: preserva periodo e token anterior para o formulario nao limpar. */
+/** Erro: preserva periodo e token anterior para o formulario não limpar. */
 function errorUrl(formData: FormData, message: string): string {
   const previous = formText(formData, "_saved");
   const saved = previous ? `&saved=${encodeURIComponent(previous)}` : "";
@@ -46,7 +46,7 @@ export async function createFinanceEntryAction(formData: FormData): Promise<void
   const { manager, client } = await requireCatalogWriter();
   const parsed = parseEntry(formData);
   if (!parsed.success) {
-    redirect(errorUrl(formData, parsed.error.issues[0]?.message ?? "Confira os campos do lancamento."));
+    redirect(errorUrl(formData, parsed.error.issues[0]?.message ?? "Confira os campos do lançamento."));
   }
   try {
     const entry = await createFinanceEntry(client, manager.tenantId, manager.user.id, parsed.data);
@@ -67,7 +67,7 @@ export async function updateFinanceEntryAction(formData: FormData): Promise<void
   const parsed = parseEntry(formData);
   const id = formText(formData, "id");
   if (!parsed.success || !id) {
-    redirect(errorUrl(formData, parsed.success ? "Lancamento invalido." : parsed.error.issues[0]?.message ?? "Confira os campos."));
+    redirect(errorUrl(formData, parsed.success ? "Lançamento inválido." : parsed.error.issues[0]?.message ?? "Confira os campos."));
   }
   try {
     await updateFinanceEntry(client, manager.tenantId, id, parsed.data);

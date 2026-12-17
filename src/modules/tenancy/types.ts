@@ -1,4 +1,4 @@
-/** tenancy - tipos. Tenant / dominio / membro. */
+/** tenancy - tipos. Tenant / domínio / membro. */
 export interface TenantRef { tenant_id: string }
 
 export type TenantStatus = "trial" | "active" | "suspended" | "cancelled";

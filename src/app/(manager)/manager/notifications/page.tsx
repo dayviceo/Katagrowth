@@ -33,6 +33,7 @@ import { Button } from "@/components/ui/button";
 /** Rótulo curto do tipo de aviso (tipos gravados pelo service). */
 const NOTIFICATION_TYPE_LABELS: Record<string, string> = {
   order_assigned: "Pedido atribuído",
+  order_issue: "Problema relatado pelo cliente",
   invite_accepted: "Convite aceito",
   shift_today: "Escala de hoje",
 };
@@ -54,11 +55,11 @@ export default async function NotificationsPage() {
         body: `Hoje: ${shift.entry.start}-${shift.entry.end}. Fique disponível na sua tela de trabalho.`,
         link: "/manager/notifications",
         dedupeKey: `shift:${manager.member.id}:${today}`,
-        // Gerado ao abrir a tela: nao apita push no proprio aparelho.
+        // Gerado ao abrir a tela: não apita push no próprio aparelho.
         push: false,
       });
     } catch {
-      /* sem 0021/servico: banner abaixo continua mostrando */
+      /* sem 0021/serviço: banner abaixo continua mostrando */
     }
   }
 
@@ -74,7 +75,9 @@ export default async function NotificationsPage() {
   const unreadLabel = unread === 1 ? "1 não lido" : `${unread} não lidos`;
   // Urgente de verdade: atribuição não lida ainda dentro do prazo.
   const urgentCount = notifications.filter(
-    (n) => !n.read_at && n.type === "order_assigned" && !isExpiredAssignment(n, now),
+    (n) =>
+      !n.read_at &&
+      ((n.type === "order_assigned" && !isExpiredAssignment(n, now)) || n.type === "order_issue"),
   ).length;
 
   const shiftBadge =
@@ -171,7 +174,8 @@ export default async function NotificationsPage() {
             // Atribuição vencida não é ação atual: rebaixada, sem
             // vermelho urgente e sem botão chamando para agir.
             const expired = isExpiredAssignment(n, now);
-            const urgent = !n.read_at && !expired && n.type === "order_assigned";
+            const urgent =
+              !n.read_at && !expired && (n.type === "order_assigned" || n.type === "order_issue");
             const typeLabel = NOTIFICATION_TYPE_LABELS[n.type];
             return (
               <Card

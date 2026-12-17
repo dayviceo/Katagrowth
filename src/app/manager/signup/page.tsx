@@ -79,7 +79,7 @@ export default async function ManagerSignupPage({
             </label>
             <label className="kg-label">
               E-mail (o mesmo do cadastro na Equipe)
-              <Input name="email" type="email" required autoComplete="email" placeholder="voce@email.com" defaultValue={searchParams.email ?? ""} />
+              <Input name="email" type="email" required autoComplete="email" placeholder="você@email.com" defaultValue={searchParams.email ?? ""} />
             </label>
             <label className="kg-label">
               Crie sua senha (mínimo 8 caracteres)
@@ -113,7 +113,7 @@ export default async function ManagerSignupPage({
           <p className="text-base font-semibold text-[var(--kg-text)]">Já criou a conta e falta confirmar o e-mail?</p>
           <form action={resendConfirmation} className="mt-3 flex flex-col gap-2">
             <input type="hidden" name="back" value="/manager/signup" />
-            <Input name="email" type="email" required defaultValue={searchParams.email ?? ""} placeholder="voce@email.com" aria-label="E-mail para reenviar a confirmação" />
+            <Input name="email" type="email" required defaultValue={searchParams.email ?? ""} placeholder="você@email.com" aria-label="E-mail para reenviar a confirmação" />
             <Button type="submit" variant="secondary" className="w-full">Reenviar e-mail de confirmação</Button>
           </form>
           {searchParams.message === "confirmation-resent" && (

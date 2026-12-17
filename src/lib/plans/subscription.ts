@@ -20,7 +20,7 @@ export function canTransition(from: SubscriptionStatus, to: SubscriptionStatus):
   return SUBSCRIPTION_TRANSITIONS[from].includes(to);
 }
 
-/** Menu sai do ar / Manager fica so leitura nestes estados. */
+/** Menu sai do ar / Manager fica só leitura nestes estados. */
 export function isTenantSuspendedForPublic(status: SubscriptionStatus): boolean {
   return status === "SUSPENDED" || status === "EXPIRED";
 }

@@ -1,12 +1,12 @@
 "use server";
 
 /**
- * Operacao de pedidos com permissao por funcao x tipo x status
+ * Operacao de pedidos com permissão por função x tipo x status
  * (prioridade global, relato do Dayvidson 2026-12-16 04:36 -03).
- * TODA acao e conferida no servidor via allowedOrderActions():
- * garcom so mesa, entregador so delivery, cozinha nao cancela nem
+ * TODA ação e conferida no servidor via allowedOrderActions():
+ * garçom só mesa, entregador só delivery, cozinha não cancela nem
  * conclui mesa/delivery, cancelar e de dono/gerente/atendente.
- * A mesma action serve Pedidos, Cozinha, Garcom, Entregas e o
+ * A mesma action serve Pedidos, Cozinha, Garçom, Entregas e o
  * alerta global (qualquer aba) — back_to volta para a tela de origem
  * (lista fechada, nunca URL livre do cliente).
  */
@@ -91,7 +91,7 @@ async function performOrderAction(
   }
   if (!order) redirect(`${back}?error=transition`);
 
-  // Permissao no servidor: funcao x tipo x status x atribuicao.
+  // Permissao no servidor: função x tipo x status x atribuição.
   if (!allowedOrderActions(manager.role, order, manager.member.id).includes(action)) {
     redirect(`${back}?error=role`);
   }
@@ -114,9 +114,9 @@ async function performOrderAction(
       if (!toStatus) redirect(`${back}?error=invalid`);
       const cancelReason = action === "cancel" ? formText(formData, "cancel_reason") || null : null;
       const settings = await getOperationSettings(client, manager.tenantId);
-      // Fluxo automatico da cozinha: aceitar PELA COZINHA/atendimento
-      // ja entra preparando. Garcom/entregador aceitar so confirma o
-      // pedido; a cozinha ainda comeca o preparo (e e alertada).
+      // Fluxo automático da cozinha: aceitar PELA COZINHA/atendimento
+      // já entra preparando. Garçom/entregador aceitar só confirma o
+      // pedido; a cozinha ainda começa o preparo (e e alertada).
       const kitchenSideAccept =
         action === "accept" && manager.role !== "waiter" && manager.role !== "courier";
       if (kitchenSideAccept && settings.kitchenFlow === "auto") {
@@ -151,7 +151,7 @@ async function performOrderAction(
           try {
             await assignReadyOrders(service, manager.tenantId, manager.user.id);
           } catch {
-            /* pronto gravado; atribuicao refeita quando alguem ficar disponivel */
+            /* pronto gravado; atribuição refeita quando alguem ficar disponível */
           }
         }
       }
@@ -167,7 +167,7 @@ async function performOrderAction(
   redirect(`${back}?saved=${action === "nudge" ? "nudged" : "1"}`);
 }
 
-/** Acao de operacao (aceitar, preparar, pronto, levar, chamar atencao...). */
+/** Acao de operação (aceitar, preparar, pronto, levar, chamar atenção...). */
 export async function operateOrderAction(formData: FormData): Promise<void> {
   const back = safeBack(formText(formData, "back_to"), "/manager/orders");
   const action = formText(formData, "action") as OrderAction;
@@ -177,7 +177,7 @@ export async function operateOrderAction(formData: FormData): Promise<void> {
 
 /**
  * Compatibilidade: modal de cancelamento e botoes antigos mandam
- * to_status. Traduz para a acao e passa pela MESMA trava de permissao.
+ * to_status. Traduz para a ação e passa pela MESMA trava de permissão.
  */
 export async function updateOrderStatusAction(formData: FormData): Promise<void> {
   const toStatus = formText(formData, "to_status") as OrderStatus;

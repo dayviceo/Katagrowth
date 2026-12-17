@@ -21,24 +21,24 @@ import { IdentityHeader } from "@/components/ui/page-identity";
  * EQUIPE E OPERACAO - painel da cozinha (TV/notebook/celular).
  * Cards grandes legiveis de longe, colunas Novos -> Preparando ->
  * Prontos, tipo em destaque. Botoes conforme o fluxo do dono
- * (manual/automatico). Ao marcar pronto, garcom/entregador disponivel
- * e atribuido automaticamente; retirada avisa o cliente no balcao.
+ * (manual/automático). Ao marcar pronto, garçom/entregador disponível
+ * e atribuído automaticamente; retirada avisa o cliente no balcão.
  *
  * Sprint 2 Confianca P1 (Parte B): leitura de longe e tamanho +
- * contraste medido (WCAG), nao so cor. Titulo de coluna 30px branco
- * sobre ink-950 (18.52:1), descricao 18px branca (18.52:1), itens
- * 24px brancos sobre ink-900 (16.53:1), proximo passo ink-950 sobre
+ * contraste medido (WCAG), não só cor. Titulo de coluna 30px branco
+ * sobre ink-950 (18.52:1), descrição 18px branca (18.52:1), itens
+ * 24px brancos sobre ink-900 (16.53:1), próximo passo ink-950 sobre
  * amber-400 (11.09:1).
  *
  * Correcao UX cozinha mobile (screenshots 2026-12-16 18:04): titulo,
- * descricao e colunas apareciam brancos sobre fundo claro no celular.
+ * descrição e colunas apareciam brancos sobre fundo claro no celular.
  * Causa real: as classes do fundo escuro eram montadas por template
  * em page-identity.tsx e o Tailwind podava `.kg-id-tv`/`.kg-page-tv`
- * do CSS gerado, mantendo so o texto branco das regras filhas.
+ * do CSS gerado, mantendo só o texto branco das regras filhas.
  * Correcao na causa: literais completos em page-identity.tsx +
  * especificidade dupla em globals.css; painel escuro inteiro no
  * celular e na TV, fundo e texto sempre coerentes. Contrastes
- * medidos (AA, maioria AAA): titulo/descricao/colunas branco sobre
+ * medidos (AA, maioria AAA): titulo/descrição/colunas branco sobre
  * ink-950 18.52:1, rotulo brand-200 12.00:1, contadores ink-950
  * sobre branco 18.52:1, resumo ink-950 sobre amber-400 11.09:1,
  * vazio branco sobre ink-900 16.53:1, som branco 16.53:1 / aviso

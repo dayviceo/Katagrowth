@@ -1,7 +1,7 @@
 "use client";
 
 /** Rede de seguranca geral (P0-2): qualquer tela que falhar mostra
- * recuperacao em pt-BR em vez da tela padrao do Next. */
+ * recuperacao em pt-BR em vez da tela padrão do Next. */
 import { ErrorScreen } from "@/components/ErrorScreen";
 
 export default function RootError({

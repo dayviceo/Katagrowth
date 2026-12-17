@@ -33,7 +33,7 @@ const ERROR_MESSAGES: Record<string, string> = {
  * FOOD MANAGER - Cardápio (Fase 4).
  * CRUD de categorias e produtos do tenant. Limites do plano sao
  * mostrados e aplicados na criacao (ver actions.ts). Staff ve tudo,
- * mas so owner/manager escrevem.
+ * mas só owner/manager escrevem.
  */
 export default async function CatalogPage({
   searchParams,

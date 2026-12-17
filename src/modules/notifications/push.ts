@@ -2,22 +2,22 @@
  * notifications/push - Web Push (PWA) REAL no servidor (Edge).
  *
  * Envio de verdade via webpush.ts (RFC 8291 aes128gcm + VAPID RFC
- * 8292, so WebCrypto/fetch): busca as assinaturas em push_subscriptions
+ * 8292, só WebCrypto/fetch): busca as assinaturas em push_subscriptions
  * (migration 0021), envia para cada aparelho em paralelo e apaga a
- * linha quando o servico de push responde 404/410 (assinatura morta).
+ * linha quando o serviço de push responde 404/410 (assinatura morta).
  *
- * Configuracao (uma vez, gratuita):
+ * Configuração (uma vez, gratuita):
  *   NEXT_PUBLIC_VAPID_PUBLIC_KEY  (publica, vai ao navegador)
  *   VAPID_PRIVATE_KEY             (server-only; 32 bytes raw base64url
  *                                  do `web-push generateVAPIDKeys`,
  *                                  ou PKCS8)
  *   VAPID_SUBJECT                 (ex.: mailto:contato@katagrowth.com.br)
  * Sem as tres, nada quebra: sent=false com o motivo, e a tela de avisos
- * diz honestamente que o push esta pendente de configuracao.
+ * diz honestamente que o push esta pendente de configuração.
  * WhatsApp/SMS automaticos sao fase paga separada.
  *
- * Best-effort por contrato: nenhuma funcao daqui lanca — quem chama
- * (pedido novo, convite, atribuicao) nunca falha por causa do push.
+ * Best-effort por contrato: nenhuma função daqui lanca — quem chama
+ * (pedido novo, convite, atribuição) nunca falha por causa do push.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
@@ -37,7 +37,7 @@ export interface PushSendResult {
   sent: boolean;
   /** Assinaturas encontradas para o(s) membro(s). */
   subscriptions: number;
-  /** Entregas aceitas pelo servico de push (HTTP 2xx). */
+  /** Entregas aceitas pelo serviço de push (HTTP 2xx). */
   delivered: number;
   /** Assinaturas expiradas (404/410) apagadas do banco. */
   removed: number;
@@ -45,7 +45,7 @@ export interface PushSendResult {
 }
 
 export interface PushSendOptions extends SendPushOptions {
-  /** Ambiente injetavel para teste; padrao process.env. */
+  /** Ambiente injetavel para teste; padrão process.env. */
   env?: Record<string, string | undefined>;
 }
 
@@ -83,7 +83,7 @@ async function sendToSubscriptions(
       subscriptions: rows.length,
       delivered: 0,
       removed: 0,
-      reason: "Push pendente de configuracao: faltam as chaves VAPID no ambiente.",
+      reason: "Push pendente de configuração: faltam as chaves VAPID no ambiente.",
     };
   }
   if (rows.length === 0) {
@@ -122,7 +122,7 @@ async function sendToSubscriptions(
         (removed > 0 ? ` ${removed} assinatura(s) expirada(s) removida(s).` : "")
       : removed === rows.length
         ? "Todas as assinaturas estavam expiradas e foram removidas."
-        : `Push nao entregue (${failures
+        : `Push não entregue (${failures
             .map((r) => (r.status > 0 ? `HTTP ${r.status}` : (r.error ?? "sem resposta")))
             .join("; ")}).`;
   return { sent: delivered > 0, subscriptions: rows.length, delivered, removed, reason };
@@ -134,7 +134,7 @@ function failureResult(error: unknown): PushSendResult {
     subscriptions: 0,
     delivered: 0,
     removed: 0,
-    reason: `Push nao enviado: ${error instanceof Error ? error.message : "erro desconhecido"}.`,
+    reason: `Push não enviado: ${error instanceof Error ? error.message : "erro desconhecido"}.`,
   };
 }
 
@@ -178,7 +178,7 @@ export async function sendWebPushToMembers(
 }
 
 /**
- * Envia push para os membros ATIVOS das funcoes dadas no tenant
+ * Envia push para os membros ATIVOS das funções dadas no tenant
  * (ex.: pedido novo para dono/gerente/atendente/cozinha + quem leva).
  */
 export async function sendWebPushToRoles(
@@ -195,7 +195,7 @@ export async function sendWebPushToRoles(
         subscriptions: 0,
         delivered: 0,
         removed: 0,
-        reason: "Nenhuma funcao para avisar.",
+        reason: "Nenhuma função para avisar.",
       };
     }
     const { data, error } = await service

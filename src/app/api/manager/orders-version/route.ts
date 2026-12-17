@@ -3,16 +3,16 @@ export const runtime = "edge";
 
 /**
  * VERSAO LEVE DOS PEDIDOS ABERTOS (Sprint Estabilidade P0-1).
- * As telas Pedidos/Cozinha/Garcom/Entregas pollam ISTO a cada ~8s e so
+ * As telas Pedidos/Cozinha/Garçom/Entregas pollam ISTO a cada ~8s e só
  * fazem router.refresh() (SSR inteiro) quando a assinatura muda — antes
  * era refresh total a cada ciclo, estourando o Worker (Erro 1102).
  *
- * Custo por poll: sessao enxuta (auth + 1 consulta de membro) + UMA
+ * Custo por poll: sessão enxuta (auth + 1 consulta de membro) + UMA
  * consulta enxuta de pedidos abertos (colunas da assinatura, limite
  * OPEN_ORDERS_LIMIT, mesmo conjunto que listOrders lista). Sem itens,
- * sem render, sem escrita — EXCETO expirar atribuicao vencida quando a
- * propria consulta mostra uma vencida (ai expira/reatribui e rele uma
- * vez, para a assinatura ja refletir o estado novo).
+ * sem render, sem escrita — EXCETO expirar atribuição vencida quando a
+ * própria consulta mostra uma vencida (ai expira/reatribui e rele uma
+ * vez, para a assinatura já refletir o estado novo).
  */
 import { NextResponse } from "next/server";
 import { getPollingMember } from "@/lib/auth/polling-session";
@@ -32,7 +32,7 @@ const LEGACY_COLUMNS = "id, status, updated_at, assigned_member_id, delivery_sta
 
 export async function GET() {
   const member = await getPollingMember();
-  if (!member) return NextResponse.json({ error: "Nao autenticado." }, { status: 401 });
+  if (!member) return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
 
   const client = createSessionClient();
   const fetchOpen = async (): Promise<OrderVersionRow[] | null> => {
@@ -56,7 +56,7 @@ export async function GET() {
   let rows = await fetchOpen();
   if (rows === null) {
     // Falha transitória: 503 faz o cliente aplicar backoff em vez de
-    // tratar assinatura vazia como "mudou" e recarregar a pagina.
+    // tratar assinatura vazia como "mudou" e recarregar a página.
     return NextResponse.json({ error: "Indisponivel." }, { status: 503 });
   }
 
@@ -65,7 +65,7 @@ export async function GET() {
       await expireAssignments(createServiceRoleClient(), member.tenantId, member.userId);
       rows = (await fetchOpen()) ?? rows;
     } catch {
-      /* sem servico: assinatura com flag expired ainda dispara refresh */
+      /* sem serviço: assinatura com flag expired ainda dispara refresh */
     }
   }
 

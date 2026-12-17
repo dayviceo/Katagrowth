@@ -4,8 +4,8 @@
  * Entrar com Google (Supabase OAuth). Gratuito, mas o provedor precisa
  * estar LIGADO no Supabase (Authentication > Providers > Google) com
  * as credenciais do Google Cloud — passo do dono, documentado no
- * relatorio. Se estiver desligado, o erro vira mensagem honesta na
- * tela (nada de botao morto silencioso).
+ * relatório. Se estiver desligado, o erro vira mensagem honesta na
+ * tela (nada de botão morto silencioso).
  */
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";

@@ -2,10 +2,10 @@
  * Formatacao de valores (pt-BR). Precos sempre em centavos no banco.
  *
  * FUSO UNICO DO APP: America/Sao_Paulo. Toda data/hora exibida e todo
- * agrupamento por dia (financeiro, escala, horario de funcionamento,
+ * agrupamento por dia (financeiro, escala, horário de funcionamento,
  * dedupe de aviso) usa este fuso, nunca o do servidor (UTC no Edge)
  * nem o do aparelho. Instantes vem do banco em UTC (timestamptz);
- * converter so na exibicao/agrupamento, nunca no calculo financeiro.
+ * converter só na exibicao/agrupamento, nunca no calculo financeiro.
  */
 export const APP_TIME_ZONE = "America/Sao_Paulo";
 
@@ -35,7 +35,7 @@ export function formatDateTime(iso: string | null): string {
 /**
  * Data de um instante no fuso do app. Ex.: "16/12/2026".
  * Data pura "YYYY-MM-DD" (entry_date, dia do grafico) e data de
- * calendario, sem hora: exibida como esta, sem deslocar o dia pelo fuso.
+ * calendário, sem hora: exibida como esta, sem deslocar o dia pelo fuso.
  */
 export function formatDate(iso: string | null): string {
   if (!iso) return "—";
@@ -71,7 +71,7 @@ export function dateKeyInAppTimeZone(instant: Date): string {
   }).format(instant);
 }
 
-/** Dia da semana (0=domingo ... 6=sabado) de um instante no fuso do app. */
+/** Dia da semana (0=domingo ... 6=sábado) de um instante no fuso do app. */
 export function weekdayInAppTimeZone(instant: Date): number {
   const [y, m, d] = dateKeyInAppTimeZone(instant).split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d)).getUTCDay();

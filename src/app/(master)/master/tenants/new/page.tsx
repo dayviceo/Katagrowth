@@ -16,7 +16,7 @@ const ERROR_MESSAGES: Record<string, string> = {
  * DAYVI MASTER - novo cliente (Fase 3).
  * Cria apenas o tenant. Não cria assinatura, não cobra nada e não libera
  * acesso pago: o status inicial 'trial' e o default do banco (0002) e
- * sera reconciliado com D3 (sem trial) na Fase 8.
+ * será reconciliado com D3 (sem trial) na Fase 8.
  */
 export default function NewTenantPage({ searchParams }: { searchParams: { error?: string } }) {
   const errorMessage = searchParams.error ? ERROR_MESSAGES[searchParams.error] : null;
@@ -52,7 +52,7 @@ export default function NewTenantPage({ searchParams }: { searchParams: { error?
           </div>
         </form>
         <p className="kg-alert-warn mt-5">
-          O cliente nasce com status &apos;trial&apos; (default do banco). Isso
+          O cliente nasce com status &após;trial&após; (default do banco). Isso
           não é um período gratuito de uso (D3: sem trial): a assinatura e o
           pagamento serão tratados na Fase 8, com confirmação somente por
           webhook Asaas validado.

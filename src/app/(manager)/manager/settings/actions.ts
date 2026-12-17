@@ -12,7 +12,7 @@ import { createServiceRoleClient } from "@/lib/supabase/server";
 import { operationSettingsSchema } from "@/modules/team/schemas";
 import { saveOperationSettings } from "@/modules/team/service";
 
-/** Salva horarios, contatos e links externos do restaurante. */
+/** Salva horários, contatos e links externos do restaurante. */
 export async function saveSettingsAction(formData: FormData): Promise<void> {
   const { manager, client } = await requireCatalogWriter();
   const openingHours: Record<string, { open: string; close: string }> = {};
@@ -57,7 +57,7 @@ export async function saveSettingsAction(formData: FormData): Promise<void> {
   redirect("/manager/settings?saved=1");
 }
 
-/** Salva a configuracao de pedidos em menu_options.orders (preserva o resto). */
+/** Salva a configuração de pedidos em menu_options.orders (preserva o resto). */
 export async function saveOrderSettingsAction(formData: FormData): Promise<void> {
   const { manager, client } = await requireCatalogWriter();
   const etaRaw = formText(formData, "eta_minutes");
@@ -95,8 +95,8 @@ export async function saveOrderSettingsAction(formData: FormData): Promise<void>
   redirect("/manager/settings?saved=1");
 }
 
-/** Salva a operacao da equipe: atribuicao automatica, fluxo da
- * cozinha (manual/automatico) e entregas simultaneas por pessoa. */
+/** Salva a operação da equipe: atribuição automática, fluxo da
+ * cozinha (manual/automático) e entregas simultâneas por pessoa. */
 export async function saveOperationSettingsAction(formData: FormData): Promise<void> {
   const { manager } = await requireCatalogWriter();
   const parsed = operationSettingsSchema.safeParse({

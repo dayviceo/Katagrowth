@@ -1,12 +1,12 @@
 /**
- * catalog - servico de dominio (Fase 4: FOOD MANAGER).
- * Todas as funcoes recebem o cliente de SESSAO do membro e o tenant_id
+ * catalog - serviço de domínio (Fase 4: FOOD MANAGER).
+ * Todas as funções recebem o cliente de SESSAO do membro e o tenant_id
  * resolvido do vinculo em tenant_members (nunca do cliente). O RLS
  * (0008, policies *_tenant_access) reforca o isolamento no banco: mesmo
- * que o frontend envie outro tenant_id, o banco so devolve/grava linhas
- * do tenant do usuario. Soft-delete via deleted_at; nada e apagado de
+ * que o frontend envie outro tenant_id, o banco só devolve/grava linhas
+ * do tenant do usuário. Soft-delete via deleted_at; nada e apagado de
  * verdade. Limites de plano sao checados nas server actions (ver
- * src/lib/manager/limits.ts), nao aqui.
+ * src/lib/manager/limits.ts), não aqui.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
@@ -250,7 +250,7 @@ export async function listAddonOptions(client: SupabaseClient, tenantId: string,
     .eq("group_id", groupId)
     .is("deleted_at", null)
     .order("created_at", { ascending: true });
-  if (error) throw new Error(`Falha ao listar opcoes: ${error.message}`);
+  if (error) throw new Error(`Falha ao listar opções: ${error.message}`);
   return (data ?? []) as AddonOption[];
 }
 
@@ -271,7 +271,7 @@ export async function createAddonGroup(client: SupabaseClient, input: unknown): 
   return data as AddonGroup;
 }
 
-/** Edita grupo existente sem remover/recriar (vinculos e opcoes ficam). */
+/** Edita grupo existente sem remover/recriar (vinculos e opções ficam). */
 export async function updateAddonGroup(client: SupabaseClient, input: unknown): Promise<AddonGroup> {
   const parsed = updateAddonGroupSchema.parse(input);
   const { data, error } = await client
@@ -288,7 +288,7 @@ export async function updateAddonGroup(client: SupabaseClient, input: unknown): 
     .select(GROUP_COLS)
     .maybeSingle();
   if (error) throw new Error(`Falha ao editar grupo de adicionais: ${error.message}`);
-  if (!data) throw new Error("Grupo de adicionais nao encontrado neste restaurante.");
+  if (!data) throw new Error("Grupo de adicionais não encontrado neste restaurante.");
   return data as AddonGroup;
 }
 
@@ -315,11 +315,11 @@ export async function createAddonOption(client: SupabaseClient, input: unknown):
     })
     .select(OPTION_COLS)
     .single();
-  if (error) throw new Error(`Falha ao criar opcao: ${error.message}`);
+  if (error) throw new Error(`Falha ao criar opção: ${error.message}`);
   return data as AddonOption;
 }
 
-/** Edita opcao existente (ex.: corrigir Bacon de R$ 0,00 para R$ 5,00). */
+/** Edita opção existente (ex.: corrigir Bacon de R$ 0,00 para R$ 5,00). */
 export async function updateAddonOption(client: SupabaseClient, input: unknown): Promise<AddonOption> {
   const parsed = updateAddonOptionSchema.parse(input);
   const { data, error } = await client
@@ -334,8 +334,8 @@ export async function updateAddonOption(client: SupabaseClient, input: unknown):
     .is("deleted_at", null)
     .select(OPTION_COLS)
     .maybeSingle();
-  if (error) throw new Error(`Falha ao editar opcao: ${error.message}`);
-  if (!data) throw new Error("Opcao de adicional nao encontrada neste restaurante.");
+  if (error) throw new Error(`Falha ao editar opção: ${error.message}`);
+  if (!data) throw new Error("Opcao de adicional não encontrada neste restaurante.");
   return data as AddonOption;
 }
 
@@ -346,7 +346,7 @@ export async function deleteAddonOption(client: SupabaseClient, tenantId: string
     .eq("id", id)
     .eq("tenant_id", tenantId)
     .is("deleted_at", null);
-  if (error) throw new Error(`Falha ao remover opcao: ${error.message}`);
+  if (error) throw new Error(`Falha ao remover opção: ${error.message}`);
 }
 
 export async function listProductAddonGroups(client: SupabaseClient, tenantId: string, productId: string): Promise<ProductAddonGroup[]> {

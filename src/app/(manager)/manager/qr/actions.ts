@@ -16,7 +16,7 @@ import {
 
 /**
  * QR Codes e mesas (Fase 7). Owner/manager escrevem; staff e
- * somente leitura (requireCatalogWriter). O tenant vem da sessao.
+ * somente leitura (requireCatalogWriter). O tenant vem da sessão.
  * Portao de plano: max_tables (proposto, D2) — Start 0, Grow 20,
  * Pro 100. O QR geral do menu vale em qualquer plano.
  */

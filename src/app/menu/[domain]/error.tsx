@@ -1,7 +1,7 @@
 "use client";
 
-/** Erro no cardapio do cliente (P0-2): tentar de novo ou voltar ao
- * cardapio deste restaurante (caminho deduzido da tela atual). */
+/** Erro no cardápio do cliente (P0-2): tentar de novo ou voltar ao
+ * cardápio deste restaurante (caminho deduzido da tela atual). */
 import { ErrorScreen } from "@/components/ErrorScreen";
 
 export default function MenuError({

@@ -21,7 +21,7 @@ const STAGES = leadStageSchema.options;
 
 /**
  * DAYVI MASTER - CRM de leads (Fase 3).
- * Lista, cria e muda o estágio / próxima acao. Leads ainda sem tenant
+ * Lista, cria e muda o estágio / próxima ação. Leads ainda sem tenant
  * (tenant_id null) sao contatos comerciais, não clientes.
  */
 export default async function LeadsPage({ searchParams }: { searchParams: { error?: string } }) {

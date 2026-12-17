@@ -2,15 +2,15 @@
  * Recuperacao de senha (correcao pos-Fase 6, 2026-12-14).
  *
  * Motivo: o e-mail de recuperacao do Supabase apontava para
- * localhost:3000 (Site URL nunca configurada) e o app nao tinha tela
+ * localhost:3000 (Site URL nunca configurada) e o app não tinha tela
  * para definir a senha nova. Este modulo concentra as regras puras
  * do fluxo para serem testaveis sem rede:
- * - destino pos-reset so pode ser caminho interno conhecido
+ * - destino pos-reset só pode ser caminho interno conhecido
  *   (/manager/login ou /master/login), nunca URL externa;
  * - o redirectTo do e-mail e montado a partir da origem real da
  *   requisicao (ou NEXT_PUBLIC_SITE_URL), sempre para
  *   /auth/reset-password;
- * - senha nova exige minimo de 8 caracteres e confirmacao igual.
+ * - senha nova exige mínimo de 8 caracteres e confirmação igual.
  */
 
 export const ALLOWED_POST_RESET_PATHS = ["/manager/login", "/master/login"] as const;
@@ -31,7 +31,7 @@ export function sanitizePostResetPath(raw: string | null | undefined): PostReset
  * Monta o redirectTo enviado ao Supabase no e-mail de recuperacao.
  * `origin` vem de window.location.origin no navegador; se vier vazio,
  * usa NEXT_PUBLIC_SITE_URL; sem nenhum dos dois, devolve caminho
- * relativo (o Supabase exige URL absoluta na allowlist, entao o
+ * relativo (o Supabase exige URL absoluta na allowlist, então o
  * Site URL precisa estar configurado no painel — ver checklist).
  */
 export function buildResetRedirectUrl(origin: string | null | undefined): string {
@@ -51,7 +51,7 @@ export function validateNewPassword(password: string, confirmation: string): Pas
     return { ok: false, message: `A senha precisa ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.` };
   }
   if (password !== confirmation) {
-    return { ok: false, message: "A senha e a confirmacao nao conferem." };
+    return { ok: false, message: "A senha e a confirmação não conferem." };
   }
   return { ok: true };
 }

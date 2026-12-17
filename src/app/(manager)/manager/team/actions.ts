@@ -1,8 +1,8 @@
 "use server";
 
 /**
- * EQUIPE E OPERACAO - cadastro de funcionarios (dono/gerente).
- * Convite por e-mail: o funcionario cria a propria conta em
+ * EQUIPE E OPERACAO - cadastro de funcionários (dono/gerente).
+ * Convite por e-mail: o funcionário cria a própria conta em
  * /manager/signup com o mesmo e-mail e o vinculo ativa ao entrar.
  * Ninguem define nem ve a senha do outro.
  */
@@ -42,9 +42,9 @@ function requestOrigin(): string {
 }
 
 /**
- * Tenta o e-mail automatico do convite (Brevo gratuito) e registra o
- * resultado em audit_logs (enviado/falhou/nao configurado). Nunca lanca:
- * falha de e-mail nao bloqueia o convite — link e WhatsApp seguem.
+ * Tenta o e-mail automático do convite (Brevo gratuito) e registra o
+ * resultado em audit_logs (enviado/falhou/não configurado). Nunca lanca:
+ * falha de e-mail não bloqueia o convite — link e WhatsApp seguem.
  */
 async function tryInviteEmail(
   service: SupabaseClient,
@@ -71,7 +71,7 @@ async function tryInviteEmail(
       sent: false,
       channel: "email",
       status: "failed",
-      reason: "Falha inesperada ao tentar o e-mail. O convite continua valido pelo link/WhatsApp.",
+      reason: "Falha inesperada ao tentar o e-mail. O convite continua válido pelo link/WhatsApp.",
       messageId: null,
     }),
   );
@@ -108,7 +108,7 @@ export async function inviteTeamMemberAction(formData: FormData): Promise<void> 
     role,
   });
   if (!parsed.success || !isMemberRole(role)) {
-    redirect(`/manager/team?error=${encodeURIComponent(parsed.success ? "Funcao invalida." : parsed.error.issues[0]?.message ?? "Confira os campos.")}`);
+    redirect(`/manager/team?error=${encodeURIComponent(parsed.success ? "Função inválida." : parsed.error.issues[0]?.message ?? "Confira os campos.")}`);
   }
   let inviteToken: string | null = null;
   let memberId = "";
@@ -156,7 +156,7 @@ export async function editTeamMemberAction(formData: FormData): Promise<void> {
     role,
   });
   if (!parsed.success || !isMemberRole(role)) {
-    redirect(`/manager/team?error=${encodeURIComponent(parsed.success ? "Funcao invalida." : parsed.error.issues[0]?.message ?? "Confira os campos.")}`);
+    redirect(`/manager/team?error=${encodeURIComponent(parsed.success ? "Função inválida." : parsed.error.issues[0]?.message ?? "Confira os campos.")}`);
   }
   try {
     await editTeamMember(service, manager.tenantId, { userId: manager.user.id, role: manager.role }, {
@@ -226,7 +226,7 @@ export async function regenerateInviteLinkAction(formData: FormData): Promise<vo
         tenantId: manager.tenantId,
         actorId: manager.user.id,
         memberId,
-        employeeName: regenerated.member.display_name ?? "funcionario",
+        employeeName: regenerated.member.display_name ?? "funcionário",
         email: regenerated.member.invited_email,
         role: regenerated.member.role,
         restaurantName: manager.tenant.name,
@@ -241,7 +241,7 @@ export async function regenerateInviteLinkAction(formData: FormData): Promise<vo
   redirect(`/manager/team?saved=invite-link&invite_member=${memberId}&invite_token=${token}&email_status=${emailStatus}`);
 }
 
-/** Escala simples: dias marcados + inicio/fim iguais para os dias. */
+/** Escala simples: dias marcados + início/fim iguais para os dias. */
 export async function saveMemberScheduleAction(formData: FormData): Promise<void> {
   const { manager, service } = await teamContext();
   const memberId = formText(formData, "member_id");
@@ -253,7 +253,7 @@ export async function saveMemberScheduleAction(formData: FormData): Promise<void
     .filter(isValidScheduleEntry);
   if (!memberId || (days.length > 0 && schedule.length !== days.length)) {
     redirect(
-      `/manager/team?error=${encodeURIComponent("Escala invalida: confira os dias e os horarios (inicio antes do fim).")}`,
+      `/manager/team?error=${encodeURIComponent("Escala inválida: confira os dias e os horários (início antes do fim).")}`,
     );
   }
   try {

@@ -9,18 +9,30 @@
  * modal de confirmação; depois do aceite, texto honesto.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { formatBRL } from "@/lib/format";
+import { formatBRL, formatDateTime } from "@/lib/format";
+import { elapsedMinutes, formatElapsed } from "@/modules/orders/active-view";
 import {
+  activeOrderStorageKey,
   canCustomerCancel,
   canRateOrder,
+  canReportOrderIssue,
   lastMenuStorageKey,
+  ORDER_HISTORY_KEY,
+  ORDER_ISSUE_CATEGORIES,
+  ORDER_ISSUE_LABELS,
   parseLastMenuPath,
+  parseOrderHistory,
+  serializeSavedOrder,
   trackingMessage,
+  trackingStepLabels,
+  upsertOrderHistory,
+  validateOrderIssue,
 } from "@/modules/orders/customer";
 import {
   FULFILLMENT_LABELS,
-  ORDER_STATUS_LABELS,
   PAYMENT_LABELS,
+  type OrderIssue,
+  type OrderIssueCategory,
   type OrderStatus,
   type OrderWithItems,
   type ReorderLine,
@@ -72,6 +84,12 @@ export function OrderTracking({ token }: { token: string }) {
   const [reordering, setReordering] = useState(false);
   const [reorderNotice, setReorderNotice] = useState<string | null>(null);
   const cancelConfirmRef = useRef<HTMLButtonElement>(null);
+  const [issueCategory, setIssueCategory] = useState<OrderIssueCategory | null>(null);
+  const [issueMessage, setIssueMessage] = useState("");
+  const [issueSending, setIssueSending] = useState(false);
+  const [issueSent, setIssueSent] = useState<OrderIssue | null>(null);
+  const [issueEditing, setIssueEditing] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   const load = useCallback(async (): Promise<boolean> => {
     try {
@@ -81,7 +99,7 @@ export function OrderTracking({ token }: { token: string }) {
         return false;
       }
       const next = (await res.json()) as OrderWithItems;
-      // Sem mudanca (status/updated_at iguais), nao re-renderiza.
+      // Sem mudanca (status/updated_at iguais), não re-renderiza.
       setOrder((prev) =>
         prev && prev.status === next.status && prev.updated_at === next.updated_at
           ? prev
@@ -100,6 +118,41 @@ export function OrderTracking({ token }: { token: string }) {
   // Adaptativo: aba oculta pausa, volta com poll imediato, erro com
   // backoff (8s -> 16s -> 30s); status final para de vez (P0-1).
   useAdaptivePoll(load, 8000, !isFinal);
+
+  // Relógio do "há X min" sem depender de mudança de status.
+  useEffect(() => {
+    const timer = window.setInterval(() => setNowMs(Date.now()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  // Pedido salvo no aparelho: faixa "Acompanhar pedido" no cardápio
+  // e "Meus pedidos" encontram este pedido sem o link solto.
+  useEffect(() => {
+    if (!order?.tenant_slug) return;
+    try {
+      const saved = {
+        token,
+        tenantSlug: order.tenant_slug,
+        shortCode: order.short_code ?? null,
+        placedAt: order.created_at,
+      };
+      window.localStorage.setItem(
+        activeOrderStorageKey(order.tenant_slug),
+        serializeSavedOrder(saved),
+      );
+      window.localStorage.setItem(
+        ORDER_HISTORY_KEY,
+        JSON.stringify(
+          upsertOrderHistory(
+            parseOrderHistory(window.localStorage.getItem(ORDER_HISTORY_KEY)),
+            saved,
+          ),
+        ),
+      );
+    } catch {
+      /* sem storage: acompanhamento segue pelo link */
+    }
+  }, [order?.tenant_slug, order?.short_code, order?.created_at, token]);
 
   useEffect(() => {
     if (confirmCancel) cancelConfirmRef.current?.focus();
@@ -247,7 +300,41 @@ export function OrderTracking({ token }: { token: string }) {
     }
   }
 
+  async function doReportIssue() {
+    const validationError = validateOrderIssue(issueCategory, issueMessage);
+    if (validationError || !issueCategory) {
+      setActionError(validationError ?? "Escolha o que aconteceu com o pedido.");
+      return;
+    }
+    setIssueSending(true);
+    setActionError(null);
+    try {
+      const res = await fetch(`/api/orders/${token}/issue`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ category: issueCategory, message: issueMessage.trim() || null }),
+      });
+      const payload = (await res.json().catch(() => null)) as {
+        issue?: OrderIssue;
+        error?: string;
+      } | null;
+      if (!res.ok || !payload?.issue) {
+        setActionError(payload?.error ?? "Não foi possível enviar o relato agora.");
+        return;
+      }
+      setIssueSent(payload.issue);
+      setIssueEditing(false);
+      await load();
+    } catch {
+      setActionError("Sem conexão para enviar o relato. Tente de novo.");
+    } finally {
+      setIssueSending(false);
+    }
+  }
+
   const stepIndex = STATUS_FLOW.indexOf(order.status);
+  const stepLabels = trackingStepLabels(order.fulfillment);
+  const currentIssue = issueSent ?? order.issue ?? null;
   const message = trackingMessage(order);
   const alreadyRated = order.rating !== null && order.rating !== undefined;
 
@@ -292,6 +379,11 @@ export function OrderTracking({ token }: { token: string }) {
           {FULFILLMENT_LABELS[order.fulfillment]}
           {order.fulfillment === "table" && order.table_number !== null ? ` · Mesa ${order.table_number}` : ""}
         </p>
+        <p className="mt-2.5 text-sm font-medium text-ink-700">
+          Pedido feito em {formatDateTime(order.created_at)} · há{" "}
+          {formatElapsed(elapsedMinutes(order.created_at, nowMs))}
+          {!isFinal ? " · esta página atualiza sozinha" : ""}
+        </p>
         {order.fulfillment === "delivery" && order.delivery_address && (
           <p className="mt-2.5 break-words text-base font-medium text-ink-800">Entrega: {order.delivery_address}</p>
         )}
@@ -329,7 +421,7 @@ export function OrderTracking({ token }: { token: string }) {
                   {i < stepIndex || order.status === "completed" ? "✓" : i + 1}
                 </span>
                 <span className={`break-words px-0.5 text-xs leading-tight ${i <= stepIndex ? "font-bold text-ink-950" : "font-medium text-ink-700"}`}>
-                  {ORDER_STATUS_LABELS[status]}
+                  {stepLabels[i]}
                 </span>
               </li>
             ))}
@@ -424,6 +516,97 @@ export function OrderTracking({ token }: { token: string }) {
               </button>
             </>
           ) : null}
+        </section>
+      )}
+
+
+      {canReportOrderIssue(order.status) && (
+        <section
+          className="mt-4 rounded-2xl border border-ink-200 bg-white p-4 shadow-soft sm:p-5"
+          aria-label="Relatar problema com o pedido"
+        >
+          <h2 className="text-lg font-extrabold tracking-tight text-ink-950">
+            Faltou algo ou houve um problema?
+          </h2>
+          {currentIssue && !issueEditing ? (
+            <>
+              <p className="mt-2 break-words text-base leading-relaxed text-ink-800" role="status">
+                Relato enviado ao restaurante:{" "}
+                <strong>{ORDER_ISSUE_LABELS[currentIssue.category]}</strong>
+                {currentIssue.message ? ` — ${currentIssue.message}` : ""} (
+                {formatDateTime(currentIssue.reported_at)}). O restaurante foi avisado.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setIssueCategory(currentIssue.category);
+                  setIssueMessage(currentIssue.message ?? "");
+                  setIssueEditing(true);
+                }}
+                className="mt-3 min-h-11 rounded-full border border-ink-300 bg-white px-4 py-2.5 text-base font-bold text-ink-950"
+              >
+                Corrigir relato
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="mt-1.5 text-base leading-relaxed text-ink-800">
+                Conte para o restaurante — ele recebe o aviso na hora, durante o pedido ou
+                depois da entrega.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Tipo de problema">
+                {ORDER_ISSUE_CATEGORIES.map((category) => (
+                  <button
+                    key={category}
+                    type="button"
+                    role="radio"
+                    aria-checked={issueCategory === category}
+                    onClick={() => setIssueCategory(category)}
+                    className={`min-h-11 rounded-full border px-4 py-2.5 text-base font-bold transition-colors ${
+                      issueCategory === category
+                        ? "border-brand-700 bg-brand-600 text-white"
+                        : "border-ink-300 bg-white text-ink-950"
+                    }`}
+                  >
+                    {ORDER_ISSUE_LABELS[category]}
+                  </button>
+                ))}
+              </div>
+              <label className="mt-3 block text-base font-semibold text-ink-950">
+                Detalhes {issueCategory === "other" ? "(conte o que houve)" : "(opcional)"}
+                <textarea
+                  value={issueMessage}
+                  onChange={(e) => setIssueMessage(e.target.value)}
+                  maxLength={500}
+                  rows={3}
+                  placeholder="Ex.: veio faltando a batata frita…"
+                  className="kg-input mt-1 min-w-0 font-normal"
+                />
+              </label>
+              <button
+                type="button"
+                onClick={doReportIssue}
+                disabled={issueSending || !issueCategory}
+                className="mt-3 min-h-12 w-full rounded-full bg-brand-600 px-4 py-3 text-base font-extrabold text-white transition-colors hover:bg-brand-700 active:scale-[0.99] disabled:opacity-60"
+              >
+                {issueSending
+                  ? "Enviando relato…"
+                  : issueCategory
+                    ? "Enviar para o restaurante"
+                    : "Escolha o que aconteceu"}
+              </button>
+              {issueEditing && (
+                <button
+                  type="button"
+                  onClick={() => setIssueEditing(false)}
+                  disabled={issueSending}
+                  className="mt-2 min-h-11 w-full rounded-full px-4 py-2.5 text-base font-semibold text-ink-800 underline underline-offset-2"
+                >
+                  Manter relato anterior
+                </button>
+              )}
+            </>
+          )}
         </section>
       )}
 

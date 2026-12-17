@@ -1,6 +1,6 @@
 /**
- * branding - servico de dominio (Fase 3: templates e dominios, leitura).
- * Somente leitura: nenhuma ativacao de dominio ou mudanca no Cloudflare
+ * branding - serviço de domínio (Fase 3: templates e domínios, leitura).
+ * Somente leitura: nenhuma ativacao de domínio ou mudanca no Cloudflare
  * acontece nesta fase.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -29,7 +29,7 @@ export async function listAllTenantDomains(client: SupabaseClient): Promise<Tena
     .select("id, tenant_id, domain, type, verified_at, created_at")
     .is("deleted_at", null)
     .order("created_at", { ascending: false });
-  if (error) throw new Error(`Falha ao listar dominios: ${error.message}`);
+  if (error) throw new Error(`Falha ao listar domínios: ${error.message}`);
   return (data ?? []) as TenantDomain[];
 }
 
@@ -48,11 +48,11 @@ export async function getTenantBranding(client: SupabaseClient, tenantId: string
 
 /**
  * Salva a identidade visual (upsert por tenant_id, coluna unique em
- * 0004, Fase 6). Escrita com o cliente de sessao do manager: a policy
+ * 0004, Fase 6). Escrita com o cliente de sessão do manager: a policy
  * tenant_branding_tenant_access (0008) permite INSERT/UPDATE quando o
  * tenant_id esta em user_tenant_ids() — o tenant_id vem do vinculo do
  * membro, nunca do formulario. A validacao (template existente/ativo,
- * cores #rrggbb, tipografia fechada, portao de plano) acontece na
+ * cores #rrggbb, tipografia fechada, portão de plano) acontece na
  * server action antes de chegar aqui.
  */
 export async function upsertTenantBranding(
@@ -154,8 +154,8 @@ export async function getTenantSettings(client: SupabaseClient, tenantId: string
 
 /**
  * Salva as configuracoes (upsert por tenant_id, coluna unique em 0004).
- * menu_options nao e editado no Manager nesta fase: o valor existente e
- * preservado quando a acao nao o envia.
+ * menu_options não é editado no Manager nesta fase: o valor existente e
+ * preservado quando a ação não o envia.
  */
 export async function upsertTenantSettings(
   client: SupabaseClient,

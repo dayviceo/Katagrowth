@@ -11,7 +11,7 @@
  *   todas as outras telas e não pode acender junto com elas.
  * - As demais telas marcam também nas sub-rotas, respeitando o
  *   limite de segmento: /manager/catalog/products/123 marca
- *   Catálogo, mas /manager/catalogo não marca nada.
+ *   Catálogo, mas /manager/catálogo não marca nada.
  * - Barra final, query e hash são ignorados.
  */
 export function normalizeManagerPath(pathname: string | null | undefined): string {

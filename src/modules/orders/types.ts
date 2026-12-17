@@ -5,7 +5,7 @@
  * dinheiro, cartao na entrega/mesa) — nenhum gateway nesta entrega.
  * Enum order_status: received -> accepted -> preparing -> ready ->
  * completed (+ cancelled). "ready" entra na migration 0020 (equipe e
- * operacao); preparing -> completed continua aceito para pedidos
+ * operação); preparing -> completed continua aceito para pedidos
  * antigos e conclusao direta pelo dono/atendente.
  */
 
@@ -34,7 +34,7 @@ export const PAYMENT_LABELS: Record<PaymentMethod, string> = {
   card: "Cartão na entrega/mesa",
 };
 
-/** Configuracao de pedidos do restaurante (tenant_settings.menu_options.orders). */
+/** Configuração de pedidos do restaurante (tenant_settings.menu_options.orders). */
 export interface OrderSettings {
   accepting: boolean;
   deliveryFeeCents: number;
@@ -49,8 +49,8 @@ export const DEFAULT_ORDER_SETTINGS: OrderSettings = {
   etaMinutes: null,
 };
 
-/** Item como o CLIENTE envia: so ids, quantidade e observacao.
- * Preco NUNCA vem do cliente — o servidor le do banco. */
+/** Item como o CLIENTE envia: só ids, quantidade e observação.
+ * Preço NUNCA vem do cliente — o servidor le do banco. */
 export interface CartItemInput {
   productId: string;
   quantity: number;
@@ -62,7 +62,7 @@ export interface CreateOrderInput {
   tenantSlug: string;
   fulfillment: Fulfillment;
   qrToken: string | null;
-  /** Mesa escolhida manualmente no checkout (sem QR): conferir no salao. */
+  /** Mesa escolhida manualmente no checkout (sem QR): conferir no salão. */
   tableId: string | null;
   customerName: string | null;
   customerPhone: string | null;
@@ -103,7 +103,7 @@ export interface CatalogAddonOptionRow {
   deleted_at: string | null;
 }
 
-/** Item precificado pelo servidor, com snapshot de nome/preco. */
+/** Item precificado pelo servidor, com snapshot de nome/preço. */
 export interface PricedOrderItem {
   productId: string;
   productName: string;
@@ -137,7 +137,7 @@ export interface OrderRecord {
   delivery_fee_cents: number;
   total_cents: number;
   notes: string | null;
-  /** Avaliacao do cliente (0019): 1-5, uma vez, apos concluir. */
+  /** Avaliação do cliente (0019): 1-5, uma vez, após concluir. */
   rating: number | null;
   rating_comment: string | null;
   rated_at: string | null;
@@ -147,12 +147,12 @@ export interface OrderRecord {
   cancelled_at: string | null;
   /** Como a mesa foi escolhida (0020): QR validado ou manual. */
   table_selection: "qr" | "manual" | null;
-  /** Garcom/entregador responsavel (0020), atribuido ao ficar pronto. */
+  /** Garçom/entregador responsável (0020), atribuído ao ficar pronto. */
   assigned_member_id: string | null;
   assigned_at: string | null;
-  /** Quando o garcom/entregador clicou "indo levar/entregar" (0020). */
+  /** Quando o garçom/entregador clicou "indo levar/entregar" (0020). */
   delivery_started_at: string | null;
-  /** Aceite da atribuicao (0021): apitando ate aceitar/recusar/vencer. */
+  /** Aceite da atribuição (0021): apitando até aceitar/recusar/vencer. */
   assignment_state: "awaiting_accept" | "accepted" | null;
   assignment_deadline_at: string | null;
   assignment_declined_member_ids: string[];
@@ -178,11 +178,23 @@ export interface OrderItemRecord {
   }[];
 }
 
+/** Relato de problema do cliente (faltou item, veio errado...). */
+export type OrderIssueCategory = "missing_item" | "wrong_item" | "cold" | "other";
+
+export interface OrderIssue {
+  category: OrderIssueCategory;
+  message: string | null;
+  /** ISO de quando o cliente enviou (auditoria order.issue_reported). */
+  reported_at: string;
+}
+
 export interface OrderWithItems extends OrderRecord {
   items: OrderItemRecord[];
-  /** Preenchidos so no acompanhamento do cliente (link de volta). */
+  /** Preenchidos só no acompanhamento do cliente (link de volta). */
   tenant_slug?: string | null;
   tenant_name?: string | null;
+  /** Último relato de problema do cliente, se houver. */
+  issue?: OrderIssue | null;
 }
 
 /** Linha de "pedir de novo": precos ATUAIS do banco, nunca snapshot. */

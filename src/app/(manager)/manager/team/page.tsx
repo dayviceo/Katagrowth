@@ -233,7 +233,7 @@ export default async function TeamPage({
   let loadError: string | null = null;
   const emailOn = emailConfigured();
   // Último resultado do e-mail automático por funcionário (audit_logs,
-  // gravado nas actions). Sem migration nova; erro aqui so esconde a nota.
+  // gravado nas actions). Sem migration nova; erro aqui só esconde a nota.
   const emailNotes = new Map<string, string>();
   try {
     const { data: audits } = await createServiceRoleClient()

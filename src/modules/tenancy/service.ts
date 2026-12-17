@@ -1,13 +1,13 @@
 /**
- * tenancy - servico de dominio (Fase 3: gestao de clientes do DAYVI MASTER).
- * Leituras usam o cliente de sessao do admin (RLS: admin_read). Escritas
+ * tenancy - serviço de domínio (Fase 3: gestão de clientes do DAYVI MASTER).
+ * Leituras usam o cliente de sessão do admin (RLS: admin_read). Escritas
  * usam o service_role APOS revalidar platform_admin na server action
  * (politica tenants_service_role, 0008).
  *
  * NOTA D3: o status inicial de um tenant criado aqui e 'trial' (default
- * da coluna em 0002). D3 diz que nao ha trial gratuito: esse default e um
+ * da coluna em 0002). D3 diz que não ha trial gratuito: esse default e um
  * legado do banco a reconciliar na Fase 8 (assinaturas/Asaas). Criar o
- * tenant nao cria assinatura nem libera acesso pago.
+ * tenant não cria assinatura nem libera acesso pago.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createTenantSchema, updateTenantStatusSchema } from "@/modules/tenancy/schemas";
@@ -44,7 +44,7 @@ export async function listTenantDomains(client: SupabaseClient, tenantId: string
     .eq("tenant_id", tenantId)
     .is("deleted_at", null)
     .order("created_at", { ascending: true });
-  if (error) throw new Error(`Falha ao listar dominios: ${error.message}`);
+  if (error) throw new Error(`Falha ao listar domínios: ${error.message}`);
   return (data ?? []) as TenantDomain[];
 }
 

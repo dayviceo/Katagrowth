@@ -2,12 +2,12 @@ import { z } from "zod";
 /**
  * orders - validacao de entrada no backend (Zod).
  * O cliente envia SOMENTE ids/quantidades/textos: qualquer campo de
- * preco enviado e descartado pelo schema (strip) e o servidor precifica
+ * preço enviado e descartado pelo schema (strip) e o servidor precifica
  * a partir do banco. Limites saos contra abuso e duplo toque.
  */
 
-export const tenantIdSchema = z.string().uuid("tenant_id invalido");
-export const slugSchema = z.string().min(2).max(63).regex(/^[a-z0-9][a-z0-9-]*$/, "slug invalido");
+export const tenantIdSchema = z.string().uuid("tenant_id inválido");
+export const slugSchema = z.string().min(2).max(63).regex(/^[a-z0-9][a-z0-9-]*$/, "slug inválido");
 
 const optionalText = (max: number) =>
   z
@@ -53,10 +53,10 @@ export const createOrderSchema = z
         ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Informe seu nome para delivery." });
       }
       if (!input.customerPhone || input.customerPhone.replace(/\D/g, "").length < 10) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Informe um telefone/WhatsApp valido." });
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Informe um telefone/WhatsApp válido." });
       }
       if (!input.deliveryAddress || input.deliveryAddress.length < 8) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Informe o endereco completo de entrega." });
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Informe o endereço completo de entrega." });
       }
     }
     if (input.fulfillment === "pickup" && !input.customerName) {
@@ -70,7 +70,7 @@ export const createOrderSchema = z
 
 export type CreateOrderPayload = z.infer<typeof createOrderSchema>;
 
-/** Configuracao de pedidos editada no Manager (valores em centavos). */
+/** Configuração de pedidos editada no Manager (valores em centavos). */
 export const orderSettingsSchema = z.object({
   accepting: z.boolean(),
   deliveryFeeCents: z.number().int().min(0).max(100_000),
@@ -83,12 +83,18 @@ export const cancelOrderSchema = z.object({
   reason: optionalText(200),
 });
 
-/** Avaliacao do cliente: 1-5 estrelas, comentario opcional, uma vez. */
+/** Avaliação do cliente: 1-5 estrelas, comentario opcional, uma vez. */
 export const rateOrderSchema = z.object({
   rating: z
     .number()
-    .int("Avaliacao invalida.")
+    .int("Avaliação inválida.")
     .min(1, "Escolha de 1 a 5 estrelas.")
     .max(5, "Escolha de 1 a 5 estrelas."),
   comment: optionalText(500),
+});
+
+/** Relato de problema do cliente no acompanhamento (token). */
+export const reportIssueSchema = z.object({
+  category: z.enum(["missing_item", "wrong_item", "cold", "other"]),
+  message: optionalText(500),
 });

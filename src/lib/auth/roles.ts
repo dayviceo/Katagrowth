@@ -1,10 +1,10 @@
 /**
  * Papeis do restaurante (tenant_members.role).
- * Base (0001): owner, manager, staff. Equipe e operacao (0020):
- * waiter (garcom), kitchen (cozinha), courier (entregador).
- * Cada funcao operacional tem sua tela propria; owner/manager veem
- * tudo; staff mantem o comportamento historico (opera pedidos,
- * leitura de catalogo/configuracoes).
+ * Base (0001): owner, manager, staff. Equipe e operação (0020):
+ * waiter (garçom), kitchen (cozinha), courier (entregador).
+ * Cada função operacional tem sua tela própria; owner/manager veem
+ * tudo; staff mantem o comportamento histórico (opera pedidos,
+ * leitura de catálogo/configuracoes).
  */
 export type GlobalRole = "platform_admin" | "tenant_user";
 export type MemberRole = "owner" | "manager" | "staff" | "waiter" | "kitchen" | "courier";
@@ -33,15 +33,15 @@ export function isMemberRole(value: string): value is MemberRole {
   return (MEMBER_ROLES as string[]).includes(value);
 }
 
-/** Escrever catalogo/configuracoes: somente dono ou gerente. */
+/** Escrever catálogo/configuracoes: somente dono ou gerente. */
 export function canManageCatalog(role: MemberRole): boolean {
   return role === "owner" || role === "manager";
 }
 
 /**
- * Cadastrar/editar funcionarios: dono ou gerente (ideia do Dayvidson
- * 2026-12-16). Gerente nao cria, edita nem desativa DONO — essa trava
- * fica nas actions/servico de equipe.
+ * Cadastrar/editar funcionários: dono ou gerente (ideia do Dayvidson
+ * 2026-12-16). Gerente não cria, edita nem desativa DONO — essa trava
+ * fica nas actions/serviço de equipe.
  */
 export function canManageTeam(role: MemberRole): boolean {
   return role === "owner" || role === "manager";
@@ -61,7 +61,7 @@ export function canCancelOrders(role: MemberRole): boolean {
   return role === "owner" || role === "manager" || role === "staff";
 }
 
-/** Tela inicial de cada funcao apos o login. */
+/** Tela inicial de cada função após o login. */
 export function roleHomePath(role: MemberRole): string {
   switch (role) {
     case "waiter":
@@ -76,12 +76,12 @@ export function roleHomePath(role: MemberRole): string {
 }
 
 /**
- * Acesso por rota do Manager (validado no layout E nas actions, nao
- * so esconder menu):
+ * Acesso por rota do Manager (validado no layout E nas actions, não
+ * só esconder menu):
  * - owner/manager/staff: tudo (staff mantem o comportamento atual;
  *   escrita continua barrada nas actions por canManageCatalog).
- * - waiter: Garcom + Pedidos (leitura).
- * - kitchen: Cozinha + Pedidos (operacao da cozinha).
+ * - waiter: Garçom + Pedidos (leitura).
+ * - kitchen: Cozinha + Pedidos (operação da cozinha).
  * - courier: Entregas + Pedidos (leitura).
  */
 export function canAccessManagerPath(role: MemberRole, pathname: string): boolean {
@@ -95,7 +95,7 @@ export function canAccessManagerPath(role: MemberRole, pathname: string): boolea
   return (allowed[role] ?? []).some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
 }
 
-/** Itens de navegacao visiveis por funcao (ordem de exibicao). */
+/** Itens de navegacao visiveis por função (ordem de exibicao). */
 export interface ManagerNavItem {
   href: string;
   label: string;
@@ -128,8 +128,8 @@ export function navForRole(role: MemberRole): ManagerNavItem[] {
 
 /**
  * Agrupamento de exibicao (Operacao/Financeiro/Administracao) da
- * folha "Mais" e da sidebar. So organiza os itens que navForRole ja
- * entregou — nao muda permissao nem visibilidade. Implementacao
+ * folha "Mais" e da sidebar. So organiza os itens que navForRole já
+ * entregou — não muda permissão nem visibilidade. Implementacao
  * pura em src/lib/manager/nav-groups.ts.
  */
 export {

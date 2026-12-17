@@ -2,11 +2,11 @@
 
 /**
  * Tela de erro recuperavel (P0-2, video 2026-12-16): nenhuma falha
- * vira a tela padrao em ingles do Next nem tela branca em operacao.
+ * vira a tela padrão em ingles do Next nem tela branca em operação.
  * Minimalista, pt-BR, sem jargao: explica em uma frase, oferece
  * "Tentar de novo" (reset do trecho que falhou) e um caminho de
- * volta. O erro vai para o console com o codigo (digest) para
- * diagnostico — a tela mostra o codigo discreto para o suporte.
+ * volta. O erro vai para o console com o código (digest) para
+ * diagnostico — a tela mostra o código discreto para o suporte.
  */
 import { useEffect, useState } from "react";
 
@@ -19,8 +19,8 @@ export interface ErrorScreenProps {
   backHref?: string;
   backLabel?: string;
   /**
-   * Acompanhamento do pedido: se houver cardapio salvo neste aparelho
-   * (ultimo cardapio aberto), voltar para ele; senao, inicio.
+   * Acompanhamento do pedido: se houver cardápio salvo neste aparelho
+   * (último cardápio aberto), voltar para ele; senao, início.
    */
   savedMenuBack?: boolean;
 }
@@ -38,7 +38,7 @@ function savedMenuPath(): string | null {
       }
     }
   } catch {
-    /* armazenamento indisponivel: volta ao inicio */
+    /* armazenamento indisponível: volta ao início */
   }
   return null;
 }

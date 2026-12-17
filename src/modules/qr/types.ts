@@ -1,4 +1,4 @@
-/** qr - tipos (Fase 7). Mesas do salao e QR Codes (0005). */
+/** qr - tipos (Fase 7). Mesas do salão e QR Codes (0005). */
 export interface RestaurantTable {
   id: string;
   tenant_id: string;

@@ -1,7 +1,7 @@
 "use client";
 
 /** Erro dentro do painel (P0-2): recupera o trecho sem expulsar a
- * pessoa da operacao; voltar leva ao painel. */
+ * pessoa da operação; voltar leva ao painel. */
 import { ErrorScreen } from "@/components/ErrorScreen";
 
 export default function ManagerError({

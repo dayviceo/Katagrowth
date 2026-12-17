@@ -1,6 +1,6 @@
 /**
- * finance - servico do Financeiro do Manager (2026-12-15).
- * Cliente de sessao (RLS por tenant). Tenant sempre da sessao.
+ * finance - serviço do Financeiro do Manager (2026-12-15).
+ * Cliente de sessão (RLS por tenant). Tenant sempre da sessão.
  * Lancamentos manuais em finance_entries; meta em finance_settings
  * (migration 0018). Pedidos lidos das tabelas reais de pedidos.
  */
@@ -11,8 +11,8 @@ import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, spDateKey, type FinanceEntry, ty
 export const financeEntrySchema = z
   .object({
     kind: z.enum(["expense", "income"]),
-    entry_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "data invalida"),
-    description: z.string().trim().min(1, "descricao obrigatoria").max(160),
+    entry_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "data inválida"),
+    description: z.string().trim().min(1, "descrição obrigatória").max(160),
     category: z.string().min(1),
     amount_cents: z.number().int().positive("valor precisa ser maior que zero").max(100_000_000),
   })
@@ -21,7 +21,7 @@ export const financeEntrySchema = z
       v.kind === "expense"
         ? (EXPENSE_CATEGORIES as readonly string[]).includes(v.category)
         : (INCOME_CATEGORIES as readonly string[]).includes(v.category),
-    { message: "categoria nao combina com o tipo de lancamento" },
+    { message: "categoria não combina com o tipo de lançamento" },
   );
 export type FinanceEntryInput = z.infer<typeof financeEntrySchema>;
 
@@ -104,7 +104,7 @@ export async function createFinanceEntry(
     .insert({ tenant_id: tenantId, created_by: createdBy, ...parsed })
     .select(ENTRY_COLS)
     .single();
-  if (error) throw new Error(`Falha ao criar lancamento: ${error.message}`);
+  if (error) throw new Error(`Falha ao criar lançamento: ${error.message}`);
   return data as FinanceEntry;
 }
 
@@ -121,7 +121,7 @@ export async function updateFinanceEntry(
     .eq("id", id)
     .eq("tenant_id", tenantId)
     .is("deleted_at", null);
-  if (error) throw new Error(`Falha ao editar lancamento: ${error.message}`);
+  if (error) throw new Error(`Falha ao editar lançamento: ${error.message}`);
 }
 
 export async function deleteFinanceEntry(client: SupabaseClient, tenantId: string, id: string): Promise<void> {
@@ -131,7 +131,7 @@ export async function deleteFinanceEntry(client: SupabaseClient, tenantId: strin
     .eq("id", id)
     .eq("tenant_id", tenantId)
     .is("deleted_at", null);
-  if (error) throw new Error(`Falha ao excluir lancamento: ${error.message}`);
+  if (error) throw new Error(`Falha ao excluir lançamento: ${error.message}`);
 }
 
 export async function getMonthlyGoal(client: SupabaseClient, tenantId: string): Promise<number | null> {

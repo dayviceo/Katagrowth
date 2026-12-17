@@ -45,7 +45,7 @@ describe("Adicionais editaveis - validacao", () => {
     });
     expect(bad.success).toBe(false);
     if (!bad.success) {
-      expect(bad.error.issues[0].message).toContain("minimo de escolhas nao pode ser maior que o maximo");
+      expect(bad.error.issues[0].message).toContain("mínimo de escolhas não pode ser maior que o máximo");
     }
     expect(
       updateAddonGroupSchema.safeParse({

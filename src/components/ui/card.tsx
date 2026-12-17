@@ -2,7 +2,7 @@ export function Card({ children, className = "" }: { children: React.ReactNode; 
   return <div className={`kg-card ${className}`}>{children}</div>;
 }
 
-/** Cabecalho padrao de tela do Manager/Master. */
+/** Cabecalho padrão de tela do Manager/Master. */
 export function PageHeader({
   title,
   subtitle,
@@ -23,7 +23,7 @@ export function PageHeader({
   );
 }
 
-/** Estado vazio bonito e util: explica e aponta o proximo passo. */
+/** Estado vazio bonito e util: explica e aponta o próximo passo. */
 export function EmptyState({ children }: { children: React.ReactNode }) {
   return <div className="kg-empty">{children}</div>;
 }

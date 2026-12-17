@@ -202,19 +202,19 @@ describe("PRIORIDADE - alerta global relevante por funcao", () => {
 
   it("proximo passo claro por status", () => {
     expect(nextStepLabel(order({}))).toContain("Aguardando aceite");
-    expect(nextStepLabel(order({ status: "accepted" }))).toContain("cozinha comecar o preparo");
+    expect(nextStepLabel(order({ status: "accepted" }))).toContain("cozinha começar o preparo");
     expect(nextStepLabel(order({ status: "preparing" }))).toContain("Cozinha preparando");
-    expect(nextStepLabel(order({ status: "ready" }))).toContain("Aguardando garcom disponivel");
+    expect(nextStepLabel(order({ status: "ready" }))).toContain("Aguardando garçom disponível");
     expect(
       nextStepLabel(order({ fulfillment: "delivery", status: "ready" })),
-    ).toContain("Aguardando entregador disponivel");
+    ).toContain("Aguardando entregador disponível");
     expect(
       nextStepLabel(
         order({ status: "ready", assigned_member_id: WAITER, assignment_state: "awaiting_accept" }),
         "Ana",
       ),
     ).toContain("Aguardando Ana aceitar");
-    expect(nextStepLabel(order({ fulfillment: "pickup", status: "ready" }))).toContain("retirar no balcao");
+    expect(nextStepLabel(order({ fulfillment: "pickup", status: "ready" }))).toContain("retirar no balcão");
   });
 });
 
@@ -227,7 +227,7 @@ describe("PRIORIDADE - fiacao no servidor e nas telas (estatico)", () => {
     const kitchenActions = read("src/app/(manager)/manager/kitchen/actions.ts");
     expect(kitchenActions).toContain("allowedOrderActions(manager.role, order, manager.member.id)");
     const teamService = read("src/modules/team/service.ts");
-    expect(teamService).toContain("Garcom so opera pedidos de mesa");
+    expect(teamService).toContain("Garçom só opera pedidos de mesa");
     expect(teamService).toContain("requestOrderAttention");
     expect(teamService).toContain("order.attention_requested");
   });

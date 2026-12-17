@@ -1,10 +1,10 @@
 /**
  * orders - regras puras do FOOD ORDER (sem banco, sem Next).
- * Precificacao SEMPRE a partir das linhas do catalogo lidas do banco:
- * o cliente so manda ids. Transicoes de status seguem o enum real
+ * Precificacao SEMPRE a partir das linhas do catálogo lidas do banco:
+ * o cliente só manda ids. Transicoes de status seguem o enum real
  * received -> accepted -> preparing -> ready -> completed, com
- * cancelled possivel antes da conclusao. "ready" (0020) dispara a
- * atribuicao de garcom/entregador; preparing -> completed segue
+ * cancelled possível antes da conclusao. "ready" (0020) dispara a
+ * atribuição de garçom/entregador; preparing -> completed segue
  * aceito (pedidos antigos e conclusao direta sem passar por pronto).
  */
 import {
@@ -21,8 +21,8 @@ import {
 
 export class OrderValidationError extends Error {}
 
-/** Le a configuracao de pedidos de tenant_settings.menu_options.orders.
- * Qualquer valor invalido cai no padrao seguro (sem inventar taxa). */
+/** Le a configuração de pedidos de tenant_settings.menu_options.orders.
+ * Qualquer valor inválido cai no padrão seguro (sem inventar taxa). */
 export function parseOrderSettings(menuOptions: unknown): OrderSettings {
   const root = (menuOptions ?? {}) as Record<string, unknown>;
   const raw = (root.orders ?? {}) as Record<string, unknown>;
@@ -55,10 +55,10 @@ export interface CatalogSnapshot {
 }
 
 /**
- * Valida o carrinho contra o catalogo DO TENANT e precifica.
- * Recusa: produto de outro tenant/inexistente/removido/indisponivel,
- * adicional de outro tenant/indisponivel/fora dos grupos do produto,
- * grupo obrigatorio sem escolha, escolhas acima do maximo do grupo.
+ * Valida o carrinho contra o catálogo DO TENANT e precifica.
+ * Recusa: produto de outro tenant/inexistente/removido/indisponível,
+ * adicional de outro tenant/indisponível/fora dos grupos do produto,
+ * grupo obrigatório sem escolha, escolhas acima do máximo do grupo.
  */
 export function priceCart(
   tenantId: string,
@@ -68,7 +68,7 @@ export function priceCart(
   settings: OrderSettings,
 ): PricedOrder {
   if (!settings.accepting) {
-    throw new OrderValidationError("O restaurante nao esta aceitando pedidos no momento.");
+    throw new OrderValidationError("O restaurante não está aceitando pedidos no momento.");
   }
   const productById = new Map(catalog.products.map((p) => [p.id, p]));
   const groupById = new Map(catalog.groups.map((g) => [g.id, g]));
@@ -77,10 +77,10 @@ export function priceCart(
   const pricedItems = items.map((item) => {
     const product = productById.get(item.productId);
     if (!product || product.tenant_id !== tenantId || product.deleted_at) {
-      throw new OrderValidationError("Um item do carrinho nao pertence a este restaurante.");
+      throw new OrderValidationError("Um item do carrinho não pertence a este restaurante.");
     }
     if (!product.is_available) {
-      throw new OrderValidationError(`"${product.name}" esta indisponivel no momento.`);
+      throw new OrderValidationError(`"${product.name}" está indisponível no momento.`);
     }
     const allowedGroups = catalog.productGroupIds.get(product.id) ?? new Set<string>();
     const chosenByGroup = new Map<string, CatalogAddonOptionRow[]>();
@@ -90,13 +90,13 @@ export function priceCart(
       seen.add(optionId);
       const option = optionById.get(optionId);
       if (!option || option.tenant_id !== tenantId || option.deleted_at) {
-        throw new OrderValidationError("Um adicional do carrinho nao pertence a este restaurante.");
+        throw new OrderValidationError("Um adicional do carrinho não pertence a este restaurante.");
       }
       if (!option.is_available) {
-        throw new OrderValidationError(`O adicional "${option.name}" esta indisponivel.`);
+        throw new OrderValidationError(`O adicional "${option.name}" está indisponível.`);
       }
       if (!allowedGroups.has(option.group_id)) {
-        throw new OrderValidationError(`O adicional "${option.name}" nao vale para "${product.name}".`);
+        throw new OrderValidationError(`O adicional "${option.name}" não vale para "${product.name}".`);
       }
       const list = chosenByGroup.get(option.group_id) ?? [];
       list.push(option);
@@ -108,10 +108,10 @@ export function priceCart(
       const chosen = chosenByGroup.get(groupId)?.length ?? 0;
       const min = group.is_required ? Math.max(1, group.min_choices) : group.min_choices;
       if (chosen < min) {
-        throw new OrderValidationError(`Escolha ${min} opcao(oes) em "${group.name}" para "${product.name}".`);
+        throw new OrderValidationError(`Escolha ${min} opção(oes) em "${group.name}" para "${product.name}".`);
       }
       if (chosen > group.max_choices) {
-        throw new OrderValidationError(`No maximo ${group.max_choices} opcao(oes) em "${group.name}".`);
+        throw new OrderValidationError(`No máximo ${group.max_choices} opção(oes) em "${group.name}".`);
       }
     }
     const addons = [...chosenByGroup.values()].flat().map((o) => ({
@@ -133,37 +133,37 @@ export function priceCart(
 
   const subtotalCents = pricedItems.reduce((n, i) => n + i.lineTotalCents, 0);
   if (settings.minOrderCents > 0 && subtotalCents < settings.minOrderCents) {
-    throw new OrderValidationError("O pedido esta abaixo do valor minimo do restaurante.");
+    throw new OrderValidationError("O pedido está abaixo do valor mínimo do restaurante.");
   }
   const deliveryFeeCents = fulfillment === "delivery" ? settings.deliveryFeeCents : 0;
   return { items: pricedItems, subtotalCents, deliveryFeeCents, totalCents: subtotalCents + deliveryFeeCents };
 }
 
-/** QR de mesa valido: destino mesa, mesmo tenant, nao deletado, mesa ativa. */
+/** QR de mesa válido: destino mesa, mesmo tenant, não deletado, mesa ativa. */
 export function validateTableQr(
   tenantId: string,
   qr: { tenant_id: string; destination: string; table_id: string | null; deleted_at: string | null } | null,
   table: { id: string; tenant_id: string; number: number; deleted_at: string | null } | null,
 ): { tableId: string; tableNumber: number } {
   if (!qr || qr.tenant_id !== tenantId || qr.destination !== "table" || qr.deleted_at || !qr.table_id) {
-    throw new OrderValidationError("QR Code de mesa invalido. Escaneie o codigo da sua mesa.");
+    throw new OrderValidationError("QR Code de mesa inválido. Escaneie o código da sua mesa.");
   }
   if (!table || table.id !== qr.table_id || table.tenant_id !== tenantId || table.deleted_at) {
-    throw new OrderValidationError("Esta mesa nao esta ativa. Chame o atendimento.");
+    throw new OrderValidationError("Esta mesa não está ativa. Chame o atendimento.");
   }
   return { tableId: table.id, tableNumber: table.number };
 }
 
 /** Mesa escolhida manualmente no checkout (sem QR): precisa existir,
  * ser do tenant e estar ativa. O pedido fica marcado "manual" para o
- * restaurante conferir no salao — diferente do QR, nada prova que o
+ * restaurante conferir no salão — diferente do QR, nada prova que o
  * cliente esta mesmo naquela mesa. */
 export function validateManualTable(
   tenantId: string,
   table: { id: string; tenant_id: string; number: number; deleted_at: string | null } | null,
 ): { tableId: string; tableNumber: number } {
   if (!table || table.tenant_id !== tenantId || table.deleted_at) {
-    throw new OrderValidationError("Escolha uma mesa valida da lista ou escaneie o QR Code da mesa.");
+    throw new OrderValidationError("Escolha uma mesa válida da lista ou escaneie o QR Code da mesa.");
   }
   return { tableId: table.id, tableNumber: table.number };
 }
@@ -189,7 +189,7 @@ export function canTransitionOrder(from: OrderStatus, to: OrderStatus): boolean 
 
 export function assertOrderTransition(from: OrderStatus, to: OrderStatus): void {
   if (!canTransitionOrder(from, to)) {
-    throw new OrderValidationError(`Nao e possivel mudar o pedido de "${from}" para "${to}".`);
+    throw new OrderValidationError(`Não é possível mudar o pedido de "${from}" para "${to}".`);
   }
 }
 
@@ -201,7 +201,7 @@ export function makeShortCode(random: () => number = Math.random): string {
   return `KG-${code}`;
 }
 
-/** Token publico de acompanhamento: 32 hex de UUID (nao adivinhavel). */
+/** Token público de acompanhamento: 32 hex de UUID (não adivinhavel). */
 export function makePublicToken(): string {
   return crypto.randomUUID().replace(/-/g, "");
 }

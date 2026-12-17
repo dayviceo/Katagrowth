@@ -2,7 +2,7 @@
 
 /**
  * Conta OPCIONAL do cliente: pre-preenche o checkout (nome, telefone,
- * endereco) e guarda o perfil. Convidado continua pedindo igual —
+ * endereço) e guarda o perfil. Convidado continua pedindo igual —
  * conta nunca bloqueia o pedido. Erros sempre especificos.
  */
 import { redirect } from "next/navigation";
@@ -48,7 +48,7 @@ export async function signUpCustomer(formData: FormData): Promise<void> {
   }
   if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
     redirect(
-      `/cliente/login?next=${encodeURIComponent(next)}&error=${encodeURIComponent("Ja existe uma conta com esse e-mail. Entre com a sua senha.")}&email=${encodeURIComponent(parsed.data.email)}`,
+      `/cliente/login?next=${encodeURIComponent(next)}&error=${encodeURIComponent("Já existe uma conta com esse e-mail. Entre com a sua senha.")}&email=${encodeURIComponent(parsed.data.email)}`,
     );
   }
   if (!data.session || !data.user) {

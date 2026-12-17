@@ -1,11 +1,11 @@
 /**
  * FOOD MANAGER - limites de plano (Fase 4).
- * Os limites sao DADOS (plans.limits, D2: valores propostos, nao decisao
- * de negocio). Leitura via cliente de sessao do manager (RLS: plans_read
- * para autenticado). Quando o tenant nao tem plano associado
+ * Os limites sao DADOS (plans.limits, D2: valores propostos, não decisão
+ * de negocio). Leitura via cliente de sessão do manager (RLS: plans_read
+ * para autenticado). Quando o tenant não tem plano associado
  * (current_plan_id nulo), usa os limites PROPOSTOS do Food Start e
  * sinaliza a origem, para o Manager nunca ficar travado sem plano e
- * nunca inventar que o tenant tem um plano que nao tem.
+ * nunca inventar que o tenant tem um plano que não tem.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { PROPOSED_LIMITS, type PlanLimits } from "@/lib/plans/limits";
@@ -65,7 +65,7 @@ export async function getTenantPlanLimits(
   };
 }
 
-/** Contagem de registros ativos do tenant numa tabela (RLS ja filtra). */
+/** Contagem de registros ativos do tenant numa tabela (RLS já filtra). */
 export async function countTenantRows(
   client: SupabaseClient,
   table: string,
@@ -80,7 +80,7 @@ export async function countTenantRows(
   return count ?? 0;
 }
 
-/** Mensagem de limite atingido, com caminho de upgrade (sem botao morto). */
+/** Mensagem de limite atingido, com caminho de upgrade (sem botão morto). */
 export function limitReachedMessage(what: string, max: number, planName: string | null): string {
   const plan = planName ? ` do plano ${planName}` : " do plano atual";
   return `Limite de ${what}${plan} atingido (${max}). Fale com o operador da plataforma (DAYVI MASTER) para subir de plano — nenhum item foi criado.`;

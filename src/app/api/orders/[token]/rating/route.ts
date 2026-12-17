@@ -2,9 +2,9 @@
 export const runtime = "edge";
 
 /**
- * FOOD ORDER - avaliacao do cliente (1-5 estrelas, uma vez).
+ * FOOD ORDER - avaliação do cliente (1-5 estrelas, uma vez).
  * Token do acompanhamento validado no servidor; pedido precisa estar
- * concluido e ainda sem avaliacao.
+ * concluido e ainda sem avaliação.
  */
 import { NextResponse } from "next/server";
 import { createServiceRoleClient } from "@/lib/supabase/server";
@@ -31,11 +31,11 @@ export async function POST(request: Request, { params }: { params: { token: stri
     return NextResponse.json({ rating: order.rating });
   } catch (e) {
     if (e instanceof OrderValidationError) {
-      const notFound = e.message.includes("nao encontrado");
+      const notFound = e.message.includes("não encontrado");
       return NextResponse.json({ error: e.message }, { status: notFound ? 404 : 422 });
     }
     return NextResponse.json(
-      { error: "Nao foi possivel enviar a avaliacao agora. Tente de novo." },
+      { error: "Não foi possível enviar a avaliação agora. Tente de novo." },
       { status: 500 },
     );
   }

@@ -9,7 +9,7 @@ export const categorySchema = z.object({
 });
 
 export const updateCategorySchema = categorySchema.extend({
-  id: z.string().uuid("categoria invalida"),
+  id: z.string().uuid("categoria inválida"),
 });
 
 export const productSchema = z.object({
@@ -24,19 +24,19 @@ export const productSchema = z.object({
 });
 
 export const updateProductSchema = productSchema.extend({
-  id: z.string().uuid("produto invalido"),
+  id: z.string().uuid("produto inválido"),
 });
 
 const addonGroupBaseSchema = z.object({
   tenant_id: tenantIdSchema,
   name: z.string().trim().min(1, "De um nome ao grupo, ex.: Adicionais do lanche.").max(80),
   is_required: z.boolean().default(false),
-  min_choices: z.number().int().min(0, "O minimo de escolhas nao pode ser negativo.").max(50).default(0),
-  max_choices: z.number().int().min(1, "O maximo de escolhas precisa ser pelo menos 1.").max(50).default(1),
+  min_choices: z.number().int().min(0, "O mínimo de escolhas não pode ser negativo.").max(50).default(0),
+  max_choices: z.number().int().min(1, "O máximo de escolhas precisa ser pelo menos 1.").max(50).default(1),
 });
 
 const minMaxRefine = {
-  message: "O minimo de escolhas nao pode ser maior que o maximo. Ex.: minimo 0 e maximo 3, ou minimo 1 e maximo 1 para escolha unica obrigatoria.",
+  message: "O mínimo de escolhas não pode ser maior que o máximo. Ex.: mínimo 0 e máximo 3, ou mínimo 1 e máximo 1 para escolha única obrigatória.",
 };
 
 export const addonGroupSchema = addonGroupBaseSchema.refine(
@@ -46,23 +46,23 @@ export const addonGroupSchema = addonGroupBaseSchema.refine(
 
 /** Edicao de grupo existente (2026-12-15): mesma regra min<=max. */
 export const updateAddonGroupSchema = addonGroupBaseSchema
-  .extend({ id: z.string().uuid("grupo de adicionais invalido") })
+  .extend({ id: z.string().uuid("grupo de adicionais inválido") })
   .refine((v) => v.max_choices >= v.min_choices, minMaxRefine);
 
 export const addonOptionSchema = z.object({
   tenant_id: tenantIdSchema,
   group_id: z.string().uuid(),
-  name: z.string().trim().min(1, "De um nome a opcao, ex.: Bacon.").max(80),
-  // Preco zero e legitimo (adicional gratis); a edicao corrige enganos.
+  name: z.string().trim().min(1, "De um nome a opção, ex.: Bacon.").max(80),
+  // Preço zero e legitimo (adicional grátis); a edicao corrige enganos.
   extra_price_cents: z.number().int().min(0),
   is_available: z.boolean().default(true),
 });
 
-/** Edicao de opcao: nao move de grupo, so nome/preco/disponibilidade. */
+/** Edicao de opção: não move de grupo, só nome/preço/disponibilidade. */
 export const updateAddonOptionSchema = z.object({
   tenant_id: tenantIdSchema,
-  id: z.string().uuid("opcao de adicional invalida"),
-  name: z.string().trim().min(1, "De um nome a opcao, ex.: Bacon.").max(80),
+  id: z.string().uuid("opção de adicional inválida"),
+  name: z.string().trim().min(1, "De um nome a opção, ex.: Bacon.").max(80),
   extra_price_cents: z.number().int().min(0),
   is_available: z.boolean().default(true),
 });

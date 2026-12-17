@@ -118,7 +118,7 @@ export default async function MasterLoginPage({
         <p className="mt-7 break-words text-center text-sm leading-relaxed text-ink-200">
           Primeiro acesso: crie o usuário em Authentication no painel do
           Supabase e depois insira em public.profiles uma linha com o user_id
-          dele e global_role = &apos;platform_admin&apos;. Sem esse perfil, o
+          dele e global_role = &após;platform_admin&após;. Sem esse perfil, o
           login não entra no Master.
         </p>
         <p className="mt-4 text-center text-sm text-ink-200">

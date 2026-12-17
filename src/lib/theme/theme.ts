@@ -2,7 +2,7 @@
  * Tema claro/escuro persistente (rebrand fase 1, 2026-12-16).
  * Logica pura: a escolha salva no aparelho manda; sem escolha,
  * vale a preferencia do sistema. O script de inicializacao roda
- * antes da pintura (root layout) para nao piscar tema errado.
+ * antes da pintura (root layout) para não piscar tema errado.
  */
 export type Theme = "light" | "dark";
 export const THEME_STORAGE_KEY = "katagrowth-theme";

@@ -431,16 +431,16 @@ export function CartDrawer({
   const missingForMinimum = belowMinimum ? settings.minOrderCents - subtotalCents : 0;
 
   // Validacao ao vivo: mesma regra pura dos testes. O que falta para
-  // enviar fica visivel junto do botao desde a abertura (sem pintar
-  // campo de vermelho antes de tocar); o erro junto do campo so
-  // aparece apos onBlur/tentativa e some assim que corrigir.
+  // enviar fica visível junto do botão desde a abertura (sem pintar
+  // campo de vermelho antes de tocar); o erro junto do campo só
+  // aparece após onBlur/tentativa e some assim que corrigir.
   const liveErrors = validateCheckoutFields({
     fulfillment,
     name,
     phone,
     cep,
     address,
-    // Mesa do rascunho que nao existe mais na lista nao conta como escolhida.
+    // Mesa do rascunho que não existe mais na lista não conta como escolhida.
     tableChosen: hasQrTable || tables.some((t) => t.id === selectedTableId),
   });
   const missingLabels = checkoutMissingLabels(liveErrors);
@@ -450,7 +450,7 @@ export function CartDrawer({
     setTouched((t) => (t[field] ? t : { ...t, [field]: true }));
   }
 
-  /** Rola ate o campo e foca nele (primeiro problema da tentativa). */
+  /** Rola até o campo e foca nele (primeiro problema da tentativa). */
   function focusField(field: CheckoutField) {
     const el =
       field === "table"
@@ -554,7 +554,7 @@ export function CartDrawer({
     setError(null);
     // Tentativa de envio revela todos os erros junto dos campos e
     // leva o cliente ao primeiro problema (ordem da tela). CEP
-    // incompleto avisa mas nao bloqueia (endereco manual vale).
+    // incompleto avisa mas não bloqueia (endereço manual vale).
     setTouched({ table: true, name: true, phone: true, cep: true, address: true });
     if (Object.keys(checkoutBlockingErrors(liveErrors)).length > 0) {
       const first = firstCheckoutErrorField(liveErrors);
@@ -871,7 +871,7 @@ export function CartDrawer({
               {fulfillment === "delivery" && (
                 <>
                   {/* CEP incompleto avisa junto do campo (validacao em
-                      customer.ts), mas nao trava: endereco manual vale. */}
+                      customer.ts), mas não trava: endereço manual vale. */}
                   <label className="text-base font-semibold text-ink-950">
                     CEP
                     <input

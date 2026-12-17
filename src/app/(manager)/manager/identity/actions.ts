@@ -11,14 +11,14 @@ import { tenantBrandingSchema } from "@/modules/branding/schemas";
 import { getTenantBranding, listTemplates, upsertTenantBranding } from "@/modules/branding/service";
 
 /** Salva template, cores e tipografia da identidade (Fase 6).
- * A escolha do template passa pelo portao do plano (minimal em
+ * A escolha do template passa pelo portão do plano (minimal em
  * qualquer plano; os demais exigem features.all_templates) e pela
  * validacao Zod (template existente e ativo, cores #rrggbb,
- * tipografia fechada). Logo/banner nao mudam aqui, salvo remocao. */
+ * tipografia fechada). Logo/banner não mudam aqui, salvo remocao. */
 export async function saveIdentityAction(formData: FormData): Promise<void> {
   const { manager, client } = await requireCatalogWriter();
   const existing = await getTenantBranding(client, manager.tenantId);
-  // Radio desabilitado (template fora do plano) nao e enviado pelo
+  // Radio desabilitado (template fora do plano) não é enviado pelo
   // navegador: sem valor no formulario, mantem o template atual.
   const templateId = formText(formData, "template_id") || existing?.template_id || null;
   const parsed = tenantBrandingSchema.safeParse({
