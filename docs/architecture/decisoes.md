@@ -681,3 +681,27 @@ planos de IA para otimizar a operacao e evoluir para operacao 100% automatica.
 - Repo: dependabot + gitleaks + SECURITY.md. Guia dos toques dele:
   docs/pacote-venda-seguranca-guia.md. Relatório:
   docs/pacote-venda-seguranca-relatorio.md.
+
+## P2 — Contas a pagar/receber + Fluxo de caixa 30 dias (2026-12-17, v0.35.0)
+- Construído localmente, sem push/deploy. Migration
+  `0025_contas_fluxo30d.sql` criada mas NÃO aplicada (aplicar ANTES
+  do deploy — o código lê due_date/paid_at).
+- Semântica: paid_at null = previsto/aberto; preenchido = realizado;
+  due_date = vencimento (padrão = data do lançamento). Backfill da
+  0025 marca o histórico como realizado (due_date = entry_date,
+  paid_at = entry_date ao meio-dia UTC) para nenhum total mudar;
+  backfill só na criação da coluna (reaplicar não toca previsto novo).
+- Realizado (cards existentes) só soma pagos/recebidos; previsto
+  nunca entra. Legado sem paid_at conta como realizado no código.
+- Seção "Fluxo dos próximos 30 dias": previsto a receber/pagar na
+  janela (vencidos abertos + hoje..hoje+30), saldo previsto do
+  período, lista ordenada por vencimento com selo "Vencido" e saldo
+  projetado por item. Definição na tela: saldo projetado = saldo
+  realizado atual (pedidos concluídos + lançamentos pagos, todo o
+  histórico) + previstos até cada vencimento.
+- Formulário: checkbox "Já foi pago/recebido" marcado por padrão
+  (preserva o comportamento atual); desmarcado = previsto. Campo
+  Vencimento editável. CSV de lançamentos ganha Vencimento/Situação.
+- Recorrência (conta mensal automática) NÃO entrou: próximo passo,
+  sprint próprio. Relatório: docs/p2-contas-fluxo30d-relatorio.md.
+  Aguardando aprovação, aplicação da 0025 e reteste no aparelho.

@@ -15,7 +15,9 @@ import { Select } from "@/components/ui/select";
 import {
   CATEGORY_LABELS,
   EXPENSE_CATEGORIES,
+  cashFlowProjection,
   dailyBarHeightPercent,
+  effectiveDueDate,
   dailyChartBars,
   FINANCE_PERIODS,
   INCOME_CATEGORIES,
@@ -31,7 +33,7 @@ import {
   type FinanceOrder,
   type FinancePeriod,
 } from "@/modules/finance/calc";
-import { getLowMarginThreshold, getMonthlyGoal, listFinanceEntries, listFinanceOrders, listProductCosts } from "@/modules/finance/service";
+import { getLowMarginThreshold, getMonthlyGoal, listCompletedOrdersTotalCents, listFinanceEntries, listFinanceOrders, listPendingEntries, listProductCosts, listRealizedEntriesNetCents } from "@/modules/finance/service";
 import { summarizeCmv } from "@/modules/finance/margin";
 import { FULFILLMENT_LABELS, ORDER_STATUS_LABELS } from "@/modules/orders/types";
 import {
@@ -61,6 +63,19 @@ function EntryFields({ entry, today }: { entry?: FinanceEntry; today: string }) 
       <label className="kg-label w-full min-[480px]:w-44">
         Data
         <Input name="entry_date" type="date" required defaultValue={entry?.entry_date ?? today} className="w-full" />
+      </label>
+      <label className="kg-label w-full min-[480px]:w-44">
+        Vencimento
+        <Input name="due_date" type="date" defaultValue={entry ? effectiveDueDate(entry) : today} className="w-full" />
+      </label>
+      <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-medium text-[var(--kg-text)]">
+        <input
+          type="checkbox"
+          name="paid"
+          className="h-5 w-5 shrink-0 accent-[var(--kg-primary)]"
+          defaultChecked={entry ? entry.paid_at !== null : true}
+        />
+        Já foi pago/recebido
       </label>
       <label className="kg-label min-w-0 flex-1 basis-56">
         Descrição
@@ -125,12 +140,18 @@ export default async function FinancePage({
   let entries: FinanceEntry[] = [];
   let goal: number | null = null;
   const warnings: string[] = [];
-  const [ordersRes, entriesRes, goalRes, costsRes, thresholdRes] = await Promise.allSettled([
+  // Fluxo 30 dias (0025): abertos ate hoje+30 (com vencidos) + saldo
+  // realizado de todo o historico (pedidos concluidos + pagos).
+  const horizon30 = new Date(Date.parse(`${today}T00:00:00Z`) + 30 * 86400000).toISOString().slice(0, 10);
+  const [ordersRes, entriesRes, goalRes, costsRes, thresholdRes, pendingRes, realizedNetRes, ordersTotalRes] = await Promise.allSettled([
     listFinanceOrders(client, manager.tenantId, fetchRange),
     listFinanceEntries(client, manager.tenantId, fetchRange),
     getMonthlyGoal(client, manager.tenantId),
     listProductCosts(client, manager.tenantId),
     getLowMarginThreshold(client, manager.tenantId),
+    listPendingEntries(client, manager.tenantId, horizon30),
+    listRealizedEntriesNetCents(client, manager.tenantId),
+    listCompletedOrdersTotalCents(client, manager.tenantId),
   ]);
   if (ordersRes.status === "fulfilled") orders = ordersRes.value;
   else warnings.push("Não foi possível carregar os pedidos para o financeiro agora.");
@@ -144,6 +165,16 @@ export default async function FinancePage({
     return key >= range.start && key <= range.end;
   });
   const cmv = costsRes.status === "fulfilled" ? summarizeCmv(periodOrdersOnly, costsRes.value) : null;
+  // Fluxo projetado so com as tres leituras reais; qualquer falha vira
+  // aviso honesto na secao, nunca numero inventado.
+  const cashFlow =
+    pendingRes.status === "fulfilled" && realizedNetRes.status === "fulfilled" && ordersTotalRes.status === "fulfilled"
+      ? cashFlowProjection(
+          pendingRes.value,
+          now,
+          ordersTotalRes.value + realizedNetRes.value,
+        )
+      : null;
   const marginThreshold = thresholdRes.status === "fulfilled" ? thresholdRes.value : 20;
   const monthRevenue = monthRevenueCents(orders, entries, now);
   const progress = goalProgressPercent(monthRevenue, goal);
@@ -266,6 +297,76 @@ export default async function FinancePage({
           </p>
         </Card>
       </div>
+
+      <Card>
+        <h2 className="kg-section-title">Fluxo dos próximos 30 dias</h2>
+        <p className="mt-1 text-sm leading-relaxed text-[var(--kg-muted)]">
+          Saldo projetado = saldo realizado atual (pedidos concluídos + lançamentos pagos, de todo o
+          histórico) + valores previstos até cada vencimento. Previsto não entra nos cards de realizado
+          acima. Vencidos e abertos entram primeiro; previsto com vencimento depois de {formatDate(horizon30)} fica de fora desta seção.
+        </p>
+        {cashFlow === null ? (
+          <p className="mt-2 text-base leading-relaxed text-[var(--kg-muted)]">
+            Fluxo indisponível agora — não foi possível somar os valores previstos. Tente de novo em
+            alguns instantes; nenhum número foi inventado.
+          </p>
+        ) : (
+          <>
+            <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Previsto a receber (30 dias)</p>
+                <p className="mt-1 break-words text-xl font-extrabold tabular-nums text-[var(--kg-text)]">{formatBRL(cashFlow.forecastIncomeCents)}</p>
+                {cashFlow.overdueIncomeCents > 0 && (
+                  <p className="mt-1 text-sm font-semibold text-[var(--kg-status-late-fg)]">inclui {formatBRL(cashFlow.overdueIncomeCents)} vencido(s)</p>
+                )}
+              </div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-status-late-fg)]">Previsto a pagar (30 dias)</p>
+                <p className="mt-1 break-words text-xl font-extrabold tabular-nums text-[var(--kg-text)]">{formatBRL(cashFlow.forecastExpenseCents)}</p>
+                {cashFlow.overdueExpenseCents > 0 && (
+                  <p className="mt-1 text-sm font-semibold text-[var(--kg-status-late-fg)]">inclui {formatBRL(cashFlow.overdueExpenseCents)} vencido(s)</p>
+                )}
+              </div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Saldo previsto do período</p>
+                <p className="mt-1 break-words text-xl font-extrabold tabular-nums text-[var(--kg-text)]">{formatBRL(cashFlow.forecastNetCents)}</p>
+              </div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Saldo projetado em {formatDate(cashFlow.horizon)}</p>
+                <p className="mt-1 break-words text-xl font-extrabold tabular-nums text-[var(--kg-text)]">{formatBRL(cashFlow.projectedEndBalanceCents)}</p>
+                <p className="mt-1 text-sm text-[var(--kg-muted)]">realizado atual {formatBRL(cashFlow.realizedBalanceCents)}</p>
+              </div>
+            </div>
+            {cashFlow.items.length === 0 ? (
+              <p className="mt-3 text-base leading-relaxed text-[var(--kg-muted)]">
+                Nenhuma conta prevista vencendo até {formatDate(cashFlow.horizon)}. Para prever uma
+                conta, lance desmarcando “Já foi pago/recebido”.
+              </p>
+            ) : (
+              <ul className="mt-3 flex flex-col text-base text-[var(--kg-text)]">
+                {cashFlow.items.map((item) => (
+                  <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--kg-border)] py-2 last:border-0">
+                    <span className="min-w-0 break-words leading-relaxed">
+                      <strong className="tabular-nums">{formatDate(item.dueDate)}</strong>{" "}
+                      {item.description}{" "}
+                      <span className="text-[var(--kg-muted)]">· {CATEGORY_LABELS[item.category] ?? item.category}</span>{" "}
+                      {item.overdue && (
+                        <span className="rounded-full bg-[var(--kg-status-late-bg)] px-2 py-0.5 text-xs font-bold text-[var(--kg-status-late-fg)]">Vencido</span>
+                      )}
+                    </span>
+                    <span className="flex shrink-0 flex-wrap items-center gap-2">
+                      <strong className={`tabular-nums ${item.kind === "expense" ? "text-[var(--kg-status-late-fg)]" : "text-[var(--kg-text)]"}`}>
+                        {item.kind === "expense" ? "−" : "+"} {formatBRL(item.amountCents)}
+                      </strong>
+                      <span className="text-sm tabular-nums text-[var(--kg-muted)]">projetado {formatBRL(item.projectedBalanceCents)}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
+      </Card>
 
       <Card>
         <h2 className="kg-section-title">CMV — custo dos pratos vendidos</h2>
@@ -533,7 +634,8 @@ export default async function FinancePage({
           <h2 className="kg-section-title">Novo lançamento</h2>
           <p className="mt-1 text-sm leading-relaxed text-[var(--kg-muted)]">
             Despesa: insumos, aluguel, equipe, taxas... Outra receita: venda fora do cardápio, por exemplo.
-            A categoria precisa combinar com o tipo.
+            A categoria precisa combinar com o tipo. Desmarque “Já foi pago/recebido” para lançar como
+            conta prevista (a pagar/receber) com vencimento.
           </p>
           <ResettableForm
             action={createFinanceEntryAction}
@@ -567,7 +669,16 @@ export default async function FinancePage({
                       {e.kind === "expense" ? "−" : "+"} {formatBRL(e.amount_cents)}
                     </strong>{" "}
                     {e.description}{" "}
-                    <span className="text-[var(--kg-muted)]">· {CATEGORY_LABELS[e.category] ?? e.category} · {formatDate(e.entry_date)}</span>
+                    <span className="text-[var(--kg-muted)]">· {CATEGORY_LABELS[e.category] ?? e.category} · {formatDate(e.entry_date)}</span>{" "}
+                    {e.paid_at === null && (
+                      <>
+                        <span className="rounded-full bg-[var(--kg-surface-2)] px-2 py-0.5 text-xs font-bold text-[var(--kg-text)]">Previsto</span>{" "}
+                        <span className="text-[var(--kg-muted)]">vence {formatDate(effectiveDueDate(e))}</span>{" "}
+                        {effectiveDueDate(e) < today && (
+                          <span className="rounded-full bg-[var(--kg-status-late-bg)] px-2 py-0.5 text-xs font-bold text-[var(--kg-status-late-fg)]">Vencido</span>
+                        )}
+                      </>
+                    )}
                   </span>
                 </div>
                 {canWrite && (

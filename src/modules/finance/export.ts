@@ -61,7 +61,7 @@ export function ordersCsv(orders: FinanceOrder[]): string {
 }
 
 export function entriesCsv(entries: FinanceEntry[]): string {
-  const lines = [csvRow(["Data", "Tipo", "Descrição", "Categoria", "Valor (R$)"])];
+  const lines = [csvRow(["Data", "Tipo", "Descrição", "Categoria", "Valor (R$)", "Vencimento", "Situação"])];
   const sorted = [...entries].sort(
     (a, b) => a.entry_date.localeCompare(b.entry_date) || a.description.localeCompare(b.description),
   );
@@ -73,6 +73,8 @@ export function entriesCsv(entries: FinanceEntry[]): string {
         e.description,
         CATEGORY_LABELS[e.category] ?? e.category,
         centsToCsv(e.kind === "expense" ? -e.amount_cents : e.amount_cents),
+        dateBr(e.due_date ?? e.entry_date),
+        e.paid_at === null ? "Previsto" : "Realizado",
       ]),
     );
   }

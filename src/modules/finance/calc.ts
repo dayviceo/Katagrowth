@@ -71,6 +71,24 @@ export interface FinanceEntry {
   description: string;
   category: string;
   amount_cents: number;
+  /** Vencimento (0025). Ausente em registros antigos = entry_date. */
+  due_date?: string | null;
+  /**
+   * Realizado em (0025): null = previsto/aberto; preenchido = pago/recebido.
+   * Ausente (undefined) = registro anterior a 0025, tratado como realizado
+   * (era assim que os relatorios sempre somaram) — nunca muda total antigo.
+   */
+  paid_at?: string | null;
+}
+
+/** Realizado? Previsto tem paid_at null explicito; legado sem o campo conta como realizado. */
+export function isRealized(entry: FinanceEntry): boolean {
+  return entry.paid_at !== null;
+}
+
+/** Vencimento efetivo: due_date quando existe, senao a data do lancamento. */
+export function effectiveDueDate(entry: FinanceEntry): string {
+  return entry.due_date ?? entry.entry_date;
 }
 
 /** Data (YYYY-MM-DD) de um instante no fuso do app (America/Sao_Paulo). */
@@ -167,7 +185,11 @@ export function summarizeFinance(
   const inRange = (key: string) => key >= start && key <= end;
   const periodOrders = orders.filter((o) => inRange(spDateKey(new Date(o.created_at))));
   const completed = periodOrders.filter((o) => o.status === "completed");
-  const periodEntries = entries.filter((e) => inRange(e.entry_date));
+  // Realizado (0025): so lancamentos pagos/recebidos entram nos cards e
+  // no resultado. Previsto (paid_at null) nunca soma aqui; legado sem o
+  // campo conta como realizado (backfill da 0025 faz o mesmo no banco),
+  // entao nenhum total historico muda.
+  const periodEntries = entries.filter((e) => inRange(e.entry_date) && isRealized(e));
 
   const orderRevenueCents = completed.reduce((n, o) => n + o.total_cents, 0);
   const ordersByStatus: Record<OrderStatus, number> = {
@@ -387,4 +409,137 @@ export function dailyChartBars(
       showValue: d.revenueCents > 0 && (dailyRevenue.length <= 14 || isMax),
     };
   });
+}
+
+/**
+ * Fluxo de caixa projetado (0025, 2026-12-17) — contas a pagar/receber.
+ *
+ * DEFINICAO (a mesma frase vai para a tela): saldo projetado =
+ * saldo realizado atual + previstos (paid_at null) com vencimento ate
+ * cada data. Saldo realizado atual e quem chama calcula dos dados
+ * reais de TODO o historico (pedidos concluidos + lancamentos pagos);
+ * esta funcao so projeta. Previsto nunca entra no realizado.
+ *
+ * Janela: vencidos (due_date < hoje, ainda abertos) + proximos 30 dias
+ * (hoje ate hoje+30). Previsto com vencimento alem da janela fica fora
+ * dos totais desta secao — a tela declara isso.
+ */
+export interface CashFlowItem {
+  id: string;
+  kind: EntryKind;
+  description: string;
+  category: string;
+  amountCents: number;
+  /** Com sinal: receita +, despesa -. */
+  signedCents: number;
+  dueDate: string;
+  /** Venceu e ainda nao foi pago/recebido (due_date < hoje). */
+  overdue: boolean;
+  /** Saldo projetado logo apos este vencimento entrar na conta. */
+  projectedBalanceCents: number;
+}
+
+export interface CashFlowDay {
+  date: string;
+  incomeCents: number;
+  expenseCents: number;
+  netCents: number;
+  /** Saldo projetado ao fim deste dia. */
+  projectedBalanceCents: number;
+}
+
+export interface CashFlowProjection {
+  today: string;
+  horizon: string;
+  /** Previsto a receber na janela (vencidos + proximos 30 dias). */
+  forecastIncomeCents: number;
+  /** Previsto a pagar na janela (vencidos + proximos 30 dias). */
+  forecastExpenseCents: number;
+  /** forecastIncome - forecastExpense. */
+  forecastNetCents: number;
+  /** So a parte vencida e ainda aberta. */
+  overdueIncomeCents: number;
+  overdueExpenseCents: number;
+  /** Saldo realizado atual informado por quem chama (tudo, ate hoje). */
+  realizedBalanceCents: number;
+  /** realizedBalance + forecastNet (saldo ao fim da janela). */
+  projectedEndBalanceCents: number;
+  items: CashFlowItem[];
+  byDay: CashFlowDay[];
+}
+
+export function cashFlowProjection(
+  entries: FinanceEntry[],
+  now: Date,
+  realizedBalanceCents: number,
+): CashFlowProjection {
+  const today = spDateKey(now);
+  const horizon = addDaysKey(today, 30);
+  const pending = entries
+    .filter((e) => e.paid_at === null && effectiveDueDate(e) <= horizon)
+    .map((e) => ({
+      entry: e,
+      dueDate: effectiveDueDate(e),
+      signedCents: e.kind === "income" ? e.amount_cents : -e.amount_cents,
+    }))
+    .sort(
+      (a, b) =>
+        a.dueDate.localeCompare(b.dueDate) ||
+        a.entry.entry_date.localeCompare(b.entry.entry_date) ||
+        a.entry.id.localeCompare(b.entry.id),
+    );
+
+  let balance = realizedBalanceCents;
+  let forecastIncomeCents = 0;
+  let forecastExpenseCents = 0;
+  let overdueIncomeCents = 0;
+  let overdueExpenseCents = 0;
+  const items: CashFlowItem[] = pending.map(({ entry, dueDate, signedCents }) => {
+    balance += signedCents;
+    const overdue = dueDate < today;
+    if (entry.kind === "income") {
+      forecastIncomeCents += entry.amount_cents;
+      if (overdue) overdueIncomeCents += entry.amount_cents;
+    } else {
+      forecastExpenseCents += entry.amount_cents;
+      if (overdue) overdueExpenseCents += entry.amount_cents;
+    }
+    return {
+      id: entry.id,
+      kind: entry.kind,
+      description: entry.description,
+      category: entry.category,
+      amountCents: entry.amount_cents,
+      signedCents,
+      dueDate,
+      overdue,
+      projectedBalanceCents: balance,
+    };
+  });
+
+  const byDayMap = new Map<string, CashFlowDay>();
+  for (const item of items) {
+    const day = byDayMap.get(item.dueDate) ?? {
+      date: item.dueDate, incomeCents: 0, expenseCents: 0, netCents: 0, projectedBalanceCents: 0,
+    };
+    if (item.kind === "income") day.incomeCents += item.amountCents;
+    else day.expenseCents += item.amountCents;
+    day.netCents += item.signedCents;
+    day.projectedBalanceCents = item.projectedBalanceCents;
+    byDayMap.set(item.dueDate, day);
+  }
+
+  return {
+    today,
+    horizon,
+    forecastIncomeCents,
+    forecastExpenseCents,
+    forecastNetCents: forecastIncomeCents - forecastExpenseCents,
+    overdueIncomeCents,
+    overdueExpenseCents,
+    realizedBalanceCents,
+    projectedEndBalanceCents: balance,
+    items,
+    byDay: [...byDayMap.values()].sort((a, b) => a.date.localeCompare(b.date)),
+  };
 }

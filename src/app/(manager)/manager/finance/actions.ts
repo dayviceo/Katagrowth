@@ -34,12 +34,20 @@ function errorUrl(formData: FormData, message: string): string {
 }
 
 function parseEntry(formData: FormData) {
+  const entryDate = formText(formData, "entry_date");
+  const dueDate = formText(formData, "due_date");
+  // Contas a pagar/receber (0025): checkbox marcado = realizado na data
+  // do lancamento (meio-dia UTC); desmarcado = previsto (paid_at null).
+  const paidAt =
+    formData.get("paid") === "on" ? `${entryDate}T12:00:00.000Z` : null;
   return financeEntrySchema.safeParse({
     kind: formText(formData, "kind"),
-    entry_date: formText(formData, "entry_date"),
+    entry_date: entryDate,
     description: formText(formData, "description"),
     category: formText(formData, "category"),
     amount_cents: parsePriceBRL(formData.get("amount")) ?? -1,
+    due_date: dueDate || undefined,
+    paid_at: paidAt,
   });
 }
 

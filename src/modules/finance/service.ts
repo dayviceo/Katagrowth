@@ -16,6 +16,11 @@ export const financeEntrySchema = z
     description: z.string().trim().min(1, "descrição obrigatória").max(160),
     category: z.string().min(1),
     amount_cents: z.number().int().positive("valor precisa ser maior que zero").max(100_000_000),
+    // Contas a pagar/receber (0025): vencimento opcional (padrao =
+    // entry_date) e realizado em opcional — null = previsto/aberto,
+    // ISO = pago/recebido, ausente = realizado na data do lancamento.
+    due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "vencimento inválido").optional(),
+    paid_at: z.string().datetime().nullable().optional(),
   })
   .refine(
     (v) =>
@@ -26,7 +31,22 @@ export const financeEntrySchema = z
   );
 export type FinanceEntryInput = z.infer<typeof financeEntrySchema>;
 
-const ENTRY_COLS = "id, kind, entry_date, description, category, amount_cents, created_at";
+const ENTRY_COLS = "id, kind, entry_date, due_date, paid_at, description, category, amount_cents, created_at";
+
+/**
+ * Padroes das contas a pagar/receber (0025): sem vencimento informado,
+ * vence na data do lancamento; sem paid_at informado, conta como
+ * realizado ao meio-dia UTC da data do lancamento (meio-dia nunca vira
+ * o dia por fuso). paid_at null explicito = previsto/aberto.
+ */
+function normalizeEntry(input: FinanceEntryInput) {
+  const parsed = financeEntrySchema.parse(input);
+  return {
+    ...parsed,
+    due_date: parsed.due_date ?? parsed.entry_date,
+    paid_at: parsed.paid_at === undefined ? `${parsed.entry_date}T12:00:00.000Z` : parsed.paid_at,
+  };
+}
 
 export interface FinanceDateRange { start: string; end: string }
 
@@ -137,7 +157,7 @@ export async function createFinanceEntry(
   createdBy: string,
   input: FinanceEntryInput,
 ): Promise<FinanceEntry> {
-  const parsed = financeEntrySchema.parse(input);
+  const parsed = normalizeEntry(input);
   const { data, error } = await client
     .from("finance_entries")
     .insert({ tenant_id: tenantId, created_by: createdBy, ...parsed })
@@ -153,7 +173,7 @@ export async function updateFinanceEntry(
   id: string,
   input: FinanceEntryInput,
 ): Promise<void> {
-  const parsed = financeEntrySchema.parse(input);
+  const parsed = normalizeEntry(input);
   const { error } = await client
     .from("finance_entries")
     .update(parsed)
@@ -224,4 +244,77 @@ export async function setMonthlyGoal(
     .from("finance_settings")
     .upsert({ tenant_id: tenantId, monthly_goal_cents: goalCents }, { onConflict: "tenant_id" });
   if (error) throw new Error(`Falha ao salvar meta mensal: ${error.message}`);
+}
+
+/**
+ * Fluxo de caixa 30 dias (0025): abertos (paid_at null) com vencimento
+ * ate `untilDue` — inclui vencidos antigos, sem limite inferior.
+ * Ordenado por vencimento; paginacao exaustiva sem teto.
+ */
+export async function listPendingEntries(
+  client: SupabaseClient,
+  tenantId: string,
+  untilDue: string,
+): Promise<FinanceEntry[]> {
+  return fetchAllPages<FinanceEntry>((from, to) =>
+    client
+      .from("finance_entries")
+      .select(ENTRY_COLS)
+      .eq("tenant_id", tenantId)
+      .is("deleted_at", null)
+      .is("paid_at", null)
+      .lte("due_date", untilDue)
+      .order("due_date", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, to),
+  ).catch((e: Error) => {
+    throw new Error(`Falha ao listar contas a pagar/receber: ${e.message}`);
+  });
+}
+
+/**
+ * Saldo dos lancamentos REALIZADOS de todo o historico (pagos/recebidos):
+ * receitas pagas menos despesas pagas, em centavos. Base do saldo
+ * realizado atual do fluxo projetado — nunca inclui previsto.
+ */
+export async function listRealizedEntriesNetCents(
+  client: SupabaseClient,
+  tenantId: string,
+): Promise<number> {
+  const rows = await fetchAllPages<{ kind: string; amount_cents: number }>((from, to) =>
+    client
+      .from("finance_entries")
+      .select("kind, amount_cents")
+      .eq("tenant_id", tenantId)
+      .is("deleted_at", null)
+      .not("paid_at", "is", null)
+      .order("id", { ascending: true })
+      .range(from, to),
+  ).catch((e: Error) => {
+    throw new Error(`Falha ao somar lançamentos realizados: ${e.message}`);
+  });
+  return rows.reduce((n, r) => n + (r.kind === "income" ? r.amount_cents : -r.amount_cents), 0);
+}
+
+/**
+ * Receita de pedidos CONCLUIDOS de todo o historico (centavos), leitura
+ * enxuta sem itens — outra metade do saldo realizado atual do fluxo.
+ */
+export async function listCompletedOrdersTotalCents(
+  client: SupabaseClient,
+  tenantId: string,
+): Promise<number> {
+  const rows = await fetchAllPages<{ total_cents: number }>((from, to) =>
+    client
+      .from("orders")
+      .select("total_cents")
+      .eq("tenant_id", tenantId)
+      .is("deleted_at", null)
+      .eq("status", "completed")
+      .order("id", { ascending: true })
+      .range(from, to),
+  ).catch((e: Error) => {
+    throw new Error(`Falha ao somar pedidos concluídos: ${e.message}`);
+  });
+  return rows.reduce((n, r) => n + r.total_cents, 0);
 }
