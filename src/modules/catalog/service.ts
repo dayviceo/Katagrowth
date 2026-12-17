@@ -531,3 +531,19 @@ export async function syncAssemblySteps(
     if (error) throw new Error(`Falha ao remover etapas da montagem: ${error.message}`);
   }
 }
+
+/** Todas as etapas de montagem do tenant (KDS da cozinha, Etapa 3). */
+export async function listTenantAssemblySteps(
+  client: SupabaseClient,
+  tenantId: string,
+): Promise<ProductAssemblyStep[]> {
+  const { data, error } = await client
+    .from("product_assembly_steps")
+    .select(ASSEMBLY_COLS)
+    .eq("tenant_id", tenantId)
+    .is("deleted_at", null)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(`Falha ao listar a montagem: ${error.message}`);
+  return (data ?? []) as ProductAssemblyStep[];
+}

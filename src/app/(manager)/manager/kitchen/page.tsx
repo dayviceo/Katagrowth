@@ -16,6 +16,18 @@ import { advanceKitchenAction } from "@/app/(manager)/manager/kitchen/actions";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { IdentityHeader } from "@/components/ui/page-identity";
+import {
+  listProducts,
+  listTenantAssemblySteps,
+  listTenantProductImages,
+} from "@/modules/catalog/service";
+import { publicImageUrl } from "@/lib/manager/storage";
+import {
+  buildKitchenVisuals,
+  EMPTY_KITCHEN_VISUAL,
+  type KitchenProductVisual,
+} from "@/modules/orders/kitchen-visual";
+import { KitchenItemVisual } from "@/modules/orders/components/KitchenItemVisual";
 
 /**
  * EQUIPE E OPERACAO - painel da cozinha (TV/notebook/celular).
@@ -76,10 +88,12 @@ function KitchenCard({
   order,
   assigneeName,
   kitchenFlow,
+  visuals,
 }: {
   order: OrderWithItems;
   assigneeName: string | null;
   kitchenFlow: "manual" | "auto";
+  visuals: Map<string, KitchenProductVisual>;
 }) {
   const type = typeLabel(order);
   const intent =
@@ -112,18 +126,40 @@ function KitchenCard({
       <p className="mt-2.5 break-words text-base font-bold lg:text-lg" style={{ color: "var(--kg-muted)" }}>
         {order.short_code ?? ""} · {ORDER_STATUS_LABELS[order.status]}
       </p>
-      <ul className="mt-3 flex min-w-0 flex-col gap-2.5 text-xl leading-snug lg:text-2xl">
+      <ul className="mt-3 flex min-w-0 flex-col gap-3 text-xl leading-snug lg:text-2xl">
         {order.items.map((item) => (
-          <li key={item.id} className="min-w-0 break-words">
-            <span className="break-words font-bold">
-              {item.quantity}x {item.product_name ?? "Item"}
-            </span>
-            {item.addons.map((a) => (
-              <span key={a.id} className="block break-words pl-6 text-lg font-semibold lg:pl-7 lg:text-xl" style={{ color: "var(--kg-muted)" }}>
-                + {a.addon_name ?? "Adicional"}
+          <li key={item.id} className="flex min-w-0 gap-3">
+            {/* Foto real do prato (Etapa 3): toque abre a ficha de
+                montagem com adicionais deste pedido em destaque. */}
+            <KitchenItemVisual
+              productName={item.product_name ?? "Item"}
+              quantity={item.quantity}
+              addons={item.addons.map((a) => a.addon_name ?? "Adicional")}
+              itemNote={item.note}
+              orderNote={order.notes}
+              visual={
+                (item.product_id ? visuals.get(item.product_id) : undefined) ??
+                EMPTY_KITCHEN_VISUAL
+              }
+            />
+            <span className="min-w-0 flex-1">
+              <span className="break-words font-bold">
+                {item.quantity}x {item.product_name ?? "Item"}
               </span>
-            ))}
-            {item.note && <span className="kg-status-new block break-words rounded-lg py-1 pl-3 pr-2 text-lg font-bold italic lg:text-xl">Obs.: {item.note}</span>}
+              {item.addons.length > 0 && (
+                <span className="mt-1.5 flex flex-wrap gap-1.5" aria-label="Adicionais escolhidos">
+                  {item.addons.map((a) => (
+                    <span
+                      key={a.id}
+                      className="kg-status-new max-w-full break-words rounded-full px-3 py-1 text-base font-extrabold leading-snug lg:text-lg"
+                    >
+                      + {a.addon_name ?? "Adicional"}
+                    </span>
+                  ))}
+                </span>
+              )}
+              {item.note && <span className="kg-status-new mt-1.5 block break-words rounded-lg py-1 pl-3 pr-2 text-lg font-bold italic lg:text-xl">Obs.: {item.note}</span>}
+            </span>
           </li>
         ))}
       </ul>
@@ -179,6 +215,14 @@ export default async function KitchenPage({
   } catch {
     loadError = "Não foi possível carregar os pedidos agora. Recarregue a página em alguns instantes.";
   }
+  // Referências visuais (Etapa 3): foto/montagem são apoio — se a
+  // leitura falhar, a cozinha opera igual, só sem miniatura/ficha.
+  const [products, images, assemblySteps] = await Promise.all([
+    listProducts(client, manager.tenantId).catch(() => []),
+    listTenantProductImages(client, manager.tenantId).catch(() => []),
+    listTenantAssemblySteps(client, manager.tenantId).catch(() => []),
+  ]);
+  const visuals = buildKitchenVisuals(products, images, assemblySteps, publicImageUrl);
   const settings = await getOperationSettings(client, manager.tenantId).catch(() => null);
   const kitchenFlow = settings?.kitchenFlow ?? "manual";
   const members = await listTeamMembers(client, manager.tenantId).catch(() => []);
@@ -273,6 +317,7 @@ export default async function KitchenPage({
                     key={order.id}
                     order={order}
                     kitchenFlow={kitchenFlow}
+                    visuals={visuals}
                     assigneeName={order.assigned_member_id ? (memberName.get(order.assigned_member_id) ?? "Equipe") : null}
                   />
                 ))

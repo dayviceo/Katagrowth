@@ -630,3 +630,18 @@ planos de IA para otimizar a operacao e evoluir para operacao 100% automatica.
   Assinatura, sucesso no Suporte, PWA/offline nos tokens (SW v4).
 - Relatório: docs/auditoria-etapa3-relatorio.md. Aguardando
   aprovação e reteste no aparelho; sem push/deploy/migration.
+
+## Referências Visuais — etapa 3 KDS cozinha (2026-12-17, v0.30.0)
+- Construída localmente, sem push/deploy/migration nova (usa a 0022
+  já aplicada). Aguardando aprovação e reteste no aparelho.
+- Cozinha: miniatura leve da foto real por item (aprovada preferida;
+  oculta do cliente serve de referência interna; sem foto =
+  placeholder digno, nunca foto falsa), selo "N etapas", adicionais
+  escolhidos em selos de destaque no card.
+- Modo Montagem: toque na miniatura abre ficha (foto grande,
+  "Neste pedido, incluir:", observação do cliente,
+  ingredientes/descrição, montagem numerada da Etapa 2); sem
+  montagem = estado honesto. Diálogo na casca única, volta sem
+  perder posição. Foto/montagem são apoio: leitura tolerante a
+  falha, operação/polling/alerta/permissões intactos.
+- Relatório: docs/cardapio-visual-etapa3-relatorio.md.
