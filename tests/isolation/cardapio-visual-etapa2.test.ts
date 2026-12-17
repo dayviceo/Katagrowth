@@ -249,8 +249,8 @@ describe("Etapa 2 - telas ligadas (produto, mesas/areas, cliente)", () => {
     expect(qrPage).toContain('<input type="hidden" name="area_id" value={table.area_id ?? ""} />');
   });
 
-  it("versao 0.29.0", () => {
+  it("versao 0.31.0", () => {
     const pkg = JSON.parse(read("package.json")) as { version: string };
-    expect(pkg.version).toBe("0.29.0");
+    expect(pkg.version).toBe("0.31.0");
   });
 });

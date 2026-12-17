@@ -12,12 +12,20 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
+import type { VisualCheckItem } from "@/modules/orders/order-visual";
+import { ItemThumbStrip } from "@/modules/orders/components/OrderVisuals";
 
 export interface AlertOrder {
   id: string;
   destination: string;
   summary: string;
   deadlineAt: string | null;
+  /** Foto real da mesa/área (garçom); null/ausente = sem foto, sem inventar. */
+  placePhotoUrl?: string | null;
+  /** Área + mesa em texto (ex.: "Salão · Mesa 3"), quando houver. */
+  placeLabel?: string | null;
+  /** Itens resumidos com miniaturas para conferência rápida. */
+  items?: VisualCheckItem[];
 }
 
 function beep(ctx: AudioContext) {
@@ -100,7 +108,41 @@ export function AssignmentAlert({
     >
       <p className="animate-alert-pulse max-w-full break-words text-base font-extrabold uppercase tracking-[0.14em]">Novo pedido para você</p>
       <p className="max-w-full break-words text-3xl font-black leading-tight sm:text-5xl">{order.destination}</p>
+      {/* Foto da mesa/área direto no alerta (garçom): borda branca e
+          legenda branca sobre o vermelho; altura contida para os
+          botões de aceitar/recusar seguirem alcançáveis. Sem foto,
+          só o rótulo do local — nunca foto falsa. */}
+      {order.placePhotoUrl ? (
+        <figure className="w-full min-w-0 max-w-sm">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={order.placePhotoUrl}
+            alt={order.placeLabel ? `Foto de ${order.placeLabel}` : "Foto da mesa"}
+            className="h-40 w-full rounded-3xl border-2 border-white object-cover sm:h-48"
+          />
+          {order.placeLabel && (
+            <figcaption className="mt-2 break-words text-xl font-extrabold leading-snug text-white">
+              {order.placeLabel}
+            </figcaption>
+          )}
+        </figure>
+      ) : (
+        order.placeLabel && (
+          <p className="max-w-full break-words rounded-full border-2 border-white px-4 py-2 text-lg font-extrabold leading-snug text-white">
+            {order.placeLabel}
+          </p>
+        )
+      )}
       <p className="w-full min-w-0 max-w-md break-words text-lg leading-relaxed">{order.summary}</p>
+      {/* Miniaturas de conferência sobre superfície clara: os tokens
+          de texto do componente foram feitos para fundo claro/escuro
+          do tema, não para o vermelho do alerta — o cartão garante
+          contraste nos dois temas. */}
+      {order.items && order.items.length > 0 && (
+        <div className="w-full min-w-0 max-w-md rounded-3xl border-2 border-white bg-[var(--kg-surface)] p-3 text-left text-[var(--kg-text)]">
+          <ItemThumbStrip items={order.items} />
+        </div>
+      )}
       {secondsLeft !== null && (
         <p className="max-w-full break-words rounded-full bg-[var(--kg-surface)] px-5 py-2 text-center text-lg font-extrabold text-[var(--kg-status-late-fg)]">
           Aceite em {secondsLeft}s ou o pedido vai para outro colega

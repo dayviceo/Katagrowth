@@ -31,6 +31,18 @@ import {
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
+import {
+  EMPTY_ORDER_VISUALS,
+  placeVisualForOrder,
+  toVisualCheckItems,
+  type OrderVisuals,
+} from "@/modules/orders/order-visual";
+import { loadOrderVisuals } from "@/modules/orders/visual-service";
+import {
+  ItemCheckList,
+  ItemThumbStrip,
+  PlacePhoto,
+} from "@/modules/orders/components/OrderVisuals";
 
 const AVAILABILITY_STYLES: Record<MemberAvailability, string> = {
   available: "kg-status-ready border-[var(--kg-status-ready-dot)]",
@@ -70,6 +82,56 @@ function DestinationBlock({ order, isWaiter }: { order: OrderWithItems; isWaiter
   );
 }
 
+interface NormalizedPlace {
+  photoUrl: string | null;
+  title: string;
+  subtitle: string;
+  /** "Área · Mesa N" quando a área é conhecida; senão null. */
+  label: string | null;
+}
+
+/**
+ * Local da mesa a partir do PlaceVisual da base visual: foto real da
+ * mesa (senão da área; sem nenhuma, null — placeholder digno é do
+ * PlacePhoto), com área e mesa em destaque junto ao destino.
+ */
+function normalizedPlace(order: OrderWithItems, visuals: OrderVisuals): NormalizedPlace {
+  const place = placeVisualForOrder(order, visuals);
+  const mesa = `Mesa ${order.table_number ?? "?"}`;
+  const area = place?.areaName ?? null;
+  const tableLabel = place?.tableLabel ?? null;
+  const title = area ?? tableLabel ?? mesa;
+  const subtitle =
+    area && tableLabel ? `${tableLabel} · ${mesa}` : title === mesa ? "Local da mesa" : mesa;
+  return {
+    photoUrl: place?.photoUrl ?? null,
+    title,
+    subtitle,
+    label: area ? `${area} · ${mesa}` : null,
+  };
+}
+
+/**
+ * Foto da mesa/área DIRETO no card do garçom (toque amplia, via
+ * PlacePhoto), com área+mesa em destaque logo abaixo do destino.
+ * Entregador (delivery) não tem foto de local: endereço segue o
+ * destaque no DestinationBlock.
+ */
+function WaiterPlacePhoto({ order, visuals }: { order: OrderWithItems; visuals: OrderVisuals }) {
+  if (order.fulfillment !== "table") return null;
+  const place = normalizedPlace(order, visuals);
+  return (
+    <div className="mt-3 min-w-0">
+      {place.label && (
+        <p className="mb-2 break-words text-lg font-extrabold leading-snug tracking-tight text-[var(--kg-text)]">
+          {place.label}
+        </p>
+      )}
+      <PlacePhoto photoUrl={place.photoUrl} title={place.title} subtitle={place.subtitle} />
+    </div>
+  );
+}
+
 export async function DeliveryScreen({
   manager,
   kind,
@@ -98,6 +160,14 @@ export async function DeliveryScreen({
   } catch {
     loadError = "Não foi possível carregar os pedidos. Se a migration 0020 ainda não foi aplicada, aplique-a no SQL Editor.";
   }
+  // Visuais (foto da mesa/área + miniaturas dos itens): tolerante a
+  // falha — sem visuals a operação segue com placeholder/texto.
+  let visuals: OrderVisuals = EMPTY_ORDER_VISUALS;
+  try {
+    visuals = await loadOrderVisuals(client, manager.tenantId);
+  } catch {
+    visuals = EMPTY_ORDER_VISUALS;
+  }
   const settings = await getOperationSettings(client, manager.tenantId).catch(() => null);
   const maxSimultaneous = settings?.maxSimultaneous ?? 1;
   const mine2 = orders.filter((o) => o.fulfillment === fulfillment);
@@ -111,6 +181,17 @@ export async function DeliveryScreen({
   const alertOrder = mine.find(
     (o) => o.assignment_state === "awaiting_accept" && !o.delivery_started_at,
   );
+  // Alerta leva foto/rótulo do local só para o garçom (mesa);
+  // entregador recebe os itens com miniaturas, sem foto de local.
+  const alertPlace =
+    alertOrder && isWaiter ? normalizedPlace(alertOrder, visuals) : null;
+  // Sem área/rótulo, o título seria só "Mesa N" — já é o destino do
+  // alerta, então não repete como rótulo do local.
+  const alertPlaceLabel =
+    alertPlace?.label ??
+    (alertPlace && alertOrder && alertPlace.title !== `Mesa ${alertOrder.table_number ?? "?"}`
+      ? alertPlace.title
+      : null);
 
   const availabilityHint =
     availability === "available"
@@ -132,6 +213,9 @@ export async function DeliveryScreen({
               .map((i) => `${i.quantity}x ${i.product_name ?? "Item"}`)
               .join(", ")} · ${formatBRL(alertOrder.total_cents)}`,
             deadlineAt: alertOrder.assignment_deadline_at,
+            placePhotoUrl: alertPlace?.photoUrl ?? null,
+            placeLabel: alertPlaceLabel,
+            items: toVisualCheckItems(alertOrder.items, visuals),
           }}
           acceptLabel={isWaiter ? "Aceitar e indo levar" : "Aceitar e indo entregar"}
           acceptAction={startDeliveryAction}
@@ -214,6 +298,7 @@ export async function DeliveryScreen({
               return (
                 <Card key={order.id} className={order.status === "received" ? `ring-2 ${accentRing}` : ""}>
                   <DestinationBlock order={order} isWaiter={isWaiter} />
+                  {isWaiter && <WaiterPlacePhoto order={order} visuals={visuals} />}
                   <p className="mt-1.5 break-words text-sm leading-relaxed text-[var(--kg-muted)]">
                     {order.short_code ?? "Pedido"} ·{" "}
                     <span className={`kg-badge ${order.status === "received" ? "bg-red-700 text-white" : order.status === "accepted" ? "bg-[var(--kg-surface-2)] text-[var(--kg-text)]" : "bg-[var(--kg-status-new-bg)] text-[var(--kg-status-new-fg)]"}`}>
@@ -221,17 +306,11 @@ export async function DeliveryScreen({
                     </span>{" "}
                     · {formatDateTime(order.created_at)} · <strong className="tabular-nums text-[var(--kg-text)]">{formatBRL(order.total_cents)}</strong>
                   </p>
-                  <ul className="mt-3 flex min-w-0 flex-col gap-1.5 border-t border-[var(--kg-border)] pt-3 text-base text-[var(--kg-text)]">
-                    {order.items.map((item) => (
-                      <li key={item.id} className="min-w-0 break-words">
-                        <span className="break-words font-semibold">{item.quantity}x {item.product_name ?? "Item"}</span>
-                        {item.addons.map((a) => (
-                          <span key={a.id} className="block break-words pl-4 text-sm text-[var(--kg-muted)]">+ {a.addon_name ?? "Adicional"}</span>
-                        ))}
-                        {item.note && <span className="block break-words pl-4 text-sm font-semibold italic text-[var(--kg-status-new-fg)]">Obs.: {item.note}</span>}
-                      </li>
-                    ))}
-                  </ul>
+                  {/* Conferência visual: miniatura + quantidade/nome,
+                      adicionais em destaque e obs. do item. */}
+                  <div className="mt-3 min-w-0 border-t border-[var(--kg-border)] pt-3">
+                    <ItemCheckList items={toVisualCheckItems(order.items, visuals)} />
+                  </div>
                   <dl className="mt-3 space-y-1.5 break-words border-t border-[var(--kg-border)] pt-3 text-base leading-relaxed text-[var(--kg-text)]">
                     {order.customer_name && (
                       <div>Cliente: <strong>{order.customer_name}</strong>{order.customer_contact ? ` · ${order.customer_contact}` : ""}</div>
@@ -290,25 +369,16 @@ export async function DeliveryScreen({
             {mine.map((order) => (
               <Card key={order.id} className={`ring-2 ${accentRing}`}>
                 <DestinationBlock order={order} isWaiter={isWaiter} />
+                {isWaiter && <WaiterPlacePhoto order={order} visuals={visuals} />}
                 <p className="mt-1.5 break-words text-sm leading-relaxed text-[var(--kg-muted)]">
                   {order.short_code ?? "Pedido"} · <span className="kg-badge kg-status-ready">pronto</span> ·{" "}
                   {formatDateTime(order.created_at)} · <strong className="tabular-nums text-[var(--kg-text)]">{formatBRL(order.total_cents)}</strong>
                 </p>
-                <ul className="mt-3 flex min-w-0 flex-col gap-1.5 border-t border-[var(--kg-border)] pt-3 text-base text-[var(--kg-text)]">
-                  {order.items.map((item) => (
-                    <li key={item.id} className="min-w-0 break-words">
-                      <span className="break-words font-semibold">
-                        {item.quantity}x {item.product_name ?? "Item"}
-                      </span>
-                      {item.addons.map((a) => (
-                        <span key={a.id} className="block break-words pl-4 text-sm text-[var(--kg-muted)]">
-                          + {a.addon_name ?? "Adicional"}
-                        </span>
-                      ))}
-                      {item.note && <span className="block break-words pl-4 text-sm font-semibold italic text-[var(--kg-status-new-fg)]">Obs.: {item.note}</span>}
-                    </li>
-                  ))}
-                </ul>
+                {/* Conferência visual antes de sair: miniatura +
+                    quantidade/nome, adicionais em destaque, obs. */}
+                <div className="mt-3 min-w-0 border-t border-[var(--kg-border)] pt-3">
+                  <ItemCheckList items={toVisualCheckItems(order.items, visuals)} />
+                </div>
                 <dl className="mt-3 space-y-1.5 break-words border-t border-[var(--kg-border)] pt-3 text-base leading-relaxed text-[var(--kg-text)]">
                   {order.customer_name && (
                     <div>
@@ -368,9 +438,15 @@ export async function DeliveryScreen({
             {waiting.map((order) => (
               <Card key={order.id} className="border-2 border-amber-700">
                 <DestinationBlock order={order} isWaiter={isWaiter} />
+                {isWaiter && <WaiterPlacePhoto order={order} visuals={visuals} />}
                 <p className="mt-1.5 break-words text-sm leading-relaxed text-[var(--kg-muted)]">
                   {order.short_code ?? "Pedido"} · {order.items.map((i) => `${i.quantity}x ${i.product_name ?? "Item"}`).join(", ")}
                 </p>
+                {/* Miniaturas compactas para decidir pegar de relance;
+                    o texto acima segue como leitura completa. */}
+                <div className="mt-3 min-w-0">
+                  <ItemThumbStrip items={toVisualCheckItems(order.items, visuals)} />
+                </div>
                 {canTakeMore && (
                   <form action={takeReadyOrderAction} className="mt-3">
                     <input type="hidden" name="order_id" value={order.id} />

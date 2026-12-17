@@ -53,6 +53,17 @@ import {
   ORDER_ACTION_LABELS,
   type OrderAction,
 } from "@/modules/orders/operation";
+import {
+  placeVisualForOrder,
+  toVisualCheckItems,
+  type OrderVisuals,
+} from "@/modules/orders/order-visual";
+import { loadOrderVisuals } from "@/modules/orders/visual-service";
+import {
+  ItemCheckList,
+  ItemThumbStrip,
+  PlacePhoto,
+} from "@/modules/orders/components/OrderVisuals";
 import { listTeamMembers } from "@/modules/team/service";
 import { AVAILABILITY_LABELS, deliveryRoleFor, type TeamMember } from "@/modules/team/types";
 import { Card } from "@/components/ui/card";
@@ -107,7 +118,9 @@ function chipClass(active: boolean): string {
 /**
  * Card da LISTA: recebe OrderListItem (sem telefone — ver
  * toOrderListItem). O telefone chega separado e só é renderizado
- * dentro de "Detalhes do pedido", nunca exposto na lista.
+ * dentro de "Detalhes do pedido", nunca exposto na lista. Idem a
+ * conferência visual (miniaturas + foto da mesa/área), com uma
+ * exceção: retirada pronta mostra tira compacta fora do detalhe.
  */
 function OrderCard({
   order,
@@ -121,6 +134,7 @@ function OrderCard({
   storeName,
   canPay,
   issue,
+  visuals,
 }: {
   order: OrderListItem;
   customerContact: string | null;
@@ -135,6 +149,8 @@ function OrderCard({
   canPay: boolean;
   /** Relato de problema do cliente (só dono/gerente/atendente veem). */
   issue: OrderIssue | null;
+  /** Fotos de itens/mesas/áreas carregadas uma vez na página; null = sem visual, lista intacta. */
+  visuals: OrderVisuals | null;
 }) {
   const assignee = order.assigned_member_id
     ? members.find((m) => m.id === order.assigned_member_id)
@@ -149,6 +165,32 @@ function OrderCard({
   const isOpen = order.status !== "completed" && order.status !== "cancelled";
   const elapsed = elapsedMinutes(order.created_at, nowMs);
   const late = isLateOrder(order, nowMs, lateThreshold);
+  // Conferência visual (Etapa 4): miniaturas e foto da mesa/área só
+  // no detalhe — exceção é a retirada pronta, com tira compacta fora
+  // do detalhe para quem entrega no balcão conferir rápido.
+  const checkItems = visuals ? toVisualCheckItems(order.items, visuals) : [];
+  const place =
+    visuals && order.fulfillment === "table" ? placeVisualForOrder(order, visuals) : null;
+  // Área em destaque no título (negrito do PlacePhoto); rótulo da mesa
+  // e o aviso de mesa manual vão no subtítulo.
+  const placeTitle = place?.areaName
+    ? `Mesa ${order.table_number ?? "?"} — área ${place.areaName}`
+    : `Mesa ${order.table_number ?? "?"}`;
+  const placeSubtitle =
+    [
+      place?.tableLabel,
+      order.table_selection === "manual"
+        ? "mesa escolhida pelo cliente — conferir no salão"
+        : null,
+    ]
+      .filter(Boolean)
+      .join(" · ") || null;
+  const isPickupReady = order.status === "ready" && order.fulfillment === "pickup";
+  const hasSummary = Boolean(
+    order.customer_name ||
+      (order.fulfillment === "delivery" && order.delivery_address) ||
+      (order.status === "ready" && order.fulfillment !== "pickup"),
+  );
   return (
     <div id={orderCardAnchorId(order.id)} className="min-w-0 scroll-mt-24">
     <Card className={`border-l-4 ${STATUS_STRIPE[order.status]} ${isNew ? "ring-2 ring-[var(--kg-status-new-dot)]" : ""}`}>
@@ -211,6 +253,7 @@ function OrderCard({
         ))}
       </ul>
 
+      {hasSummary && (
       <dl className="mt-2.5 grid min-w-0 gap-x-6 gap-y-1.5 break-words border-t border-[var(--kg-border)] pt-2.5 text-base leading-relaxed text-[var(--kg-text)] sm:grid-cols-2">
         {order.customer_name && (
           <div>
@@ -237,10 +280,24 @@ function OrderCard({
             )}
           </div>
         )}
-        {order.status === "ready" && order.fulfillment === "pickup" && (
-          <div className="font-semibold text-[var(--kg-text)]">Cliente avisado: pronto para retirar no balcão.</div>
-        )}
       </dl>
+      )}
+
+      {/* Retirada pronta: aviso + tira compacta de miniaturas fora do
+          detalhe, para conferência rápida de quem entrega no balcão. */}
+      {isPickupReady && (
+        <div className="mt-2.5 min-w-0 rounded-xl border border-[var(--kg-status-ready-dot)] bg-[var(--kg-status-ready-bg)] px-3.5 py-2.5 text-[var(--kg-status-ready-fg)]">
+          <p className="break-words text-base font-bold">
+            Cliente avisado: pronto para retirar no balcão.
+          </p>
+          {checkItems.length > 0 && (
+            <div className="mt-2 min-w-0">
+              <p className="mb-1.5 text-sm font-bold">Confira os itens antes de entregar:</p>
+              <ItemThumbStrip items={checkItems} />
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Detalhe: telefone, pagamento, observações e avaliação só aqui. */}
       <details className="mt-2.5 min-w-0 rounded-xl border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-3.5">
@@ -290,6 +347,32 @@ function OrderCard({
             </div>
           )}
         </dl>
+
+        {/* Conferência visual só no detalhe: foto da mesa/área (toque
+            amplia, área em destaque) e itens com miniatura, sem
+            poluir a lista. Sem visuals, a seção some e nada quebra. */}
+        {visuals && (checkItems.length > 0 || order.fulfillment === "table") && (
+          <section
+            aria-label="Conferência visual do pedido"
+            className="min-w-0 border-t border-[var(--kg-border)] pb-3 pt-3"
+          >
+            <h3 className="text-base font-extrabold text-[var(--kg-text)]">Conferência visual</h3>
+            {order.fulfillment === "table" && (
+              <div className="mt-2 min-w-0">
+                <PlacePhoto
+                  photoUrl={place?.photoUrl ?? null}
+                  title={placeTitle}
+                  subtitle={placeSubtitle}
+                />
+              </div>
+            )}
+            {checkItems.length > 0 && (
+              <div className="mt-2.5 min-w-0">
+                <ItemCheckList items={checkItems} />
+              </div>
+            )}
+          </section>
+        )}
       </details>
 
       {/* Pagamento em um toque (dono/gerente/atendente) + cupom
@@ -416,6 +499,10 @@ export default async function ManagerOrdersPage({
   const orderIssues = canReassign
     ? await listLatestOrderIssues(client, manager.tenantId, orders.map((o) => o.id))
     : new Map();
+  // Fotos de itens/mesas/áreas uma vez para a lista inteira; o
+  // serviço já é tolerante a falha e o catch garante que visual
+  // nenhum trava a fila de pedidos.
+  const visuals = await loadOrderVisuals(client, manager.tenantId).catch(() => null);
   const canPay = canRegisterPayment(manager.role);
   const quickAccess = quickActionAccess(manager.role);
   const grouped = groupOrders(orders);
@@ -709,6 +796,7 @@ export default async function ManagerOrdersPage({
               storeName={manager.tenant.name}
               canPay={canPay}
               issue={orderIssues.get(order.id) ?? null}
+              visuals={visuals}
             />
           ))
         )}

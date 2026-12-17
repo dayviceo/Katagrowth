@@ -645,3 +645,17 @@ planos de IA para otimizar a operacao e evoluir para operacao 100% automatica.
   perder posição. Foto/montagem são apoio: leitura tolerante a
   falha, operação/polling/alerta/permissões intactos.
 - Relatório: docs/cardapio-visual-etapa3-relatorio.md.
+
+## Referências Visuais — etapa 4 garçom/conferência (2026-12-17, v0.31.0)
+- Construída localmente, sem push/deploy/migration nova (usa a 0022).
+  Decisão dele: foto da mesa/área direto no card do garçom, toque
+  amplia. Aguardando aprovação e reteste no aparelho.
+- Garçom: foto do local (mesa > área) + área em destaque em todos os
+  cards, itens com miniaturas e adicionais em selo; alerta de
+  atribuição com foto e itens resumidos, som/vibração/aceite intactos.
+- Entregador: miniaturas de conferência no balcão; retirada pronta em
+  Pedidos com faixa compacta; Pedidos (dono/atendente) com seção
+  "Conferência visual" só dentro do detalhe, lista sem poluição.
+- Base pura order-visual + leitura tolerante a falha: foto é apoio,
+  nunca trava operação, nunca foto falsa.
+- Relatório: docs/cardapio-visual-etapa4-relatorio.md.
