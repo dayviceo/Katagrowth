@@ -11,9 +11,11 @@ import { TenantStatusForm } from "@/app/(master)/master/tenants/[id]/TenantStatu
 import { Badge, Card, EmptyState } from "@/components/ui/card";
 import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
 import { formatDate, formatDateTime } from "@/lib/format";
+import { subscriptionStatusLabel } from "@/lib/plans/subscription";
+import { MEMBER_ROLE_LABELS, type MemberRole } from "@/lib/auth/roles";
 
 const ERROR_MESSAGES: Record<string, string> = {
-  save: "Não foi possível atualizar o status.",
+  save: "Não foi possível atualizar a situação agora. Tente de novo."
 };
 
 /** Selo de status do Master: cor pelo significado, texto original. */
@@ -79,7 +81,7 @@ export default async function TenantDetailPage({
       <Card>
         <h2 className="kg-section-title">Status do cliente</h2>
         <TenantStatusForm tenantId={tenant.id} tenantName={tenant.name} currentStatus={tenant.status} />
-        <p className="mt-2 text-sm text-[var(--kg-muted)]">A mudança de status é registrada em audit_logs.</p>
+        <p className="mt-2 text-sm text-[var(--kg-muted)]">A mudança de situação fica registrada no histórico da plataforma.</p>
       </Card>
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -92,7 +94,7 @@ export default async function TenantDetailPage({
               {domains.map((d) => (
                 <li key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-3 py-2.5">
                   <span className="min-w-0 break-all font-mono text-sm font-semibold text-[var(--kg-text)]">{d.domain}</span>
-                  <Badge>{d.type}</Badge>
+                  <Badge>{d.type === "custom" ? "Domínio próprio" : "Endereço da plataforma"}</Badge>
                   {d.verified_at ? (
                     <Badge tone="brand">verificado em {formatDateTime(d.verified_at)}</Badge>
                   ) : (
@@ -111,7 +113,7 @@ export default async function TenantDetailPage({
             <ul className="mt-3 flex flex-col gap-2 text-base">
               {members.map((m) => (
                 <li key={m.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-3 py-2.5">
-                  <Badge>{m.role}</Badge>
+                  <Badge>{MEMBER_ROLE_LABELS[m.role as MemberRole] ?? "Equipe"}</Badge>
                   <span className="min-w-0 break-all font-mono text-sm text-[var(--kg-muted)]">{m.user_id}</span>
                   <span className="text-sm tabular-nums text-[var(--kg-muted)] sm:ml-auto">desde {formatDate(m.created_at)}</span>
                 </li>
@@ -130,7 +132,7 @@ export default async function TenantDetailPage({
             {tenantSubs.map((s) => (
               <li key={s.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
                 <span className="font-bold text-[var(--kg-text)]">{s.plan_name ?? planNameById.get(s.plan_id) ?? "—"}</span>
-                <span className={`kg-badge ${statusBadgeClass(s.status)}`}>{s.status}</span>
+                <span className={`kg-badge ${statusBadgeClass(s.status)}`}>{subscriptionStatusLabel(s.status)}</span>
                 <span className="font-semibold tabular-nums text-[var(--kg-text)] sm:ml-auto">próximo vencimento: {formatDate(s.next_billing_at)}</span>
               </li>
             ))}
@@ -145,8 +147,8 @@ export default async function TenantDetailPage({
         ) : (
           <p className="mt-3 flex flex-wrap items-center gap-2.5 break-words text-base text-[var(--kg-text)]">
             <span>
-              Template:{" "}
-              <strong>{branding.template_id ? (templateNameById.get(branding.template_id) ?? "—") : "nenhum template vinculado"}</strong>
+              Modelo do cardápio:{" "}
+              <strong>{branding.template_id ? (templateNameById.get(branding.template_id) ?? "—") : "nenhum modelo vinculado"}</strong>
             </span>
             {branding.primary_color && (
               <span className="flex items-center gap-1.5">

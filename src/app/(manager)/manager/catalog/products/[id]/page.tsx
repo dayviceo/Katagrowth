@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireManager } from "@/lib/auth/manager";
 import { createSessionClient } from "@/lib/supabase/server";
-import { canManageCatalog } from "@/lib/auth/roles";
+import { canManageCatalog, MEMBER_ROLE_LABELS } from "@/lib/auth/roles";
 import { publicImageUrl } from "@/lib/manager/storage";
 import {
   getProduct,
@@ -70,7 +70,7 @@ export default async function ProductDetailPage({
           </Link>
         </IdentityHeader>
         <p className="kg-alert-warn" role="alert">
-          Se a migration 0018 ainda não foi aplicada ao vivo, aplique-a no SQL Editor do Supabase e recarregue esta página.
+          Não foi possível carregar esta parte agora. Recarregue a página em alguns instantes.
         </p>
       </div>
     );
@@ -90,7 +90,7 @@ export default async function ProductDetailPage({
         "Não foi possível carregar as categorias.",
         "Não foi possível carregar as imagens deste produto.",
         "Não foi possível carregar os grupos de adicionais.",
-        "Não foi possível carregar os adicionais vinculados (migration 0018 pendente?).",
+        "Não foi possível carregar os adicionais vinculados agora.",
       ][i],
     );
     return [];
@@ -135,7 +135,7 @@ export default async function ProductDetailPage({
         <p key={w} className="kg-alert-warn" role="alert">{w} O restante da página continua utilizável.</p>
       ))}
       {!canWrite && (
-        <p className="kg-alert-warn" role="alert">Seu cargo ({manager.role}) é somente leitura nesta página.</p>
+        <p className="kg-alert-warn" role="alert">Seu cargo ({MEMBER_ROLE_LABELS[manager.role]}) é somente leitura nesta página.</p>
       )}
 
       {canWrite && (
@@ -243,7 +243,7 @@ export default async function ProductDetailPage({
               const group = addonGroups.find((g) => g.id === l.group_id);
               return (
                 <li key={l.id} className="flex flex-wrap items-center gap-3 border-b border-[var(--kg-border)] py-2.5 text-base last:border-0">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink-900 text-base font-extrabold text-white" aria-hidden="true">+</span>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full kg-active text-base font-extrabold" aria-hidden="true">+</span>
                   <span className="min-w-0 flex-1 break-words font-semibold text-[var(--kg-text)]">{group?.name ?? l.group_id}</span>
                   {canWrite && (
                     <form action={unlinkAddonGroupAction}>

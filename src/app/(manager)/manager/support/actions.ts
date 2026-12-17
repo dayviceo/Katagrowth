@@ -31,5 +31,5 @@ export async function createTicketAction(formData: FormData): Promise<void> {
     redirect("/manager/support?error=save");
   }
   revalidatePath("/manager/support");
-  redirect("/manager/support");
+  redirect("/manager/support?saved=1");
 }

@@ -2,6 +2,20 @@
 export type SubscriptionStatus =
   | "PENDING_PAYMENT" | "ACTIVE" | "PAYMENT_OVERDUE" | "GRACE_PERIOD" | "SUSPENDED" | "CANCELLED" | "EXPIRED";
 
+/** Rótulos exibidos (a chave interna nunca aparece na tela). */
+export const SUBSCRIPTION_STATUS_LABELS: Record<SubscriptionStatus, string> = {
+  PENDING_PAYMENT: "Aguardando pagamento",
+  ACTIVE: "Ativa",
+  PAYMENT_OVERDUE: "Pagamento vencido",
+  GRACE_PERIOD: "Período de tolerância",
+  SUSPENDED: "Suspensa",
+  CANCELLED: "Cancelada",
+  EXPIRED: "Encerrada",
+};
+export function subscriptionStatusLabel(status: string): string {
+  return SUBSCRIPTION_STATUS_LABELS[status as SubscriptionStatus] ?? "Situação registrada";
+}
+
 export const TOLERANCE_DAYS = 5; // D3
 export const GRACE_DAYS = 10; // D3
 export const FREE_TRIAL_DAYS = 0; // D3: sem trial gratuito

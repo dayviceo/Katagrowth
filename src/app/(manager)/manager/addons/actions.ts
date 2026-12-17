@@ -18,7 +18,7 @@ import {
 function specificError(e: unknown): string {
   if (e instanceof ZodError) return e.issues[0]?.message ?? "Confira os campos.";
   if (e instanceof Error && e.message.includes("não encontrado")) return e.message;
-  return "Não foi possível salvar. Tente de novo; se persistir, confira se a migration 0018 foi aplicada.";
+  return "Não foi possível salvar agora. Tente de novo em alguns instantes.";
 }
 
 /** Sucesso: token novo em ?saved= faz o formulario de criacao limpar.

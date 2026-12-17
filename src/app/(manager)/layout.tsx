@@ -52,23 +52,23 @@ export default async function ManagerLayout({ children }: { children: React.Reac
   return (
     <div className="min-h-dvh overflow-x-clip" style={{ background: "var(--kg-bg)", color: "var(--kg-text)" }}>
       {/* Sidebar (desktop) */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col bg-ink-950 text-white lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)] lg:flex">
         <div className="min-w-0 px-5 pb-4 pt-6">
-          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-300">KataGrowth</p>
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[var(--kg-on-primary-soft)]">KataGrowth</p>
           <Link href={roleHomePath(manager.role)} className="mt-1 flex min-h-11 min-w-0 items-center truncate text-xl font-extrabold tracking-tight">
             {manager.tenant.name}
           </Link>
-          <p className="mt-0.5 truncate text-sm text-ink-100">
+          <p className="mt-0.5 truncate text-sm text-[var(--kg-muted)]">
             {manager.name} · {MEMBER_ROLE_LABELS[manager.role]}
           </p>
           {manager.user.email && (
-            <p className="truncate text-xs text-ink-100" title={manager.user.email}>
+            <p className="truncate text-xs text-[var(--kg-muted)]" title={manager.user.email}>
               {manager.user.email}
             </p>
           )}
         </div>
         <ManagerNav items={navItems} variant="sidebar" />
-        <div className="space-y-2 border-t border-white/10 p-3">
+        <div className="space-y-2 border-t border-[var(--kg-border)] p-3">
           <ThemeToggle className="w-full justify-center" />
           <ManagerNotificationsLink variant="sidebar" unread={unread} />
           <form action={signOutManager}>

@@ -44,7 +44,7 @@ export default function ForgotPasswordPage() {
     <main className="min-h-screen bg-[var(--kg-surface-2)]">
       <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-12">
         <p className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white" aria-hidden="true">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--kg-primary)] text-[var(--kg-on-primary)]" aria-hidden="true">
             <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] fill-current">
               <path d="M5 3h3.4v7.2L15.6 3h4.1l-7.4 8.2L20 21h-4.3l-5.6-7.4-1.7 1.9V21H5V3Z" />
             </svg>
@@ -59,7 +59,7 @@ export default function ForgotPasswordPage() {
 
         <div className="mt-6 sm:mt-9" aria-label="Passo 1 de 2">
           <div className="flex items-center gap-2" aria-hidden="true">
-            <span className="h-2 flex-1 rounded-full bg-brand-600" />
+            <span className="h-2 flex-1 rounded-full bg-[var(--kg-primary)]" />
             <span className="h-2 flex-1 rounded-full bg-[var(--kg-surface-2)]" />
           </div>
           <p className="mt-2 text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">
@@ -67,7 +67,7 @@ export default function ForgotPasswordPage() {
           </p>
         </div>
 
-        <span className="mt-6 hidden h-14 w-14 items-center justify-center rounded-2xl bg-ink-900 text-white sm:flex" aria-hidden="true">
+        <span className="mt-6 hidden h-14 w-14 items-center justify-center rounded-2xl kg-active sm:flex" aria-hidden="true">
           <svg viewBox="0 0 24 24" className="h-7 w-7 fill-current">
             <path d="M3 5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5Zm2 2v.4l7 4.4 7-4.4V7H5Z" />
           </svg>
@@ -78,9 +78,9 @@ export default function ForgotPasswordPage() {
         </p>
 
         {status === "sent" ? (
-          <Card className="mt-6 border-brand-300 bg-[var(--kg-primary-soft)]">
+          <Card className="mt-6 border-[var(--kg-status-ready-dot)] bg-[var(--kg-primary-soft)]">
             <p className="flex items-start gap-3 text-base leading-relaxed text-[var(--kg-on-primary-soft)]" role="status">
-              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white" aria-hidden="true">
+              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--kg-primary)] text-[var(--kg-on-primary)]" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
                   <path d="m5 13 4 4L19 7" />
                 </svg>

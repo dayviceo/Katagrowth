@@ -60,7 +60,7 @@ export function emailConfigured(env: EmailEnv = process.env): boolean {
 }
 
 export const EMAIL_NOT_CONFIGURED_REASON =
-  "E-mail automático desligado: falta configurar BREVO_API_KEY e EMAIL_FROM (Brevo gratuito). Use copiar link ou WhatsApp.";
+  "E-mail automático desligado. Use copiar o link do convite ou enviar no WhatsApp.";
 
 function escapeHtml(value: string): string {
   return value
@@ -149,7 +149,7 @@ export async function sendEmailViaBrevo(
     return { status: "not_configured", reason: EMAIL_NOT_CONFIGURED_REASON, messageId: null };
   }
   if (!EMAIL_RE.test(message.to.email)) {
-    return { status: "failed", reason: "E-mail do destinatario inválido.", messageId: null };
+    return { status: "failed", reason: "E-mail do destinatário inválido.", messageId: null };
   }
   const fetchFn = deps.fetchFn ?? fetch;
   try {
@@ -174,22 +174,21 @@ export async function sendEmailViaBrevo(
       | { messageId?: string; code?: string; message?: string }
       | null;
     if (!response.ok) {
-      const detail = data?.code ? ` (${data.code})` : "";
       return {
         status: "failed",
-        reason: `Brevo recusou o envio: HTTP ${response.status}${detail}. Confira remetente verificado, chave e limite diario do plano free.`,
+        reason: "O serviço de e-mail recusou o envio. O convite continua válido pelo link ou WhatsApp.",
         messageId: null,
       };
     }
     return {
       status: "sent",
-      reason: "E-mail enviado pelo Brevo.",
+      reason: "E-mail enviado automaticamente.",
       messageId: data?.messageId ?? null,
     };
   } catch {
     return {
       status: "failed",
-      reason: "Falha de rede ao falar com o Brevo. O convite continua válido pelo link/WhatsApp.",
+      reason: "Falha de conexão ao enviar o e-mail. O convite continua válido pelo link ou WhatsApp.",
       messageId: null,
     };
   }

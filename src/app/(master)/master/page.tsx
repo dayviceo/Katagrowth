@@ -8,6 +8,10 @@ import { listRecentDomainEvents, countBy } from "@/modules/analytics/service";
 import { Card, EmptyState } from "@/components/ui/card";
 import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
 import { formatBRL, formatDateTime } from "@/lib/format";
+import { TENANT_STATUS_LABELS, type TenantStatus } from "@/modules/tenancy/types";
+import { subscriptionStatusLabel } from "@/lib/plans/subscription";
+
+const DELIVERY_LABELS: Record<string, string> = { pending: "aguardando envio", delivered: "entregue", failed: "falhou no envio" };
 
 
 /** Selo de status do Master: cor pelo significado, texto original. */
@@ -44,8 +48,8 @@ export default async function MasterPage() {
     <div className={`${pageIdentityClass("platform")} flex flex-col gap-4 tabular-nums`}>
       <IdentityHeader
         identity="platform"
-        title="Dashboard da plataforma"
-        subtitle="Visão consolidada: restaurantes, assinaturas, MRR contratado e eventos recentes — tudo do banco ao vivo."
+        title="Visão geral da plataforma"
+        subtitle="Restaurantes, assinaturas, receita mensal contratada e acontecimentos recentes."
       >
         <span className="kg-chip max-w-full border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">
           {subsByStatus.ACTIVE ?? 0} assinatura(s) ativa(s)
@@ -61,10 +65,10 @@ export default async function MasterPage() {
           <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Assinaturas</p>
           <p className="mt-1 break-words text-3xl font-extrabold tracking-tight text-[var(--kg-text)]">{subscriptions.length}</p>
         </Card>
-        <Card className="border-ink-900 bg-ink-900 text-white">
-          <p className="text-xs font-bold uppercase tracking-wide text-ink-100">MRR contratado</p>
+        <Card className="kg-active">
+          <p className="text-xs font-bold uppercase tracking-wide opacity-80">Receita mensal contratada</p>
           <p className="mt-1 break-words text-3xl font-extrabold tracking-tight tabular-nums">{formatBRL(mrrCents)}</p>
-          <p className="mt-1 text-sm text-ink-100">Soma dos planos ativos. Não é caixa recebido.</p>
+          <p className="mt-1 text-sm opacity-80">Soma dos planos ativos. Não é dinheiro já recebido.</p>
         </Card>
         <Card>
           <p className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Assinaturas ativas</p>
@@ -74,14 +78,14 @@ export default async function MasterPage() {
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
-          <h2 className="kg-section-title">Restaurantes por status</h2>
+          <h2 className="kg-section-title">Restaurantes por situação</h2>
           {tenants.length === 0 ? (
             <div className="mt-3"><EmptyState>Nenhum restaurante cadastrado ainda.</EmptyState></div>
           ) : (
             <ul className="mt-3 flex flex-col gap-1.5 text-base">
               {Object.entries(tenantsByStatus).map(([status, count]) => (
                 <li key={status} className="flex items-center justify-between gap-3 rounded-xl border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-3 py-2.5">
-                  <span className={`kg-badge ${statusBadgeClass(status)}`}>{status}</span>
+                  <span className={`kg-badge ${statusBadgeClass(status)}`}>{TENANT_STATUS_LABELS[status as TenantStatus] ?? "Situação registrada"}</span>
                   <span className="text-lg font-extrabold tabular-nums text-[var(--kg-text)]">{count}</span>
                 </li>
               ))}
@@ -89,14 +93,14 @@ export default async function MasterPage() {
           )}
         </Card>
         <Card>
-          <h2 className="kg-section-title">Assinaturas por status</h2>
+          <h2 className="kg-section-title">Assinaturas por situação</h2>
           {subscriptions.length === 0 ? (
             <div className="mt-3"><EmptyState>Nenhuma assinatura registrada ainda.</EmptyState></div>
           ) : (
             <ul className="mt-3 flex flex-col gap-1.5 text-base">
               {Object.entries(subsByStatus).map(([status, count]) => (
                 <li key={status} className="flex items-center justify-between gap-3 rounded-xl border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-3 py-2.5">
-                  <span className={`kg-badge ${statusBadgeClass(status)}`}>{status}</span>
+                  <span className={`kg-badge ${statusBadgeClass(status)}`}>{subscriptionStatusLabel(status)}</span>
                   <span className="text-lg font-extrabold tabular-nums text-[var(--kg-text)]">{count}</span>
                 </li>
               ))}
@@ -106,17 +110,17 @@ export default async function MasterPage() {
       </div>
 
       <Card>
-        <h2 className="kg-section-title">Eventos recentes</h2>
+        <h2 className="kg-section-title">Acontecimentos recentes</h2>
         {events.length === 0 ? (
-          <div className="mt-3"><EmptyState>Nenhum evento interno registrado ainda.</EmptyState></div>
+          <div className="mt-3"><EmptyState>Nenhum acontecimento registrado ainda.</EmptyState></div>
         ) : (
           <ul className="mt-2 divide-y divide-[var(--kg-border)] text-base">
             {events.map((event) => (
               <li key={event.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
-                <span className="min-w-0 break-all font-mono text-sm font-semibold text-[var(--kg-text)]">{event.type}</span>
+                <span className="min-w-0 break-words text-base font-semibold text-[var(--kg-text)]">Registro da plataforma</span>
                 <span className="text-sm tabular-nums text-[var(--kg-muted)]">{formatDateTime(event.created_at)}</span>
                 <span className={`kg-badge ml-auto ${statusBadgeClass(event.delivery_status)}`}>
-                  entrega: {event.delivery_status}
+                  {DELIVERY_LABELS[event.delivery_status] ?? "registrado"}
                 </span>
               </li>
             ))}

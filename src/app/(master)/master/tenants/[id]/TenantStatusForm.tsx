@@ -62,7 +62,7 @@ export function TenantStatusForm({
       <input type="hidden" name="id" value={tenantId} />
       <div className="flex flex-wrap items-end gap-2">
         <label className="kg-label min-w-0 flex-1 basis-56 sm:flex-none">
-          Novo status
+          Nova situação
           <Select
             name="status"
             value={status}
@@ -81,7 +81,7 @@ export function TenantStatusForm({
         </label>
         {!confirming && (
           <Button type="submit" variant="secondary">
-            Atualizar status
+            Atualizar situação
           </Button>
         )}
       </div>
@@ -103,7 +103,7 @@ export function TenantStatusForm({
             A equipe do restaurante perde o acesso ao painel imediatamente e passa a ver a tela
             de acesso suspenso — não consegue alterar cardápio nem configurações enquanto estiver{" "}
             {status === "cancelled" ? "cancelado" : "suspenso"}. Nenhum dado é apagado, e você
-            pode reverter aqui mesmo voltando o status para Ativo.
+            pode reverter aqui mesmo voltando a situação para Ativo.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button

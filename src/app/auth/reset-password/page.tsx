@@ -20,13 +20,13 @@ import { createClient } from "@/lib/supabase/client";
 import { sanitizePostResetPath, validateNewPassword } from "@/lib/auth/password-reset";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 
 function CheckItem({ ok, children }: { ok: boolean; children: string }) {
   return (
     <li className={`flex items-center gap-2 text-base ${ok ? "font-semibold text-[var(--kg-on-primary-soft)]" : "text-[var(--kg-muted)]"}`}>
       <span
-        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${ok ? "bg-brand-600 text-white" : "border border-[var(--kg-border)] bg-[var(--kg-surface)] text-transparent"}`}
+        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${ok ? "bg-[var(--kg-primary)] text-[var(--kg-on-primary)]" : "border border-[var(--kg-border)] bg-[var(--kg-surface)] text-transparent"}`}
         aria-hidden="true"
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3">
@@ -162,26 +162,28 @@ function ResetPasswordForm() {
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         <label className="kg-label">
           Senha nova
-          <Input
+          <PasswordInput
             name="password"
-            type="password"
             required
             autoComplete="new-password"
             placeholder="Pelo menos 8 caracteres"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            aria-invalid={error !== "" && password.length < 8}
+            aria-describedby={error ? "reset-erro" : undefined}
           />
         </label>
         <label className="kg-label">
           Confirmar senha nova
-          <Input
+          <PasswordInput
             name="confirmation"
-            type="password"
             required
             autoComplete="new-password"
             placeholder="Repita a senha nova"
             value={confirmation}
             onChange={(e) => setConfirmation(e.target.value)}
+            aria-invalid={error !== "" && confirmation !== password}
+            aria-describedby={error ? "reset-erro" : undefined}
           />
         </label>
         <ul className="flex flex-col gap-1.5 rounded-2xl bg-[var(--kg-surface-2)] px-4 py-3" aria-label="Conferência da senha">
@@ -190,7 +192,7 @@ function ResetPasswordForm() {
             As duas senhas são iguais
           </CheckItem>
         </ul>
-        {error && <p className="kg-alert-error" role="alert">{error}</p>}
+        {error && <p id="reset-erro" className="kg-alert-error" role="alert">{error}</p>}
         <Button
           type="submit"
           disabled={saving}
@@ -208,7 +210,7 @@ export default function ResetPasswordPage() {
     <main className="min-h-screen bg-[var(--kg-surface-2)]">
       <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-12">
         <p className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white" aria-hidden="true">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--kg-primary)] text-[var(--kg-on-primary)]" aria-hidden="true">
             <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] fill-current">
               <path d="M5 3h3.4v7.2L15.6 3h4.1l-7.4 8.2L20 21h-4.3l-5.6-7.4-1.7 1.9V21H5V3Z" />
             </svg>
@@ -223,15 +225,15 @@ export default function ResetPasswordPage() {
 
         <div className="mt-6 sm:mt-9" aria-label="Passo 2 de 2">
           <div className="flex items-center gap-2" aria-hidden="true">
-            <span className="h-2 flex-1 rounded-full bg-brand-600" />
-            <span className="h-2 flex-1 rounded-full bg-brand-600" />
+            <span className="h-2 flex-1 rounded-full bg-[var(--kg-primary)]" />
+            <span className="h-2 flex-1 rounded-full bg-[var(--kg-primary)]" />
           </div>
           <p className="mt-2 text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">
             Passo 2 de 2 · senha nova
           </p>
         </div>
 
-        <span className="mt-6 hidden h-14 w-14 items-center justify-center rounded-2xl bg-ink-900 text-white sm:flex" aria-hidden="true">
+        <span className="mt-6 hidden h-14 w-14 items-center justify-center rounded-2xl kg-active sm:flex" aria-hidden="true">
           <svg viewBox="0 0 24 24" className="h-7 w-7 fill-current">
             <path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z" />
           </svg>

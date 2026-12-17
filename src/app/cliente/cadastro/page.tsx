@@ -8,6 +8,8 @@ import { GoogleButton } from "@/components/auth/GoogleButton";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
+import { friendlyFormError } from "@/lib/auth/form-error";
 
 const PERKS = [
   "Nome, telefone e endereço já preenchidos no próximo pedido",
@@ -38,7 +40,7 @@ export default function CustomerSignupPage({
     <main className="min-h-screen bg-[var(--kg-surface-2)]">
       <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-12">
         <p className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white" aria-hidden="true">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--kg-primary)] text-[var(--kg-on-primary)]" aria-hidden="true">
             <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] fill-current">
               <path d="M5 3h3.4v7.2L15.6 3h4.1l-7.4 8.2L20 21h-4.3l-5.6-7.4-1.7 1.9V21H5V3Z" />
             </svg>
@@ -51,7 +53,7 @@ export default function CustomerSignupPage({
           </span>
         </p>
 
-        <span className="mt-6 hidden h-14 w-14 items-center justify-center rounded-2xl bg-ink-900 text-white sm:mt-9 sm:flex" aria-hidden="true">
+        <span className="mt-6 hidden h-14 w-14 items-center justify-center rounded-2xl kg-active sm:mt-9 sm:flex" aria-hidden="true">
           <svg viewBox="0 0 24 24" className="h-7 w-7 fill-current">
             <path d="M12 21s-7.5-4.6-9.7-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.7 12C19.5 16.4 12 21 12 21Z" />
           </svg>
@@ -61,8 +63,8 @@ export default function CustomerSignupPage({
           Opcional: pré-preenche o checkout. Convidado pede igual, sem conta.
         </p>
 
-        {searchParams.error && (
-          <div className="kg-alert-error mt-6" role="alert">{decodeURIComponent(searchParams.error)}</div>
+        {friendlyFormError(searchParams.error) && (
+          <div id="form-erro" className="kg-alert-error mt-6" role="alert">{friendlyFormError(searchParams.error)}</div>
         )}
 
         <Card className="mt-6">
@@ -84,7 +86,7 @@ export default function CustomerSignupPage({
             </label>
             <label className="kg-label">
               Crie sua senha (mínimo 8 caracteres)
-              <Input name="password" type="password" required autoComplete="new-password" placeholder="Sua senha" />
+              <PasswordInput name="password"  required autoComplete="new-password" placeholder="Sua senha" />
             </label>
             <Button
               type="submit"
@@ -116,7 +118,7 @@ export default function CustomerSignupPage({
 
         <Link
           href={next}
-          className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-dashed border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-5 text-center text-base font-bold text-[var(--kg-text)] transition-colors hover:border-ink-600"
+          className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-dashed border-[var(--kg-border-strong)] bg-[var(--kg-surface)] px-5 text-center text-base font-bold text-[var(--kg-text)] transition-colors hover:border-[var(--kg-border-strong)]"
         >
           Continuar como convidado — pedir sem conta
           <span aria-hidden="true">→</span>

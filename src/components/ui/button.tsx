@@ -30,7 +30,7 @@ export function Button({ variant = "primary", className = "", pendingLabel, chil
     variant === "primary"
       ? "kg-btn-primary"
       : variant === "danger"
-        ? "bg-red-700 text-white hover:bg-red-800"
+        ? "bg-[var(--kg-danger)] text-[var(--kg-on-danger)] hover:brightness-95"
         : variant === "ghost"
           ? "kg-btn-secondary border-transparent"
            : "kg-btn-secondary";

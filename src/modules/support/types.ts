@@ -15,6 +15,16 @@ export interface Lead {
   updated_at: string;
 }
 
+export const TICKET_STATUS_LABELS: Record<string, string> = {
+  open: "Aberto",
+  in_progress: "Em atendimento",
+  waiting_customer: "Aguardando você",
+  closed: "Encerrado",
+};
+export function ticketStatusLabel(status: string): string {
+  return TICKET_STATUS_LABELS[status] ?? "Em acompanhamento";
+}
+
 export interface SupportTicket {
   id: string;
   tenant_id: string;

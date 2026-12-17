@@ -224,7 +224,7 @@ export function GlobalOrderAlert({
                         className={
                           action === "decline_assignment"
                             ? "min-h-12 w-full whitespace-normal break-words rounded-full border-2 border-[var(--kg-border)] bg-[var(--kg-surface)] px-4 py-3 text-base font-bold text-[var(--kg-text)]"
-                            : "min-h-14 w-full whitespace-normal break-words rounded-full bg-brand-600 px-4 py-4 text-lg font-extrabold text-white shadow-soft transition-colors hover:bg-brand-700 active:scale-[0.99]"
+                            : "min-h-14 w-full whitespace-normal break-words rounded-full bg-[var(--kg-primary)] px-4 py-4 text-lg font-extrabold text-white shadow-soft transition-colors hover:bg-[var(--kg-primary-hover)] active:scale-[0.99]"
                         }
                       >
                         {action === "accept_assignment"

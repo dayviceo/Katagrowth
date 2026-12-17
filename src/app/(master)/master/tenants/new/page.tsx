@@ -8,8 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 const ERROR_MESSAGES: Record<string, string> = {
-  invalid: "Dados inválidos: o nome precisa de ao menos 2 caracteres e o slug só aceita letras minúsculas, números e hífen.",
-  save: "Não foi possível criar o cliente. Verifique se o slug já existe.",
+  invalid: "Dados inválidos: o nome precisa de ao menos 2 caracteres e o endereço do cardápio só aceita letras minúsculas, números e hífen.",
+  save: "Não foi possível criar o cliente. Verifique se esse endereço de cardápio já existe.",
 };
 
 /**
@@ -37,12 +37,12 @@ export default function NewTenantPage({ searchParams }: { searchParams: { error?
             <Input name="name" required minLength={2} maxLength={120} placeholder="Ex.: Cantina do Zé" />
           </label>
           <label className="kg-label">
-            Slug (subdomínio)
+            Endereço do cardápio (subdomínio)
             <Input name="slug" required minLength={2} maxLength={63} pattern="[a-z0-9][a-z0-9-]*" placeholder="ex.: cantina-do-ze" />
             <span className="text-sm font-normal leading-relaxed text-[var(--kg-muted)]">
               O cardápio ficará em{" "}
               <span className="break-all rounded-md bg-[var(--kg-surface-2)] px-2 py-0.5 font-mono text-sm font-semibold text-[var(--kg-text)]">
-                slug.katagrowth.com.br
+                seu-restaurante.katagrowth.com.br
               </span>
               . Só letras minúsculas, números e hífen.
             </span>
@@ -52,10 +52,9 @@ export default function NewTenantPage({ searchParams }: { searchParams: { error?
           </div>
         </form>
         <p className="kg-alert-warn mt-5">
-          O cliente nasce com status &após;trial&após; (default do banco). Isso
-          não é um período gratuito de uso (D3: sem trial): a assinatura e o
-          pagamento serão tratados na Fase 8, com confirmação somente por
-          webhook Asaas validado.
+          O cliente começa em período de teste no cadastro, sem período
+          gratuito de uso: a assinatura e o pagamento são confirmados pela
+          equipe da plataforma, nunca por esta tela.
         </p>
       </Card>
     </div>

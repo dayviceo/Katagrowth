@@ -39,10 +39,10 @@ import { IdentityHeader } from "@/components/ui/page-identity";
  * especificidade dupla em globals.css; painel escuro inteiro no
  * celular e na TV, fundo e texto sempre coerentes. Contrastes
  * medidos (AA, maioria AAA): titulo/descrição/colunas branco sobre
- * ink-950 18.52:1, rotulo brand-200 12.00:1, contadores ink-950
+ * ink-950 18.52:1, rotulo claro 12.00:1, contadores ink-950
  * sobre branco 18.52:1, resumo ink-950 sobre amber-400 11.09:1,
  * vazio branco sobre ink-900 16.53:1, som branco 16.53:1 / aviso
- * amber-300 11.46:1 / ligado brand-300 7.51:1 sobre ink-900.
+ * amber-300 11.46:1 / ligado verde-claro 7.51:1 sobre ink-900.
  * Rebrand fase 1 (2026-12-16): cozinha segue o tema claro/escuro
  * com tokens semanticos — fim do painel preto e do banner amarelo
  * saturado; vazio leve tracejado, contadores compactos.
@@ -177,7 +177,7 @@ export default async function KitchenPage({
   try {
     orders = await listOrders(client, manager.tenantId);
   } catch {
-    loadError = "Não foi possível carregar os pedidos. Se a migration 0020 ainda não foi aplicada, aplique-a no SQL Editor.";
+    loadError = "Não foi possível carregar os pedidos agora. Recarregue a página em alguns instantes.";
   }
   const settings = await getOperationSettings(client, manager.tenantId).catch(() => null);
   const kitchenFlow = settings?.kitchenFlow ?? "manual";
@@ -242,7 +242,7 @@ export default async function KitchenPage({
         <div className="kg-alert-error text-base" role="alert">
           {searchParams.error === "transition"
             ? "Esse pedido mudou de estado. O painel já foi atualizado."
-            : "Não foi possível atualizar. Se for ao marcar pronto, confira se a migration 0020 foi aplicada."}
+            : "Não foi possível atualizar agora. Tente de novo em alguns instantes."}
         </div>
       )}
       {loadError && <div className="kg-alert-warn text-base" role="alert">{loadError}</div>}

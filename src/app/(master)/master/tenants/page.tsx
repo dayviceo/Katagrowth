@@ -38,7 +38,7 @@ export default async function TenantsPage() {
         title="Clientes"
         subtitle={`Restaurantes cadastrados na plataforma (${tenants.length}). Abra um cliente para ver domínios, membros e assinaturas.`}
       >
-        <Link href="/master/tenants/new" className="inline-flex min-h-11 items-center justify-center rounded-full bg-brand-600 px-5 py-2.5 text-base font-bold text-white hover:bg-brand-700">
+        <Link href="/master/tenants/new" className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--kg-primary)] px-5 py-2.5 text-base font-bold text-[var(--kg-on-primary)] hover:bg-[var(--kg-primary-hover)]">
           Novo cliente
         </Link>
       </IdentityHeader>
@@ -50,7 +50,7 @@ export default async function TenantsPage() {
           <ul className="divide-y divide-[var(--kg-border)] text-base">
             {tenants.map((tenant) => (
               <li key={tenant.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-3">
-                <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink-900 text-base font-extrabold text-white">
+                <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full kg-active text-base font-extrabold">
                   {tenant.name.trim().charAt(0).toUpperCase() || "?"}
                 </span>
                 <span className="min-w-0">

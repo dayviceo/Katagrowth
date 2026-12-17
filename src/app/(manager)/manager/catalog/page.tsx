@@ -4,7 +4,7 @@ export const runtime = "edge";
 import Link from "next/link";
 import { requireManager } from "@/lib/auth/manager";
 import { createSessionClient } from "@/lib/supabase/server";
-import { canManageCatalog } from "@/lib/auth/roles";
+import { canManageCatalog, MEMBER_ROLE_LABELS } from "@/lib/auth/roles";
 import { getTenantPlanLimits } from "@/lib/manager/limits";
 import { listCategories, listDeletedCategories, listProducts } from "@/modules/catalog/service";
 import { formatBRL } from "@/lib/format";
@@ -80,7 +80,7 @@ export default async function CatalogPage({
       {errorMessage && <p className="kg-alert-error" role="alert">{errorMessage}</p>}
       {!canWrite && (
         <p className="kg-alert-warn" role="alert">
-          Seu cargo ({manager.role}) é somente leitura. Apenas o dono ou o gerente editam o cardápio.
+          Seu cargo ({MEMBER_ROLE_LABELS[manager.role]}) é somente leitura. Apenas o dono ou o gerente editam o cardápio.
         </p>
       )}
 
@@ -190,7 +190,7 @@ export default async function CatalogPage({
                     <ProductPhotoPlaceholder name={p.name} />
                     <span className="absolute left-3 top-3 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-1.5">
                       {p.is_featured && <span className="kg-badge bg-[var(--kg-status-new-bg)] text-[var(--kg-status-new-fg)]">Destaque</span>}
-                      {!p.is_available && <span className="kg-badge bg-ink-900 text-white">Indisponível</span>}
+                      {!p.is_available && <span className="kg-badge kg-active">Indisponível</span>}
                     </span>
                   </div>
                   <div className="p-4">
@@ -203,7 +203,7 @@ export default async function CatalogPage({
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       <Link
                         href={`/manager/catalog/products/${p.id}`}
-                        className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-full bg-brand-600 px-4 py-2 text-center text-base font-bold text-white shadow-soft transition-colors hover:bg-brand-700"
+                        className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-full bg-[var(--kg-primary)] px-4 py-2 text-center text-base font-bold text-[var(--kg-on-primary)] shadow-soft transition-colors hover:bg-[var(--kg-primary-hover)]"
                       >
                         Editar produto
                       </Link>

@@ -85,7 +85,7 @@ describe("rotulos pt-BR de disponibilidade", () => {
     expect(AVAILABILITY_LABELS).toEqual({
       available: "Disponível",
       busy: "Ocupado",
-      offline: "Offline",
+      offline: "Fora de serviço",
     });
   });
 

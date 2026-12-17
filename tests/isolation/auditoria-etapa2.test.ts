@@ -117,10 +117,9 @@ describe("auditoria etapa 2 — contraste P0/P1", () => {
     expect(qr).toMatch(/text-ink-9(50|00)/);
   });
 
-  it("aba ativa de Pedidos e chip do Financeiro nos tokens primários", () => {
+  it("aba ativa de Pedidos preto/branco e chip do Financeiro nos tokens", () => {
     const orders = read("src/app/(manager)/manager/orders/page.tsx");
-    expect(orders).toContain("var(--kg-primary)");
-    expect(orders).toContain("var(--kg-on-primary)");
+    expect(orders).toContain("kg-active");
     const finance = read("src/app/(manager)/manager/finance/page.tsx");
     expect(finance).toContain("var(--kg-chart)");
     expect(finance).toContain("var(--kg-chart-alt)");

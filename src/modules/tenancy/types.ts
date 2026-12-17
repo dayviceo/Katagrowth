@@ -4,7 +4,7 @@ export interface TenantRef { tenant_id: string }
 export type TenantStatus = "trial" | "active" | "suspended" | "cancelled";
 
 export const TENANT_STATUS_LABELS: Record<TenantStatus, string> = {
-  trial: "Trial (legado do banco)",
+  trial: "Período de teste",
   active: "Ativo",
   suspended: "Suspenso",
   cancelled: "Cancelado",

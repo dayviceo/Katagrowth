@@ -83,16 +83,16 @@ const BUTTON_ACTIONS: OrderAction[] = [
 
 /** Faixa lateral por status: a fila se lê pela cor antes do texto. */
 const STATUS_STRIPE: Record<OrderStatus, string> = {
-  received: "border-l-amber-600",
+  received: "border-l-[var(--kg-status-new-dot)]",
   accepted: "border-l-[var(--kg-border-strong)]",
-  preparing: "border-l-amber-600",
-  ready: "border-l-brand-600",
+  preparing: "border-l-[var(--kg-status-prep-dot)]",
+  ready: "border-l-[var(--kg-status-ready-dot)]",
   completed: "border-l-[var(--kg-border-strong)]",
-  cancelled: "border-l-red-600",
+  cancelled: "border-l-[var(--kg-danger)]",
 };
 
 const STATUS_BADGE: Record<OrderStatus, string> = {
-  received: "bg-amber-700 text-white",
+  received: "bg-[var(--kg-status-new-bg)] text-[var(--kg-status-new-fg)]",
   accepted: "bg-[var(--kg-status-info-bg)] text-[var(--kg-status-info-fg)]",
   preparing: "bg-[var(--kg-status-new-bg)] text-[var(--kg-status-new-fg)]",
   ready: "bg-[var(--kg-status-ready-bg)] text-[var(--kg-status-ready-fg)]",
@@ -101,7 +101,7 @@ const STATUS_BADGE: Record<OrderStatus, string> = {
 };
 
 function chipClass(active: boolean): string {
-  return `kg-chip min-h-11 shrink-0 whitespace-nowrap px-3.5 ${active ? "border-[var(--kg-primary)] bg-[var(--kg-primary)] text-[var(--kg-on-primary)]" : "border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]"}`;
+  return `kg-chip min-h-11 shrink-0 whitespace-nowrap px-3.5 ${active ? "kg-active" : "border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]"}`;
 }
 
 /**
@@ -160,7 +160,7 @@ function OrderCard({
               {ORDER_STATUS_LABELS[order.status]}
             </span>
           </p>
-          <p className="mt-2 flex w-fit max-w-full break-words rounded-2xl bg-ink-900 px-3.5 py-1.5 text-base font-extrabold tracking-wide text-white">
+          <p className="mt-2 flex w-fit max-w-full break-words rounded-2xl kg-active px-3.5 py-1.5 text-base font-extrabold tracking-wide">
             {order.fulfillment === "table"
               ? `MESA ${order.table_number ?? "?"} — entregar na mesa${order.table_selection === "manual" ? " (mesa escolhida pelo cliente — conferir)" : ""}`
               : order.fulfillment === "delivery"
@@ -402,7 +402,7 @@ export default async function ManagerOrdersPage({
     orders = await listOrders(client, manager.tenantId, filter.status);
   } catch {
     loadError =
-      "Não foi possível carregar os pedidos. Se as migrations 0016/0019/0020 ainda não foram aplicadas ao vivo, aplique-as no SQL Editor do Supabase.";
+      "Não foi possível carregar os pedidos agora. Recarregue a página em alguns instantes.";
   }
   const members = await listTeamMembers(client, manager.tenantId).catch(() => [] as TeamMember[]);
   // Uma linha leve (tenant_settings) para o limiar de atraso real do
@@ -446,7 +446,7 @@ export default async function ManagerOrdersPage({
   const channelTabClass = (active: boolean) =>
     `flex min-h-12 min-w-0 flex-col items-center justify-center break-words rounded-xl border px-1.5 py-2 text-center text-sm font-extrabold leading-tight sm:text-base ${
       active
-        ? "border-[var(--kg-primary)] bg-[var(--kg-primary)] text-[var(--kg-on-primary)]"
+        ? "kg-active"
         : "border-transparent bg-[var(--kg-surface)] text-[var(--kg-text)]"
     }`;
 
@@ -460,7 +460,7 @@ export default async function ManagerOrdersPage({
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           {newCount > 0 && (
             <p
-              className="max-w-full break-words rounded-full bg-amber-700 px-3.5 py-2 text-center text-sm font-extrabold text-white"
+              className="max-w-full break-words rounded-full bg-[var(--kg-status-new-bg)] px-3.5 py-2 text-center text-sm font-extrabold text-[var(--kg-status-new-fg)]"
               role="status"
             >
               {newCount} {newCount === 1 ? "novo" : "novos"} aguardando aceite
@@ -514,7 +514,7 @@ export default async function ManagerOrdersPage({
           className={channelTabClass(!isClosedTab && filter.fulfillment === null)}
         >
           <span className="break-words text-xs sm:text-base">Todos</span>
-          {fullLoad && <span className="text-[11px] font-bold leading-tight opacity-80 sm:text-xs">{channelCounts.total} abertos</span>}
+          {fullLoad && <span className="text-xs font-bold leading-tight opacity-80">{channelCounts.total} abertos</span>}
         </Link>
         {ORDER_CHANNEL_TABS.map((channel) => (
           <Link
@@ -531,7 +531,7 @@ export default async function ManagerOrdersPage({
           >
             <span className="break-words text-xs sm:text-base">{channel.label}</span>
             {fullLoad && (
-              <span className="text-[11px] font-bold leading-tight opacity-80 sm:text-xs">{channelCounts[channel.value]} abertos</span>
+              <span className="text-xs font-bold leading-tight opacity-80">{channelCounts[channel.value]} abertos</span>
             )}
           </Link>
         ))}
@@ -541,7 +541,7 @@ export default async function ManagerOrdersPage({
           className={channelTabClass(isClosedTab)}
         >
           <span className="break-words text-xs sm:text-base">Fechados</span>
-          {fullLoad && <span className="text-[11px] font-bold leading-tight opacity-80 sm:text-xs">{grouped.fechados.length} recentes</span>}
+          {fullLoad && <span className="text-xs font-bold leading-tight opacity-80">{grouped.fechados.length} recentes</span>}
         </Link>
       </nav>
 

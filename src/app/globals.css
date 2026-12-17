@@ -12,7 +12,8 @@
   color-scheme: light;
   --kg-bg: #f7f4ec; --kg-surface: #ffffff; --kg-surface-2: #f3efe4;
   --kg-text: #17211c; --kg-muted: #43544b; --kg-faint: #52645a;
-  --kg-border: #ddd8c8; --kg-border-strong: #b9b29c;
+  --kg-border: #ddd8c8; --kg-border-strong: #857d62; /* >=3:1 sobre bg/surface/surface-2 (3,74/4,11/3,58) */
+  --kg-active-bg: #17211c; --kg-active-fg: #ffffff; /* ativo preto/branco: 16,53:1 */
   --kg-primary: #146c3e; --kg-primary-hover: #0f5a33; --kg-on-primary: #ffffff;
   --kg-primary-soft: #e3f2e7; --kg-on-primary-soft: #146c3e;
   --kg-focus: #146c3e; --kg-shadow: 0 1px 2px rgb(23 33 28 / .06), 0 8px 24px -18px rgb(23 33 28 / .35);
@@ -29,7 +30,8 @@
   color-scheme: dark;
   --kg-bg: #101613; --kg-surface: #1a211d; --kg-surface-2: #222b26;
   --kg-text: #f2f5f0; --kg-muted: #c3cec6; --kg-faint: #a7b8ad;
-  --kg-border: #33413a; --kg-border-strong: #4a5a51;
+  --kg-border: #33413a; --kg-border-strong: #718578; /* >=3:1 sobre bg/surface/surface-2 (4,65/4,17/3,70) */
+  --kg-active-bg: #f2f5f0; --kg-active-fg: #101613; /* ativo branco/preto: 16,66:1 */
   --kg-primary: #7fbc97; --kg-primary-hover: #9fd8b4; --kg-on-primary: #0e1511;
   --kg-primary-soft: #173626; --kg-on-primary-soft: #9fd8b4;
   --kg-focus: #9fd8b4; --kg-shadow: 0 1px 2px rgb(0 0 0 / .4), 0 8px 24px -18px rgb(0 0 0 / .8);
@@ -96,7 +98,7 @@
   .kg-alert-error { @apply min-w-0 break-words rounded-xl px-4 py-3 text-base font-medium; background: var(--kg-status-late-bg); color: var(--kg-status-late-fg); border: 1px solid var(--kg-status-late-dot); }
   .kg-alert-warn { @apply min-w-0 break-words rounded-xl px-4 py-3 text-base font-medium; background: var(--kg-status-new-bg); color: var(--kg-status-new-fg); border: 1px solid var(--kg-status-new-dot); }
   .kg-alert-ok { @apply min-w-0 break-words rounded-xl px-4 py-3 text-base font-medium; background: var(--kg-status-ready-bg); color: var(--kg-status-ready-fg); border: 1px solid var(--kg-status-ready-dot); }
-  .kg-nav-link { @apply flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl px-3.5 py-2 text-sm font-semibold text-ink-100 transition-colors hover:bg-white/10 hover:text-white; }
+  .kg-nav-link { @apply flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors; color: var(--kg-muted); } .kg-nav-link:hover { background: var(--kg-surface-2); color: var(--kg-text); }
   /* Item da barra inferior: alvo de 56px, rotulo contido (truncate
      no componente) e selo absoluto sempre dentro da borda. */
   .kg-bottom-link { @apply relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1 text-xs font-semibold; color: var(--kg-muted); }
@@ -112,8 +114,8 @@
    aparece sem rolar. No desktop o cartao volta. */
 @layer components {
   .kg-id-header { @apply min-w-0 break-words px-0 py-1 sm:px-6 sm:py-5; } @media (min-width:640px){ .kg-id-header { background: var(--kg-surface); border: 1px solid var(--kg-border); border-radius: var(--kg-radius-lg); box-shadow: var(--kg-shadow); } }
-  .kg-id-icon { @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ink-900 text-white sm:h-11 sm:w-11 sm:rounded-xl; }
-  .kg-id-eyebrow { @apply hidden text-xs font-bold uppercase tracking-[0.12em] sm:block; color: var(--kg-on-primary-soft); }
+  .kg-id-icon { @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-lg sm:h-11 sm:w-11 sm:rounded-xl; background: var(--kg-active-bg); color: var(--kg-active-fg); }
+  .kg-id-eyebrow { @apply hidden text-xs font-bold uppercase tracking-[0.12em] sm:block; color: var(--kg-muted); }
   .kg-id-title { @apply mt-0.5 break-words text-[21px] font-extrabold leading-tight tracking-tight sm:text-[28px]; color: var(--kg-text); }
   /* Ate 3 linhas no celular (paginas encurtam o texto); inteiro no desktop. */
   .kg-id-subtitle { @apply mt-1 line-clamp-3 max-w-2xl text-[15px] leading-relaxed sm:line-clamp-none sm:text-base; color: var(--kg-muted); }
@@ -122,7 +124,7 @@
      sem enfeite — celular, notebook e TV no mesmo fundo ink-950, para
      fundo e texto nunca desencontrarem. Mantem cartao e leitura de
      longe: titulo 30-36px e descricao 18px, brancos sobre ink-950 =
-     18.52:1; rotulo brand-200 = 12.00:1; colunas brancas = 18.52:1;
+     18.52:1; rotulo claro = 12.00:1; colunas brancas = 18.52:1;
      contadores ink-950 sobre branco = 18.52:1 (WCAG AA medido).
      Especificidade dupla (.kg-id-header.kg-id-tv / .kg-page.kg-page-tv)
      para o fundo escuro vencer sempre o cabecalho claro generico
@@ -161,7 +163,10 @@
   .kg-segmented::-webkit-scrollbar { display: none; }
   .kg-segment { @apply inline-flex min-h-11 shrink-0 items-center justify-center rounded-full px-4 py-2 text-sm font-bold transition-colors; color: var(--kg-muted); }
   .kg-segment:hover { color: var(--kg-text); }
-  .kg-segment[aria-current="page"], .kg-segment[data-active="true"] { background: var(--kg-primary); color: var(--kg-on-primary); }
+  .kg-segment[aria-current="page"], .kg-segment[data-active="true"] { background: var(--kg-active-bg); color: var(--kg-active-fg); }
+  /* Ativo/navegacao preto-branco (etapa 3): verde fica na acao primaria, status pronto e marca. */
+  .kg-active { background: var(--kg-active-bg); color: var(--kg-active-fg); border-color: var(--kg-active-bg); }
+  .kg-active:hover { background: var(--kg-active-bg); color: var(--kg-active-fg); }
   .kg-metric-label { @apply text-xs font-extrabold uppercase tracking-[0.12em]; color: var(--kg-muted); }
   .kg-metric-value { @apply mt-1.5 break-words text-[26px] font-extrabold tabular-nums tracking-tight sm:text-4xl; color: var(--kg-text); }
   .kg-metric-note { @apply mt-1.5 text-sm font-semibold; color: var(--kg-muted); }

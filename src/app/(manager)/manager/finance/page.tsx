@@ -4,7 +4,7 @@ export const runtime = "edge";
 import Link from "next/link";
 import { requireManager } from "@/lib/auth/manager";
 import { createSessionClient } from "@/lib/supabase/server";
-import { canManageCatalog } from "@/lib/auth/roles";
+import { canManageCatalog, MEMBER_ROLE_LABELS } from "@/lib/auth/roles";
 import { formatBRL, formatDate } from "@/lib/format";
 import { Card } from "@/components/ui/card";
 import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
@@ -39,7 +39,7 @@ import {
 } from "@/app/(manager)/manager/finance/actions";
 
 const ERROR_MESSAGES: Record<string, string> = {
-  save: "Não foi possível salvar. Se a migration 0018 ainda não foi aplicada ao vivo, aplique-a no SQL Editor do Supabase.",
+  save: "Não foi possível salvar agora. Tente de novo em alguns instantes.",
   confirm: "Para excluir um lançamento, marque a confirmação ao lado do botão.",
   goal: "Meta inválida. Use o formato 10000,00 ou deixe vazio para remover a meta.",
 };
@@ -120,7 +120,7 @@ export default async function FinancePage({
   if (ordersRes.status === "fulfilled") orders = ordersRes.value;
   else warnings.push("Não foi possível carregar os pedidos para o financeiro agora.");
   if (entriesRes.status === "fulfilled") entries = entriesRes.value;
-  else warnings.push("Lançamentos indisponíveis: aplique a migration 0018 no SQL Editor do Supabase para liberar despesas e meta.");
+  else warnings.push("Lançamentos indisponíveis agora: despesas e meta podem não aparecer. Tente de novo em alguns instantes.");
   if (goalRes.status === "fulfilled") goal = goalRes.value;
 
   const s = summarizeFinance(orders, entries, period, now);
@@ -139,12 +139,7 @@ export default async function FinancePage({
         identity="bank"
         title="Financeiro"
         subtitle="Receita, despesas e resultado do período."
-      >
-        <div className={`max-w-full rounded-2xl px-4 py-3 text-left text-white shadow-soft sm:text-right ${s.resultCents >= 0 ? "bg-ink-900" : "bg-red-800"}`}>
-          <p className="text-xs font-bold uppercase tracking-wide text-ink-100">Resultado do período</p>
-          <p className="break-words text-2xl font-extrabold tabular-nums">{formatBRL(s.resultCents)}</p>
-        </div>
-      </IdentityHeader>
+      />
 
       <nav className="flex flex-wrap gap-2" aria-label="Período">
         {FINANCE_PERIODS.map((p) => (
@@ -152,7 +147,7 @@ export default async function FinancePage({
             key={p.value}
             href={`/manager/finance?period=${p.value}`}
             aria-current={period === p.value ? "page" : undefined}
-            className={`kg-chip ${period === p.value ? "border-[var(--kg-primary)] bg-[var(--kg-primary)] text-[var(--kg-on-primary)]" : "border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]"}`}
+            className={`kg-chip ${period === p.value ? "kg-active" : "border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]"}`}
           >
             {p.label}
           </Link>
@@ -169,7 +164,7 @@ export default async function FinancePage({
         <p key={w} className="kg-alert-warn" role="alert">{w}</p>
       ))}
       {!canWrite && (
-        <p className="kg-alert-warn" role="alert">Seu cargo ({manager.role}) é somente leitura no Financeiro.</p>
+        <p className="kg-alert-warn" role="alert">Seu cargo ({MEMBER_ROLE_LABELS[manager.role]}) é somente leitura no Financeiro.</p>
       )}
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 [&_.kg-card]:p-4 sm:[&_.kg-card]:p-5">
@@ -191,12 +186,12 @@ export default async function FinancePage({
               : "nenhuma despesa lançada no período"}
           </p>
         </Card>
-        <Card className={s.resultCents >= 0 ? "border-ink-900 bg-ink-900 text-white" : "border-red-800 bg-red-800 text-white"}>
-          <p className="text-xs font-bold uppercase tracking-wide text-ink-100">Resultado do período</p>
+        <Card className={s.resultCents >= 0 ? "kg-active" : "border-[var(--kg-status-late-dot)] bg-[var(--kg-status-late-bg)] text-[var(--kg-status-late-fg)]"}>
+          <p className="text-xs font-bold uppercase tracking-wide opacity-80">Resultado do período</p>
           <p className="mt-1 break-words text-2xl font-extrabold tracking-tight sm:text-3xl tabular-nums">
             {formatBRL(s.resultCents)}
           </p>
-          <p className="mt-1 text-sm font-semibold leading-relaxed text-ink-100">
+          <p className="mt-1 text-sm font-semibold leading-relaxed opacity-80">
             {s.marginState === "ok" && s.marginPercent !== null
               ? `margem de ${String(s.marginPercent).replace(".", ",")}% sobre a receita`
               : s.marginState === "no-expenses"
@@ -350,7 +345,7 @@ export default async function FinancePage({
                 {s.topProducts.map((p, i) => (
                   <li key={p.name} className="flex items-center justify-between gap-3 border-b border-[var(--kg-border)] py-2 last:border-0">
                     <span className="flex min-w-0 items-center gap-2">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink-900 text-xs font-extrabold text-white">{i + 1}</span>
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full kg-active text-xs font-extrabold">{i + 1}</span>
                       <span className="min-w-0 break-words font-medium text-[var(--kg-text)]">{p.name} <span className="text-[var(--kg-muted)]">({p.quantity}x)</span></span>
                     </span>
                     <span className="font-semibold tabular-nums">{formatBRL(p.revenueCents)}</span>

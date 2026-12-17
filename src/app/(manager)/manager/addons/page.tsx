@@ -4,7 +4,7 @@ export const runtime = "edge";
 import Link from "next/link";
 import { requireManager } from "@/lib/auth/manager";
 import { createSessionClient } from "@/lib/supabase/server";
-import { canManageCatalog } from "@/lib/auth/roles";
+import { canManageCatalog, MEMBER_ROLE_LABELS } from "@/lib/auth/roles";
 import { getTenantPlanLimits } from "@/lib/manager/limits";
 import {
   listAddonGroupLinks,
@@ -127,7 +127,7 @@ export default async function AddonsPage({
       {searchParams.saved && !errorMessage && <p className="kg-alert-ok" role="status">Salvo.</p>}
       {errorMessage && <p className="kg-alert-error" role="alert">{errorMessage}</p>}
       {!canWrite && (
-        <p className="kg-alert-warn" role="alert">Seu cargo ({manager.role}) é somente leitura. Apenas o dono ou o gerente editam adicionais.</p>
+        <p className="kg-alert-warn" role="alert">Seu cargo ({MEMBER_ROLE_LABELS[manager.role]}) é somente leitura. Apenas o dono ou o gerente editam adicionais.</p>
       )}
 
       {groups.length === 0 ? (
@@ -139,7 +139,7 @@ export default async function AddonsPage({
           return (
             <Card key={g.id}>
               <div className="flex min-w-0 items-start gap-3">
-                <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-ink-900 text-xl font-extrabold text-white shadow-soft">+</span>
+                <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl kg-active text-xl font-extrabold shadow-soft">+</span>
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-2 break-words text-lg font-extrabold tracking-tight text-[var(--kg-text)]">
                     {g.name}
@@ -215,7 +215,7 @@ export default async function AddonsPage({
                     <li key={o.id} className="border-b border-[var(--kg-border)] py-3 text-base last:border-0">
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="break-words font-semibold text-[var(--kg-text)]">{o.name}</span>
-                        <span className="rounded-full bg-ink-900 px-3 py-1 text-sm font-extrabold tabular-nums text-white">+{formatBRL(o.extra_price_cents)}</span>
+                        <span className="rounded-full kg-active px-3 py-1 text-sm font-extrabold tabular-nums">+{formatBRL(o.extra_price_cents)}</span>
                         {!o.is_available && <Badge>Indisponível</Badge>}
                       </span>
                       {canWrite && (

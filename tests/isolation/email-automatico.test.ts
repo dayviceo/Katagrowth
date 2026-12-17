@@ -69,7 +69,7 @@ describe("envio via Brevo (fetch injetado, sem rede real)", () => {
     );
     expect(result.sent).toBe(false);
     expect(result.status).toBe("not_configured");
-    expect(result.reason).toMatch(/BREVO_API_KEY/);
+    expect(result.reason).toMatch(/E-mail automático desligado/);
     expect(fetchFn).not.toHaveBeenCalled();
   });
 
@@ -123,7 +123,7 @@ describe("envio via Brevo (fetch injetado, sem rede real)", () => {
       { env: CONFIGURED, fetchFn: fetchFn as unknown as typeof fetch },
     );
     expect(result.status).toBe("failed");
-    expect(result.reason).toMatch(/HTTP 400/);
+    expect(result.reason).toMatch(/recusou o envio/);
     expect(result.reason).not.toContain("chave-de-teste");
   });
 
@@ -136,7 +136,7 @@ describe("envio via Brevo (fetch injetado, sem rede real)", () => {
       { env: CONFIGURED, fetchFn: fetchFn as unknown as typeof fetch },
     );
     expect(result.status).toBe("failed");
-    expect(result.reason).toMatch(/link\/WhatsApp/);
+    expect(result.reason).toMatch(/link ou WhatsApp/);
   });
 });
 
@@ -151,8 +151,8 @@ describe("integracao na tela Equipe (estatico)", () => {
   it("pagina mostra ligado/desligado e ultimo resultado", () => {
     const page = read("src/app/(manager)/manager/team/page.tsx");
     expect(page).toContain("emailConfigured");
-    expect(page).toContain("E-mail automático do convite: LIGADO");
-    expect(page).toContain("E-mail automático do convite: DESLIGADO");
+    expect(page).toContain("E-mail automático do convite: ligado");
+    expect(page).toContain("E-mail automático do convite: desligado");
     expect(page).toContain("emailNotes");
   });
 

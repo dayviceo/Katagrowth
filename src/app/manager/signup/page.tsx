@@ -11,6 +11,8 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { GoogleButton } from "@/components/auth/GoogleButton";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
+import { friendlyFormError } from "@/lib/auth/form-error";
 
 const STEPS = [
   "O dono cadastra você em Equipe com este e-mail",
@@ -39,7 +41,7 @@ export default async function ManagerSignupPage({
     <main className="relative min-h-screen bg-[var(--kg-surface-2)]">
       <div className="relative mx-auto flex w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-12">
         <p className="flex items-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white" aria-hidden="true">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--kg-primary)] text-[var(--kg-on-primary)]" aria-hidden="true">
             <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] fill-current">
               <path d="M5 3h3.4v7.2L15.6 3h4.1l-7.4 8.2L20 21h-4.3l-5.6-7.4-1.7 1.9V21H5V3Z" />
             </svg>
@@ -59,10 +61,10 @@ export default async function ManagerSignupPage({
         </p>
 
         {!configured && (
-          <div className="kg-alert-warn mt-6" role="alert">Supabase não configurado neste ambiente.</div>
+          <div className="kg-alert-warn mt-6" role="alert">O cadastro ainda não está liberado neste ambiente. Avise o suporte da KataGrowth.</div>
         )}
-        {searchParams.error && (
-          <div className="kg-alert-error mt-6" role="alert">{decodeURIComponent(searchParams.error)}</div>
+        {friendlyFormError(searchParams.error) && (
+          <div id="form-erro" className="kg-alert-error mt-6" role="alert">{friendlyFormError(searchParams.error)}</div>
         )}
 
         <Card className="mt-6">
@@ -83,7 +85,7 @@ export default async function ManagerSignupPage({
             </label>
             <label className="kg-label">
               Crie sua senha (mínimo 8 caracteres)
-              <Input name="password" type="password" required autoComplete="new-password" placeholder="Sua senha" />
+              <PasswordInput name="password"  required autoComplete="new-password" placeholder="Sua senha" />
               <span className="kg-help">Sua senha é só sua: o dono não vê nem define.</span>
             </label>
             <Button type="submit" disabled={!configured} className="min-h-12 w-full text-base">
@@ -101,7 +103,7 @@ export default async function ManagerSignupPage({
         <ol className="mt-5 flex flex-col" aria-label="Como funciona o primeiro acesso">
           {STEPS.map((step, i) => (
             <li key={step} className="flex items-center gap-3 border-b border-[var(--kg-border)] py-2.5 text-base font-medium text-[var(--kg-text)] last:border-0">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink-900 text-sm font-extrabold text-white" aria-hidden="true">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full kg-active text-sm font-extrabold" aria-hidden="true">
                 {i + 1}
               </span>
               {step}

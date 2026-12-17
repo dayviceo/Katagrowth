@@ -4,7 +4,7 @@ export const runtime = "edge";
 import { headers } from "next/headers";
 import { requireManager } from "@/lib/auth/manager";
 import { createSessionClient } from "@/lib/supabase/server";
-import { canManageCatalog } from "@/lib/auth/roles";
+import { canManageCatalog, MEMBER_ROLE_LABELS } from "@/lib/auth/roles";
 import { getTenantPlanLimits } from "@/lib/manager/limits";
 import { listTenantDomains } from "@/modules/qr/service";
 import { menuUrl, resolvePublicOrigin } from "@/modules/qr/url";
@@ -27,7 +27,7 @@ import { cancelDomainAction, requestDomainAction } from "@/app/(manager)/manager
 const ERROR_MESSAGES: Record<string, string> = {
   invalid: "Informe um domínio válido seu, ex.: cardápio.meu-restaurante.com.br (sem https:// e sem caminho).",
   duplicate: "Esse domínio já está registrado para o seu restaurante.",
-  limit: "Limite de domínios personalizados do seu plano atingido. Fale com o operador da plataforma (DAYVI MASTER).",
+  limit: "Limite de domínios personalizados do seu plano atingido. Fale com a equipe da plataforma.",
   save: "Não foi possível salvar. Tente de novo — o domínio pode já estar em uso por outro restaurante.",
 };
 
@@ -78,7 +78,7 @@ export default async function DomainsPage({
       )}
       {!canWrite && (
         <p className="kg-alert-warn" role="alert">
-          Seu cargo ({manager.role}) é somente leitura. Apenas o dono ou o gerente solicitam domínios.
+          Seu cargo ({MEMBER_ROLE_LABELS[manager.role]}) é somente leitura. Apenas o dono ou o gerente solicitam domínios.
         </p>
       )}
 
@@ -86,11 +86,11 @@ export default async function DomainsPage({
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="kg-section-title">Link que funciona hoje</h2>
           <Badge tone="brand">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-brand-600" /> Ativo — use este
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--kg-primary)]" /> Ativo — use este
           </Badge>
         </div>
-        <p className="mt-3 break-all rounded-2xl bg-ink-900 px-4 py-1 font-mono text-base">
-          <a href={workingUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4">
+        <p className="mt-3 break-all rounded-2xl kg-active px-4 py-1 font-mono text-base">
+          <a href={workingUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
             {workingUrl}
           </a>
         </p>
@@ -104,7 +104,7 @@ export default async function DomainsPage({
           <h2 className="kg-section-title">Subdomínio da plataforma</h2>
           {subdomain ? (
             <Badge tone="amber">
-              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-amber-600" /> Registrado · ainda não ativo
+              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[var(--kg-status-new-dot)]" /> Registrado · ainda não ativo
             </Badge>
           ) : (
             <Badge>Não registrado</Badge>
@@ -114,14 +114,14 @@ export default async function DomainsPage({
           <>
             <p className="mt-3 break-all rounded-2xl border border-dashed border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-4 py-3 font-mono text-base font-semibold text-[var(--kg-text)]">{subdomain.domain}</p>
             <p className="mt-2 text-base leading-relaxed text-[var(--kg-muted)]">
-              Esse endereço ainda não abre: falta a configuração de DNS da plataforma (katagrowth.com.br), que é um
-              passo futuro do operador. Até lá, use o link acima — não divulgue o subdomínio ainda.
+              Esse endereço ainda não abre: falta a configuração do endereço pela equipe da plataforma.
+              Até lá, use o link acima — não divulgue o subdomínio ainda.
             </p>
           </>
         ) : (
           <p className="mt-3 text-base leading-relaxed text-[var(--kg-muted)]">
-            Nenhum subdomínio registrado ainda. O operador registra o subdomínio {"<slug>"}.katagrowth.com.br;
-            a ativação depende da configuração de DNS futura.
+            Nenhum subdomínio registrado ainda. A equipe da plataforma registra o endereço do seu
+            restaurante e avisa quando ele estiver abrindo.
           </p>
         )}
       </Card>
@@ -130,7 +130,7 @@ export default async function DomainsPage({
         <h2 className="kg-section-title">Domínio personalizado</h2>
         <p className="mt-2 text-base leading-relaxed text-[var(--kg-muted)]">
           Você pode solicitar o uso de um domínio seu (ex.: cardápio.meu-restaurante.com.br). A solicitação fica
-          registrada; a ativação não é automática — o operador confirma o plano, orienta o DNS no seu provedor e
+          registrada; a ativação não é automática — a equipe da plataforma confirma o plano, orienta a configuração do endereço e
           só depois o domínio passa a abrir o cardápio.
         </p>
 
@@ -143,11 +143,11 @@ export default async function DomainsPage({
                 <span className="min-w-0 break-all font-mono font-semibold text-[var(--kg-text)]">{d.domain}</span>
                 {d.verified_at ? (
                   <Badge tone="brand">
-                    <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-brand-600" /> Verificado
+                    <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--kg-primary)]" /> Verificado
                   </Badge>
                 ) : (
                   <Badge tone="amber">
-                    <span aria-hidden="true" className="h-2 w-2 rounded-full bg-amber-600" /> Solicitado · aguardando ativação do operador
+                    <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[var(--kg-status-new-dot)]" /> Solicitado · aguardando ativação do operador
                   </Badge>
                 )}
                 {canWrite && !d.verified_at && (
@@ -167,7 +167,7 @@ export default async function DomainsPage({
           (plan.limits.max_custom_domains === 0 ? (
             <p className="mt-4 text-base leading-relaxed text-[var(--kg-muted)]">
               Domínio personalizado não está incluído no seu plano atual. Fale com o operador da plataforma
-              (DAYVI MASTER) sobre os planos Grow e Pro.
+              sobre os planos Grow e Pro.
             </p>
           ) : (
             <form action={requestDomainAction} className="mt-4 flex flex-wrap items-end gap-3">

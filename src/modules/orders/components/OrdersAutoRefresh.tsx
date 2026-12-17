@@ -113,7 +113,7 @@ export function OrdersAutoRefresh({
         <span className="font-semibold">Som de pedido novo</span>
         {sound && audioReady && (
           <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--kg-on-primary-soft)]">
-            <span className="h-2 w-2 shrink-0 rounded-full bg-brand-700" aria-hidden="true" />
+            <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--kg-primary)]" aria-hidden="true" />
             ligado
           </span>
         )}

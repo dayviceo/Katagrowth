@@ -127,7 +127,7 @@ export function InstallPrompt() {
           <button
             type="button"
             onClick={install}
-            className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-brand-600 px-4 text-sm font-bold text-white transition-colors hover:bg-brand-700"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-[var(--kg-primary)] px-4 text-sm font-bold text-white transition-colors hover:bg-[var(--kg-primary-hover)]"
           >
             Instalar
           </button>

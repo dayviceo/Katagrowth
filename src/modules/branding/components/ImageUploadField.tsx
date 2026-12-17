@@ -41,7 +41,7 @@ export function ImageUploadField({
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-5 py-2.5 text-center text-sm font-bold leading-snug text-[var(--kg-text)] transition-colors peer-hover:bg-[var(--kg-surface-2)] peer-focus-visible:ring-2 peer-focus-visible:ring-brand-600 peer-focus-visible:ring-offset-2 peer-disabled:opacity-60"
+          className="pointer-events-none flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-5 py-2.5 text-center text-sm font-bold leading-snug text-[var(--kg-text)] transition-colors peer-hover:bg-[var(--kg-surface-2)] peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--kg-primary)] peer-focus-visible:ring-offset-2 peer-disabled:opacity-60"
         >
           <svg
             viewBox="0 0 24 24"

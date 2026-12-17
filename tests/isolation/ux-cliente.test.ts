@@ -250,7 +250,9 @@ describe("UX cliente - cancelamento e avaliacao (regras)", () => {
     expect(tracking).toContain("Voltar ao cardápio");
     expect(tracking).toContain("Pedir de novo");
     expect(tracking).toContain("Cancelar este pedido?");
-    expect(tracking).toContain('aria-modal="true"');
+    // Etapa 3: modal na casca única (aria-modal/foco/Escape vivem nela).
+    expect(tracking).toContain('from "@/components/ui/dialog"');
+    expect(read("src/components/ui/dialog.tsx")).toContain('aria-modal="true"');
     expect(tracking).not.toContain("confirmo");
   });
 

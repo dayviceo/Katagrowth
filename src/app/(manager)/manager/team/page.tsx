@@ -64,7 +64,7 @@ function MemberCard({
   return (
     <Card>
       <div className="flex flex-wrap items-start gap-3.5">
-        <span aria-hidden="true" className="flex h-12 w-12 shrink-0 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-ink-900 text-lg font-extrabold text-white shadow-soft">
+        <span aria-hidden="true" className="flex h-12 w-12 shrink-0 sm:h-14 sm:w-14 items-center justify-center rounded-full kg-active text-lg font-extrabold shadow-soft">
           {initials || "?"}
         </span>
         <div className="min-w-0 flex-1">
@@ -143,7 +143,7 @@ function MemberCard({
           <p className="text-base font-bold text-[var(--kg-text)]">Escala de trabalho</p>
           <div className="mt-2 flex flex-wrap gap-3 text-sm">
             {WEEKDAY_LABELS.map((label, weekday) => (
-              <label key={label} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-3.5 py-2 font-semibold text-[var(--kg-text)] transition-colors has-[:checked]:border-brand-600 has-[:checked]:bg-brand-600 has-[:checked]:text-white">
+              <label key={label} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-3.5 py-2 font-semibold text-[var(--kg-text)] transition-colors has-[:checked]:border-[var(--kg-active-bg)] has-[:checked]:bg-[var(--kg-active-bg)] has-[:checked]:text-[var(--kg-active-fg)]">
                 <input
                   type="checkbox"
                   name="schedule_day"
@@ -187,7 +187,7 @@ function MemberCard({
           <form action={setTeamMemberStatusAction}>
             <input type="hidden" name="member_id" value={member.id} />
             <input type="hidden" name="status" value="active" />
-            <button type="submit" className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-brand-600 bg-[var(--kg-surface)] px-4 py-2 text-center text-base font-bold text-[var(--kg-on-primary-soft)] sm:w-auto">
+            <button type="submit" className="kg-btn-secondary inline-flex min-h-11 w-full items-center justify-center rounded-full px-4 py-2 text-center text-base font-bold sm:w-auto">
               Reativar
             </button>
           </form>
@@ -258,7 +258,7 @@ export default async function TeamPage({
           ? `E-mail automático: enviado em ${when}.`
           : row.action.endsWith("email_failed")
             ? `E-mail automático: falhou em ${when}. ${row.after_data?.reason ?? ""} Use o link/WhatsApp ou gere um novo link.`
-            : "E-mail automático: desligado (Brevo não configurado). Use copiar link ou WhatsApp.",
+            : "E-mail automático: desligado. Use copiar o link do convite ou enviar no WhatsApp.",
       );
     }
   } catch {
@@ -267,7 +267,7 @@ export default async function TeamPage({
   try {
     members = await listTeamMembers(client, manager.tenantId);
   } catch {
-    loadError = "Não foi possível carregar a equipe. Se a migration 0020 ainda não foi aplicada, aplique-a no SQL Editor.";
+    loadError = "Não foi possível carregar a equipe agora. Recarregue a página em alguns instantes.";
   }
 
   return (
@@ -294,9 +294,9 @@ export default async function TeamPage({
                 ? "Convite pronto e e-mail enviado automaticamente para o funcionário. O link abaixo também funciona (copiar ou WhatsApp)."
                 : searchParams.email_status === "failed"
                   ? "Convite pronto, mas o e-mail automático falhou (veja a nota no funcionário). Copie o link abaixo ou envie no WhatsApp."
-                  : "Convite pronto: copie o link abaixo ou envie no WhatsApp. E-mail automático está desligado (Brevo não configurado)."
+                  : "Convite pronto: copie o link abaixo ou envie no WhatsApp. O e-mail automático está desligado."
               : searchParams.saved === "invite-no-link"
-                ? "Funcionário cadastrado, mas o link de convite exige a migration 0021 aplicada. Por enquanto, peça para ele criar a conta com o mesmo e-mail."
+                ? "Funcionário cadastrado, mas o link de convite ainda não está liberado. Por enquanto, peça para ele criar a conta com o mesmo e-mail."
                 : searchParams.saved === "schedule"
                   ? "Escala salva."
                   : "Equipe atualizada."}
@@ -333,8 +333,8 @@ export default async function TeamPage({
 
       <p className={emailOn ? "kg-alert-ok" : "kg-alert-warn"} role="status">
           {emailOn
-            ? "E-mail automático do convite: LIGADO (Brevo). Link e WhatsApp continuam disponíveis."
-            : "E-mail automático do convite: DESLIGADO. Envie pelo link ou WhatsApp."}
+            ? "E-mail automático do convite: ligado. Copiar o link e WhatsApp continuam disponíveis."
+            : "E-mail automático do convite: desligado. Envie pelo link ou WhatsApp."}
       </p>
 
       <details open={members.length === 0} className="rounded-3xl border border-[var(--kg-border)] bg-[var(--kg-surface)] shadow-soft">

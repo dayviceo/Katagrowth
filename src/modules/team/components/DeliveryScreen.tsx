@@ -33,9 +33,9 @@ import { Button } from "@/components/ui/button";
 import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
 
 const AVAILABILITY_STYLES: Record<MemberAvailability, string> = {
-  available: "bg-brand-600 text-white border-brand-600",
-  busy: "bg-amber-800 text-white border-amber-800",
-  offline: "bg-ink-800 text-white border-ink-800",
+  available: "kg-status-ready border-[var(--kg-status-ready-dot)]",
+  busy: "kg-status-prep border-[var(--kg-status-prep-dot)]",
+  offline: "kg-active",
 };
 
 function destination(order: OrderWithItems): string {
@@ -291,7 +291,7 @@ export async function DeliveryScreen({
               <Card key={order.id} className={`ring-2 ${accentRing}`}>
                 <DestinationBlock order={order} isWaiter={isWaiter} />
                 <p className="mt-1.5 break-words text-sm leading-relaxed text-[var(--kg-muted)]">
-                  {order.short_code ?? "Pedido"} · <span className="kg-badge bg-brand-600 text-white">pronto</span> ·{" "}
+                  {order.short_code ?? "Pedido"} · <span className="kg-badge kg-status-ready">pronto</span> ·{" "}
                   {formatDateTime(order.created_at)} · <strong className="tabular-nums text-[var(--kg-text)]">{formatBRL(order.total_cents)}</strong>
                 </p>
                 <ul className="mt-3 flex min-w-0 flex-col gap-1.5 border-t border-[var(--kg-border)] pt-3 text-base text-[var(--kg-text)]">

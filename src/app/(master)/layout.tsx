@@ -7,11 +7,11 @@ import { signOut } from "@/app/master/login/actions";
 export const dynamic = "force-dynamic";
 
 const NAV = [
-  { href: "/master", label: "Dashboard" },
-  { href: "/master/leads", label: "Leads" },
+  { href: "/master", label: "Visão geral" },
+  { href: "/master/leads", label: "Interessados" },
   { href: "/master/tenants", label: "Clientes" },
   { href: "/master/subscriptions", label: "Assinaturas" },
-  { href: "/master/templates", label: "Templates e domínios" },
+  { href: "/master/templates", label: "Modelos e domínios" },
 ];
 
 /** Layout do DAYVI MASTER — mesma casca visual do Manager. */
@@ -21,21 +21,21 @@ export default async function MasterLayout({ children }: { children: React.React
   const isActive = (href: string) => pathname === href || (href !== "/master" && pathname.startsWith(`${href}/`));
   return (
     <div className="min-h-screen bg-[var(--kg-surface-2)]">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col bg-ink-950 text-white lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)] lg:flex">
         <div className="px-5 pb-4 pt-6">
-          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-300">KataGrowth</p>
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[var(--kg-on-primary-soft)]">KataGrowth</p>
           <Link href="/master" className="mt-1 flex min-h-11 items-center text-xl font-extrabold tracking-tight">DAYVI MASTER</Link>
-          <p className="mt-0.5 truncate text-sm text-ink-100">{admin.name} · Plataforma</p>
+          <p className="mt-0.5 truncate text-sm text-[var(--kg-muted)]">{admin.name} · Plataforma</p>
         </div>
         <nav className="flex-1 space-y-1 px-3 pb-4" aria-label="Plataforma">
           {NAV.map((item) => (
             <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined}
-              className={`kg-nav-link ${isActive(item.href) ? "bg-brand-600 text-white hover:bg-brand-600" : ""}`}>
+              className={`kg-nav-link ${isActive(item.href) ? "kg-active font-extrabold hover:bg-[var(--kg-active-bg)] hover:text-[var(--kg-active-fg)]" : ""}`}>
               {item.label}
             </Link>
           ))}
         </nav>
-        <div className="border-t border-white/10 p-3">
+        <div className="border-t border-[var(--kg-border)] p-3">
           <form action={signOut}>
             <button type="submit" className="kg-nav-link w-full text-left">Sair</button>
           </form>
@@ -54,7 +54,7 @@ export default async function MasterLayout({ children }: { children: React.React
         <nav className="flex gap-1.5 overflow-x-auto px-4 pb-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Plataforma">
           {NAV.map((item) => (
             <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined}
-              className={`kg-chip shrink-0 ${isActive(item.href) ? "border-brand-600 bg-brand-600 text-white" : "border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-muted)]"}`}>
+              className={`kg-chip shrink-0 ${isActive(item.href) ? "kg-active" : "border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-muted)]"}`}>
               {item.label}
             </Link>
           ))}

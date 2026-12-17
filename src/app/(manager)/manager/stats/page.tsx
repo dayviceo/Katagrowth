@@ -17,6 +17,15 @@ import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity
  * Receita/resultado vivem no Financeiro — aqui só contagens, para
  * não duplicar números divergentes.
  */
+const EVENT_LABELS: Record<string, string> = {
+  novo_lead: "Novo interessado", novo_cliente: "Novo cliente",
+  pagamento_confirmado: "Pagamento confirmado", briefing_enviado: "Informações enviadas",
+  personalizacao_concluida: "Personalização concluída", previa_aprovada: "Prévia aprovada",
+  site_publicado: "Cardápio publicado", novo_pedido: "Novo pedido",
+  pagamento_atrasado: "Pagamento atrasado", cancelamento: "Cancelamento",
+  erro_operacional: "Problema na operação",
+};
+
 export default async function StatsPage() {
   const manager = await requireManager();
   const client = createSessionClient();
@@ -39,7 +48,7 @@ export default async function StatsPage() {
   const imageCount = pick<number>(2, 0, "Não foi possível contar as imagens.");
   const addonGroupCount = pick<number>(3, 0, "Não foi possível contar os grupos de adicionais.");
   const events = pick<Awaited<ReturnType<typeof listRecentDomainEvents>>>(
-    4, [], "Eventos internos indisponíveis (migration 0018 pendente?).",
+    4, [], "Parte dos números está indisponível agora.",
   );
   const productsByCategory = countBy(products, "category_id");
   const availableCount = products.filter((p) => p.is_available).length;
@@ -108,7 +117,7 @@ export default async function StatsPage() {
                   </div>
                   <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-[var(--kg-surface-2)]" aria-hidden="true">
                     <div
-                      className="h-full rounded-full bg-brand-600"
+                      className="h-full rounded-full bg-[var(--kg-chart)]"
                       style={{ width: `${Math.round((count / maxCategoryCount) * 100)}%` }}
                     />
                   </div>
@@ -120,20 +129,20 @@ export default async function StatsPage() {
       </Card>
 
       <Card>
-        <h2 className="kg-section-title">Eventos internos recentes (por tipo)</h2>
+        <h2 className="kg-section-title">Acontecimentos recentes</h2>
         {Object.keys(eventsByType).length === 0 ? (
-          <p className="mt-3 text-base leading-relaxed text-[var(--kg-muted)]">Nenhum evento interno registrado para este restaurante ainda.</p>
+          <p className="mt-3 text-base leading-relaxed text-[var(--kg-muted)]">Nenhum acontecimento registrado para este restaurante ainda.</p>
         ) : (
           <ul className="mt-4 flex flex-col gap-3 text-base">
             {Object.entries(eventsByType).map(([type, count]) => (
               <li key={type}>
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="min-w-0 break-all font-mono text-sm font-semibold text-[var(--kg-text)]">{type}</span>
+                  <span className="min-w-0 break-words text-base font-semibold text-[var(--kg-text)]">{EVENT_LABELS[type] ?? "Registro da operação"}</span>
                   <span className="text-lg font-extrabold tabular-nums text-[var(--kg-text)]">{count}</span>
                 </div>
                 <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-[var(--kg-surface-2)]" aria-hidden="true">
                   <div
-                    className="h-full rounded-full bg-ink-700"
+                    className="h-full rounded-full bg-[var(--kg-active-bg)]"
                     style={{ width: `${Math.round((count / maxEventCount) * 100)}%` }}
                   />
                 </div>

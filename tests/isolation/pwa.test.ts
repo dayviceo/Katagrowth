@@ -33,8 +33,8 @@ describe("PWA — manifest do painel", () => {
     expect(manifest.display).toBe("standalone");
     expect(manifest.start_url).toBe("/manager");
     expect(manifest.scope).toBe("/");
-    expect(manifest.theme_color).toBe("#146c3e"); // brand-600 minimalista
-    expect(manifest.background_color).toBe("#f7f7f5"); // cream-50
+    expect(manifest.theme_color).toBe("#17211c"); // --kg-active-bg (etapa 3)
+    expect(manifest.background_color).toBe("#f7f4ec"); // --kg-bg claro
   });
 
   it("ícones 192/512/maskable + svg; PNGs vêm de rotas runtime, sem binário no repo", () => {

@@ -180,7 +180,7 @@ export async function saveOperationSettings(
   if (error) {
     throw new Error(
       isMissingTeamColumn(error)
-        ? "Configuração de operação exige a migration 0020 aplicada."
+        ? "Configuração de operação ainda não está liberado neste ambiente. Tente de novo mais tarde."
         : `Falha ao salvar operação: ${error.message}`,
     );
   }
@@ -226,7 +226,7 @@ async function loadMember(service: SupabaseClient, tenantId: string, memberId: s
   if (error) {
     throw new Error(
       isMissingTeamColumn(error)
-        ? "Equipe exige a migration 0020 aplicada."
+        ? "Equipe ainda não está liberado neste ambiente. Tente de novo mais tarde."
         : `Falha ao buscar funcionário: ${error.message}`,
     );
   }
@@ -259,7 +259,7 @@ export async function inviteTeamMember(
   if (readError) {
     throw new Error(
       isMissingTeamColumn(readError)
-        ? "Equipe exige a migration 0020 aplicada."
+        ? "Equipe ainda não está liberado neste ambiente. Tente de novo mais tarde."
         : `Falha ao conferir convite: ${readError.message}`,
     );
   }
@@ -337,7 +337,7 @@ export async function regenerateInviteLink(
   if (error) {
     throw new Error(
       isMissingTeamColumn(error)
-        ? "Link de convite exige a migration 0021 aplicada."
+        ? "Link de convite ainda não está liberado neste ambiente. Tente de novo mais tarde."
         : `Falha ao gerar link: ${error.message}`,
     );
   }
@@ -521,7 +521,7 @@ export async function saveMemberSchedule(
   if (error) {
     throw new Error(
       isMissingTeamColumn(error)
-        ? "Escala exige a migration 0021 aplicada."
+        ? "Escala ainda não está liberado neste ambiente. Tente de novo mais tarde."
         : `Falha ao salvar escala: ${error.message}`,
     );
   }
@@ -1073,7 +1073,7 @@ export async function setAvailability(
   if (error) {
     throw new Error(
       isMissingTeamColumn(error)
-        ? "Disponibilidade exige a migration 0020 aplicada."
+        ? "Disponibilidade ainda não está liberado neste ambiente. Tente de novo mais tarde."
         : `Falha ao atualizar disponibilidade: ${error.message}`,
     );
   }
@@ -1264,7 +1264,7 @@ export async function declineAssignment(
   if (error) {
     throw new Error(
       isMissingTeamColumn(error)
-        ? "Recusar atribuição exige a migration 0021 aplicada."
+        ? "Recusar atribuição ainda não está liberado neste ambiente. Tente de novo mais tarde."
         : `Falha ao recusar pedido: ${error.message}`,
     );
   }

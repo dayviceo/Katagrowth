@@ -28,7 +28,7 @@ export function OperationAutoRefresh({
   initialSignature: string | null;
   /**
    * "dark" = painel escuro da cozinha (fundo ink-900): texto branco
-   * 16.53:1, aviso amber-300 11.46:1, "ligado" brand-300 7.51:1.
+   * 16.53:1, aviso amber-300 11.46:1, "ligado" verde-claro 7.51:1.
    * Padrao "light" mantem garçom/entregador como estavam.
    */
   tone?: "light" | "dark";
@@ -120,7 +120,7 @@ export function OperationAutoRefresh({
   return (
     <div className="flex min-w-0 flex-col gap-1">
       {flash && (
-        <p className="w-full break-words rounded-xl bg-brand-600 px-4 py-3 text-center text-base font-bold text-white" role="alert">
+        <p className="w-full break-words rounded-xl bg-[var(--kg-primary)] px-4 py-3 text-center text-base font-bold text-[var(--kg-on-primary)]" role="alert">
           {label}
         </p>
       )}

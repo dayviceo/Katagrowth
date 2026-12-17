@@ -599,3 +599,34 @@ planos de IA para otimizar a operacao e evoluir para operacao 100% automatica.
   home planos, jargão) não antecipada.
 - Relatório: docs/auditoria-etapa2-relatorio.md. Aguardando
   aprovação e reteste no aparelho; sem push/deploy/migration.
+
+## Auditoria UX comercial — etapa 3 polimento final (2026-12-16, v0.27.0)
+- Liberada por ele 22:43 -03. Preto/branco x verde: tokens
+  --kg-active-bg/fg (preto no claro 16,53:1, branco no escuro
+  16,66:1) em ativo/navegação/abas/filtros/períodos; verde só na
+  ação primária, status pronto/disponível e marca; brand-* fixo
+  fora do painel (exceções: cardápio do restaurante, QR/cupom de
+  impressão, placeholder de foto).
+- Home que vende: planos Start R$49/Grow R$99/Pro R$199 com limites
+  de lançamento marcados honestamente (só limites com portão real:
+  modelos, mesas QR, domínios, produtos), demonstração, painel e
+  equipe explicados, lead público gravando na tabela leads existente
+  via service_role (honeypot + limite de tentativas, sucesso só após
+  insert confirmado). Sem pagamento online/assinatura automática —
+  dito na home; Fase 8 segue decisão dele.
+- Jargão fora das telas (migration/SQL/bucket/webhook/Asaas/Brevo/
+  Supabase/Fase N/status e cargo em inglês viraram linguagem de
+  restaurante pt-BR); chaves internas intactas.
+- Cliente: casca única de diálogo em produto/carrinho/checkout/
+  cancelar com foco seguro, checkout/acompanhamento nos tokens e
+  marca do restaurante na ação primária (contraste recalculado por
+  tema), confirmações para remover item/apagar dados salvos, erro
+  de acompanhamento com tentar de novo.
+- Formulários: mostrar/ocultar senha acessível nas 7 portas, erro
+  config em linguagem clara, aria-invalid ligado à mensagem.
+- Detalhes: border-strong/input >=3:1 nos dois temas, Resultado
+  duplicado fora, rótulo único de marcar lidos, folha Mais enxuta,
+  texto mínimo 12px no painel, erro != vazio em Avisos/Suporte/
+  Assinatura, sucesso no Suporte, PWA/offline nos tokens (SW v4).
+- Relatório: docs/auditoria-etapa3-relatorio.md. Aguardando
+  aprovação e reteste no aparelho; sem push/deploy/migration.

@@ -69,7 +69,7 @@ function PhotoMini({
   }
   return (
     <span
-      className={`${emptyClassName} flex items-center justify-center px-1 text-center text-[11px] font-semibold leading-tight ${
+      className={`${emptyClassName} flex items-center justify-center px-1 text-center text-xs font-semibold leading-tight ${
         tone === "dark" ? "bg-ink-800 text-ink-100" : "bg-cream-100 text-ink-700"
       }`}
     >
@@ -81,7 +81,7 @@ function PhotoMini({
 function OrderPill({ variant }: { variant: "outline" | "solid" }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1 rounded-full py-1 pl-2.5 pr-1 text-[11px] font-bold ${
+      className={`inline-flex shrink-0 items-center gap-1 rounded-full py-1 pl-2.5 pr-1 text-xs font-bold ${
         variant === "outline"
           ? "border-2 border-[var(--menu-primary-strong)] bg-white text-[var(--menu-primary-strong)]"
           : "bg-[var(--menu-primary-strong)] text-white"
@@ -89,7 +89,7 @@ function OrderPill({ variant }: { variant: "outline" | "solid" }) {
     >
       Pedir
       <span
-        className={`flex h-4 w-4 items-center justify-center rounded-full text-[11px] leading-none ${
+        className={`flex h-4 w-4 items-center justify-center rounded-full text-xs leading-none ${
           variant === "outline" ? "bg-cream-100" : "bg-white text-ink-950"
         }`}
       >
@@ -181,7 +181,7 @@ export function TemplatePreview({
             className="mx-auto h-9 w-9 rounded-full sm:h-12 sm:w-12 ring-2 ring-white"
             fallbackClassName="bg-[var(--menu-primary-strong)] text-sm text-white sm:text-lg"
           />
-          <span className="mt-1.5 block text-[10px] sm:mt-2 font-extrabold uppercase tracking-[0.3em] text-[var(--menu-primary-on-dark)]">
+          <span className="mt-1.5 block text-xs sm:mt-2 font-extrabold uppercase tracking-[0.3em] text-[var(--menu-primary-on-dark)]">
             Cardápio
           </span>
           <span className="mt-1 line-clamp-2 block break-words text-base font-extrabold sm:text-xl leading-tight tracking-tight text-white">
@@ -190,7 +190,7 @@ export function TemplatePreview({
           {category && (
             <span className="mt-2 flex items-center gap-2 sm:mt-3">
               <span className="h-px flex-1 bg-ink-700" />
-              <span className="line-clamp-1 min-w-0 text-[11px] font-extrabold uppercase tracking-[0.18em] text-white">
+              <span className="line-clamp-1 min-w-0 text-xs font-extrabold uppercase tracking-[0.18em] text-white">
                 {category}
               </span>
               <span className="h-px flex-1 bg-ink-700" />
@@ -222,7 +222,7 @@ export function TemplatePreview({
               fallbackClassName="bg-white text-base text-[var(--menu-primary-strong)]"
             />
             <span className="min-w-0">
-              <span className="inline-block rounded-md bg-ink-950 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-white">
+              <span className="inline-block rounded-md bg-ink-950 px-1.5 py-0.5 text-xs font-extrabold uppercase tracking-[0.18em] text-white">
                 Cardápio
               </span>
               <span className="mt-1 line-clamp-2 block break-words text-base font-black sm:text-lg uppercase leading-[1.05] tracking-tight">
@@ -270,7 +270,7 @@ export function TemplatePreview({
             imgClassName="bg-white"
             fallbackClassName="bg-[var(--menu-primary-strong)] text-sm text-white sm:text-lg"
           />
-          <span className="mt-1.5 flex items-center justify-center sm:mt-2 gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.26em] text-[var(--menu-primary-strong)]">
+          <span className="mt-1.5 flex items-center justify-center sm:mt-2 gap-1.5 text-xs font-extrabold uppercase tracking-[0.26em] text-[var(--menu-primary-strong)]">
             <Leaf className="h-3 w-3" />
             Cardápio
             <Leaf className="h-3 w-3 -scale-x-100" />
@@ -317,7 +317,7 @@ export function TemplatePreview({
             fallbackClassName="bg-[var(--menu-primary-strong)] text-base text-white"
           />
           <span className="min-w-0">
-            <span className="block text-[10px] font-extrabold uppercase tracking-[0.28em] text-[var(--menu-primary-strong)]">
+            <span className="block text-xs font-extrabold uppercase tracking-[0.28em] text-[var(--menu-primary-strong)]">
               Cardápio
             </span>
             <span className="mt-1 line-clamp-2 block break-words text-lg font-extrabold sm:text-[22px] leading-[1.05] tracking-tight">

@@ -3,7 +3,7 @@ export const runtime = "edge";
 
 import { requireManager } from "@/lib/auth/manager";
 import { createSessionClient } from "@/lib/supabase/server";
-import { canManageCatalog } from "@/lib/auth/roles";
+import { canManageCatalog, MEMBER_ROLE_LABELS } from "@/lib/auth/roles";
 import { WEEKDAYS, WEEKDAY_LABELS } from "@/modules/branding/schemas";
 import { getTenantSettings } from "@/modules/branding/service";
 import { Card } from "@/components/ui/card";
@@ -55,7 +55,7 @@ export default async function SettingsPage({
         </p>
       )}
       {!canWrite && (
-        <p className="kg-alert-warn" role="alert">Seu cargo ({manager.role}) é somente leitura. Apenas o dono ou o gerente editam as configurações.</p>
+        <p className="kg-alert-warn" role="alert">Seu cargo ({MEMBER_ROLE_LABELS[manager.role]}) é somente leitura. Apenas o dono ou o gerente editam as configurações.</p>
       )}
 
       <Card>
@@ -133,7 +133,7 @@ export default async function SettingsPage({
               com o cliente) — nenhuma cobrança online.
             </p>
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
-              <label className="flex min-h-14 cursor-pointer items-center gap-2.5 rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] px-4 py-3 text-base font-bold text-[var(--kg-text)] has-[:checked]:border-brand-600 has-[:checked]:bg-[var(--kg-primary-soft)] sm:col-span-3">
+              <label className="flex min-h-14 cursor-pointer items-center gap-2.5 rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] px-4 py-3 text-base font-bold text-[var(--kg-text)] has-[:checked]:border-[var(--kg-active-bg)] has-[:checked]:bg-[var(--kg-surface-2)] has-[:checked]:ring-2 has-[:checked]:ring-[var(--kg-active-bg)] sm:col-span-3">
                 <input type="checkbox" name="accepting" defaultChecked={orderSettings.accepting} disabled={!canWrite} className="h-5 w-5 accent-[var(--kg-primary)]" />
                 Aceitar pedidos pelo cardápio
               </label>
@@ -164,7 +164,7 @@ export default async function SettingsPage({
               Retirada avisa o cliente no balcão.
             </p>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <label className="flex min-h-14 cursor-pointer items-center gap-2.5 rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] px-4 py-3 text-base font-bold text-[var(--kg-text)] has-[:checked]:border-brand-600 has-[:checked]:bg-[var(--kg-primary-soft)] sm:col-span-2">
+              <label className="flex min-h-14 cursor-pointer items-center gap-2.5 rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] px-4 py-3 text-base font-bold text-[var(--kg-text)] has-[:checked]:border-[var(--kg-active-bg)] has-[:checked]:bg-[var(--kg-surface-2)] has-[:checked]:ring-2 has-[:checked]:ring-[var(--kg-active-bg)] sm:col-span-2">
                 <input
                   type="checkbox"
                   name="auto_assign"

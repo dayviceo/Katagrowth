@@ -13,6 +13,8 @@ import { GoogleButton } from "@/components/auth/GoogleButton";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
+import { friendlyFormError } from "@/lib/auth/form-error";
 
 /**
  * Convite com link: mostra restaurante/função, dados pré-preenchidos,
@@ -51,7 +53,7 @@ export default async function InvitePage({
     <main className="min-h-screen bg-[var(--kg-surface-2)]">
       <div className="mx-auto flex min-h-screen w-full max-w-md animate-fade-up flex-col justify-center px-5 py-6 sm:py-12">
         <p className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white" aria-hidden="true">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--kg-primary)] text-[var(--kg-on-primary)]" aria-hidden="true">
             <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] fill-current">
               <path d="M5 3h3.4v7.2L15.6 3h4.1l-7.4 8.2L20 21h-4.3l-5.6-7.4-1.7 1.9V21H5V3Z" />
             </svg>
@@ -59,7 +61,7 @@ export default async function InvitePage({
           <span className="text-base font-extrabold tracking-tight text-[var(--kg-text)]">
             Kata<span className="text-[var(--kg-on-primary-soft)]">Growth</span>
           </span>
-          <span className="ml-auto inline-flex shrink-0 whitespace-nowrap rounded-full border border-brand-300 bg-[var(--kg-primary-soft)] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[var(--kg-on-primary-soft)]">
+          <span className="ml-auto inline-flex shrink-0 whitespace-nowrap rounded-full border border-[var(--kg-status-ready-dot)] bg-[var(--kg-primary-soft)] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[var(--kg-on-primary-soft)]">
             Convite de trabalho
           </span>
         </p>
@@ -68,11 +70,11 @@ export default async function InvitePage({
 
         {!configured && (
           <Card className="mt-6 border-[var(--kg-status-new-dot)] bg-[var(--kg-status-new-bg)]">
-            <p className="text-base text-[var(--kg-status-new-fg)]">Supabase não configurado neste ambiente.</p>
+            <p className="text-base text-[var(--kg-status-new-fg)]">O convite ainda não está liberado neste ambiente. Avise o dono do restaurante.</p>
           </Card>
         )}
-        {searchParams.error && (
-          <div className="kg-alert-error mt-6" role="alert">{decodeURIComponent(searchParams.error)}</div>
+        {friendlyFormError(searchParams.error) && (
+          <div id="form-erro" className="kg-alert-error mt-6" role="alert">{friendlyFormError(searchParams.error)}</div>
         )}
 
         {configured && !valid && (
@@ -98,24 +100,24 @@ export default async function InvitePage({
           <>
             {/* Crachá: onde e em qual função */}
             <section
-              className="mt-5 rounded-2xl bg-ink-950 p-5 text-white shadow-soft"
+              className="kg-active mt-5 rounded-2xl p-5 shadow-soft"
               aria-label="Detalhes do convite"
             >
               <div>
-                <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-300">
+                <p className="text-xs font-extrabold uppercase tracking-[0.18em] opacity-70">
                   Sua tela de trabalho
                 </p>
                 <p className="mt-2 break-words text-2xl font-extrabold leading-tight tracking-tight">
                   {MEMBER_ROLE_LABELS[member.role]}
                   {lookup?.tenantName ? (
-                    <span className="text-ink-100"> · {lookup.tenantName}</span>
+                    <span className="opacity-80"> · {lookup.tenantName}</span>
                   ) : null}
                 </p>
-                <p className="mt-2 text-base leading-relaxed text-ink-100">
+                <p className="mt-2 text-base leading-relaxed opacity-80">
                   Confirme seus dados para liberar sua tela de trabalho.
                 </p>
-                <p className="mt-4 inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-ink-600 bg-ink-900 px-3.5 py-1.5 text-sm font-bold text-white">
-                  <span className="h-2 w-2 shrink-0 rounded-full bg-brand-300" aria-hidden="true" />
+                <p className="mt-4 inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-current px-3.5 py-1.5 text-sm font-bold">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--kg-primary)]" aria-hidden="true" />
                   Link válido por 7 dias · só com o e-mail convidado
                 </p>
               </div>
@@ -160,7 +162,7 @@ export default async function InvitePage({
                     )}
                     <label className="kg-label">
                       Crie sua senha (mínimo 8 caracteres)
-                      <Input name="password" type="password" required autoComplete="new-password" placeholder="Sua senha" />
+                      <PasswordInput name="password"  required autoComplete="new-password" placeholder="Sua senha" />
                       <span className="kg-help">Sua senha é sua: o dono não vê nem define.</span>
                     </label>
                     <Button type="submit" className="min-h-12 w-full text-base">

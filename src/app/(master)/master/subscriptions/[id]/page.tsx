@@ -8,6 +8,7 @@ import { getTenant } from "@/modules/tenancy/service";
 import { Badge, Card, EmptyState } from "@/components/ui/card";
 import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
 import { formatDate, formatDateTime } from "@/lib/format";
+import { subscriptionStatusLabel } from "@/lib/plans/subscription";
 
 
 /** Selo de status do Master: cor pelo significado, texto original. */
@@ -44,7 +45,7 @@ export default async function SubscriptionDetailPage({ params }: { params: { id:
         subtitle={`Plano: ${subscription.plan_name ?? "—"}`}
       >
         <span className={`kg-badge px-3.5 py-1.5 text-sm ${statusBadgeClass(subscription.status)}`}>
-          {subscription.status}
+          {subscriptionStatusLabel(subscription.status)}
         </span>
       </IdentityHeader>
 
@@ -60,9 +61,9 @@ export default async function SubscriptionDetailPage({ params }: { params: { id:
             <dd className="mt-0.5 text-lg font-bold tabular-nums text-[var(--kg-text)]">{formatDate(subscription.next_billing_at)}</dd>
           </div>
           <div className="rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-4 py-3">
-            <dt className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">ID externo (Asaas)</dt>
+            <dt className="text-xs font-bold uppercase tracking-wide text-[var(--kg-muted)]">Código da cobrança</dt>
             <dd className="mt-0.5 break-all font-mono text-sm font-semibold text-[var(--kg-text)]">
-              {subscription.external_id ?? "sem id externo — assinatura ainda sem cobrança no Asaas"}
+              {subscription.external_id ?? "assinatura ainda sem cobrança ligada"}
             </dd>
           </div>
           <div className="rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface-2)] px-4 py-3">
@@ -71,26 +72,25 @@ export default async function SubscriptionDetailPage({ params }: { params: { id:
           </div>
         </dl>
         <p className="mt-3 text-sm leading-relaxed text-[var(--kg-muted)]">
-          Nenhum pagamento é confirmado por esta tela. Pagamento só existe
-          após webhook Asaas validado no backend (Fase 8, regra 17).
+          Nenhum pagamento é confirmado por esta tela: só vale o pagamento confirmado pela equipe da plataforma.
         </p>
       </Card>
 
       <Card>
-        <h2 className="kg-section-title">Histórico de eventos de billing ({events.length})</h2>
+        <h2 className="kg-section-title">Histórico de cobranças ({events.length})</h2>
         {events.length === 0 ? (
           <div className="mt-3">
             <EmptyState>
-              Nenhum evento de billing registrado para esta assinatura. Os eventos passam a aparecer com a integração Asaas (Fase 8).
+              Nenhuma cobrança registrada para esta assinatura ainda.
             </EmptyState>
           </div>
         ) : (
           <ul className="mt-2 divide-y divide-[var(--kg-border)] text-base">
             {events.map((event) => (
               <li key={event.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
-                <Badge>{event.provider}</Badge>
+                <Badge>Cobrança registrada</Badge>
                 <span className="min-w-0 break-all font-mono text-sm font-semibold text-[var(--kg-text)]">{event.external_event_id}</span>
-                <span className="text-sm tabular-nums text-[var(--kg-muted)]">processado: {formatDateTime(event.processed_at)}</span>
+                <span className="text-sm tabular-nums text-[var(--kg-muted)]">confirmada em {formatDateTime(event.processed_at)}</span>
                 <span className="text-sm tabular-nums text-[var(--kg-muted)] sm:ml-auto">recebido em {formatDateTime(event.created_at)}</span>
               </li>
             ))}

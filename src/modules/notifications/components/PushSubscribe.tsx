@@ -175,7 +175,7 @@ export function PushSubscribe({ memberId, tenantId }: { memberId: string; tenant
           type="button"
           onClick={subscribe}
           disabled={disabled}
-          className="min-h-11 max-w-full self-start break-words rounded-full bg-brand-600 px-5 py-2.5 text-base font-bold text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
+          className="min-h-11 max-w-full self-start break-words rounded-full bg-[var(--kg-primary)] px-5 py-2.5 text-base font-bold text-[var(--kg-on-primary)] transition-colors hover:bg-[var(--kg-primary-hover)] disabled:opacity-60"
         >
           {state === "checking"
             ? "Verificando este aparelho…"

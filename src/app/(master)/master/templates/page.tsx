@@ -25,8 +25,8 @@ export default async function TemplatesPage() {
     <div className={`${pageIdentityClass("platform")} flex flex-col gap-4`}>
       <IdentityHeader
         identity="platform"
-        title="Templates e domínios"
-        subtitle="Catálogo de templates e domínios dos clientes. Somente leitura nesta fase — nada é ativado por esta tela."
+        title="Modelos e domínios"
+        subtitle="Modelos de cardápio e domínios dos clientes. Somente leitura — nada é ativado por esta tela."
       >
         <div className="flex max-w-full flex-wrap gap-2">
           <span className="kg-chip max-w-full border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">{templates.length} template(s)</span>
@@ -77,11 +77,9 @@ export default async function TemplatesPage() {
           </ul>
         )}
         <p className="mt-3 text-sm leading-relaxed text-[var(--kg-muted)]">
-          Fase 7: o restaurante solicita domínio personalizado no Manager
-          (type=custom, não verificado). A ativação continua manual e
-          futura — DNS/Cloudflare não são configurados por esta tela, e
-          subdomínio katagrowth.com.br ainda não resolve. Nada é alterado
-          por esta tela.
+          O restaurante solicita o domínio personalizado no painel dele. A
+          ativação continua manual, feita pela equipe da plataforma — nada
+          é alterado por esta tela.
         </p>
       </Card>
     </div>

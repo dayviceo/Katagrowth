@@ -4,10 +4,11 @@ export const runtime = "edge";
 import Link from "next/link";
 import { requireManager } from "@/lib/auth/manager";
 import { createSessionClient } from "@/lib/supabase/server";
-import { canManageTeam } from "@/lib/auth/roles";
+import { canManageTeam, MEMBER_ROLE_LABELS } from "@/lib/auth/roles";
 import { countTenantRows, getTenantPlanLimits } from "@/lib/manager/limits";
 import { formatBRL, formatDate, formatTime } from "@/lib/format";
 import { TENANT_STATUS_LABELS } from "@/modules/tenancy/types";
+import { subscriptionStatusLabel } from "@/lib/plans/subscription";
 import { ORDER_STATUS_LABELS } from "@/modules/orders/types";
 import { DASHBOARD_PERIODS, derivePendencies, nextStepLabel, parseDashboardPeriod, summarizeDay, summarizePeriod } from "@/modules/dashboard/dashboard";
 import { getPendencyFacts, listDashboardFinanceEntries, listDashboardOrders } from "@/modules/dashboard/service";
@@ -119,7 +120,7 @@ export default async function ManagerDashboardPage({
 
       {searchParams.error === "role" && (
         <div className="kg-alert-error" role="alert">
-          Seu cargo ({manager.role}) é somente leitura no catálogo e nas configurações. Peça ao dono do restaurante
+          Seu cargo ({MEMBER_ROLE_LABELS[manager.role]}) é somente leitura no catálogo e nas configurações. Peça ao dono do restaurante
           para subir seu cargo para gerente.
         </div>
       )}
@@ -374,7 +375,7 @@ export default async function ManagerDashboardPage({
         </p>
         {planInfo.source === "fallback-start" && (
           <p className="mt-2 text-sm leading-relaxed ">
-            Este restaurante ainda não tem plano associado no Master; os limites acima são os
+            Este restaurante ainda não tem plano associado na plataforma; os limites acima são os
             propostos do Food Start até o operador confirmar o plano.
           </p>
         )}
@@ -401,7 +402,7 @@ export default async function ManagerDashboardPage({
             <>
               <strong className="">{plan?.name ?? "—"}</strong>
               {typeof plan?.price_cents === "number" ? ` · ${formatBRL(plan.price_cents)}/mês` : ""} ·{" "}
-              {String(subscription.status)} · próximo vencimento{" "}
+              {subscriptionStatusLabel(String(subscription.status))} · próximo vencimento{" "}
               {formatDate(subscription.next_billing_at as string | null)}
             </>
           ) : (

@@ -757,7 +757,7 @@ export async function updateOrderStatus(
   if (error) {
     throw new Error(
       toStatus === "ready"
-        ? `Falha ao marcar pronto (a migration 0020 já foi aplicada?): ${error.message}`
+        ? "Não foi possível marcar como pronto agora. Tente de novo em alguns instantes."
         : `Falha ao atualizar pedido: ${error.message}`,
     );
   }

@@ -14,7 +14,7 @@ import { formatDateTime } from "@/lib/format";
 
 const ERROR_MESSAGES: Record<string, string> = {
   invalid: "Dados inválidos: revise os campos do formulário.",
-  save: "Não foi possível salvar. Verifique se a migration 0012 (política de escrita de leads) foi aplicada no banco.",
+  save: "Não foi possível salvar agora. Tente de novo em alguns instantes.",
 };
 
 const STAGES = leadStageSchema.options;
@@ -33,16 +33,16 @@ export default async function LeadsPage({ searchParams }: { searchParams: { erro
     <div className={`${pageIdentityClass("platform")} flex flex-col gap-4`}>
       <IdentityHeader
         identity="platform"
-        title="Leads"
-        subtitle="CRM comercial da plataforma: contato, estágio e próxima ação de cada restaurante em negociação."
+        title="Interessados"
+        subtitle="Restaurantes em negociação: contato, estágio e próxima ação de cada um."
       >
-        <span className="kg-chip max-w-full border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">{leads.length} lead(s)</span>
+        <span className="kg-chip max-w-full border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">{leads.length} interessado(s)</span>
       </IdentityHeader>
 
       {errorMessage && <p className="kg-alert-error" role="alert">{errorMessage}</p>}
 
       <Card>
-        <h2 className="kg-section-title">Novo lead</h2>
+        <h2 className="kg-section-title">Novo interessado</h2>
         <form action={createLeadAction} className="mt-3 grid gap-3 sm:grid-cols-2">
           <label className="kg-label">
             Nome
@@ -75,7 +75,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: { erro
             {leads.map((lead) => (
               <li key={lead.id} className="rounded-2xl border border-[var(--kg-border)] bg-[var(--kg-surface)] p-4">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                  <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink-900 text-base font-extrabold text-white">
+                  <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full kg-active text-base font-extrabold">
                     {lead.name.trim().charAt(0).toUpperCase() || "?"}
                   </span>
                   <span className="break-words text-base font-bold text-[var(--kg-text)]">{lead.name}</span>

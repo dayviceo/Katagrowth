@@ -3,7 +3,7 @@ export const runtime = "edge";
 
 import { requireManager } from "@/lib/auth/manager";
 import { createSessionClient } from "@/lib/supabase/server";
-import { canManageCatalog } from "@/lib/auth/roles";
+import { canManageCatalog, MEMBER_ROLE_LABELS } from "@/lib/auth/roles";
 import { templateAllowedByPlan } from "@/lib/plans/limits";
 import { getTenantPlanLimits } from "@/lib/manager/limits";
 import { publicImageUrl } from "@/lib/manager/storage";
@@ -29,8 +29,8 @@ import { saveIdentityAction, uploadBannerAction, uploadLogoAction } from "@/app/
  */
 
 const ERROR_MESSAGES: Record<string, string> = {
-  invalid: "Dados inválidos. Confira o template, as cores no formato #rrggbb e a tipografia.",
-  template: "Este template não está disponível no seu plano. Suba de plano com o operador da plataforma (DAYVI MASTER) para usá-lo.",
+  invalid: "Dados inválidos. Confira o modelo escolhido, as cores e a letra do cardápio.",
+  template: "Este modelo não está disponível no seu plano. Fale com a equipe da plataforma para subir de plano e usá-lo.",
   save: "Não foi possível salvar. Tente de novo.",
   file: "Escolha um arquivo de imagem para enviar.",
   filetype: "O arquivo precisa ser uma imagem (JPG, PNG ou WebP).",
@@ -85,7 +85,7 @@ export default async function IdentityPage({
         title="Identidade visual"
         subtitle={
           <>
-            Template, cores, logo e banner. Plano:{" "}
+            Modelo, cores, logo e banner. Plano:{" "}
             {plan.planName ?? "Food Start (padrão)"}
             {plan.source === "fallback-start"
               ? " (limites do Food Start)"
@@ -127,7 +127,7 @@ export default async function IdentityPage({
               // eslint-disable-next-line @next/next/no-img-element
               <img src={logoUrl} alt="Logo atual" className="-mt-8 h-14 w-14 shrink-0 rounded-full border-4 border-white object-cover shadow-soft sm:-mt-10 sm:h-20 sm:w-20" />
             ) : (
-              <span aria-hidden="true" className="-mt-8 flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-4 border-white bg-ink-900 text-2xl font-extrabold text-white shadow-soft sm:-mt-10 sm:h-20 sm:w-20 sm:text-3xl">
+              <span aria-hidden="true" className="-mt-8 flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-4 border-[var(--kg-surface)] kg-active text-2xl font-extrabold shadow-soft sm:-mt-10 sm:h-20 sm:w-20 sm:text-3xl">
                 {manager.tenant.name.trim().charAt(0).toUpperCase() || "?"}
               </span>
             )}
@@ -140,7 +140,7 @@ export default async function IdentityPage({
           </div>
           <p className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-sm text-[var(--kg-muted)]">
             <Badge tone="neutral" className="shrink-0 whitespace-nowrap [overflow-wrap:normal]">
-              {activeTemplates.find((t) => t.id === currentTemplateId)?.name ?? "Template padrão"}
+              {activeTemplates.find((t) => t.id === currentTemplateId)?.name ?? "Modelo padrão"}
             </Badge>
             <span className="min-w-0">{TYPOGRAPHY_LABELS[typography as keyof typeof TYPOGRAPHY_LABELS] ?? typography}</span>
           </p>
@@ -162,14 +162,14 @@ export default async function IdentityPage({
         <p className="kg-alert-error" role="alert">{ERROR_MESSAGES[searchParams.error] ?? "Não foi possível salvar. Tente de novo."}</p>
       )}
       {!canWrite && (
-        <p className="kg-alert-warn" role="alert">Seu cargo ({manager.role}) é somente leitura. Apenas o dono ou o gerente editam a identidade.</p>
+        <p className="kg-alert-warn" role="alert">Seu cargo ({MEMBER_ROLE_LABELS[manager.role]}) é somente leitura. Apenas o dono ou o gerente editam a identidade.</p>
       )}
 
       <form action={saveIdentityAction}>
         <Card>
           <div className="flex flex-col gap-6">
             <fieldset>
-              <legend className="kg-section-title">Template do cardápio</legend>
+              <legend className="kg-section-title">Modelo do cardápio</legend>
               <p className="mt-1 text-sm leading-relaxed text-[var(--kg-muted)]">
                 Minimal vale em qualquer plano. A prévia usa nome, logo, banner e cor do seu restaurante
                 {previewProduct ? (
@@ -190,7 +190,7 @@ export default async function IdentityPage({
                   return (
                     <label
                       key={template.id}
-                      className={`flex flex-col gap-2 rounded-2xl border p-3 transition-shadow has-[:checked]:border-brand-600 has-[:checked]:bg-[var(--kg-primary-soft)] has-[:checked]:ring-2 has-[:checked]:ring-brand-600/40 sm:gap-2.5 sm:p-4 ${
+                      className={`flex flex-col gap-2 rounded-2xl border p-3 transition-shadow has-[:checked]:border-[var(--kg-active-bg)] has-[:checked]:bg-[var(--kg-surface-2)] has-[:checked]:ring-2 has-[:checked]:ring-[var(--kg-active-bg)] sm:gap-2.5 sm:p-4 ${
                         !allowed || !canWrite ? "cursor-not-allowed border-[var(--kg-border)] bg-[var(--kg-surface-2)]" : "cursor-pointer border-[var(--kg-border)] bg-[var(--kg-surface)]"
                       }`}
                     >
@@ -230,7 +230,7 @@ export default async function IdentityPage({
                 })}
               </div>
               {activeTemplates.length === 0 && (
-                <p className="mt-3 text-base text-[var(--kg-muted)]">Nenhum template ativo cadastrado. Fale com o operador da plataforma.</p>
+                <p className="mt-3 text-base text-[var(--kg-muted)]">Nenhum modelo ativo cadastrado. Fale com a equipe da plataforma.</p>
               )}
             </fieldset>
 

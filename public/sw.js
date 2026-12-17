@@ -9,11 +9,11 @@
  *   /convite, /cliente nem qualquer resposta autenticada ou HTML de
  *   rota dinâmica — essas requisições nem passam por respondWith.
  */
-/* v3 (Sprint 2 Confiança P1, Parte B): purga no activate o cache
+/* v4 (etapa 3: pagina sem conexao nos tokens claro/escuro). v3: purga no activate o cache
  * estático das versões anteriores, para CSS/JS de deploy antigo não
  * ficar preso numa aba de operação aberta há dias (cozinha/TV).
  * Subir esta versão a cada deploy que mude a cara do painel. */
-const CACHE_VERSION = "katagrowth-v3";
+const CACHE_VERSION = "katagrowth-v4";
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const OFFLINE_URL = "/offline.html";
 const PRECACHE_URLS = [

@@ -32,7 +32,7 @@ export function InviteLinkActions({
         <button
           type="button"
           onClick={copy}
-          className="min-h-11 flex-1 rounded-full bg-brand-600 px-5 py-2.5 sm:flex-none text-base font-bold text-white transition-colors hover:bg-brand-700"
+          className="min-h-11 flex-1 rounded-full bg-[var(--kg-primary)] px-5 py-2.5 sm:flex-none text-base font-bold text-white transition-colors hover:bg-[var(--kg-primary-hover)]"
         >
           {copied ? "Link copiado" : "Copiar link do convite"}
         </button>

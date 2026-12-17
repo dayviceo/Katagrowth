@@ -5,7 +5,7 @@ import { THEME_INIT_SCRIPT } from "@/lib/theme/theme";
 
 export const metadata: Metadata = {
   title: "KataGrowth",
-  description: "Plataforma SaaS multi-tenant para restaurantes — cardápio digital, gestão e pedidos.",
+  description: "Cardápio digital, pedidos e gestão para restaurantes.",
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [
@@ -18,7 +18,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#146c3e",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7f4ec" },
+    { media: "(prefers-color-scheme: dark)", color: "#101613" },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

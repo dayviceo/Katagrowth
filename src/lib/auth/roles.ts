@@ -104,7 +104,7 @@ export interface ManagerNavItem {
 
 const BACK_OFFICE: MemberRole[] = ["owner", "manager", "staff"];
 export const MANAGER_NAV: ManagerNavItem[] = [
-  { href: "/manager", label: "Dashboard", roles: BACK_OFFICE },
+  { href: "/manager", label: "Início", roles: BACK_OFFICE },
   { href: "/manager/orders", label: "Pedidos", roles: "all" },
   { href: "/manager/kitchen", label: "Cozinha", roles: ["owner", "manager", "staff", "kitchen"] },
   { href: "/manager/waiter", label: "Garçom", roles: ["owner", "manager", "waiter"] },

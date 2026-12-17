@@ -4,7 +4,7 @@ export const runtime = "edge";
 import { headers } from "next/headers";
 import { requireManager } from "@/lib/auth/manager";
 import { createSessionClient } from "@/lib/supabase/server";
-import { canManageCatalog } from "@/lib/auth/roles";
+import { canManageCatalog, MEMBER_ROLE_LABELS } from "@/lib/auth/roles";
 import { getTenantPlanLimits } from "@/lib/manager/limits";
 import { listQrCodes, listTables } from "@/modules/qr/service";
 import { menuUrl, resolvePublicOrigin, tableMenuUrl } from "@/modules/qr/url";
@@ -32,7 +32,7 @@ import {
 const ERROR_MESSAGES: Record<string, string> = {
   invalid: "Dados inválidos. O número da mesa vai de 1 a 9999 e o rótulo tem até 60 caracteres.",
   duplicate: "Já existe uma mesa com esse número.",
-  limit: "Limite de mesas do seu plano atingido. Fale com o operador da plataforma (DAYVI MASTER) para subir de plano.",
+  limit: "Limite de mesas do seu plano atingido. Fale com a equipe da plataforma para subir de plano.",
   save: "Não foi possível salvar. Tente de novo.",
 };
 
@@ -87,7 +87,7 @@ export default async function QrPage({
       )}
       {!canWrite && (
         <p className="kg-alert-warn" role="alert">
-          Seu cargo ({manager.role}) é somente leitura. Apenas o dono ou o gerente gerenciam mesas e QR Codes.
+          Seu cargo ({MEMBER_ROLE_LABELS[manager.role]}) é somente leitura. Apenas o dono ou o gerente gerenciam mesas e QR Codes.
         </p>
       )}
 
@@ -114,7 +114,7 @@ export default async function QrPage({
         {!tablesAllowed && (
           <p className="kg-alert-warn mt-3" role="status">
             QR por mesa não está incluído no seu plano atual (limite de mesas: 0). O QR geral do cardápio acima
-            continua disponível. Para mesas, fale com o operador da plataforma (DAYVI MASTER) sobre os planos
+            continua disponível. Para mesas, fale com a equipe da plataforma sobre os planos
             Grow e Pro.
           </p>
         )}

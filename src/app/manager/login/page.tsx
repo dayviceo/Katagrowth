@@ -12,6 +12,8 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { GoogleButton } from "@/components/auth/GoogleButton";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
+import { friendlyFormError } from "@/lib/auth/form-error";
 
 const ERROR_MESSAGES: Record<string, string> = {
   config: "O painel ainda não está configurado neste ambiente. Avise o suporte da KataGrowth e tente mais tarde.",
@@ -71,39 +73,39 @@ export default async function ManagerLoginPage({
           : null;
   const errorKey = stateError ?? searchParams.error;
   const errorMessage = errorKey
-    ? (ERROR_MESSAGES[errorKey] ?? decodeURIComponent(errorKey))
+    ? (ERROR_MESSAGES[errorKey] ?? friendlyFormError(errorKey))
     : null;
   const configured = isSupabaseConfigured();
 
   return (
     <main className="min-h-screen bg-[var(--kg-surface-2)] lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       {/* Identidade da porta: painel do restaurante */}
-      <section className="relative overflow-hidden bg-ink-950 px-5 pb-5 pt-5 text-white sm:pb-8 sm:pt-8 lg:flex lg:flex-col lg:justify-between lg:px-12 lg:py-12">
+      <section className="kg-active relative overflow-hidden px-5 pb-5 pt-5 sm:pb-8 sm:pt-8 lg:flex lg:flex-col lg:justify-between lg:px-12 lg:py-12">
         <div className="relative">
           <p className="flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white" aria-hidden="true">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--kg-primary)] text-[var(--kg-on-primary)]" aria-hidden="true">
               <svg viewBox="0 0 24 24" className="h-[62%] w-[62%] fill-current">
                 <path d="M5 3h3.4v7.2L15.6 3h4.1l-7.4 8.2L20 21h-4.3l-5.6-7.4-1.7 1.9V21H5V3Z" />
               </svg>
             </span>
             <span className="text-base font-extrabold tracking-tight">
-              Kata<span className="text-brand-300">Growth</span>
+              KataGrowth
             </span>
           </p>
-          <p className="mt-5 text-xs font-extrabold uppercase tracking-[0.24em] text-brand-300 sm:mt-8 lg:mt-16">
+          <p className="mt-5 text-xs font-extrabold uppercase tracking-[0.24em] opacity-70 sm:mt-8 lg:mt-16">
             Painel do restaurante
           </p>
           <h1 className="mt-2 max-w-md text-2xl font-extrabold leading-[1.12] tracking-tight sm:mt-3 sm:text-4xl">
             Bem-vindo de volta à operação.
           </h1>
-          <p className="mt-2 max-w-md text-base leading-relaxed text-ink-100 sm:mt-3">
+          <p className="mt-2 max-w-md text-base leading-relaxed opacity-80 sm:mt-3">
             Dono e equipe entram por aqui, cada um na tela da sua função.
           </p>
         </div>
         <ul className="relative mt-8 hidden flex-col gap-3 lg:flex" aria-label="O que você encontra no painel">
           {PANEL_POINTS.map((point) => (
-            <li key={point} className="flex items-start gap-2.5 text-base font-medium text-ink-50">
-              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white" aria-hidden="true">
+            <li key={point} className="flex items-start gap-2.5 text-base font-medium">
+              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--kg-primary)] text-[var(--kg-on-primary)]" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3">
                   <path d="m5 13 4 4L19 7" />
                 </svg>
@@ -140,7 +142,7 @@ export default async function ManagerLoginPage({
                 {errorKey === "transient" && (
                   <Link
                     href={returnTo ?? "/manager"}
-                    className="inline-flex min-h-11 items-center rounded-full bg-brand-600 px-4 py-2 text-base font-bold text-white transition-colors hover:bg-brand-700"
+                    className="kg-btn-primary inline-flex min-h-11 items-center rounded-full px-4 py-2 text-base font-bold transition-colors"
                   >
                     Tentar de novo
                   </Link>
@@ -173,7 +175,7 @@ export default async function ManagerLoginPage({
             </label>
             <label className="kg-label">
               Senha
-              <Input name="password" type="password" required autoComplete="current-password" placeholder="Sua senha" />
+              <PasswordInput name="password"  required autoComplete="current-password" placeholder="Sua senha" />
             </label>
             <Button type="submit" disabled={!configured} className="min-h-12 w-full text-base">
               Entrar no painel

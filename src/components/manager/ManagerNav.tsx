@@ -134,13 +134,12 @@ function OrdersBadge({ className = "ml-auto" }: { className?: string }) {
   );
 }
 
-/** Item ativo da sidebar (fundo primário tokenizado, claro/escuro). */
-const SIDEBAR_ACTIVE_CLASS =
-  "bg-[var(--kg-primary)] font-extrabold text-[var(--kg-on-primary)] hover:bg-[var(--kg-primary-hover)] hover:text-[var(--kg-on-primary)]";
+/** Item ativo: preto no claro, branco no escuro (tokens --kg-active-*). */
+const SIDEBAR_ACTIVE_CLASS = "kg-active font-extrabold hover:bg-[var(--kg-active-bg)] hover:text-[var(--kg-active-fg)]";
 
-/** Item ativo da barra inferior. */
+/** Item ativo da barra inferior (mesmo preto/branco, sem verde). */
 const BOTTOM_ACTIVE_CLASS =
-  "kg-status-ready font-extrabold shadow-[inset_0_3px_0_0_var(--kg-primary)]";
+  "kg-active font-extrabold shadow-[inset_0_3px_0_0_var(--kg-active-fg)]";
 
 const PENDING_TIMEOUT_MS = 10000;
 
@@ -211,10 +210,10 @@ function NavSheet({
       label={ariaLabel}
       initialFocusRef={closeRef}
       overlayClassName="bg-ink-950/70 lg:hidden"
-      panelClassName="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto overscroll-contain rounded-t-3xl bg-[var(--kg-surface)] px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 text-[var(--kg-text)] shadow-pop"
+      panelClassName="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto overscroll-contain rounded-t-3xl bg-[var(--kg-surface)] px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2 text-[var(--kg-text)] shadow-pop"
     >
         <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-[var(--kg-surface-2)]" aria-hidden="true" />
-        <div className="mb-3 flex items-center justify-between gap-3">
+        <div className="mb-2 flex items-center justify-between gap-3">
           <h2 className="min-w-0 break-words text-lg font-extrabold tracking-tight">{title}</h2>
           <button
             ref={closeRef}
@@ -254,10 +253,10 @@ function MoreSheet({
       closeLabel="Fechar menu de telas"
       onClose={onClose}
     >
-      <div className="space-y-5">
+      <div className="space-y-3">
         {groupNavItems(items).map((group) => (
           <section key={group.id} aria-label={group.title}>
-            <h3 className="mb-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--kg-muted)]">
+            <h3 className="mb-1.5 text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--kg-muted)]">
               {group.title}
             </h3>
             <div className="grid grid-cols-2 gap-2">
@@ -274,13 +273,13 @@ function MoreSheet({
                     }}
                     aria-current={active ? "page" : undefined}
                     aria-busy={pending || undefined}
-                    className={`flex min-h-14 min-w-0 items-center gap-2.5 rounded-2xl border px-3 py-2 text-[15px] font-semibold ${
+                    className={`flex min-h-11 min-w-0 items-center gap-2 rounded-xl border px-2.5 py-1.5 text-[15px] font-semibold ${
                       active
-                        ? "kg-status-ready font-extrabold"
+                        ? "kg-active font-extrabold"
                         : "kg-btn-secondary"
                     }`}
                   >
-                    <NavIcon href={item.href} className="h-6 w-6" />
+                    <NavIcon href={item.href} className="h-5 w-5" />
                     <span className="min-w-0 break-words">{item.label}</span>
                     {item.href === "/manager/orders" && <OrdersBadge />}
                     <PendingSpinner pending={pending} />
@@ -338,7 +337,7 @@ function QuickActionsSheet({
               aria-current={active ? "page" : undefined}
               aria-busy={pending || undefined}
               className={`flex min-h-14 min-w-0 items-center gap-3 rounded-2xl border px-3 py-2.5 ${
-                active ? "kg-status-ready" : "kg-btn-secondary"
+                active ? "kg-active" : "kg-btn-secondary"
               }`}
             >
               <span
@@ -399,7 +398,7 @@ export function ManagerNav({
                 fixa do layout (opacity, sem cor fixa nova). */}
             <h2
               id={`nav-group-${group.id}`}
-              className="px-3.5 pb-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] opacity-60"
+              className="px-3.5 pb-1.5 text-xs font-extrabold uppercase tracking-[0.14em] opacity-60"
             >
               {group.title}
             </h2>
@@ -466,7 +465,7 @@ export function ManagerNav({
         aria-busy={pending || undefined}
         className={`kg-bottom-link ${active ? BOTTOM_ACTIVE_CLASS : ""}`}
       >
-        <NavIcon href={item.href} className="h-6 w-6" />
+        <NavIcon href={item.href} className="h-5 w-5" />
         <span className="max-w-full truncate px-0.5">{item.label}</span>
         {item.href === "/manager/orders" && (
           <span data-orders-badge className="absolute right-1 top-1 hidden min-w-5 max-w-[calc(100%-0.5rem)] rounded-full bg-[var(--kg-danger)] px-1 py-0.5 text-center text-xs font-extrabold text-[var(--kg-on-danger)]" />
@@ -596,7 +595,7 @@ export function ManagerNotificationsLink({
       aria-busy={pending || undefined}
       aria-label={label}
       className={`relative inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-bold shadow-soft ${
-        active ? "kg-status-ready" : "kg-btn-secondary"
+        active ? "kg-active" : "kg-btn-secondary"
       }`}
     >
       <BellIcon className="h-5 w-5" />

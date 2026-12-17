@@ -212,6 +212,7 @@ export function MenuBrowser({
         <ProductOrderModal
           product={selected}
           groups={data.addonsByProduct[selected.id] ?? []}
+          brandColor={primary}
           onClose={() => setSelected(null)}
           onConfirm={(line) => {
             cart.add(line);
@@ -229,6 +230,7 @@ export function MenuBrowser({
           tableNumber={tableNumber}
           qrToken={qrToken}
           tables={data.tables ?? []}
+          brandColor={primary}
           onClose={() => setCartOpen(false)}
           onSetQuantity={cart.setQuantity}
           onRemove={cart.remove}

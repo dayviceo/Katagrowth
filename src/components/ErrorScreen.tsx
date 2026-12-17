@@ -110,7 +110,7 @@ export function ErrorScreen({
             <button
               type="button"
               onClick={() => reset()}
-              className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-brand-600 px-5 py-3 text-base font-bold text-white transition-colors hover:bg-brand-700 active:scale-[0.99]"
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[var(--kg-primary)] px-5 py-3 text-base font-bold text-[var(--kg-on-primary)] transition-colors hover:bg-[var(--kg-primary-hover)] active:scale-[0.99]"
             >
               Tentar de novo
             </button>

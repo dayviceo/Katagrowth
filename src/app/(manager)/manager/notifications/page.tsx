@@ -63,7 +63,11 @@ export default async function NotificationsPage() {
     }
   }
 
-  const notifications = await listMyNotifications(client).catch(() => []);
+  let loadError = false;
+  const notifications = await listMyNotifications(client).catch(() => {
+    loadError = true;
+    return [];
+  });
   const unread = notifications.filter((n) => !n.read_at).length;
 
   async function markRead() {
@@ -164,7 +168,12 @@ export default async function NotificationsPage() {
             </form>
           )}
         </div>
-        {notifications.length === 0 ? (
+        {loadError ? (
+          <p className="kg-alert-error" role="alert">
+            Não foi possível carregar seus avisos agora. Isso não quer dizer que não há avisos —
+            recarregue a página em alguns instantes.
+          </p>
+        ) : notifications.length === 0 ? (
           <EmptyState>
             Nenhum aviso ainda. Quando um convite for aceito, um pedido for atribuído a você ou sua
             escala mudar, aparece aqui.

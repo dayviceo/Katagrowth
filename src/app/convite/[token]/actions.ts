@@ -22,7 +22,7 @@ export async function acceptInviteWithPassword(
   token: string,
   formData: FormData,
 ): Promise<void> {
-  if (!isSupabaseConfigured()) back(token, "Supabase não configurado neste ambiente.");
+  if (!isSupabaseConfigured()) back(token, "O convite ainda não está liberado neste ambiente. Avise o dono do restaurante.");
   const service = createServiceRoleClient();
   const lookup = await getInviteByToken(service, token);
   if (lookup.state !== "valid" || !lookup.member) {

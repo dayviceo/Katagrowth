@@ -20,7 +20,7 @@ export const MEMBER_STATUS_LABELS: Record<MemberStatus, string> = {
 export const AVAILABILITY_LABELS: Record<MemberAvailability, string> = {
   available: "Disponível",
   busy: "Ocupado",
-  offline: "Offline",
+  offline: "Fora de serviço",
 };
 
 /** Linha de tenant_members com as colunas da 0020 (tolerante a deploy antes dela). */

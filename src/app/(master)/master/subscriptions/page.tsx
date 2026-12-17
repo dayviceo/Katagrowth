@@ -8,6 +8,7 @@ import { listTenants } from "@/modules/tenancy/service";
 import { Card, EmptyState } from "@/components/ui/card";
 import { IdentityHeader, pageIdentityClass } from "@/components/ui/page-identity";
 import { formatDate } from "@/lib/format";
+import { subscriptionStatusLabel } from "@/lib/plans/subscription";
 
 
 /** Selo de status do Master: cor pelo significado, texto original. */
@@ -37,7 +38,7 @@ export default async function SubscriptionsPage() {
       <IdentityHeader
         identity="platform"
         title="Assinaturas"
-        subtitle="Contratos e assinaturas dos clientes. Somente leitura nesta fase — pagamento só por webhook Asaas validado."
+        subtitle="Contratos e assinaturas dos clientes. Somente leitura — pagamento só é confirmado pela equipe da plataforma."
       >
         <span className="kg-chip max-w-full border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">{subscriptions.length} assinatura(s)</span>
       </IdentityHeader>
@@ -55,10 +56,10 @@ export default async function SubscriptionsPage() {
                 <span className="rounded-full border border-[var(--kg-border)] bg-[var(--kg-surface)] px-3 py-1 text-sm font-semibold text-[var(--kg-text)]">
                   {sub.plan_name ?? "—"}
                 </span>
-                <span className={`kg-badge ${statusBadgeClass(sub.status)}`}>{sub.status}</span>
+                <span className={`kg-badge ${statusBadgeClass(sub.status)}`}>{subscriptionStatusLabel(sub.status)}</span>
                 <span className="font-semibold tabular-nums text-[var(--kg-text)]">próximo vencimento: {formatDate(sub.next_billing_at)}</span>
                 <span className="min-w-0 break-all font-mono text-sm text-[var(--kg-muted)] sm:ml-auto">
-                  Asaas: {sub.external_id ?? "sem id externo"}
+                  Cobrança: {sub.external_id ?? "ainda sem cobrança ligada"}
                 </span>
               </li>
             ))}
