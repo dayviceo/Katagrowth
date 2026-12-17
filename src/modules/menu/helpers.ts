@@ -7,7 +7,7 @@
  * contacts.address e external_links.delivery_url.
  */
 import type { MenuCategoryWithProducts, MenuProduct, TemplateVariant } from "@/modules/menu/types";
-import { weekdayInAppTimeZone } from "@/lib/format";
+import { minutesInAppTimeZone, weekdayInAppTimeZone } from "@/lib/format";
 
 const WEEKDAY_KEYS = ["dom", "seg", "ter", "qua", "qui", "sex", "sab"] as const;
 
@@ -89,6 +89,75 @@ export function todayHours(
 ): { open: string; close: string } | null {
   if (!openingHours) return null;
   return openingHours[WEEKDAY_KEYS[weekdayInAppTimeZone(now)]] ?? null;
+}
+
+/**
+ * Status de funcionamento do restaurante (cabeçalho estilo iFood,
+ * etapa 1 das referências visuais): derivado SOMENTE do horário
+ * cadastrado (opening_hours, chaves seg..dom) no fuso do app.
+ * Sem horário de hoje cadastrado -> "unknown" e o cabeçalho não
+ * mostra selo nenhum (nunca inventar aberto/fechado).
+ * Fechamento depois da meia-noite (close <= open, ex.: 18:00–02:00)
+ * conta como aberto na virada, inclusive pela entrada de ontem.
+ */
+export interface RestaurantOpenStatus {
+  state: "open" | "closed" | "unknown";
+  /** Horário de hoje cadastrado, quando existe. */
+  today: { open: string; close: string } | null;
+  /** "Fecha às 23:00" / "Abre às 18:00" — null sem dado seguro. */
+  detail: string | null;
+}
+
+function parseHourMinute(value: unknown): number | null {
+  if (typeof value !== "string") return null;
+  const match = value.trim().match(/^(\d{1,2}):(\d{2})$/);
+  if (!match) return null;
+  const hour = Number(match[1]);
+  const minute = Number(match[2]);
+  if (hour > 23 || minute > 59) return null;
+  return hour * 60 + minute;
+}
+
+function validDayHours(
+  entry: { open: string; close: string } | undefined,
+): { open: string; close: string; openMin: number; closeMin: number } | null {
+  if (!entry) return null;
+  const openMin = parseHourMinute(entry.open);
+  const closeMin = parseHourMinute(entry.close);
+  if (openMin === null || closeMin === null || openMin === closeMin) return null;
+  return { open: entry.open.trim(), close: entry.close.trim(), openMin, closeMin };
+}
+
+export function restaurantOpenStatus(
+  openingHours: Record<string, { open: string; close: string }> | null | undefined,
+  now: Date = new Date(),
+): RestaurantOpenStatus {
+  if (!openingHours) return { state: "unknown", today: null, detail: null };
+  const weekday = weekdayInAppTimeZone(now);
+  const minutes = minutesInAppTimeZone(now);
+  const today = validDayHours(openingHours[WEEKDAY_KEYS[weekday]]);
+  const yesterday = validDayHours(openingHours[WEEKDAY_KEYS[(weekday + 6) % 7]]);
+
+  // Virada da noite de ontem: abriu ontem e fecha hoje de madrugada.
+  if (yesterday && yesterday.closeMin < yesterday.openMin && minutes < yesterday.closeMin) {
+    return {
+      state: "open",
+      today: today ? { open: today.open, close: today.close } : null,
+      detail: `Fecha às ${yesterday.close}`,
+    };
+  }
+  if (!today) return { state: "unknown", today: null, detail: null };
+  const todayLabel = { open: today.open, close: today.close };
+  const overnight = today.closeMin < today.openMin;
+  const isOpen = overnight
+    ? minutes >= today.openMin || minutes < today.closeMin
+    : minutes >= today.openMin && minutes < today.closeMin;
+  if (isOpen) return { state: "open", today: todayLabel, detail: `Fecha às ${today.close}` };
+  return {
+    state: "closed",
+    today: todayLabel,
+    detail: minutes < today.openMin ? `Abre às ${today.open}` : null,
+  };
 }
 
 /** Primeira imagem aprovada por sort_order (a visao já filtra approved). */

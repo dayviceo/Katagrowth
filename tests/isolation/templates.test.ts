@@ -115,7 +115,8 @@ describe("Fase 6 - 4 templates realmente distintos no menu publico", () => {
       expect(src).not.toContain("login");
     }
     const shared = stripComments(read("src/modules/menu/components/templates/shared.tsx"));
-    expect(shared).toContain("Sem foto");
+    expect(shared).toContain('data-empty-photo="compact"'); // placeholder elegante (etapa 1), sem texto cru no card
+    expect(shared).not.toMatch(/>\s*Sem foto\s*</);
     expect(shared).toContain("Destaque");
     expect(shared).toContain("Indisponível");
     expect(shared).toContain("Este restaurante ainda não publicou itens no cardápio");
@@ -135,9 +136,10 @@ describe("Fase 6 - 4 templates realmente distintos no menu publico", () => {
     expect(minimal).toContain("flex gap-3");
     const premium = read("src/modules/menu/components/templates/premium.tsx");
     expect(premium).toContain("h-40 w-full sm:h-52"); // Premium compacto no mobile, nome fora da foto
-    expect(premium).toContain("text-center");
+    // Etapa 1 iFood: cabeçalho à esquerda, logo sobrepondo o banner.
     expect(premium).toContain("bg-ink-950");
-    expect(premium).toContain("ring-2 ring-white");
+    expect(premium).toContain("ring-4 ring-ink-950");
+    expect(premium).toContain("-mt-10");
     const fastFood = read("src/modules/menu/components/templates/fastFood.tsx");
     expect(fastFood).toContain("grid-cols-2");
     expect(fastFood).toContain("uppercase");

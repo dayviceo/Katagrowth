@@ -8,60 +8,53 @@
  * na cor do restaurante. O oposto do Fast Food: calma e leitura.
  */
 import { formatBRL } from "@/lib/format";
-import { emptyPhotoClass, getContactAddress, todayHours } from "@/modules/menu/helpers";
+import { emptyPhotoClass, getContactAddress } from "@/modules/menu/helpers";
 import { categoryAnchorId } from "@/modules/orders/customer";
 import {
   ContactBar,
   EmptyMenuNotice,
   MenuFooterNote,
+  MenuInfoChips,
   MenuToolbar,
   NoResultsNotice,
   ProductBadges,
   ProductPhoto,
   RestaurantLogo,
   MENU_CONTAINER_CLASS,
+  productCardOpenProps,
   type TemplateProps,
   AddToCartButton,
 } from "@/modules/menu/components/templates/shared";
 
-export function MinimalMenu({ data, categories, query, onQueryChange, onAddProduct, orderingEnabled, viewMode, onViewModeChange }: TemplateProps) {
+export function MinimalMenu({ data, categories, query, onQueryChange, onAddProduct, orderingEnabled, orderInfo, viewMode, onViewModeChange }: TemplateProps) {
   const branding = data.branding;
   const settings = data.settings;
   const totalProducts = data.categories.reduce((n, c) => n + c.products.length, 0);
   const address = getContactAddress(settings?.contacts);
-  const hours = todayHours(settings?.opening_hours);
   return (
     <div className="min-h-screen bg-white pb-44 text-ink-950">
       {branding?.banner_url && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={branding.banner_url} alt="" aria-hidden="true" className="h-28 w-full object-cover sm:h-60" />
+        <img src={branding.banner_url} alt="" aria-hidden="true" className="h-32 w-full object-cover sm:h-60" />
       )}
-      <header className={`${MENU_CONTAINER_CLASS} px-5 pt-6 sm:pt-10`}>
-        <div className="flex items-start gap-4 sm:gap-5">
-          <RestaurantLogo
-            logoUrl={branding?.logo_url}
-            restaurantName={data.tenant.name}
-            className="h-14 w-14 shrink-0 rounded-full ring-1 ring-ink-200 sm:h-16 sm:w-16"
-          />
-          <div className="min-w-0">
-            <p className="text-xs font-extrabold uppercase tracking-[0.28em] text-[var(--menu-primary-strong,#146c3e)]">
-              Cardápio
-            </p>
-            <h1 className="mt-1.5 max-w-3xl break-words text-3xl font-extrabold leading-[1.08] tracking-tight sm:mt-2 sm:text-5xl">
-              {data.tenant.name}
-            </h1>
-          </div>
+      {/* Cabeçalho estilo iFood em leitura editorial: logo sobrepondo
+          o banner, nome grande e selos de status/tempo/entrega. */}
+      <header className={`${MENU_CONTAINER_CLASS} px-5 ${branding?.banner_url ? "" : "pt-6 sm:pt-10"}`}>
+        <RestaurantLogo
+          logoUrl={branding?.logo_url}
+          restaurantName={data.tenant.name}
+          className={`h-[72px] w-[72px] rounded-3xl ring-4 ring-white sm:h-20 sm:w-20 ${branding?.banner_url ? "relative z-10 -mt-9 sm:-mt-10" : ""}`}
+        />
+        <p className="mt-3 text-xs font-extrabold uppercase tracking-[0.28em] text-[var(--menu-primary-strong,#146c3e)]">
+          Cardápio
+        </p>
+        <h1 className="mt-1.5 max-w-3xl break-words text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
+          {data.tenant.name}
+        </h1>
+        {address && <p className="mt-2 max-w-2xl break-words text-sm text-ink-700 sm:text-base">{address}</p>}
+        <div className="mt-3 border-b border-ink-200 pb-4">
+          <MenuInfoChips settings={settings} orderInfo={orderInfo} />
         </div>
-        {(address || hours) && (
-          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 border-y border-ink-200 py-2.5 text-sm text-ink-700 sm:mt-6 sm:py-3">
-            {address && <p>{address}</p>}
-            {hours && (
-              <p>
-                Hoje: <strong className="font-semibold text-ink-900">{hours.open} – {hours.close}</strong>
-              </p>
-            )}
-          </div>
-        )}
       </header>
 
       <main className={`${MENU_CONTAINER_CLASS} px-5 pt-4`}>
@@ -85,10 +78,13 @@ export function MinimalMenu({ data, categories, query, onQueryChange, onAddProdu
                     <span className="h-px flex-1 bg-ink-100" aria-hidden="true" />
                   </div>
                   <div className={viewMode === "grid" ? "mt-6 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-8" : "mt-2 flex flex-col md:grid md:grid-cols-2 md:gap-x-8 lg:gap-x-10"}>
-                    {category.products.map((product) => (
+                    {category.products.map((product) => {
+                      const openProps = productCardOpenProps(product, orderingEnabled, onAddProduct);
+                      return (
                       <article
                         key={product.id}
-                        className={`${
+                        onClick={openProps.onClick}
+                        className={`${openProps.className} ${
                           viewMode === "grid"
                             ? "flex min-w-0 flex-col gap-3"
                             : "flex gap-3 border-b border-ink-100 py-4 last:border-b-0 sm:py-5"
@@ -116,7 +112,8 @@ export function MinimalMenu({ data, categories, query, onQueryChange, onAddProdu
                           </div>
                         </div>
                       </article>
-                    ))}
+                      );
+                    })}
                   </div>
                 </section>
               ))

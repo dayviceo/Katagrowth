@@ -198,7 +198,8 @@ describe("FOOD MENU - indisponivel esmaecido, sem botao de pedido", () => {
     const shared = stripComments(read("src/modules/menu/components/templates/shared.tsx"));
     expect(shared).toContain("Indisponível");
     expect(shared).toContain("Destaque");
-    expect(shared).toContain("Sem foto");
+    expect(shared).toContain('data-empty-photo="compact"'); // placeholder elegante (etapa 1), sem texto cru no card
+    expect(shared).not.toMatch(/>\s*Sem foto\s*</);
     expect(shared).toContain("Este restaurante ainda não publicou itens no cardápio");
     expect(shared).toContain("Nenhum item encontrado para");
     expect(shared).not.toMatch(/Adicionar ao pedido|carrinho|Pedir agora/i);

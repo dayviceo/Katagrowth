@@ -7,60 +7,57 @@
  * categorias em faixa escura e cartões brancos com borda leve.
  */
 import { formatBRL } from "@/lib/format";
-import { emptyPhotoClass, getContactAddress, todayHours } from "@/modules/menu/helpers";
+import { emptyPhotoClass, getContactAddress } from "@/modules/menu/helpers";
 import { categoryAnchorId } from "@/modules/orders/customer";
 import {
   ContactBar,
   EmptyMenuNotice,
   MenuFooterNote,
+  MenuInfoChips,
   MenuToolbar,
   NoResultsNotice,
   ProductBadges,
   ProductPhoto,
   RestaurantLogo,
   MENU_CONTAINER_CLASS,
+  productCardOpenProps,
   type TemplateProps,
   AddToCartButton,
 } from "@/modules/menu/components/templates/shared";
 
-export function FastFoodMenu({ data, categories, query, onQueryChange, onAddProduct, orderingEnabled, viewMode, onViewModeChange }: TemplateProps) {
+export function FastFoodMenu({ data, categories, query, onQueryChange, onAddProduct, orderingEnabled, orderInfo, viewMode, onViewModeChange }: TemplateProps) {
   const branding = data.branding;
   const settings = data.settings;
   const totalProducts = data.categories.reduce((n, c) => n + c.products.length, 0);
   const address = getContactAddress(settings?.contacts);
-  const hours = todayHours(settings?.opening_hours);
   return (
     <div className="min-h-screen bg-cream-50 pb-44 text-ink-950">
-      <header className="bg-[var(--menu-primary-strong,#146c3e)] px-4 pb-5 pt-5 text-white sm:pb-7 sm:pt-7">
-        <div className={`${MENU_CONTAINER_CLASS} flex items-center gap-4`}>
+      {branding?.banner_url && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={branding.banner_url} alt="" aria-hidden="true" className="h-32 w-full object-cover sm:h-48" />
+      )}
+      {/* Cabeçalho estilo iFood: banner, logo sobrepondo e faixa na
+          cor do restaurante com nome e selos de status/tempo/entrega. */}
+      <header className="bg-[var(--menu-primary-strong,#146c3e)] px-4 pb-5 text-white sm:pb-7">
+        <div className={MENU_CONTAINER_CLASS}>
           <RestaurantLogo
             logoUrl={branding?.logo_url}
             restaurantName={data.tenant.name}
-            className="h-14 w-14 shrink-0 rounded-2xl bg-white p-0.5 sm:h-16 sm:w-16"
+            className={`h-[72px] w-[72px] rounded-3xl bg-white p-0.5 ring-4 ring-[var(--menu-primary-strong,#146c3e)] sm:h-20 sm:w-20 ${branding?.banner_url ? "relative z-10 -mt-9 sm:-mt-10" : "mt-5 sm:mt-7"}`}
             onPrimary
           />
-          <div className="min-w-0">
-            <p className="inline-block rounded-md bg-ink-950 px-2 py-1 text-xs font-extrabold uppercase tracking-[0.18em] text-white">
-              Cardápio
-            </p>
-            <h1 className="mt-1.5 max-w-3xl break-words text-[26px] font-black uppercase leading-[1.08] tracking-tight sm:mt-2 sm:text-4xl">
-              {data.tenant.name}
-            </h1>
+          <p className="mt-3 inline-block rounded-md bg-ink-950 px-2 py-1 text-xs font-extrabold uppercase tracking-[0.18em] text-white">
+            Cardápio
+          </p>
+          <h1 className="mt-1.5 max-w-3xl break-words text-[26px] font-black uppercase leading-[1.08] tracking-tight sm:text-4xl">
+            {data.tenant.name}
+          </h1>
+          {address && <p className="mt-2 max-w-2xl break-words text-sm font-semibold text-white sm:text-base">{address}</p>}
+          <div className="mt-3">
+            <MenuInfoChips settings={settings} orderInfo={orderInfo} tone="onPrimary" />
           </div>
         </div>
-        <div className={MENU_CONTAINER_CLASS}>
-          {address && <p className="mt-2 max-w-2xl break-words text-sm font-semibold text-white sm:mt-3 sm:text-base">{address}</p>}
-          {hours && (
-            <p className="mt-0.5 text-sm font-semibold text-white sm:text-base">
-              Hoje: {hours.open} – {hours.close}
-            </p>
-          )}
-        </div>
       </header>
-      {branding?.banner_url && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={branding.banner_url} alt="" aria-hidden="true" className="h-24 w-full object-cover sm:h-32" />
-      )}
 
       <main className={`${MENU_CONTAINER_CLASS} px-4 pt-4 sm:pt-5`}>
         {totalProducts === 0 ? (
@@ -77,10 +74,13 @@ export function FastFoodMenu({ data, categories, query, onQueryChange, onAddProd
                     {category.name}
                   </h2>
                   <div className={viewMode === "grid" ? "mt-4 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3" : "mt-4 flex flex-col gap-3 md:grid md:grid-cols-2"}>
-                    {category.products.map((product) => (
+                    {category.products.map((product) => {
+                      const openProps = productCardOpenProps(product, orderingEnabled, onAddProduct);
+                      return (
                       <article
                         key={product.id}
-                        className={`min-w-0 overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-soft ${
+                        onClick={openProps.onClick}
+                        className={`min-w-0 overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-soft ${openProps.className} ${
                           viewMode === "list" ? "flex" : ""
                         } ${product.is_available ? "" : "[&_img]:grayscale"}`}
                         aria-label={product.is_available ? product.name : `${product.name} (indisponível)`}
@@ -119,7 +119,8 @@ export function FastFoodMenu({ data, categories, query, onQueryChange, onAddProd
                           </div>
                         </div>
                       </article>
-                    ))}
+                      );
+                    })}
                   </div>
                 </section>
               ))

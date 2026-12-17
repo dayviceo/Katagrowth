@@ -181,6 +181,11 @@ export function MenuBrowser({
         onQueryChange={setQuery}
         onAddProduct={setSelected}
         orderingEnabled={orderSettings.accepting}
+        orderInfo={{
+          etaMinutes: orderSettings.etaMinutes,
+          deliveryFeeCents: orderSettings.deliveryFeeCents,
+          minOrderCents: orderSettings.minOrderCents,
+        }}
         viewMode={viewMode}
         onViewModeChange={changeViewMode}
       />

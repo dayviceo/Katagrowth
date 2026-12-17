@@ -217,8 +217,16 @@ export function ProductOrderModal({
             </button>
           </div>
         ) : (
-          <div className="flex justify-center pt-3" aria-hidden="true">
-            <span className="h-1.5 w-12 rounded-full bg-[var(--kg-border)]" />
+          // Sem foto aprovada: faixa elegante com o monograma do
+          // produto na cor do restaurante — nunca imagem inventada.
+          <div
+            className="relative flex h-28 items-center justify-center bg-[color-mix(in_srgb,var(--client-primary,var(--kg-primary))_14%,var(--kg-surface))]"
+            aria-hidden="true"
+          >
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--kg-surface)] text-2xl font-extrabold text-[var(--client-accent,var(--kg-on-primary-soft))] shadow-soft">
+              {product.name.trim().charAt(0).toUpperCase() || "?"}
+            </span>
+            <span className="absolute left-1/2 top-3 h-1.5 w-12 -translate-x-1/2 rounded-full bg-[var(--kg-border)]" />
           </div>
         )}
         <div className="px-4 pt-4 sm:p-5 sm:pb-0">
@@ -250,6 +258,11 @@ export function ProductOrderModal({
               >
                 {group.is_required || group.min_choices > 0 ? "obrigatório" : "opcional"}
                 {group.max_choices > 1 ? ` · até ${group.max_choices}` : ""}
+              </span>
+              <span className="text-sm font-semibold text-[var(--kg-muted)]">
+                {group.max_choices === 1
+                  ? "Escolha 1 opção"
+                  : `Escolha até ${group.max_choices} · ${(chosen[group.id]?.length ?? 0)}/${group.max_choices} escolhidas`}
               </span>
             </legend>
             <div className="mt-2 flex flex-col gap-2">

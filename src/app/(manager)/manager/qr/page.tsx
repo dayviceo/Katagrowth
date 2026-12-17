@@ -69,7 +69,7 @@ export default async function QrPage({
       <IdentityHeader
         identity="print"
         title="QR Codes e mesas"
-        subtitle="QR do cardápio e QR por mesa, prontos para imprimir."
+        subtitle="Mesas do salão primeiro; QR geral do cardápio no fim da página. Prontos para imprimir."
       >
         <div className="flex max-w-full flex-wrap gap-2">
           <span className="kg-chip max-w-full border-[var(--kg-border)] bg-[var(--kg-surface)] text-[var(--kg-text)]">
@@ -92,28 +92,10 @@ export default async function QrPage({
       )}
 
       <Card>
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="kg-section-title">QR geral do cardápio</h2>
-          {menuQr ? <Badge tone="brand">Registrado na plataforma</Badge> : <Badge tone="amber">Ainda não registrado</Badge>}
-        </div>
-        <p className="mt-1 text-base leading-relaxed text-[var(--kg-muted)]">
-          Aponta para o menu público do restaurante. Vale em qualquer plano — imprima para balcão, vitrine e delivery.
-        </p>
-        <div className="mx-auto mt-4 max-w-xs rounded-2xl border-2 border-dashed border-[var(--kg-border-strong)] bg-[var(--kg-surface)] p-3 sm:mx-0">
-          <QrCard title={manager.tenant.name} url={generalUrl} downloadName={`qr-menu-${manager.tenant.slug}.svg`} />
-        </div>
-        {canWrite && !menuQr && (
-          <form action={registerMenuQrAction} className="mt-4">
-            <Button type="submit" variant="secondary" className="w-full sm:w-auto">Registrar QR do menu</Button>
-          </form>
-        )}
-      </Card>
-
-      <Card>
         <h2 className="kg-section-title">Mesas do salão ({tables.length})</h2>
         {!tablesAllowed && (
           <p className="kg-alert-warn mt-3" role="status">
-            QR por mesa não está incluído no seu plano atual (limite de mesas: 0). O QR geral do cardápio acima
+            QR por mesa não está incluído no seu plano atual (limite de mesas: 0). O QR geral do cardápio abaixo
             continua disponível. Para mesas, fale com a equipe da plataforma sobre os planos
             Grow e Pro.
           </p>
@@ -182,6 +164,25 @@ export default async function QrPage({
           </form>
         )}
       </Card>
+
+      <Card>
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="kg-section-title">QR geral do cardápio</h2>
+          {menuQr ? <Badge tone="brand">Registrado na plataforma</Badge> : <Badge tone="amber">Ainda não registrado</Badge>}
+        </div>
+        <p className="mt-1 text-base leading-relaxed text-[var(--kg-muted)]">
+          Aponta para o menu público do restaurante. Vale em qualquer plano — imprima para balcão, vitrine e delivery.
+        </p>
+        <div className="mx-auto mt-4 max-w-xs rounded-2xl border-2 border-dashed border-[var(--kg-border-strong)] bg-[var(--kg-surface)] p-3 sm:mx-0">
+          <QrCard title={manager.tenant.name} url={generalUrl} downloadName={`qr-menu-${manager.tenant.slug}.svg`} />
+        </div>
+        {canWrite && !menuQr && (
+          <form action={registerMenuQrAction} className="mt-4">
+            <Button type="submit" variant="secondary" className="w-full sm:w-auto">Registrar QR do menu</Button>
+          </form>
+        )}
+      </Card>
+
     </div>
   );
 }

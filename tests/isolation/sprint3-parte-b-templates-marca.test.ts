@@ -208,7 +208,8 @@ describe("Sprint 3 B - 'Sem foto' compacto nos 4 templates, lista e grade", () =
     }
     const shared = stripComments(read("src/modules/menu/components/templates/shared.tsx"));
     expect(shared).toContain('data-empty-photo="compact"');
-    expect(shared).toContain("Sem foto");
+    expect(shared).toContain('data-empty-photo="compact"'); // placeholder elegante (etapa 1), sem texto cru no card
+    expect(shared).not.toMatch(/>\s*Sem foto\s*</);
     expect(shared).toContain("text-xs");
   });
 });

@@ -11,12 +11,14 @@
  * além do botão Pedir (FOOD ORDER).
  */
 import { useEffect, useRef, useState } from "react";
+import { formatBRL } from "@/lib/format";
 import type { MenuCategoryWithProducts, MenuData, MenuProduct, MenuSettings } from "@/modules/menu/types";
 import {
   MENU_PLATFORM_CREDIT,
   buildInstagramUrl,
   buildWhatsAppUrl,
   normalizeExternalUrl,
+  restaurantOpenStatus,
 } from "@/modules/menu/helpers";
 import { categoryAnchorId, type MenuViewMode } from "@/modules/orders/customer";
 
@@ -31,6 +33,16 @@ export interface TemplateProps {
   onAddProduct: (product: MenuProduct) => void;
   /** Restaurante aceitando pedidos (config do Manager). */
   orderingEnabled: boolean;
+  /**
+   * Dados reais de pedido p/ o cabeçalho estilo iFood (config do
+   * Manager): tempo estimado, taxa de entrega e pedido mínimo.
+   * null/0 = não cadastrado — o cabeçalho não inventa valor.
+   */
+  orderInfo: {
+    etaMinutes: number | null;
+    deliveryFeeCents: number;
+    minOrderCents: number;
+  };
   /** Visualização escolhida pelo cliente: lista ou grade. */
   viewMode: MenuViewMode;
   onViewModeChange: (mode: MenuViewMode) => void;
@@ -78,7 +90,12 @@ export function AddToCartButton({
   return (
     <button
       type="button"
-      onClick={() => onAddProduct(product)}
+      onClick={(event) => {
+        // O card inteiro também abre o produto (estilo iFood); o botão
+        // não pode disparar os dois cliques.
+        event.stopPropagation();
+        onAddProduct(product);
+      }}
       className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full py-2 pl-4 pr-2 text-sm font-bold transition-colors active:scale-95 ${style} ${className}`}
       aria-label={`Pedir ${product.name}`}
     >
@@ -93,6 +110,21 @@ export function AddToCartButton({
       </span>
     </button>
   );
+}
+
+/**
+ * Card inteiro tocável abrindo o modal do produto (padrão iFood):
+ * só item disponível com pedidos abertos; o botão Pedir continua
+ * sendo o caminho de teclado/leitor de tela. Indisponível ou pedidos
+ * pausados = card sem ação, como antes.
+ */
+export function productCardOpenProps(
+  product: MenuProduct,
+  orderingEnabled: boolean,
+  onAddProduct: (product: MenuProduct) => void,
+): { onClick?: () => void; className: string } {
+  if (!product.is_available || !orderingEnabled) return { className: "" };
+  return { onClick: () => onAddProduct(product), className: "cursor-pointer" };
 }
 
 export function MenuSearchInput({
@@ -125,12 +157,24 @@ export function MenuSearchInput({
         value={query}
         onChange={(e) => onQueryChange(e.target.value)}
         placeholder="Buscar no cardápio…"
-        className={`min-h-11 w-full rounded-full py-2.5 pl-11 pr-4 text-base outline-none focus:ring-2 ${
+        className={`min-h-11 w-full rounded-full py-2.5 pl-11 text-base outline-none focus:ring-2 ${query ? "pr-12" : "pr-4"} ${
           dark
             ? "border border-ink-600 bg-ink-900 text-white placeholder:text-ink-200 focus:border-[var(--menu-primary-on-dark,#ffffff)] focus:ring-[var(--menu-primary-on-dark,#ffffff)]"
             : "border border-ink-300 bg-white text-ink-950 placeholder:text-ink-600 focus:border-[var(--menu-primary-strong,#146c3e)] focus:ring-[var(--menu-primary-strong,#146c3e)]"
         }`}
       />
+      {query && (
+        <button
+          type="button"
+          onClick={() => onQueryChange("")}
+          aria-label="Limpar busca"
+          className={`absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-base font-bold transition-transform active:scale-95 ${
+            dark ? "bg-ink-800 text-white" : "bg-ink-100 text-ink-900"
+          }`}
+        >
+          ✕
+        </button>
+      )}
     </label>
   );
 }
@@ -195,9 +239,10 @@ export function MenuToolbar({
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  const resultCount = categories.reduce((n, c) => n + c.products.length, 0);
   return (
     <div
-      className={`sticky z-30 -mx-4 px-4 pb-2.5 pt-3 ${
+      className={`sticky z-30 -mx-4 px-4 pb-2.5 pt-3 shadow-[0_10px_24px_-18px_rgba(0,0,0,0.45)] ${
         dark ? "border-b border-ink-700 bg-ink-950" : "border-b border-ink-200 bg-white"
       }`}
       style={{ top: "var(--menu-sticky-top, 0px)" }}
@@ -241,6 +286,15 @@ export function MenuToolbar({
           </button>
         </div>
       </div>
+      {query.trim() && (
+        <p className={`mt-2 text-sm font-semibold ${dark ? "text-ink-100" : "text-ink-700"}`} role="status">
+          {resultCount === 0
+            ? "Nenhum item encontrado"
+            : resultCount === 1
+              ? "1 item encontrado"
+              : `${resultCount} itens encontrados`}
+        </p>
+      )}
       {categories.length > 1 && (
         <div
           ref={chipsRef}
@@ -345,11 +399,80 @@ export function RestaurantLogo({
 }
 
 /**
- * Foto do produto (primeira imagem aprovada) ou bloco "Sem foto".
- * Nunca imagem gerada ou falsa: sem foto aprovada, bloco neutro e
+ * Linha de informações do cabeçalho estilo iFood: status de
+ * funcionamento (do horário cadastrado), horário de hoje, tempo
+ * estimado, taxa de entrega e pedido mínimo — cada selo só aparece
+ * com dado real cadastrado no Manager; sem dado, sem selo (nunca
+ * "aberto", tempo ou taxa inventados). `onPrimary` = sobre a faixa
+ * chapada na cor do restaurante (Fast Food).
+ */
+export function MenuInfoChips({
+  settings,
+  orderInfo,
+  tone = "light",
+  align = "start",
+}: {
+  settings: MenuSettings | null;
+  orderInfo: TemplateProps["orderInfo"];
+  tone?: MenuTone | "onPrimary";
+  align?: "start" | "center";
+}) {
+  const status = restaurantOpenStatus(settings?.opening_hours);
+  const chips: { key: string; label: string; dot?: string }[] = [];
+  if (status.state !== "unknown") {
+    chips.push({
+      key: "status",
+      label:
+        status.state === "open"
+          ? `Aberto agora${status.detail ? ` · ${status.detail.toLowerCase()}` : ""}`
+          : `Fechado${status.detail ? ` · ${status.detail.toLowerCase()}` : ""}`,
+      dot: status.state === "open" ? "bg-emerald-500" : "bg-red-500",
+    });
+  }
+  if (status.today) {
+    chips.push({ key: "hours", label: `Hoje ${status.today.open} – ${status.today.close}` });
+  }
+  if (orderInfo.etaMinutes) {
+    chips.push({ key: "eta", label: `~${orderInfo.etaMinutes} min` });
+  }
+  if (orderInfo.deliveryFeeCents > 0) {
+    chips.push({ key: "fee", label: `Entrega ${formatBRL(orderInfo.deliveryFeeCents)}` });
+  }
+  if (orderInfo.minOrderCents > 0) {
+    chips.push({ key: "min", label: `Mínimo ${formatBRL(orderInfo.minOrderCents)}` });
+  }
+  if (chips.length === 0) return null;
+  const chipClass =
+    tone === "dark"
+      ? "border-ink-600 bg-ink-900 text-ink-100"
+      : tone === "onPrimary"
+        ? "border-white/50 bg-white/10 text-white"
+        : "border-ink-200 bg-white text-ink-800";
+  return (
+    <ul
+      className={`flex flex-wrap gap-1.5 ${align === "center" ? "justify-center" : ""}`}
+      aria-label="Informações do restaurante"
+    >
+      {chips.map((chip) => (
+        <li
+          key={chip.key}
+          className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 py-1 text-[13px] font-semibold leading-tight ${chipClass}`}
+        >
+          {chip.dot && <span className={`h-2 w-2 shrink-0 rounded-full ${chip.dot}`} aria-hidden="true" />}
+          {chip.label}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * Foto do produto (primeira imagem aprovada) ou placeholder elegante.
+ * Nunca imagem gerada ou falsa: sem foto aprovada, monograma com a
+ * inicial do produto sobre fundo tingido da cor do restaurante,
  * COMPACTO (emptyClassName, ver emptyPhotoClass: altura contida em
- * lista e grade) com ícone e texto discretos — placeholder gigante
- * não pode ocupar a tela do celular nem empurrar o cardápio.
+ * lista e grade) — placeholder gigante não pode ocupar a tela do
+ * celular nem empurrar o cardápio, e nada de texto cru no card.
  */
 export function ProductPhoto({
   product,
@@ -366,29 +489,26 @@ export function ProductPhoto({
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={product.image_url} alt={product.name} loading="lazy" className={`${className} object-cover`} />;
   }
+  const initial = product.name.trim().charAt(0).toUpperCase() || "?";
   return (
     <div
       data-empty-photo="compact"
-      className={`${emptyClassName ?? className} flex flex-col items-center justify-center gap-0.5 px-1 text-center text-xs font-semibold leading-tight ${
-        tone === "dark" ? "bg-ink-800 text-ink-100" : "bg-cream-100 text-ink-700"
+      className={`${emptyClassName ?? className} flex items-center justify-center overflow-hidden ${
+        tone === "dark"
+          ? "bg-[color-mix(in_srgb,var(--menu-primary)_22%,#1a211d)]"
+          : "bg-[color-mix(in_srgb,var(--menu-primary)_12%,#ffffff)]"
       }`}
       aria-hidden="true"
     >
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="h-4 w-4 shrink-0 opacity-70"
-        aria-hidden="true"
+      <span
+        className={`flex h-9 w-9 items-center justify-center rounded-full text-base font-extrabold ${
+          tone === "dark"
+            ? "bg-[color-mix(in_srgb,var(--menu-primary)_35%,#1a211d)] text-[var(--menu-primary-on-dark,#ffffff)]"
+            : "bg-white text-[var(--menu-primary-strong,#146c3e)] shadow-soft"
+        }`}
       >
-        <rect x="3" y="5" width="18" height="14" rx="2" />
-        <circle cx="8.5" cy="10" r="1.5" />
-        <path d="m21 15-4.5-4.5L9 18" />
-      </svg>
-      Sem foto
+        {initial}
+      </span>
     </div>
   );
 }

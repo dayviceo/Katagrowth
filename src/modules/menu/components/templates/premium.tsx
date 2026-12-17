@@ -10,54 +10,56 @@
  * texto direto sobre a foto.
  */
 import { formatBRL } from "@/lib/format";
-import { emptyPhotoClass, getContactAddress, todayHours } from "@/modules/menu/helpers";
+import { emptyPhotoClass, getContactAddress } from "@/modules/menu/helpers";
 import { categoryAnchorId } from "@/modules/orders/customer";
 import {
   ContactBar,
   EmptyMenuNotice,
   MenuFooterNote,
+  MenuInfoChips,
   MenuToolbar,
   NoResultsNotice,
   ProductBadges,
   ProductPhoto,
   RestaurantLogo,
   MENU_CONTAINER_CLASS,
+  productCardOpenProps,
   type TemplateProps,
   AddToCartButton,
 } from "@/modules/menu/components/templates/shared";
 
-export function PremiumMenu({ data, categories, query, onQueryChange, onAddProduct, orderingEnabled, viewMode, onViewModeChange }: TemplateProps) {
+export function PremiumMenu({ data, categories, query, onQueryChange, onAddProduct, orderingEnabled, orderInfo, viewMode, onViewModeChange }: TemplateProps) {
   const branding = data.branding;
   const settings = data.settings;
   const totalProducts = data.categories.reduce((n, c) => n + c.products.length, 0);
   const address = getContactAddress(settings?.contacts);
-  const hours = todayHours(settings?.opening_hours);
   return (
     <div className="min-h-screen bg-ink-950 pb-44 text-white">
       {branding?.banner_url && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={branding.banner_url} alt="" aria-hidden="true" className="h-32 w-full object-cover sm:h-64" />
+        <img src={branding.banner_url} alt="" aria-hidden="true" className="h-36 w-full object-cover sm:h-64" />
       )}
-      <header className={`${MENU_CONTAINER_CLASS} px-4 pt-5 text-center sm:pt-8`}>
+      {/* Cabeçalho estilo iFood: logo sobrepondo o banner, nome e
+          selos de status/tempo/entrega à esquerda, sobre fundo sólido
+          (nunca texto direto sobre a foto). */}
+      <header className={`${MENU_CONTAINER_CLASS} px-4 ${branding?.banner_url ? "" : "pt-5 sm:pt-8"}`}>
         <RestaurantLogo
           logoUrl={branding?.logo_url}
           restaurantName={data.tenant.name}
-          className="mx-auto h-16 w-16 rounded-full ring-2 ring-white sm:h-24 sm:w-24"
+          className={`h-20 w-20 rounded-3xl ring-4 ring-ink-950 sm:h-24 sm:w-24 ${branding?.banner_url ? "relative z-10 -mt-10 sm:-mt-12" : ""}`}
           imgClassName="bg-ink-900"
           textClassName="text-4xl"
         />
-        <p className="mt-3 text-xs font-extrabold uppercase tracking-[0.3em] sm:mt-5 text-[var(--menu-primary-on-dark,#ffffff)]">
+        <p className="mt-3 text-xs font-extrabold uppercase tracking-[0.3em] text-[var(--menu-primary-on-dark,#ffffff)]">
           Cardápio
         </p>
-        <h1 className="mx-auto mt-1.5 max-w-3xl break-words text-3xl font-extrabold leading-[1.1] tracking-tight text-white sm:mt-2 sm:text-5xl">
+        <h1 className="mt-1.5 max-w-3xl break-words text-3xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl">
           {data.tenant.name}
         </h1>
-        {address && <p className="mx-auto mt-2 max-w-2xl break-words text-sm text-ink-100 sm:mt-4 sm:text-base">{address}</p>}
-        {hours && (
-          <p className="mt-1 text-sm text-ink-100 sm:text-base">
-            Hoje: <strong className="font-semibold text-white">{hours.open} – {hours.close}</strong>
-          </p>
-        )}
+        {address && <p className="mt-2 max-w-2xl break-words text-sm text-ink-100 sm:text-base">{address}</p>}
+        <div className="mt-3">
+          <MenuInfoChips settings={settings} orderInfo={orderInfo} tone="dark" />
+        </div>
       </header>
 
       <main className={`${MENU_CONTAINER_CLASS} px-4 pt-4 sm:pt-6`}>
@@ -79,10 +81,13 @@ export function PremiumMenu({ data, categories, query, onQueryChange, onAddProdu
                     <span className="h-px flex-1 bg-ink-700" aria-hidden="true" />
                   </div>
                   <div className={viewMode === "grid" ? "mt-5 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:mt-7 sm:gap-4" : "mt-5 flex flex-col gap-4 sm:mt-7 sm:gap-6 md:grid md:grid-cols-2"}>
-                    {category.products.map((product) => (
+                    {category.products.map((product) => {
+                      const openProps = productCardOpenProps(product, orderingEnabled, onAddProduct);
+                      return (
                       <article
                         key={product.id}
-                        className={`min-w-0 overflow-hidden rounded-2xl border bg-ink-900 ${
+                        onClick={openProps.onClick}
+                        className={`min-w-0 overflow-hidden rounded-2xl border bg-ink-900 ${openProps.className} ${
                           product.is_featured
                             ? "border-2 border-[var(--menu-primary-on-dark,#ffffff)]"
                             : "border-ink-700"
@@ -111,7 +116,8 @@ export function PremiumMenu({ data, categories, query, onQueryChange, onAddProdu
                           </div>
                         </div>
                       </article>
-                    ))}
+                      );
+                    })}
                   </div>
                 </section>
               ))
