@@ -138,7 +138,7 @@ export function validateManagerReturnTo(raw: unknown): string | null {
   if (!value.startsWith("/") || value.startsWith("//")) return null;
   if (value.includes("\\") || /[\u0000-\u0020\u007f]/.test(value)) return null;
   const pathname = value.split(/[?#]/)[0];
-  if (pathname !== "/manager" && !pathname.startsWith("/manager/")) return null;
+  if (pathname !== "/manager" && !pathname.startsWith("/manager/") && pathname !== "/preview/manager") return null;
   if (
     pathname === "/manager/login" ||
     pathname.startsWith("/manager/login/") ||

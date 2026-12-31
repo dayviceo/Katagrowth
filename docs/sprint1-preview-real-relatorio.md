@@ -69,3 +69,18 @@ mesmas envs de produção. Manifesto de arquivos:
 - Pedidos com filtros reais? **Sim.** Avançar pedido grava de verdade? **Sim** (mesma action).
 - Testes + build verdes? **Sim** (717). Teste em 2 aparelhos feito? **Não** — gate do Dayvidson.
 - Pix QR real? **Não** (Sprint 4, declarado). Aprovado? **Não** — aguardando teste dele.
+
+## Correção 2026-12-31 — login caía na produção (vídeo do Dayvidson)
+Causa: `validateManagerReturnTo` só aceitava `/manager*`; `/preview/manager`
+era descartado e o Google voltava pra `/manager` (produção, estética antiga).
+Correções: returnTo aceita `/preview/manager`; middleware no host
+`*-preview.katagrowth.pages.dev` redireciona `/`→`/preview/menu/cantina-teste`,
+`/manager` e `/manager/orders`→`/preview/manager`, `/menu/*`→`/preview/menu/*`
+(produção intocada, testado); selo "Preview Sprint 1" nas duas telas.
+720 testes passando, build limpo.
+**Passo de painel que pode ser necessário (Supabase):** se o OAuth ainda voltar
+pra produção, é allowlist — Authentication → URL Configuration → Redirect URLs
+adicionar `https://sprint1-preview.katagrowth.pages.dev/auth/callback`
+(e coringa `https://*-preview.katagrowth.pages.dev/auth/callback` se aceito).
+Sem isso o Supabase ignora o redirectTo do preview e usa a Site URL de produção.
+Não alterado sem gate do Dayvidson.

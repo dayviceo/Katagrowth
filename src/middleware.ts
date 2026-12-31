@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { parsePlatformHost } from "@/lib/tenancy/resolve-tenant";
+import { previewRedirectPath } from "@/modules/preview/host";
 
 /**
  * Middleware de tenant (Fase 2 - local) + refresh de sessão Supabase
@@ -13,6 +14,12 @@ import { parsePlatformHost } from "@/lib/tenancy/resolve-tenant";
  */
 export async function middleware(request: NextRequest) {
   const host = request.headers.get("host") ?? "";
+  const previewPath = previewRedirectPath(host, request.nextUrl.pathname);
+  if (previewPath) {
+    const dest = request.nextUrl.clone();
+    dest.pathname = previewPath;
+    return NextResponse.redirect(dest);
+  }
   const parsed = parsePlatformHost(host);
   // Os headers precisam ir nos REQUEST headers para as Server Components
   // lerem via headers(): headers setados só na resposta não chegam na
@@ -38,7 +45,7 @@ export async function middleware(request: NextRequest) {
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (url && anonKey && (request.nextUrl.pathname.startsWith("/master") || request.nextUrl.pathname.startsWith("/manager"))) {
+  if (url && anonKey && (request.nextUrl.pathname.startsWith("/master") || request.nextUrl.pathname.startsWith("/manager") || request.nextUrl.pathname.startsWith("/preview/manager"))) {
     const supabase = createServerClient(url, anonKey, {
       cookies: {
         getAll: () => request.cookies.getAll(),

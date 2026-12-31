@@ -30,7 +30,7 @@ export default async function PreviewManagerPage({ searchParams }: {
     <header className="pv-store"><div>
       <h1>Hoje · {manager.tenant.name}</h1>
       <p className="pv-open">{queue.length} pedido(s) pedindo ação</p></div>
-      <span className="pv-seal">Preview real</span></header>
+      <span className="pv-seal">Preview Sprint 1</span></header>
 
     {searchParams.saved && <p className="pv-note" role="status">Feito. Pedido atualizado de verdade.</p>}
     {searchParams.error && <p className="pv-error" role="alert">

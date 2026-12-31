@@ -118,7 +118,7 @@ export function PreviewMenu({ data, tableNumber, qrToken }: {
         <div><h1>{data.tenant.name}</h1>
           <p className={settings.accepting ? "pv-open" : "pv-closed"}>
             {settings.accepting ? "Aberta agora · aceitando pedidos" : "Pedidos pausados no momento"}</p></div>
-        <span className="pv-seal">Preview real</span>
+        <span className="pv-seal">Preview Sprint 1</span>
       </header>
 
       <nav className="pv-steps" aria-label="Passos do pedido">
