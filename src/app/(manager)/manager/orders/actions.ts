@@ -58,6 +58,7 @@ const BACK_PATHS = [
   "/manager/finance",
   "/manager/catalog",
   "/manager/settings",
+  "/preview/manager",
 ];
 
 function safeBack(raw: string, fallback: string): string {
