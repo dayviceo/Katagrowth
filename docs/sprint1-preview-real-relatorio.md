@@ -84,3 +84,30 @@ adicionar `https://sprint1-preview.katagrowth.pages.dev/auth/callback`
 (e coringa `https://*-preview.katagrowth.pages.dev/auth/callback` se aceito).
 Sem isso o Supabase ignora o redirectTo do preview e usa a Site URL de produção.
 Não alterado sem gate do Dayvidson.
+
+## Correção 2026-12-31 — Dono idêntico ao piloto (não adaptação parcial)
+Dayvidson: "O dono só adaptou as coisas novas do piloto, eu quero ele idêntico
+ao que aprovamos do piloto atual." `/preview/manager` agora é o Dono inteiro:
+navegação Hoje·Pedidos·Dinheiro·Mais, sino com avisos reais e badge, tema
+claro/escuro com alternador, celular + PC com detalhe lateral 384px.
+Host preview: TODA rota antiga /manager/* cai na tela equivalente do Dono novo
+(produção intocada, testado), preservando saved/error.
+
+### Inventário tela a tela (idêntico ao piloto? real?)
+| Tela | Piloto | Backend real | Pendência declarada |
+|---|---|---|---|
+| Hoje próxima ação + métricas | Sim | Sim (pedidos reais, 1 toque avança) | gráfico por hora do piloto não portado |
+| Pedidos filtros + detalhe | Sim | Sim | detalhe sem telefone/endereço (não vem na query) |
+| Dinheiro Hoje/Caixa/Contas/Custos | Sim | Sim (lançamentos, meta, CMV, export) | caixa livre = mês, não saldo histórico |
+| Clientes/CRM + cupons | Sim | Sim (mascarado, sumidos, cupom CRUD) | WhatsApp individual abre conversa, não envia sozinho |
+| Cardápio admin | Sim | Sim (pausar reflete no cliente, margem, arquivar, foto criar) | adicionais/montagem e foto na edição ficam no oficial |
+| QR Codes | Sim | Sim (QR real cardápio/mesa, baixar SVG, foto mesa) | QR geral "não registrado" selado; áreas só exibição |
+| Equipe | Sim | Sim (convite real, papéis, dono protegido) | permissão fina não existe — selo na tela |
+| Configurações | Sim | Sim (horários, pausa, zonas, operação) | banco/Pix QR e plano cobrança: selo "ainda não conectado" |
+| Avisos (sino) | Sim | Sim (notificações reais) | marcar lido fica no oficial |
+| Conta | Sim | Sim (papel, loja, sair) | nome/valor do plano no oficial |
+| Tema claro/escuro | Sim | Sim (alternador grava no aparelho) | — |
+| PC folha lateral | Sim | Sim (detalhe pedido 384px) | — |
+
+721 testes passando, 3 pulados; build limpo; sem migration; produção intocada.
+Gate: teste do Dayvidson lado a lado com o piloto. Não aprovado.

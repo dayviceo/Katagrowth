@@ -17,7 +17,9 @@ export async function middleware(request: NextRequest) {
   const previewPath = previewRedirectPath(host, request.nextUrl.pathname);
   if (previewPath) {
     const dest = request.nextUrl.clone();
-    dest.pathname = previewPath;
+    const [path, query] = previewPath.split("?");
+    dest.pathname = path;
+    if (query) { const q=new URLSearchParams(dest.search); new URLSearchParams(query).forEach((v,k)=>q.set(k,v)); dest.search=`?${q}`; }
     return NextResponse.redirect(dest);
   }
   const parsed = parsePlatformHost(host);

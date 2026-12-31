@@ -59,3 +59,23 @@
 .pv-filters a.on{background:var(--pv-ink);color:var(--pv-bg)}
 .pv-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .pv-metric{background:var(--pv-surface);border:1.5px solid var(--pv-line);border-radius:16px;padding:14px}.pv-metric b{font-size:24px;display:block}
+/* Dono identico ao piloto: barra inferior, sino, folha lateral PC, temas manuais */
+.pv-wrap[data-theme="dark"]{--pv-bg:#17120d;--pv-surface:#241c14;--pv-ink:#f6ecd8;--pv-muted:#c9b896;--pv-green:#57c47e;--pv-brasa:#ff8a4c;--pv-line:#453723}
+.pv-wrap[data-theme="light"]{--pv-bg:#fff7e8;--pv-surface:#fffdf7;--pv-ink:#211a10;--pv-muted:#6b5d4a;--pv-green:#14663a;--pv-brasa:#c2430f;--pv-line:#e3d3b8}
+.pv-top{max-width:1100px;margin:0 auto 12px;display:flex;align-items:center;gap:10px}
+.pv-brand{font-family:"Bricolage Grotesque",Archivo,sans-serif;font-size:22px;font-weight:900}
+.pv-brand small{display:block;font-size:11px;letter-spacing:.14em;color:var(--pv-brasa);text-transform:uppercase}
+.pv-theme,.pv-bell{margin-left:auto;min-height:48px;border:1.5px solid var(--pv-line);background:var(--pv-surface);color:var(--pv-ink);border-radius:999px;padding:0 16px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.pv-bell{margin-left:0;position:relative}
+.pv-badge{background:var(--pv-brasa);color:#fff;border-radius:999px;min-width:22px;height:22px;display:inline-grid;place-items:center;font-size:12px;padding:0 6px}
+.pv-bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--pv-surface);border-top:2px solid var(--pv-ink);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.pv-bottomnav a{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--pv-muted);text-decoration:none;font-weight:800;font-size:14px}
+.pv-bottomnav a.on{color:var(--pv-ink);box-shadow:inset 0 3px 0 var(--pv-green)}
+.pv-main{max-width:1100px;margin:0 auto}
+.pv-mais{display:grid;gap:10px}
+.pv-mais a{display:flex;justify-content:space-between;align-items:center;min-height:64px;background:var(--pv-surface);border:1.5px solid var(--pv-line);border-radius:16px;padding:0 18px;color:var(--pv-ink);text-decoration:none;font-weight:800;font-size:17px}
+.pv-mais a small{color:var(--pv-muted);font-weight:600}
+.pv-detail{background:var(--pv-surface);border:2px solid var(--pv-ink);border-radius:18px;padding:18px;margin-top:14px}
+@media(min-width:1024px){.pv-cols{display:grid;grid-template-columns:minmax(0,1fr) 384px;gap:16px;align-items:start}.pv-detail{position:sticky;top:16px;margin-top:0}.pv-bottomnav{left:50%;transform:translateX(-50%);width:min(720px,100%);border:2px solid var(--pv-ink);border-bottom:0;border-radius:18px 18px 0 0}}
+.pv-wrap select,.pv-wrap textarea{min-height:52px;border:1.5px solid var(--pv-line);border-radius:12px;padding:10px 14px;background:var(--pv-surface);color:var(--pv-ink);font-size:16px;width:100%}
+.pv-wrap details.pv-card summary{cursor:pointer;font-weight:800;min-height:44px}
