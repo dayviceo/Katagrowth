@@ -111,3 +111,14 @@ Host preview: TODA rota antiga /manager/* cai na tela equivalente do Dono novo
 
 721 testes passando, 3 pulados; build limpo; sem migration; produção intocada.
 Gate: teste do Dayvidson lado a lado com o piloto. Não aprovado.
+
+## Correção 2026-12-31 23:41 — ERR_TOO_MANY_REDIRECTS (print do Dayvidson)
+Causa reproduzida com curl: middleware do host preview redirecionava TODA rota
+/manager/* (incl. /manager/login) pra /preview/manager; a guarda de auth
+devolvia pra /manager/login — loop infinito logado/deslogado.
+Correção na regra compartilhada (src/modules/preview/host.ts): rotas de auth
+(login/signup/suspended, /auth/*), downloads (finance/export|print), /api e
+/preview nunca são redirecionadas; redirect em massa de rota desconhecida
+removido (só telas conhecidas mapeiam). Testes de cadeia: destino nunca
+redireciona de novo; deslogado termina no login em 2 saltos. 725 testes
+passando, build limpo, produção intocada. Não aprovado — reteste dele.

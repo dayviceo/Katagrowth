@@ -26,3 +26,29 @@ describe("preview host + retorno login", () => {
     expect(validateManagerReturnTo("/preview/menu/cantina-teste")).toBeNull();
   });
 });
+describe("sem loop de redirect (ERR_TOO_MANY_REDIRECTS 2026-12-31)", () => {
+  const h = "sprint1-preview.katagrowth.pages.dev";
+  it("rotas de auth nunca sao redirecionadas pelo host preview", () => {
+    for (const p of ["/manager/login", "/manager/signup", "/manager/suspended", "/auth/callback", "/auth/forgot-password", "/auth/reset-password", "/cliente/login", "/master/login"])
+      expect(previewRedirectPath(h, p), p).toBeNull();
+  });
+  it("downloads e rota desconhecida nao entram no redirect em massa", () => {
+    expect(previewRedirectPath(h, "/manager/finance/export")).toBeNull();
+    expect(previewRedirectPath(h, "/manager/rota-que-nao-existe")).toBeNull();
+    expect(previewRedirectPath(h, "/manager/catalog/products/abc")).toBe("/preview/manager?tela=pratos");
+  });
+  it("nenhum destino redireciona de novo (cadeia termina em 1 salto)", () => {
+    const starts = ["/", "/manager", "/manager/orders", "/manager/finance", "/manager/customers", "/manager/catalog", "/manager/qr", "/manager/team", "/manager/settings", "/manager/notifications", "/manager/kitchen", "/manager/waiter", "/manager/courier", "/menu/cantina-teste"];
+    for (const s of starts) {
+      const dest = previewRedirectPath(h, s);
+      expect(dest, s).not.toBeNull();
+      expect(previewRedirectPath(h, dest!.split("?")[0]), `${s} -> ${dest}`).toBeNull();
+    }
+  });
+  it("cadeia deslogado termina no login, sem ciclo", () => {
+    // /manager -> /preview/manager -> guarda manda /manager/login -> fica (null)
+    expect(previewRedirectPath(h, "/manager")).toBe("/preview/manager");
+    expect(previewRedirectPath(h, "/preview/manager")).toBeNull();
+    expect(previewRedirectPath(h, "/manager/login")).toBeNull();
+  });
+});
